@@ -13,8 +13,9 @@ from common import bs_gamma, bs_implied_vol, load_universe, resolve_cik
 from fetch_options_sigma import compute_sigma_and_gex, scale_option_rows_for_proxy
 from fetch_sec_fundamentals import parse_company_financials, parse_form4_xml, _parse_13f_infotable
 from run_valuation_engine import compute_damodaran_fcff
-from fetch_macro_fred import compute_macro_regime
+from fetch_macro_fred import compute_macro_regime, compute_vix_buy_sell_indicator, compute_credit_liquidity_indicator, compute_extended_market_indicators
 from generate_ai_narrative import build_ticker_narrative, evaluate_falsification
+from build_all import compute_snowflake_scores
 
 
 def run_tests() -> None:
@@ -132,7 +133,29 @@ def run_tests() -> None:
     assert f_res["status"] == "TRIGGERED" and f_res["triggered_count"] == 2, f"Expected 2 triggers, got {f_res}"
     assert f_res["custom_thesis"] is not None
 
-    print("ALL 9 OFFLINE VERIFICATION TESTS PASSED!")
+    # 10. VIX BUY & SELL Indicator (exact photo spec) + Credit & Liquidity Indicator
+    d_idx = pd.date_range("2025-01-01", periods=120, freq="B")
+    vix_s = pd.Series([16.0 + (i % 12) for i in range(119)] + [25.50], index=d_idx)
+    vix3m_s = pd.Series([18.0] * 119 + [24.75], index=d_idx)
+    spy_s = pd.Series([500.0 + i * 0.8 for i in range(120)], index=d_idx)
+    vi = compute_vix_buy_sell_indicator(vix_s, vix3m_s, spy_s, vix_pc_ratio=1.00)
+    assert vi["signal"] == "BUY" and vi["score"] >= 85 and vi["confirm_text"] == "확인 2/2", f"Unexpected VIX ind: {vi}"
+    ci = compute_credit_liquidity_indicator({"BAMLH0A0HYM2": {"latest": 2.9}, "T10Y2Y": {"latest": 0.15}, "M2SL": {"yoy_pct": 3.2}})
+    assert ci["signal"] == "BUY" and ci["score"] >= 70, f"Unexpected Credit ind: {ci}"
+
+    # 11. Extended 6 Free Market Indicators + 5-Axis Snowflake Score Engine
+    ext6 = compute_extended_market_indicators(
+        {"DGS10": pd.Series([4.1]*100 + [4.25]*20, index=d_idx), "DGS3MO": pd.Series([4.4]*120, index=d_idx), "UNRATE": pd.Series([3.9]*108 + [4.1]*12, index=d_idx)},
+        {"BAMLH0A0HYM2": {"latest": 2.95}},
+        vix_s, spy_s, spy_s, spy_s * 1.1, pd.Series([95.0]*120, index=d_idx),
+        pd.Series([80000.0 + i*100 for i in range(120)], index=d_idx),
+        pd.Series([104.0]*120, index=d_idx), pd.Series([2600.0]*120, index=d_idx),
+    )
+    assert len(ext6) == 6, f"Expected 6 extended indicators, got {len(ext6)}"
+    sf = compute_snowflake_scores("Equity", {"margin_of_safety_pct": 22.0, "multiples": {"pe": 20, "industry_median_pe": 28}}, {"analyst_upside_pct": 18.0, "dividend_yield_pct": 1.6, "estimates": [{"eps_growth_pct": 18, "rev_growth_pct": 14}]}, [{"revenue_yoy_pct": 16, "roic_pct": 25, "op_margin_pct": 28, "net_debt_m": -5000, "fcf_m": 12000}])
+    assert sf["total"] >= 22 and 0 <= sf["value"] <= 6, f"Unexpected snowflake: {sf}"
+
+    print("ALL 11 OFFLINE VERIFICATION TESTS PASSED!")
 
 
 if __name__ == "__main__":

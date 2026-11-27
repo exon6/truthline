@@ -2,35 +2,31 @@ param(
     [ValidateSet("quick", "daily", "weekly", "test", "sync-ndx", "serve")]
     [string]$Mode = "quick",
     [int]$Limit = 0,
-    [int]$Port = 8000
+    [int]$Port = 8765
 )
 
 $ErrorActionPreference = "Stop"
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 $env:PYTHONUTF8 = "1"
 $env:PYTHONUNBUFFERED = "1"
-[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 
 if ($Mode -eq "serve") {
     $previewDir = Join-Path $PSScriptRoot "_preview"
     if (Test-Path $previewDir) {
         Remove-Item -Recurse -Force $previewDir
     }
-    New-Item -ItemType Directory -Path (Join-Path $previewDir "data") -Force | Out-Null
-    Copy-Item -Path (Join-Path $PSScriptRoot "web\*") -Destination $previewDir -Recurse -Force
-    $dataDir = Join-Path $PSScriptRoot "data"
-    $hasLive = $false
-    if (Test-Path (Join-Path $dataDir "market_snapshot.json")) {
-        Copy-Item -Path (Join-Path $dataDir "*") -Destination (Join-Path $previewDir "data") -Recurse -Force
-        $hasLive = $true
+    New-Item -ItemType Directory -Path $previewDir | Out-Null
+    Copy-Item -Recurse -Force (Join-Path $PSScriptRoot "web\*") $previewDir
+    if (Test-Path (Join-Path $PSScriptRoot "data")) {
+        New-Item -ItemType Directory -Path (Join-Path $previewDir "data") -Force | Out-Null
+        Copy-Item -Recurse -Force (Join-Path $PSScriptRoot "data\*") (Join-Path $previewDir "data")
     }
-    $pyExe = if (Test-Path (Join-Path $PSScriptRoot ".venv\Scripts\python.exe")) {
-        Join-Path $PSScriptRoot ".venv\Scripts\python.exe"
+    Write-Host "[TRUTHLINE] Serving LIVE preview at http://127.0.0.1:$Port (web/ + data/)" -ForegroundColor Green
+    if (Test-Path ".venv\Scripts\python.exe") {
+        & .\.venv\Scripts\python.exe -m http.server $Port --directory $previewDir --bind 127.0.0.1
     } else {
-        "python"
+        python -m http.server $Port --directory $previewDir --bind 127.0.0.1
     }
-    $modeLabel = if ($hasLive) { "LIVE JSON" } else { "DEMO SNAPSHOT (data/market_snapshot.json not found)" }
-    Write-Host "[TRUTHLINE] Serving preview ($modeLabel) at http://127.0.0.1:$Port ..." -ForegroundColor Green
-    & $pyExe -m http.server $Port --bind 127.0.0.1 --directory $previewDir
     exit $LASTEXITCODE
 }
 

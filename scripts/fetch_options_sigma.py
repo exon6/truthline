@@ -511,27 +511,19 @@ def _extract_analyst_and_dividend(yf_ticker, spot: float, is_equity: bool) -> di
     try:
         info = yf_ticker.info or {}
         dy = safe_float(info.get("dividendYield"))
-        tdy = safe_float(info.get("trailingAnnualDividendYield"))
+        t_dy = safe_float(info.get("trailingAnnualDividendYield"))
         dr = safe_float(info.get("dividendRate")) or safe_float(info.get("trailingAnnualDividendRate"))
         if dr is not None and dr > 0 and spot > 0:
-            dr_pct = (dr / spot) * 100.0
-            if dy is not None and dy > 0:
-                # Disambiguate percent vs decimal using ground-truth dividendRate / spot
-                cand_pct = dy * 100.0 if abs(dy * 100.0 - dr_pct) < abs(dy - dr_pct) else dy
-                out["dividend_yield_pct"] = round(cand_pct, 2)
-            else:
-                out["dividend_yield_pct"] = round(dr_pct, 2)
-            out["dividend_rate_usd"] = round(dr, 2)
-        elif tdy is not None and tdy > 0:
-            # trailingAnnualDividendYield in yfinance is consistently decimal (e.g. 0.0045 -> 0.45%)
-            out["dividend_yield_pct"] = round(tdy * 100.0 if tdy < 0.5 else tdy, 2)
-            if spot > 0:
-                out["dividend_rate_usd"] = round(spot * (out["dividend_yield_pct"] / 100.0), 2)
+            out["dividend_yield_pct"] = round((dr / spot) * 100.0, 2)
+        elif t_dy is not None and t_dy > 0:
+            out["dividend_yield_pct"] = round(t_dy * 100.0 if t_dy < 0.5 else t_dy, 2)
         elif dy is not None and dy > 0:
-            # yfinance >= 0.2.54 reports dividendYield already in percent (e.g. 0.67 = 0.67%)
+            # yfinance >= 0.2.54 returns dividendYield already in percent (e.g. 0.45 = 0.45%)
             out["dividend_yield_pct"] = round(dy, 2)
-            if spot > 0:
-                out["dividend_rate_usd"] = round(spot * (out["dividend_yield_pct"] / 100.0), 2)
+        if dr is not None and dr > 0:
+            out["dividend_rate_usd"] = round(dr, 2)
+        elif out["dividend_yield_pct"] > 0 and spot > 0:
+            out["dividend_rate_usd"] = round(spot * (out["dividend_yield_pct"] / 100.0), 2)
     except Exception:
         pass
 
@@ -658,7 +650,19 @@ def run_options_sigma(limit: int | None = None, force_anchor: bool = False, quic
                         "v": int(row["Volume"]) if not pd.isna(row["Volume"]) else 0,
                     })
 
-            # 1Y daily close sparkline (sampled ~52 weekly points for fast portfolio comparison)
+            # 1Y daily OHLCV (for Valley AI Summary 1M/3M/6M/1Y price chart) + 52W weekly closes
+            daily_1y = []
+            for ts, row in hist_1y.tail(252).iterrows():
+                if any(pd.isna(row[c]) for c in ("Open", "High", "Low", "Close")):
+                    continue
+                daily_1y.append({
+                    "d": ts.strftime("%Y-%m-%d"),
+                    "o": round(float(row["Open"]), 2),
+                    "h": round(float(row["High"]), 2),
+                    "l": round(float(row["Low"]), 2),
+                    "c": round(float(row["Close"]), 2),
+                    "v": int(row["Volume"]) if not pd.isna(row["Volume"]) else 0,
+                })
             weekly_series = close_s.resample("W-FRI").last().dropna().tail(52)
             yearly_weekly_closes = [
                 {"d": dt.strftime("%Y-%m-%d"), "c": round(float(val), 2)}
@@ -709,8 +713,26 @@ def run_options_sigma(limit: int | None = None, force_anchor: bool = False, quic
                 pass
 
             analyst_div = _extract_analyst_and_dividend(t, spot, is_equity=(item["type"] == "Equity"))
+            company_profile = {}
+            try:
+                inf = t.info or {}
+                company_profile = {
+                    "industry": inf.get("industry") or item["theme"],
+                    "website": inf.get("website"),
+                    "country": inf.get("country") or "United States",
+                    "employees": inf.get("fullTimeEmployees"),
+                    "summary": (inf.get("longBusinessSummary") or "")[:480],
+                    "forward_pe": safe_round(inf.get("forwardPE"), 1),
+                    "price_to_book": safe_round(inf.get("priceToBook"), 2),
+                    "beta": safe_round(inf.get("beta"), 2),
+                    "short_ratio": safe_round(inf.get("shortRatio"), 2),
+                }
+            except Exception:
+                pass
 
             results[sym] = {
+                "company_profile": company_profile,
+                "daily_1y": daily_1y,
                 "ticker": sym,
                 "name": item["name"],
                 "type": item["type"],
@@ -758,7 +780,7 @@ def run_options_sigma(limit: int | None = None, force_anchor: bool = False, quic
         "tickers": results,
         "errors": errors,
     }
-    save_json(OPTIONS_OUT_FILE, payload)
+    save_json(OPTIONS_OUT_FILE, payload, indent=None)
     print(f"[Options/1σ] Saved {len(results)} tickers to {OPTIONS_OUT_FILE}")
     return payload
 

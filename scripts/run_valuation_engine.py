@@ -294,7 +294,7 @@ def run_valuation_engine(limit: int | None = None, quick_sample: bool = False) -
         "count": len(results),
         "tickers": results,
     }
-    save_json(VALUATION_OUT_FILE, payload)
+    save_json(VALUATION_OUT_FILE, payload, indent=None)
     print(f"[Valuation] Computed Damodaran 2-Stage FCFF for {len(results)} equities.")
     return payload
 

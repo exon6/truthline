@@ -58,5 +58,5 @@ jobs:
           else
             git commit -m "data: daily market snapshot $(date -u +'%Y-%m-%d %H:%M UTC')"
             git pull --rebase --autostash origin main
-            git push
+            git push origin main
           fi

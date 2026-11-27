@@ -51,5 +51,5 @@ jobs:
           else
             git commit -m "data: weekly anchor & SEC/DCF refresh $(date -u +'%Y-%m-%d')"
             git pull --rebase --autostash origin main
-            git push
+            git push origin main
           fi

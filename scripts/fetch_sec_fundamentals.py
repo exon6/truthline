@@ -55,7 +55,7 @@ XBRL_TAGS: dict[str, list[str]] = {
         "PaymentsToAcquireProductiveAssets",
     ],
     "rd": ["ResearchAndDevelopmentExpense"],
-    "interest_expense": ["InterestExpense", "InterestExpenseNonoperating", "InterestExpenseDebt", "FinanceCosts"],
+    "interest_expense": ["InterestExpense", "InterestExpenseDebt", "InterestExpenseNonoperating", "FinanceCosts"],
     "income_tax": ["IncomeTaxExpenseBenefit", "IncomeTaxExpenseContinuingOperations"],
     "pretax_income": [
         "IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest",
@@ -81,11 +81,19 @@ XBRL_TAGS: dict[str, list[str]] = {
         "CommonStockSharesOutstanding",
         "EntityCommonStockSharesOutstanding",
     ],
+    "total_assets": ["Assets"],
+    "current_assets": ["AssetsCurrent"],
+    "total_liabilities": ["Liabilities"],
+    "current_liabilities": ["LiabilitiesCurrent"],
+    "retained_earnings": ["RetainedEarningsAccumulatedDeficit"],
+    "sbc": ["ShareBasedCompensation", "AllocatedShareBasedCompensationExpense"],
+    "buybacks": ["PaymentsForRepurchaseOfCommonStock"],
+    "dividends_paid": ["PaymentsOfDividends", "PaymentsOfDividendsCommonStock"],
 }
 
 
 def _extract_xbrl_series(facts: dict[str, Any], tags: list[str], form_types: tuple[str, ...], max_items: int = 10) -> dict[str, float]:
-    """US-GAAP / IFRS / DEI 순회하며 연도별(또는 분기별) 최신 보고 수치 추출 (태그 변경 연도 보완 병합)."""
+    """US-GAAP / IFRS / DEI 순회하며 연도별(또는 분기별) 최신 보고 수치 추출 (태그 전환 연도 병합)."""
     buckets: dict[str, tuple[str, float]] = {}  # period_key -> (filed_date, val)
     for taxonomy in ("us-gaap", "ifrs-full", "dei"):
         tax_dict = facts.get(taxonomy, {})
@@ -136,8 +144,6 @@ def _extract_xbrl_series(facts: dict[str, Any], tags: list[str], form_types: tup
                 prev = tag_buckets.get(key)
                 if prev is None or filed_dt >= prev[0]:
                     tag_buckets[key] = (filed_dt, val)
-
-            # Merge missing periods from fallback tags (handles mid-history GAAP tag changes like NVDA FY2026)
             for k, v in tag_buckets.items():
                 if k not in buckets:
                     buckets[k] = v
@@ -153,9 +159,15 @@ def parse_company_financials(facts_json: dict[str, Any]) -> dict[str, Any]:
     quarterly_forms = ("10-Q", "10-Q/A")
 
     ann_raw = {k: _extract_xbrl_series(facts, tags, annual_forms, max_items=10) for k, tags in XBRL_TAGS.items()}
+    qtr_keys = (
+        "revenue", "gross_profit", "operating_income", "net_income", "eps_diluted",
+        "ocf", "capex", "cash", "short_term_inv", "long_term_debt", "short_term_debt",
+        "equity", "total_assets", "current_assets", "total_liabilities", "current_liabilities",
+        "sbc", "buybacks", "dividends_paid",
+    )
     qtr_raw = {
         k: _extract_xbrl_series(facts, XBRL_TAGS[k], quarterly_forms, max_items=8)
-        for k in ("revenue", "operating_income", "net_income", "eps_diluted", "ocf", "capex")
+        for k in qtr_keys
     }
 
     years = sorted(set(ann_raw["revenue"].keys()) | set(ann_raw["net_income"].keys()))[-10:]
@@ -219,20 +231,53 @@ def parse_company_financials(facts_json: dict[str, Any]) -> dict[str, Any]:
             "fcf_margin_pct": fcf_margin,
             "roic_pct": roic,
             "roe_pct": roe,
+            "total_assets_m": safe_round(ann_raw["total_assets"].get(yr) / 1e6, 1) if ann_raw["total_assets"].get(yr) is not None else None,
+            "current_assets_m": safe_round(ann_raw["current_assets"].get(yr) / 1e6, 1) if ann_raw["current_assets"].get(yr) is not None else None,
+            "total_liabilities_m": safe_round(ann_raw["total_liabilities"].get(yr) / 1e6, 1) if ann_raw["total_liabilities"].get(yr) is not None else None,
+            "current_liabilities_m": safe_round(ann_raw["current_liabilities"].get(yr) / 1e6, 1) if ann_raw["current_liabilities"].get(yr) is not None else None,
+            "retained_earnings_m": safe_round(ann_raw["retained_earnings"].get(yr) / 1e6, 1) if ann_raw["retained_earnings"].get(yr) is not None else None,
+            "sbc_m": safe_round(ann_raw["sbc"].get(yr) / 1e6, 1) if ann_raw["sbc"].get(yr) is not None else None,
+            "buybacks_m": safe_round(abs(ann_raw["buybacks"].get(yr)) / 1e6, 1) if ann_raw["buybacks"].get(yr) is not None else None,
+            "dividends_paid_m": safe_round(abs(ann_raw["dividends_paid"].get(yr)) / 1e6, 1) if ann_raw["dividends_paid"].get(yr) is not None else None,
         })
 
     q_keys = sorted(set(qtr_raw["revenue"].keys()) | set(qtr_raw["net_income"].keys()))[-8:]
     quarterly_rows = []
     for qk in q_keys:
+        q_rev = qtr_raw["revenue"].get(qk)
+        q_gp = qtr_raw["gross_profit"].get(qk)
+        q_ebit = qtr_raw["operating_income"].get(qk)
+        q_ni = qtr_raw["net_income"].get(qk)
         ocf = qtr_raw["ocf"].get(qk)
         capex = abs(qtr_raw["capex"].get(qk) or 0.0) if qtr_raw["capex"].get(qk) is not None else None
+        q_fcf = (ocf - capex) if (ocf is not None and capex is not None) else None
+        q_cash = (qtr_raw["cash"].get(qk) or 0.0) + (qtr_raw["short_term_inv"].get(qk) or 0.0) if (qk in qtr_raw["cash"] or qk in qtr_raw["short_term_inv"]) else None
+        q_debt = (qtr_raw["long_term_debt"].get(qk) or 0.0) + (qtr_raw["short_term_debt"].get(qk) or 0.0) if (qk in qtr_raw["long_term_debt"] or qk in qtr_raw["short_term_debt"]) else None
+        q_eq = qtr_raw["equity"].get(qk)
         quarterly_rows.append({
             "period": qk,
-            "revenue_m": safe_round(qtr_raw["revenue"][qk] / 1e6, 1) if qk in qtr_raw["revenue"] else None,
-            "ebit_m": safe_round(qtr_raw["operating_income"][qk] / 1e6, 1) if qk in qtr_raw["operating_income"] else None,
-            "net_income_m": safe_round(qtr_raw["net_income"][qk] / 1e6, 1) if qk in qtr_raw["net_income"] else None,
+            "revenue_m": safe_round(q_rev / 1e6, 1) if q_rev is not None else None,
+            "gross_profit_m": safe_round(q_gp / 1e6, 1) if q_gp is not None else None,
+            "ebit_m": safe_round(q_ebit / 1e6, 1) if q_ebit is not None else None,
+            "net_income_m": safe_round(q_ni / 1e6, 1) if q_ni is not None else None,
             "eps_diluted": safe_round(qtr_raw["eps_diluted"].get(qk), 2),
-            "fcf_m": safe_round((ocf - capex) / 1e6, 1) if (ocf is not None and capex is not None) else None,
+            "ocf_m": safe_round(ocf / 1e6, 1) if ocf is not None else None,
+            "capex_m": safe_round(capex / 1e6, 1) if capex is not None else None,
+            "fcf_m": safe_round(q_fcf / 1e6, 1) if q_fcf is not None else None,
+            "cash_m": safe_round(q_cash / 1e6, 1) if q_cash is not None else None,
+            "debt_m": safe_round(q_debt / 1e6, 1) if q_debt is not None else None,
+            "net_debt_m": safe_round((q_debt - q_cash) / 1e6, 1) if (q_debt is not None and q_cash is not None) else None,
+            "equity_m": safe_round(q_eq / 1e6, 1) if q_eq is not None else None,
+            "total_assets_m": safe_round(qtr_raw["total_assets"][qk] / 1e6, 1) if qk in qtr_raw["total_assets"] else None,
+            "current_assets_m": safe_round(qtr_raw["current_assets"][qk] / 1e6, 1) if qk in qtr_raw["current_assets"] else None,
+            "total_liabilities_m": safe_round(qtr_raw["total_liabilities"][qk] / 1e6, 1) if qk in qtr_raw["total_liabilities"] else None,
+            "current_liabilities_m": safe_round(qtr_raw["current_liabilities"][qk] / 1e6, 1) if qk in qtr_raw["current_liabilities"] else None,
+            "sbc_m": safe_round(qtr_raw["sbc"][qk] / 1e6, 1) if qk in qtr_raw["sbc"] else None,
+            "buybacks_m": safe_round(abs(qtr_raw["buybacks"][qk]) / 1e6, 1) if qk in qtr_raw["buybacks"] else None,
+            "dividends_paid_m": safe_round(abs(qtr_raw["dividends_paid"][qk]) / 1e6, 1) if qk in qtr_raw["dividends_paid"] else None,
+            "op_margin_pct": round((q_ebit / q_rev) * 100.0, 2) if (q_ebit is not None and q_rev and q_rev > 0) else None,
+            "net_margin_pct": round((q_ni / q_rev) * 100.0, 2) if (q_ni is not None and q_rev and q_rev > 0) else None,
+            "fcf_margin_pct": round((q_fcf / q_rev) * 100.0, 2) if (q_fcf is not None and q_rev and q_rev > 0) else None,
         })
 
     return {"annual": annual_rows, "quarterly": quarterly_rows}
@@ -511,6 +556,8 @@ def run_sec_fundamentals(limit: int | None = None, skip_13f: bool = False, quick
     ticker_gurus: dict[str, list[dict[str, Any]]] = {}
     if not skip_13f:
         _, ticker_gurus = fetch_superinvestors_13f(universe, sec_sess)
+    elif not SUPERINVESTORS_OUT_FILE.exists():
+        save_json(SUPERINVESTORS_OUT_FILE, {"generated_at": utc_now_iso(), "guru_count": 0, "gurus": []})
 
     sec_cik_map = load_sec_ticker_to_cik_map(sec_sess)
     equities = [u for u in universe if u["type"] == "Equity"]

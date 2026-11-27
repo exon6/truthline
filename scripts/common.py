@@ -49,12 +49,23 @@ def save_json(path: Path, payload: Any, indent: int | None = 2) -> None:
     tmp.replace(path)
 
 
+QUICK_SAMPLE_TICKERS = ("SPY", "QQQ", "SOXX", "BTC-USD", "NVDA", "AAPL", "MSFT", "AMZN")
+
+
 def load_universe(limit: int | None = None, quick_sample: bool = False) -> list[dict[str, Any]]:
     items = load_json(CONFIG_DIR / "universe.json", [])
     if quick_sample and limit is None:
-        benchmarks = [x for x in items if x["ticker"] in ("SPY", "QQQ", "SOXX", "BTC-USD")]
-        equities = [x for x in items if x.get("type") == "Equity"][:4]
-        return benchmarks + equities
+        by_tk = {it["ticker"]: it for it in items}
+        picked = [by_tk[tk] for tk in QUICK_SAMPLE_TICKERS if tk in by_tk]
+        if len(picked) < 8:
+            seen = {it["ticker"] for it in picked}
+            for it in items:
+                if it["ticker"] not in seen:
+                    picked.append(it)
+                    seen.add(it["ticker"])
+                if len(picked) >= 8:
+                    break
+        return picked
     return items[:limit] if limit else items
 
 
@@ -159,7 +170,7 @@ class RateLimitedSession:
             headers["User-Agent"] = user_agent
         self.session.headers.update(headers)
         self.min_interval = min_interval
-        self.retries = retries
+        self.retries = max(0, retries)
         self._last_ts = 0.0
 
     def get(self, url: str, timeout: int = 20, **kwargs: Any) -> requests.Response:
@@ -172,13 +183,13 @@ class RateLimitedSession:
             try:
                 resp = self.session.get(url, timeout=timeout, **kwargs)
                 if resp.status_code in (429, 500, 502, 503, 504) and attempt < self.retries:
-                    time.sleep(0.8 * (attempt + 1))
+                    time.sleep(0.6 * (attempt + 1))
                     continue
                 return resp
             except requests.RequestException as exc:
                 last_exc = exc
                 if attempt < self.retries:
-                    time.sleep(0.8 * (attempt + 1))
+                    time.sleep(0.6 * (attempt + 1))
                     continue
                 raise
         assert last_exc is not None
@@ -188,16 +199,16 @@ class RateLimitedSession:
 def get_sec_session() -> RateLimitedSession:
     """SEC requires a descriptive User-Agent with contact email (free, no key)."""
     ua = os.getenv("SEC_USER_AGENT", "TRUTHLINE-Research-JM truthline.research@example.com")
-    return RateLimitedSession(user_agent=ua, min_interval=0.15)
+    return RateLimitedSession(user_agent=ua, min_interval=0.15, retries=2)
 
 
 def get_web_session() -> RateLimitedSession:
     ua = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
-    return RateLimitedSession(user_agent=ua, min_interval=0.25)
+    return RateLimitedSession(user_agent=ua, min_interval=0.25, retries=2)
 
 
 def get_fred_session() -> RateLimitedSession:
-    """FRED public CSV/API works reliably with standard requests User-Agent (browser UA gets tarpitted)."""
+    """FRED public fredgraph.csv responds cleanly to standard python-requests UA (browser UA gets tarpitted)."""
     return RateLimitedSession(user_agent=None, min_interval=0.15, retries=2)
 
 
@@ -229,7 +240,7 @@ def load_sec_ticker_to_cik_map(sec_sess: RateLimitedSession | None = None, force
                     if "." in tk:
                         mapping[tk.replace(".", "-")] = cik_pad
             if mapping:
-                save_json(cache_file, mapping, indent=0)
+                save_json(cache_file, mapping, indent=None)
     except Exception as exc:
         print(f"  [WARN] SEC company_tickers.json fetch failed: {exc}")
     return mapping

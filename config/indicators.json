@@ -1,0 +1,77 @@
+{
+  "description": "TRUTHLINE 12종 시장 인디케이터 활성화 설정 (UI에서도 개별 숨김/표시 가능)",
+  "indicators": [
+    {
+      "id": "vix_buy_sell",
+      "category": "volatility",
+      "enabled": true,
+      "order": 1
+    },
+    {
+      "id": "fear_greed_composite",
+      "category": "sentiment",
+      "enabled": true,
+      "order": 2
+    },
+    {
+      "id": "rates_bond_vol",
+      "category": "macro",
+      "enabled": true,
+      "order": 3
+    },
+    {
+      "id": "credit_liquidity",
+      "category": "macro",
+      "enabled": true,
+      "order": 4
+    },
+    {
+      "id": "recession_sahm_curve",
+      "category": "macro",
+      "enabled": true,
+      "order": 5
+    },
+    {
+      "id": "dollar_gold_safehaven",
+      "category": "macro",
+      "enabled": true,
+      "order": 6
+    },
+    {
+      "id": "semi_leadership",
+      "category": "rotation",
+      "enabled": true,
+      "order": 7
+    },
+    {
+      "id": "crypto_liquidity",
+      "category": "rotation",
+      "enabled": true,
+      "order": 8
+    },
+    {
+      "id": "market_breadth_sigma",
+      "category": "internals",
+      "enabled": true,
+      "order": 9
+    },
+    {
+      "id": "gamma_valuation_pulse",
+      "category": "internals",
+      "enabled": true,
+      "order": 10
+    },
+    {
+      "id": "smart_money_flow",
+      "category": "internals",
+      "enabled": true,
+      "order": 11
+    },
+    {
+      "id": "falsification_index",
+      "category": "internals",
+      "enabled": true,
+      "order": 12
+    }
+  ]
+}
