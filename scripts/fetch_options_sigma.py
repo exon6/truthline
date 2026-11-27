@@ -1,0 +1,771 @@
+"""
+TRUTHLINE // 1시그마(±1σ) 주간 밴드, 감마 익스포저(GEX), 30분봉 & 기술적 지표 엔진
+데이터 소스 (100% 무료):
+  1) 주가/30분봉/옵션체인 1차: yfinance
+  2) 옵션체인 2차 폴백: CBOE 공개 지연 옵션 JSON (cdn.cboe.com)
+"""
+
+from __future__ import annotations
+
+import argparse
+import math
+import time
+from datetime import date, datetime, timedelta, timezone
+from typing import Any
+
+import numpy as np
+import pandas as pd
+try:
+    import yfinance as yf
+except ImportError:
+    yf = None  # type: ignore
+
+from common import (
+    DATA_DIR,
+    bs_gamma,
+    bs_implied_vol,
+    get_web_session,
+    load_json,
+    load_universe,
+    safe_float,
+    safe_round,
+    save_json,
+    utc_now_iso,
+)
+
+ANCHOR_FILE = DATA_DIR / "weekly_anchors.json"
+OPTIONS_OUT_FILE = DATA_DIR / "options_sigma_raw.json"
+
+LEVERAGE_MAP = [
+    {"base": "QQQ",  "bull": "TQQQ", "bear": "SQQQ", "factor": 3},
+    {"base": "SPY",  "bull": "UPRO", "bear": "SPXU", "factor": 3},
+    {"base": "SOXX", "bull": "SOXL", "bear": "SOXS", "factor": 3},
+    {"base": "NVDA", "bull": "NVDL", "bear": "NVDQ", "factor": 2},
+    {"base": "TSLA", "bull": "TSLL", "bear": "TSLQ", "factor": 2},
+]
+
+
+def _compute_rsi(close: pd.Series, period: int = 14) -> pd.Series:
+    delta = close.diff()
+    gain = delta.clip(lower=0.0)
+    loss = -delta.clip(upper=0.0)
+    avg_gain = gain.ewm(alpha=1 / period, min_periods=period, adjust=False).mean()
+    avg_loss = loss.ewm(alpha=1 / period, min_periods=period, adjust=False).mean()
+    rs = avg_gain / avg_loss.replace(0, np.nan)
+    return 100.0 - (100.0 / (1.0 + rs))
+
+
+def _detect_rsi_divergence(close: pd.Series, rsi: pd.Series, lookback: int = 20) -> str:
+    if len(close) < lookback + 5 or rsi.isna().tail(lookback).any():
+        return "NONE"
+    c_win = close.tail(lookback).values
+    r_win = rsi.tail(lookback).values
+    mid = lookback // 2
+    p1_low_idx, p2_low_idx = int(np.argmin(c_win[:mid])), mid + int(np.argmin(c_win[mid:]))
+    if c_win[p2_low_idx] < c_win[p1_low_idx] * 0.99 and r_win[p2_low_idx] > r_win[p1_low_idx] + 3.0 and r_win[-1] < 45:
+        return "BULLISH_DIV"
+    p1_hi_idx, p2_hi_idx = int(np.argmax(c_win[:mid])), mid + int(np.argmax(c_win[mid:]))
+    if c_win[p2_hi_idx] > c_win[p1_hi_idx] * 1.01 and r_win[p2_hi_idx] < r_win[p1_hi_idx] - 3.0 and r_win[-1] > 55:
+        return "BEARISH_DIV"
+    return "NONE"
+
+
+def _compute_chart_score(price: float, hist: pd.DataFrame) -> dict[str, Any]:
+    close = hist["Close"].dropna()
+    if len(close) < 20:
+        return {"chart_score": 50, "rsi14": None, "rsi_divergence": "NONE", "ma5": None, "ma20": None, "ma50": None, "ma200": None, "below_ma20_2d": False}
+    ma5 = float(close.tail(5).mean())
+    ma20 = float(close.tail(20).mean())
+    ma50 = float(close.tail(50).mean()) if len(close) >= 50 else ma20
+    ma200 = float(close.tail(200).mean()) if len(close) >= 200 else ma50
+    rsi_series = _compute_rsi(close, 14)
+    rsi14 = safe_float(rsi_series.iloc[-1])
+    rsi_div = _detect_rsi_divergence(close, rsi_series)
+
+    score = 0
+    if price > ma5:
+        score += 20
+    if price > ma20:
+        score += 25
+    if price > ma50:
+        score += 25
+    if price > ma200:
+        score += 20
+    if ma20 > ma50:
+        score += 10
+
+    return {
+        "chart_score": score,
+        "rsi14": safe_round(rsi14, 1),
+        "rsi_divergence": rsi_div,
+        "ma5": safe_round(ma5, 2),
+        "ma20": safe_round(ma20, 2),
+        "ma50": safe_round(ma50, 2),
+        "ma200": safe_round(ma200, 2),
+        "below_ma20_2d": bool(len(close) >= 2 and close.iloc[-1] < ma20 and close.iloc[-2] < ma20),
+    }
+
+
+def _compute_weekly_band_recap(hist: pd.DataFrame) -> list[dict[str, Any]]:
+    """최근 6주간 실현변동성(HV20) 추정 1σ 밴드 이탈 후 차주 수익률 리캡."""
+    close = hist["Close"].dropna()
+    if len(close) < 60:
+        return []
+    df = pd.DataFrame({"close": close})
+    df["ret"] = df["close"].pct_change()
+    df["hv20"] = df["ret"].rolling(20).std() * math.sqrt(252)
+    weekly = df.resample("W-FRI").last().dropna()
+    if len(weekly) < 6:
+        return []
+
+    recap = []
+    rows = weekly.tail(7)
+    for i in range(1, len(rows) - 1):
+        prev_close = float(rows["close"].iloc[i - 1])
+        prev_hv = float(rows["hv20"].iloc[i - 1])
+        curr_close = float(rows["close"].iloc[i])
+        next_close = float(rows["close"].iloc[i + 1])
+        move_1s = prev_close * max(prev_hv, 0.12) * math.sqrt(5.0 / 252.0)
+        z = (curr_close - prev_close) / move_1s if move_1s > 0 else 0.0
+        next_ret = (next_close / curr_close - 1.0) * 100.0
+        recap.append({
+            "week_end": rows.index[i].strftime("%Y-%m-%d"),
+            "anchor": round(prev_close, 2),
+            "upper_1s": round(prev_close + move_1s, 2),
+            "lower_1s": round(prev_close - move_1s, 2),
+            "close": round(curr_close, 2),
+            "close_z": round(z, 2),
+            "next_week_ret_pct": round(next_ret, 2),
+        })
+    return recap[-4:]
+
+
+def _fetch_cboe_fallback_chain(ticker: str, web_sess) -> list[dict[str, Any]]:
+    """yfinance 옵션체인이 비어있을 때 CBOE 공개 지연 옵션 API 폴백."""
+    urls = [
+        f"https://cdn.cboe.com/api/global/delayed_quotes/options/{ticker}.json",
+        f"https://cdn.cboe.com/api/global/delayed_quotes/options/_{ticker}.json",
+    ]
+    for url in urls:
+        try:
+            r = web_sess.get(url, timeout=12)
+            if r.status_code != 200:
+                continue
+            payload = r.json()
+            opts = payload.get("data", {}).get("options", [])
+            if not opts:
+                continue
+            parsed = []
+            for o in opts:
+                sym = o.get("option", "")
+                # OCC format: TICKER + YYMMDD + C/P + 8-digit strike*1000
+                if len(sym) < 15:
+                    continue
+                tail = sym[-15:]
+                exp_str = f"20{tail[0:2]}-{tail[2:4]}-{tail[4:6]}"
+                opt_type = "call" if tail[6] == "C" else "put"
+                strike = int(tail[7:]) / 1000.0
+                parsed.append({
+                    "expiration": exp_str,
+                    "type": opt_type,
+                    "strike": strike,
+                    "oi": safe_float(o.get("open_interest"), 0.0) or 0.0,
+                    "volume": safe_float(o.get("volume"), 0.0) or 0.0,
+                    "iv": safe_float(o.get("iv"), 0.0) or 0.0,
+                    "gamma": safe_float(o.get("gamma")),
+                    "bid": safe_float(o.get("bid"), 0.0) or 0.0,
+                    "ask": safe_float(o.get("ask"), 0.0) or 0.0,
+                    "last": safe_float(o.get("last_trade_price"), 0.0) or 0.0,
+                })
+            if parsed:
+                return parsed
+        except Exception:
+            continue
+    return []
+
+
+def _extract_option_rows(yf_ticker: yf.Ticker, ticker_sym: str, spot: float, web_sess) -> tuple[list[dict[str, Any]], list[str]]:
+    """향후 45일 이내 만기 옵션(최대 4개 만기) 추출 — 주간 + 구조적 GEX 동시 산출."""
+    rows: list[dict[str, Any]] = []
+    today = date.today()
+    exps_used: list[str] = []
+
+    try:
+        exps = list(yf_ticker.options or [])
+    except Exception:
+        exps = []
+
+    # Filter future expirations within 45 DTE (keep at least 1 if only monthly exists)
+    valid_exps = []
+    for e in exps:
+        try:
+            d = datetime.strptime(e, "%Y-%m-%d").date()
+            dte = (d - today).days
+            if 0 <= dte <= 45:
+                valid_exps.append((e, dte))
+        except Exception:
+            continue
+    if not valid_exps and exps:
+        try:
+            d = datetime.strptime(exps[0], "%Y-%m-%d").date()
+            valid_exps.append((exps[0], max(1, (d - today).days)))
+        except Exception:
+            pass
+
+    for exp_str, dte in valid_exps[:4]:
+        try:
+            chain = yf_ticker.option_chain(exp_str)
+            exps_used.append(exp_str)
+            for opt_type, df in (("call", chain.calls), ("put", chain.puts)):
+                if df is None or df.empty:
+                    continue
+                # Filter within ±28% of spot to keep GEX sharp and lightweight
+                sub = df[(df["strike"] >= spot * 0.72) & (df["strike"] <= spot * 1.28)]
+                for _, r in sub.iterrows():
+                    oi = safe_float(r.get("openInterest"), 0.0) or 0.0
+                    vol = safe_float(r.get("volume"), 0.0) or 0.0
+                    iv = safe_float(r.get("impliedVolatility"), 0.0) or 0.0
+                    bid = safe_float(r.get("bid"), 0.0) or 0.0
+                    ask = safe_float(r.get("ask"), 0.0) or 0.0
+                    last = safe_float(r.get("lastPrice"), 0.0) or 0.0
+                    rows.append({
+                        "expiration": exp_str,
+                        "dte": max(1, dte),
+                        "type": opt_type,
+                        "strike": float(r["strike"]),
+                        "oi": oi,
+                        "volume": vol,
+                        "iv": iv,
+                        "gamma": None,
+                        "bid": bid,
+                        "ask": ask,
+                        "last": last,
+                    })
+        except Exception:
+            continue
+
+    if not rows:
+        cboe_rows = _fetch_cboe_fallback_chain(ticker_sym, web_sess)
+        for cr in cboe_rows:
+            try:
+                d = datetime.strptime(cr["expiration"], "%Y-%m-%d").date()
+                dte = (d - today).days
+                if 0 <= dte <= 45 and spot * 0.72 <= cr["strike"] <= spot * 1.28:
+                    cr["dte"] = max(1, dte)
+                    rows.append(cr)
+            except Exception:
+                continue
+        exps_used = sorted({r["expiration"] for r in rows})[:4]
+
+    return rows, exps_used
+
+
+def scale_option_rows_for_proxy(
+    proxy_rows: list[dict[str, Any]],
+    spot: float,
+    proxy_spot: float,
+) -> list[dict[str, Any]]:
+    """
+    현물 암호화폐(BTC-USD) 등에 직접 옵션체인이 없을 때 ETF 옵션 프록시(IBIT)를 매핑.
+    - 행사가 및 프리미엄을 scale = spot / proxy_spot 으로 환산하여 현물 가격대(USD)로 표기
+    - OI는 1/scale 로 정규화하여 실제 달러 GEX 크기(net_gex_m)가 100% 보존되도록 보정
+    """
+    if not proxy_rows or spot <= 0 or proxy_spot <= 0:
+        return []
+    scale = spot / proxy_spot
+    strike_decimals = 0 if spot >= 1000 else 2
+    scaled: list[dict[str, Any]] = []
+    for r in proxy_rows:
+        item = dict(r)
+        item["strike"] = round(float(r["strike"]) * scale, strike_decimals)
+        item["oi"] = float(r.get("oi", 0.0)) / scale
+        item["bid"] = float(r.get("bid", 0.0)) * scale
+        item["ask"] = float(r.get("ask", 0.0)) * scale
+        item["last"] = float(r.get("last", 0.0)) * scale
+        if r.get("gamma") is not None:
+            item["gamma"] = float(r["gamma"]) / scale
+        scaled.append(item)
+    return scaled
+
+
+def compute_sigma_and_gex(
+    spot: float,
+    anchor_price: float,
+    option_rows: list[dict[str, Any]],
+    rf_rate: float = 0.0425,
+    hv20_fallback: float = 0.25,
+    option_source: str = "DIRECT",
+    is_crypto: bool = False,
+) -> dict[str, Any]:
+    """
+    핵심 정량 엔진:
+      1) ATM 내재변동성(IV) 기반 주간 ±1σ 예상 범위 & Z-Score
+      2) 행사가별 Call/Put Net GEX, S1/S2 지지, R1/R2 저항, Zero Gamma, 최강 감마 비중
+      3) 1σ 하단 + GEX 지지 중첩(Purple Confluence) 시그널
+    """
+    today_exps = sorted({r["expiration"] for r in option_rows})
+    front_exp = today_exps[0] if today_exps else None
+    front_rows = [r for r in option_rows if r["expiration"] == front_exp] if front_exp else []
+    front_dte = front_rows[0]["dte"] if front_rows else 7
+    is_monthly_fallback = front_dte > 11
+
+    # 1. Estimate Front ATM IV (median of closest call & put strikes around spot)
+    atm_ivs = []
+    if front_rows:
+        front_sorted = sorted(front_rows, key=lambda x: abs(x["strike"] - spot))[:6]
+        t_front = max(front_dte, 1) / 365.0
+        for r in front_sorted:
+            iv = r["iv"]
+            if iv <= 0.02 or iv > 3.5:
+                mid_px = 0.5 * (r["bid"] + r["ask"]) if (r["bid"] > 0 and r["ask"] > 0) else r["last"]
+                solved = bs_implied_vol(mid_px, spot, r["strike"], t_front, rf_rate, r["type"])
+                if solved and 0.03 <= solved <= 3.0:
+                    iv = solved
+            if 0.03 <= iv <= 3.0:
+                atm_ivs.append(iv)
+
+    atm_iv = float(np.median(atm_ivs)) if atm_ivs else max(hv20_fallback, 0.15)
+    # Weekly 1-sigma move = Anchor * ATM_IV * sqrt(5/252)
+    time_factor = math.sqrt(7.0 / 365.0) if is_crypto else math.sqrt(5.0 / 252.0)
+    move_1s = anchor_price * atm_iv * time_factor
+    upper_1s = anchor_price + move_1s
+    lower_1s = max(0.01, anchor_price - move_1s)
+    upper_2s = anchor_price + 2.0 * move_1s
+    lower_2s = max(0.01, anchor_price - 2.0 * move_1s)
+    band_width_pct = (move_1s / anchor_price) * 100.0 if anchor_price > 0 else 0.0
+    z_score = (spot - anchor_price) / move_1s if move_1s > 0 else 0.0
+
+    if z_score >= 1.5:
+        band_status = "OVERHEATED"
+    elif z_score >= 1.0:
+        band_status = "+1σ"
+    elif z_score <= -1.5:
+        band_status = "OVERSOLD"
+    elif z_score <= -1.0:
+        band_status = "-1σ"
+    else:
+        band_status = "NORMAL"
+
+    # 2. Strike-by-strike GEX calculation (Structural: all loaded exps up to 45 DTE; Weekly: front exp)
+    strike_gex_struct: dict[float, float] = {}
+    strike_gex_weekly: dict[float, float] = {}
+    total_call_oi = 0.0
+    total_put_oi = 0.0
+    total_call_vol = 0.0
+    total_put_vol = 0.0
+
+    for r in option_rows:
+        oi = r["oi"]
+        vol = r["volume"]
+        if r["type"] == "call":
+            total_call_oi += oi
+            total_call_vol += vol
+        else:
+            total_put_oi += oi
+            total_put_vol += vol
+        if oi <= 0:
+            continue
+
+        iv = r["iv"] if (0.03 <= r["iv"] <= 3.0) else atm_iv
+        t_yr = max(r["dte"], 1) / 365.0
+        gamma = r["gamma"] if (r["gamma"] is not None and r["gamma"] > 0) else bs_gamma(spot, r["strike"], t_yr, rf_rate, iv)
+        # Dealer assumption: Long Call OI (+GEX dampens vol), Short Put OI (-GEX amplifies vol)
+        gex_dollars = oi * gamma * 100.0 * (spot ** 2) * 0.01
+        signed_gex = gex_dollars if r["type"] == "call" else -gex_dollars
+
+        k = round(r["strike"], 2)
+        strike_gex_struct[k] = strike_gex_struct.get(k, 0.0) + signed_gex
+        if r["expiration"] == front_exp:
+            strike_gex_weekly[k] = strike_gex_weekly.get(k, 0.0) + signed_gex
+
+    total_net_gex = sum(strike_gex_struct.values())
+    gamma_regime = "LONG_GAMMA" if total_net_gex >= 0 else "SHORT_GAMMA"
+
+    # Extract Call Walls (R1, R2: strongest positive GEX at/above spot) & Put Walls (S1, S2: strongest negative GEX at/below spot)
+    pos_above = sorted([(k, v) for k, v in strike_gex_struct.items() if k >= spot * 0.99 and v > 0], key=lambda x: x[1], reverse=True)
+    neg_below = sorted([(k, v) for k, v in strike_gex_struct.items() if k <= spot * 1.01 and v < 0], key=lambda x: abs(x[1]), reverse=True)
+    pos_below = sorted([(k, v) for k, v in strike_gex_struct.items() if k <= spot * 1.00 and v > 0], key=lambda x: x[1], reverse=True)
+
+    r1 = pos_above[0][0] if len(pos_above) >= 1 else round(upper_1s, 2)
+    r2 = pos_above[1][0] if len(pos_above) >= 2 else round(upper_2s, 2)
+    # Support wall can be largest put wall (put support / acceleration floor) or strongest positive gamma shelf below spot
+    s1 = neg_below[0][0] if len(neg_below) >= 1 else (pos_below[0][0] if pos_below else round(lower_1s, 2))
+    s2 = neg_below[1][0] if len(neg_below) >= 2 else round(lower_2s, 2)
+
+    # Zero Gamma (Gamma Flip): strike where cumulative Net GEX crosses zero near spot
+    sorted_strikes = sorted(strike_gex_struct.items(), key=lambda x: x[0])
+    zero_gamma = round(spot, 2)
+    cum = 0.0
+    prev_k, prev_cum = None, None
+    for k, v in sorted_strikes:
+        cum += v
+        if prev_cum is not None and ((prev_cum < 0 <= cum) or (prev_cum > 0 >= cum)):
+            if abs(k - spot) < abs(zero_gamma - spot) or zero_gamma == round(spot, 2):
+                zero_gamma = round(0.5 * (prev_k + k), 2)
+        prev_k, prev_cum = k, cum
+
+    # Dominant Option Support Share % ("오늘의 카드" 핵심 지표)
+    abs_total_gex = sum(abs(v) for v in strike_gex_struct.values())
+    s1_abs_gex = abs(strike_gex_struct.get(s1, 0.0))
+    support_gex_share_pct = (s1_abs_gex / abs_total_gex * 100.0) if abs_total_gex > 0 else 0.0
+
+    # 1σ Floor + GEX Support Confluence (Purple Signal: within 2.5% of each other)
+    sigma_gex_confluence = abs(s1 - lower_1s) / spot <= 0.025 if spot > 0 else False
+
+    # Weekly + Structural Gamma Overlap Flag (Sigma Lab Star Marker)
+    weekly_top_s = sorted([(k, v) for k, v in strike_gex_weekly.items() if k <= spot * 1.01], key=lambda x: abs(x[1]), reverse=True)
+    weekly_struct_overlap = bool(weekly_top_s and abs(weekly_top_s[0][0] - s1) / spot <= 0.015)
+
+    # Compact strike profile (top 18 strikes nearest spot for bar chart)
+    near_strikes = sorted(strike_gex_struct.items(), key=lambda x: abs(x[0] - spot))[:18]
+    near_strikes = sorted(near_strikes, key=lambda x: x[0])
+    gex_profile = [
+        {
+            "strike": k,
+            "net_gex_m": round(v / 1e6, 3),
+            "weekly_gex_m": round(strike_gex_weekly.get(k, 0.0) / 1e6, 3),
+        }
+        for k, v in near_strikes
+    ]
+
+    pc_oi_ratio = (total_put_oi / total_call_oi) if total_call_oi > 0 else None
+    pc_vol_ratio = (total_put_vol / total_call_vol) if total_call_vol > 0 else None
+
+    return {
+        "option_source": option_source,
+        "anchor_price": round(anchor_price, 2),
+        "atm_iv_pct": round(atm_iv * 100.0, 2),
+        "front_expiration": front_exp,
+        "front_dte": front_dte,
+        "is_monthly_fallback": is_monthly_fallback,
+        "expected_move_usd": round(move_1s, 2),
+        "band_width_pct": round(band_width_pct, 2),
+        "upper_1s": round(upper_1s, 2),
+        "lower_1s": round(lower_1s, 2),
+        "upper_2s": round(upper_2s, 2),
+        "lower_2s": round(lower_2s, 2),
+        "z_score": round(z_score, 2),
+        "band_status": band_status,
+        "net_gex_m": round(total_net_gex / 1e6, 2),
+        "gamma_regime": gamma_regime,
+        "zero_gamma": zero_gamma,
+        "gex_s1": s1,
+        "gex_s2": s2,
+        "gex_r1": r1,
+        "gex_r2": r2,
+        "support_gex_share_pct": round(support_gex_share_pct, 1),
+        "sigma_gex_confluence": sigma_gex_confluence,
+        "weekly_struct_overlap": weekly_struct_overlap,
+        "pc_oi_ratio": safe_round(pc_oi_ratio, 2),
+        "pc_vol_ratio": safe_round(pc_vol_ratio, 2),
+        "gex_profile": gex_profile,
+    }
+
+
+def _get_or_update_anchor(ticker: str, hist_daily: pd.DataFrame, anchors_cache: dict[str, Any], force_anchor: bool) -> float:
+    """매주 금요일 종가(앵커)를 고정 유지. 월~금 중에는 직전 금요일 종가를 사용."""
+    close = hist_daily["Close"].dropna()
+    if close.empty:
+        return 0.0
+    today = date.today()
+    iso_week = f"{today.isocalendar().year}-W{today.isocalendar().week:02d}"
+
+    cached = anchors_cache.get(ticker)
+    if not force_anchor and cached and cached.get("iso_week") == iso_week and cached.get("anchor_price"):
+        return float(cached["anchor_price"])
+
+    # Determine last trading day of previous week (Friday or Thursday before holiday)
+    monday_this_week = today - timedelta(days=today.weekday())
+    prev_week = close[close.index.date < monday_this_week]
+    anchor_px = float(prev_week.iloc[-1]) if not prev_week.empty else float(close.iloc[-1])
+
+    anchors_cache[ticker] = {
+        "iso_week": iso_week,
+        "anchor_price": round(anchor_px, 4),
+        "updated_at": utc_now_iso(),
+    }
+    return anchor_px
+
+
+def _extract_analyst_and_dividend(yf_ticker, spot: float, is_equity: bool) -> dict[str, Any]:
+    """
+    100% 무료 yfinance 애널리스트 컨센서스(목표가·투자의견·실적추정) & 배당 수익률 수집.
+    개별 엔드포인트 실패 시에도 파이프라인 중단 없이 안전하게 빈 필드로 폴백.
+    """
+    out: dict[str, Any] = {
+        "target_low": None,
+        "target_mean": None,
+        "target_median": None,
+        "target_high": None,
+        "analyst_upside_pct": None,
+        "consensus_rating": None,
+        "recommendations": {"strong_buy": 0, "buy": 0, "hold": 0, "sell": 0, "strong_sell": 0, "total": 0},
+        "estimates": [],
+        "dividend_yield_pct": 0.0,
+        "dividend_rate_usd": 0.0,
+    }
+    if yf_ticker is None:
+        return out
+
+    # Dividend info (works for both ETFs and Equities)
+    try:
+        info = yf_ticker.info or {}
+        dy = safe_float(info.get("dividendYield"))
+        tdy = safe_float(info.get("trailingAnnualDividendYield"))
+        dr = safe_float(info.get("dividendRate")) or safe_float(info.get("trailingAnnualDividendRate"))
+        if dr is not None and dr > 0 and spot > 0:
+            dr_pct = (dr / spot) * 100.0
+            if dy is not None and dy > 0:
+                # Disambiguate percent vs decimal using ground-truth dividendRate / spot
+                cand_pct = dy * 100.0 if abs(dy * 100.0 - dr_pct) < abs(dy - dr_pct) else dy
+                out["dividend_yield_pct"] = round(cand_pct, 2)
+            else:
+                out["dividend_yield_pct"] = round(dr_pct, 2)
+            out["dividend_rate_usd"] = round(dr, 2)
+        elif tdy is not None and tdy > 0:
+            # trailingAnnualDividendYield in yfinance is consistently decimal (e.g. 0.0045 -> 0.45%)
+            out["dividend_yield_pct"] = round(tdy * 100.0 if tdy < 0.5 else tdy, 2)
+            if spot > 0:
+                out["dividend_rate_usd"] = round(spot * (out["dividend_yield_pct"] / 100.0), 2)
+        elif dy is not None and dy > 0:
+            # yfinance >= 0.2.54 reports dividendYield already in percent (e.g. 0.67 = 0.67%)
+            out["dividend_yield_pct"] = round(dy, 2)
+            if spot > 0:
+                out["dividend_rate_usd"] = round(spot * (out["dividend_yield_pct"] / 100.0), 2)
+    except Exception:
+        pass
+
+    if not is_equity:
+        return out
+
+    # Analyst Price Targets
+    try:
+        apt = yf_ticker.analyst_price_targets
+        if isinstance(apt, dict):
+            t_low = safe_float(apt.get("low"))
+            t_mean = safe_float(apt.get("mean"))
+            t_med = safe_float(apt.get("median"))
+            t_high = safe_float(apt.get("high"))
+            out["target_low"] = safe_round(t_low, 2)
+            out["target_mean"] = safe_round(t_mean, 2)
+            out["target_median"] = safe_round(t_med, 2)
+            out["target_high"] = safe_round(t_high, 2)
+            if t_mean and spot > 0:
+                out["analyst_upside_pct"] = round(((t_mean / spot) - 1.0) * 100.0, 1)
+    except Exception:
+        pass
+
+    # Recommendations Summary (Current Month row 0)
+    try:
+        rec = yf_ticker.recommendations_summary
+        if rec is not None and not rec.empty:
+            r0 = rec.iloc[0]
+            sb = int(safe_float(r0.get("strongBuy"), 0) or 0)
+            b = int(safe_float(r0.get("buy"), 0) or 0)
+            h = int(safe_float(r0.get("hold"), 0) or 0)
+            s = int(safe_float(r0.get("sell"), 0) or 0)
+            ss = int(safe_float(r0.get("strongSell"), 0) or 0)
+            tot = sb + b + h + s + ss
+            out["recommendations"] = {
+                "strong_buy": sb, "buy": b, "hold": h, "sell": s, "strong_sell": ss, "total": tot
+            }
+            if tot > 0:
+                score = (sb * 5 + b * 4 + h * 3 + s * 2 + ss * 1) / tot
+                if score >= 4.2:
+                    out["consensus_rating"] = "STRONG BUY"
+                elif score >= 3.5:
+                    out["consensus_rating"] = "BUY"
+                elif score >= 2.6:
+                    out["consensus_rating"] = "HOLD"
+                else:
+                    out["consensus_rating"] = "SELL"
+    except Exception:
+        pass
+
+    # Forward EPS & Revenue Estimates
+    try:
+        ee = yf_ticker.earnings_estimate
+        re_df = yf_ticker.revenue_estimate
+        if ee is not None and not ee.empty:
+            for period_key in list(ee.index)[:4]:
+                row_e = ee.loc[period_key]
+                eps_avg = safe_round(row_e.get("avg"), 2)
+                eps_g = safe_float(row_e.get("growth"))
+                rev_avg_m = None
+                rev_g = None
+                if re_df is not None and not re_df.empty and period_key in re_df.index:
+                    row_r = re_df.loc[period_key]
+                    ra = safe_float(row_r.get("avg"))
+                    rev_avg_m = round(ra / 1e6, 1) if ra else None
+                    rev_g = safe_float(row_r.get("growth"))
+                out["estimates"].append({
+                    "period": str(period_key),
+                    "eps_avg": eps_avg,
+                    "eps_growth_pct": round(eps_g * 100.0, 1) if eps_g is not None else None,
+                    "rev_avg_m": rev_avg_m,
+                    "rev_growth_pct": round(rev_g * 100.0, 1) if rev_g is not None else None,
+                })
+    except Exception:
+        pass
+
+    return out
+
+
+def run_options_sigma(limit: int | None = None, force_anchor: bool = False, quick_sample: bool = False) -> dict[str, Any]:
+    universe = load_universe(limit=limit, quick_sample=quick_sample)
+    anchors_cache = load_json(ANCHOR_FILE, {})
+    macro_data = load_json(DATA_DIR / "macro.json", {})
+    rf_rate = (safe_float(macro_data.get("us10y_yield"), 4.25) or 4.25) / 100.0
+    web_sess = get_web_session()
+
+    results: dict[str, Any] = {}
+    errors: list[dict[str, str]] = []
+
+    for idx, item in enumerate(universe, start=1):
+        sym = item["ticker"]
+        print(f"[Options/1σ {idx:02d}/{len(universe)}] Fetching {sym}...")
+        try:
+            t = yf.Ticker(sym)
+            hist_1y = t.history(period="1y", interval="1d", auto_adjust=False)
+            if hist_1y is None or hist_1y.empty:
+                raise ValueError("Empty daily history")
+
+            close_s = hist_1y["Close"].dropna()
+            spot = float(close_s.iloc[-1])
+            prev_close = float(close_s.iloc[-2]) if len(close_s) >= 2 else spot
+            chg_pct = ((spot / prev_close) - 1.0) * 100.0 if prev_close > 0 else 0.0
+            is_crypto = (item["type"] == "Crypto")
+            ann_days = 365 if is_crypto else 252
+            hv20 = float(close_s.pct_change().rolling(20).std().iloc[-1] * math.sqrt(ann_days)) if len(close_s) >= 21 else 0.28
+            if math.isnan(hv20) or hv20 <= 0:
+                hv20 = 0.28
+
+            anchor_px = _get_or_update_anchor(sym, hist_1y, anchors_cache, force_anchor)
+
+            # 5-Day 30m intraday candles
+            hist_30m = t.history(period="5d", interval="30m", auto_adjust=False)
+            intraday_30m = []
+            if hist_30m is not None and not hist_30m.empty:
+                for ts, row in hist_30m.tail(78).iterrows():
+                    if any(pd.isna(row[c]) for c in ("Open", "High", "Low", "Close")):
+                        continue
+                    intraday_30m.append({
+                        "t": ts.strftime("%Y-%m-%d %H:%M"),
+                        "o": round(float(row["Open"]), 2),
+                        "h": round(float(row["High"]), 2),
+                        "l": round(float(row["Low"]), 2),
+                        "c": round(float(row["Close"]), 2),
+                        "v": int(row["Volume"]) if not pd.isna(row["Volume"]) else 0,
+                    })
+
+            # 1Y daily close sparkline (sampled ~52 weekly points for fast portfolio comparison)
+            weekly_series = close_s.resample("W-FRI").last().dropna().tail(52)
+            yearly_weekly_closes = [
+                {"d": dt.strftime("%Y-%m-%d"), "c": round(float(val), 2)}
+                for dt, val in weekly_series.items()
+            ]
+
+            opt_proxy = item.get("option_proxy")
+            option_source = sym
+            if opt_proxy:
+                try:
+                    pt = yf.Ticker(opt_proxy)
+                    ph = pt.history(period="5d", interval="1d", auto_adjust=False)
+                    proxy_spot = float(ph["Close"].dropna().iloc[-1]) if (ph is not None and not ph.empty) else 0.0
+                    proxy_rows, _ = _extract_option_rows(pt, opt_proxy, proxy_spot, web_sess) if proxy_spot > 0 else ([], [])
+                    opt_rows = scale_option_rows_for_proxy(proxy_rows, spot, proxy_spot) if proxy_rows else []
+                    option_source = f"PROXY:{opt_proxy}" if opt_rows else "HV20_FALLBACK"
+                except Exception:
+                    opt_rows = []
+                    option_source = "HV20_FALLBACK"
+            else:
+                opt_rows, _ = _extract_option_rows(t, sym, spot, web_sess)
+                option_source = sym if opt_rows else "HV20_FALLBACK"
+
+            sigma_gex = compute_sigma_and_gex(
+                spot,
+                anchor_px,
+                opt_rows,
+                rf_rate=rf_rate,
+                hv20_fallback=hv20,
+                option_source=option_source,
+                is_crypto=is_crypto,
+            )
+            tech = _compute_chart_score(spot, hist_1y)
+            recap = _compute_weekly_band_recap(hist_1y)
+
+            # Fast info for Market Cap / Beta / Volume
+            fast_info = {}
+            try:
+                fi = t.fast_info
+                fast_info = {
+                    "market_cap": safe_float(getattr(fi, "market_cap", None)),
+                    "shares": safe_float(getattr(fi, "shares", None)),
+                    "last_volume": safe_float(getattr(fi, "last_volume", None)),
+                    "year_high": safe_round(getattr(fi, "year_high", None), 2),
+                    "year_low": safe_round(getattr(fi, "year_low", None), 2),
+                }
+            except Exception:
+                pass
+
+            analyst_div = _extract_analyst_and_dividend(t, spot, is_equity=(item["type"] == "Equity"))
+
+            results[sym] = {
+                "ticker": sym,
+                "name": item["name"],
+                "type": item["type"],
+                "sector": item["sector"],
+                "theme": item["theme"],
+                "price": round(spot, 2),
+                "prev_close": round(prev_close, 2),
+                "change_pct": round(chg_pct, 2),
+                "hv20_pct": round(hv20 * 100.0, 2),
+                "fast_info": fast_info,
+                "analyst": analyst_div,
+                "sigma_gex": sigma_gex,
+                "technicals": tech,
+                "band_recap": recap,
+                "intraday_30m": intraday_30m,
+                "yearly_weekly_closes": yearly_weekly_closes,
+                "updated_at": utc_now_iso(),
+            }
+        except Exception as exc:
+            print(f"  [WARN] {sym} failed: {exc}")
+            errors.append({"ticker": sym, "error": str(exc)})
+        time.sleep(0.25)
+
+    # Leveraged ETF reference closes for calculator
+    leverage_prices = []
+    for pair in LEVERAGE_MAP:
+        entry = dict(pair)
+        for role in ("base", "bull", "bear"):
+            tk = pair[role]
+            if tk in results:
+                entry[f"{role}_price"] = results[tk]["price"]
+            else:
+                try:
+                    h = yf.Ticker(tk).history(period="5d")
+                    entry[f"{role}_price"] = round(float(h["Close"].dropna().iloc[-1]), 2) if not h.empty else None
+                except Exception:
+                    entry[f"{role}_price"] = None
+        leverage_prices.append(entry)
+
+    save_json(ANCHOR_FILE, anchors_cache)
+    payload = {
+        "generated_at": utc_now_iso(),
+        "count": len(results),
+        "leverage_pairs": leverage_prices,
+        "tickers": results,
+        "errors": errors,
+    }
+    save_json(OPTIONS_OUT_FILE, payload)
+    print(f"[Options/1σ] Saved {len(results)} tickers to {OPTIONS_OUT_FILE}")
+    return payload
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--limit", type=int, default=None)
+    parser.add_argument("--force-anchor", action="store_true")
+    args = parser.parse_args()
+    run_options_sigma(limit=args.limit, force_anchor=args.force_anchor)

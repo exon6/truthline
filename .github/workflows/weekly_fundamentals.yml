@@ -1,0 +1,55 @@
+name: TRUTHLINE Weekly Anchor + SEC + Valuation + 13F Refresh
+
+on:
+  schedule:
+    # 매주 토요일 오전 08:30 KST (= 금요일 23:30 UTC, 주간 1σ 앵커 확정 + SEC/13F/DCF 일괄 갱신)
+    - cron: "30 23 * * 5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: "truthline-data-pipeline"
+  cancel-in-progress: false
+
+jobs:
+  update-weekly:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run Full Weekly Pipeline
+        env:
+          PYTHONUTF8: "1"
+          PYTHONUNBUFFERED: "1"
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT || 'TRUTHLINE-Research-JM truthline.research@example.com' }}
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python scripts/build_all.py --mode weekly
+
+      - name: Commit & Push weekly data
+        run: |
+          git config user.name "truthline-bot"
+          git config user.email "truthline-bot@users.noreply.github.com"
+          git add data/
+          if git diff --staged --quiet; then
+            echo "No weekly changes to commit."
+          else
+            git commit -m "data: weekly anchor & SEC/DCF refresh $(date -u +'%Y-%m-%d')"
+            git pull --rebase --autostash origin main
+            git push
+          fi

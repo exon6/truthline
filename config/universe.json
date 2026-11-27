@@ -1,0 +1,1393 @@
+[
+  {
+    "ticker": "SPY",
+    "name": "SPDR S&P 500 ETF",
+    "type": "ETF",
+    "index_group": "ETF",
+    "sector": "Benchmarks & ETF",
+    "theme": "US Large Cap",
+    "damodaran_industry": "Market",
+    "cik": null
+  },
+  {
+    "ticker": "QQQ",
+    "name": "Invesco QQQ Trust",
+    "type": "ETF",
+    "index_group": "ETF",
+    "sector": "Benchmarks & ETF",
+    "theme": "Nasdaq 100",
+    "damodaran_industry": "Market",
+    "cik": null
+  },
+  {
+    "ticker": "SOXX",
+    "name": "iShares Semiconductor ETF",
+    "type": "ETF",
+    "index_group": "ETF",
+    "sector": "Benchmarks & ETF",
+    "theme": "Semiconductors",
+    "damodaran_industry": "Semiconductor",
+    "cik": null
+  },
+  {
+    "ticker": "BTC-USD",
+    "name": "Bitcoin (BTC)",
+    "type": "Crypto",
+    "index_group": "BENCHMARK_CRYPTO",
+    "sector": "Benchmarks & ETF",
+    "theme": "Bitcoin / Crypto",
+    "damodaran_industry": "Market",
+    "cik": null,
+    "option_proxy": "IBIT"
+  },
+  {
+    "ticker": "TQQQ",
+    "name": "ProShares UltraPro QQQ (3x)",
+    "type": "ETF",
+    "index_group": "ETF",
+    "sector": "Benchmarks & ETF",
+    "theme": "3x Leveraged NDX",
+    "damodaran_industry": "Market",
+    "cik": null
+  },
+  {
+    "ticker": "SOXL",
+    "name": "Direxion Daily Semi Bull (3x)",
+    "type": "ETF",
+    "index_group": "ETF",
+    "sector": "Benchmarks & ETF",
+    "theme": "3x Leveraged Semi",
+    "damodaran_industry": "Semiconductor",
+    "cik": null
+  },
+  {
+    "ticker": "IWM",
+    "name": "iShares Russell 2000 ETF",
+    "type": "ETF",
+    "index_group": "ETF",
+    "sector": "Benchmarks & ETF",
+    "theme": "Small Cap",
+    "damodaran_industry": "Market",
+    "cik": null
+  },
+  {
+    "ticker": "SMH",
+    "name": "VanEck Semiconductor ETF",
+    "type": "ETF",
+    "index_group": "ETF",
+    "sector": "Benchmarks & ETF",
+    "theme": "Semiconductors",
+    "damodaran_industry": "Semiconductor",
+    "cik": null
+  },
+  {
+    "ticker": "XLF",
+    "name": "Financial Select Sector SPDR",
+    "type": "ETF",
+    "index_group": "ETF",
+    "sector": "Benchmarks & ETF",
+    "theme": "Financials",
+    "damodaran_industry": "Financials",
+    "cik": null
+  },
+  {
+    "ticker": "XLE",
+    "name": "Energy Select Sector SPDR",
+    "type": "ETF",
+    "index_group": "ETF",
+    "sector": "Benchmarks & ETF",
+    "theme": "Energy",
+    "damodaran_industry": "Energy",
+    "cik": null
+  },
+  {
+    "ticker": "AAPL",
+    "name": "Apple Inc.",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Mega Cap",
+    "theme": "Consumer Tech",
+    "damodaran_industry": "Hardware",
+    "cik": "0000320193"
+  },
+  {
+    "ticker": "MSFT",
+    "name": "Microsoft Corp.",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Mega Cap",
+    "theme": "AI Cloud",
+    "damodaran_industry": "Software",
+    "cik": "0000789019"
+  },
+  {
+    "ticker": "NVDA",
+    "name": "NVIDIA Corp.",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Mega Cap",
+    "theme": "AI Semiconductors",
+    "damodaran_industry": "Semiconductor",
+    "cik": "0001045810"
+  },
+  {
+    "ticker": "AMZN",
+    "name": "Amazon.com Inc.",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Mega Cap",
+    "theme": "E-Commerce & Cloud",
+    "damodaran_industry": "Retail Online",
+    "cik": "0001018724"
+  },
+  {
+    "ticker": "GOOGL",
+    "name": "Alphabet Inc.",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Mega Cap",
+    "theme": "AI & Search",
+    "damodaran_industry": "Internet",
+    "cik": "0001652044"
+  },
+  {
+    "ticker": "META",
+    "name": "Meta Platforms Inc.",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Mega Cap",
+    "theme": "Social & AI",
+    "damodaran_industry": "Internet",
+    "cik": "0001326801"
+  },
+  {
+    "ticker": "TSLA",
+    "name": "Tesla Inc.",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Mega Cap",
+    "theme": "EV & Autonomy",
+    "damodaran_industry": "Auto & EV",
+    "cik": "0001318605"
+  },
+  {
+    "ticker": "AVGO",
+    "name": "Broadcom Inc.",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Semiconductors",
+    "theme": "AI ASIC & Network",
+    "damodaran_industry": "Semiconductor",
+    "cik": "0001730168"
+  },
+  {
+    "ticker": "AMD",
+    "name": "Advanced Micro Devices",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Semiconductors",
+    "theme": "AI GPU & CPU",
+    "damodaran_industry": "Semiconductor",
+    "cik": "0000002488"
+  },
+  {
+    "ticker": "MU",
+    "name": "Micron Technology",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Semiconductors",
+    "theme": "HBM & Memory",
+    "damodaran_industry": "Semiconductor",
+    "cik": "0000723125"
+  },
+  {
+    "ticker": "INTC",
+    "name": "Intel Corp.",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Semiconductors",
+    "theme": "CPU & Foundry",
+    "damodaran_industry": "Semiconductor",
+    "cik": "0000050863"
+  },
+  {
+    "ticker": "QCOM",
+    "name": "Qualcomm Inc.",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Semiconductors",
+    "theme": "Mobile & Edge AI",
+    "damodaran_industry": "Semiconductor",
+    "cik": "0000804328"
+  },
+  {
+    "ticker": "ASML",
+    "name": "ASML Holding (ADR)",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Semiconductors",
+    "theme": "EUV Lithography",
+    "damodaran_industry": "Semi Equipment",
+    "cik": "0000937966"
+  },
+  {
+    "ticker": "AMAT",
+    "name": "Applied Materials",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Semiconductors",
+    "theme": "Semi Equipment",
+    "damodaran_industry": "Semi Equipment",
+    "cik": "0000006951"
+  },
+  {
+    "ticker": "LRCX",
+    "name": "Lam Research Corp.",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Semiconductors",
+    "theme": "Etch & Deposition",
+    "damodaran_industry": "Semi Equipment",
+    "cik": null
+  },
+  {
+    "ticker": "KLAC",
+    "name": "KLA Corp.",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Semiconductors",
+    "theme": "Process Control",
+    "damodaran_industry": "Semi Equipment",
+    "cik": null
+  },
+  {
+    "ticker": "MRVL",
+    "name": "Marvell Technology",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Semiconductors",
+    "theme": "Optical & ASIC",
+    "damodaran_industry": "Semiconductor",
+    "cik": "0001835632"
+  },
+  {
+    "ticker": "ARM",
+    "name": "Arm Holdings (ADR)",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Semiconductors",
+    "theme": "Chip Architecture",
+    "damodaran_industry": "Semiconductor",
+    "cik": "0001973239"
+  },
+  {
+    "ticker": "TXN",
+    "name": "Texas Instruments",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Semiconductors",
+    "theme": "Analog Semis",
+    "damodaran_industry": "Semiconductor",
+    "cik": null
+  },
+  {
+    "ticker": "ADI",
+    "name": "Analog Devices",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Semiconductors",
+    "theme": "Analog & Signal",
+    "damodaran_industry": "Semiconductor",
+    "cik": null
+  },
+  {
+    "ticker": "NXPI",
+    "name": "NXP Semiconductors",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Semiconductors",
+    "theme": "Auto Semis",
+    "damodaran_industry": "Semiconductor",
+    "cik": null
+  },
+  {
+    "ticker": "MCHP",
+    "name": "Microchip Technology",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Semiconductors",
+    "theme": "Microcontrollers",
+    "damodaran_industry": "Semiconductor",
+    "cik": null
+  },
+  {
+    "ticker": "ON",
+    "name": "ON Semiconductor",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Semiconductors",
+    "theme": "Power & SiC Semis",
+    "damodaran_industry": "Semiconductor",
+    "cik": null
+  },
+  {
+    "ticker": "GFS",
+    "name": "GlobalFoundries Inc.",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Semiconductors",
+    "theme": "Specialty Foundry",
+    "damodaran_industry": "Semiconductor",
+    "cik": null
+  },
+  {
+    "ticker": "MPWR",
+    "name": "Monolithic Power Systems",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Semiconductors",
+    "theme": "AI Power Semis",
+    "damodaran_industry": "Semiconductor",
+    "cik": null
+  },
+  {
+    "ticker": "PLTR",
+    "name": "Palantir Technologies",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Software",
+    "theme": "AI Defense & Data",
+    "damodaran_industry": "Software",
+    "cik": "0001321655"
+  },
+  {
+    "ticker": "CRWD",
+    "name": "CrowdStrike Holdings",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Software",
+    "theme": "Cybersecurity",
+    "damodaran_industry": "Software",
+    "cik": "0001535527"
+  },
+  {
+    "ticker": "PANW",
+    "name": "Palo Alto Networks",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Software",
+    "theme": "Cybersecurity",
+    "damodaran_industry": "Software",
+    "cik": "0001327567"
+  },
+  {
+    "ticker": "FTNT",
+    "name": "Fortinet Inc.",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Software",
+    "theme": "Cybersecurity",
+    "damodaran_industry": "Software",
+    "cik": null
+  },
+  {
+    "ticker": "ZS",
+    "name": "Zscaler Inc.",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Software",
+    "theme": "Zero Trust Cloud",
+    "damodaran_industry": "Software",
+    "cik": null
+  },
+  {
+    "ticker": "APP",
+    "name": "AppLovin Corp.",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Software",
+    "theme": "AI AdTech",
+    "damodaran_industry": "Software",
+    "cik": "0001751008"
+  },
+  {
+    "ticker": "SHOP",
+    "name": "Shopify Inc.",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Software",
+    "theme": "E-Commerce SaaS",
+    "damodaran_industry": "Software",
+    "cik": "0001594805"
+  },
+  {
+    "ticker": "MSTR",
+    "name": "Strategy Inc. (MicroStrategy)",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Fintech & Crypto",
+    "theme": "Bitcoin Proxy",
+    "damodaran_industry": "Software",
+    "cik": "0001050446"
+  },
+  {
+    "ticker": "COIN",
+    "name": "Coinbase Global",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Fintech & Crypto",
+    "theme": "Crypto Exchange",
+    "damodaran_industry": "Financials",
+    "cik": "0001679788"
+  },
+  {
+    "ticker": "ADBE",
+    "name": "Adobe Inc.",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Software",
+    "theme": "Creative & AI SaaS",
+    "damodaran_industry": "Software",
+    "cik": null
+  },
+  {
+    "ticker": "INTU",
+    "name": "Intuit Inc.",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Software",
+    "theme": "FinTech SaaS",
+    "damodaran_industry": "Software",
+    "cik": null
+  },
+  {
+    "ticker": "ADSK",
+    "name": "Autodesk Inc.",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Software",
+    "theme": "CAD & Design SaaS",
+    "damodaran_industry": "Software",
+    "cik": null
+  },
+  {
+    "ticker": "SNPS",
+    "name": "Synopsys Inc.",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Software",
+    "theme": "EDA & Chip Design",
+    "damodaran_industry": "Software",
+    "cik": null
+  },
+  {
+    "ticker": "CDNS",
+    "name": "Cadence Design Systems",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Software",
+    "theme": "EDA & Chip Design",
+    "damodaran_industry": "Software",
+    "cik": null
+  },
+  {
+    "ticker": "DDOG",
+    "name": "Datadog Inc.",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Software",
+    "theme": "Cloud Observability",
+    "damodaran_industry": "Software",
+    "cik": null
+  },
+  {
+    "ticker": "WDAY",
+    "name": "Workday Inc.",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Software",
+    "theme": "Enterprise HR SaaS",
+    "damodaran_industry": "Software",
+    "cik": null
+  },
+  {
+    "ticker": "TEAM",
+    "name": "Atlassian Corp.",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Software",
+    "theme": "Dev Collaboration",
+    "damodaran_industry": "Software",
+    "cik": null
+  },
+  {
+    "ticker": "ROP",
+    "name": "Roper Technologies",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Software",
+    "theme": "Vertical Software",
+    "damodaran_industry": "Software",
+    "cik": null
+  },
+  {
+    "ticker": "CTSH",
+    "name": "Cognizant Technology",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Software",
+    "theme": "IT Services",
+    "damodaran_industry": "Software",
+    "cik": null
+  },
+  {
+    "ticker": "TTD",
+    "name": "The Trade Desk",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Software",
+    "theme": "Programmatic Ads",
+    "damodaran_industry": "Internet",
+    "cik": null
+  },
+  {
+    "ticker": "ADP",
+    "name": "Automatic Data Processing",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Software",
+    "theme": "Payroll & HCM",
+    "damodaran_industry": "Software",
+    "cik": null
+  },
+  {
+    "ticker": "PAYX",
+    "name": "Paychex Inc.",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Software",
+    "theme": "SMB Payroll SaaS",
+    "damodaran_industry": "Software",
+    "cik": null
+  },
+  {
+    "ticker": "CSCO",
+    "name": "Cisco Systems",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Hardware",
+    "theme": "Networking Infra",
+    "damodaran_industry": "Hardware",
+    "cik": null
+  },
+  {
+    "ticker": "NFLX",
+    "name": "Netflix Inc.",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Communication",
+    "theme": "Streaming",
+    "damodaran_industry": "Entertainment",
+    "cik": "0001065280"
+  },
+  {
+    "ticker": "TMUS",
+    "name": "T-Mobile US",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Communication",
+    "theme": "Wireless Telecom",
+    "damodaran_industry": "Internet",
+    "cik": null
+  },
+  {
+    "ticker": "CMCSA",
+    "name": "Comcast Corp.",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Communication",
+    "theme": "Broadband & Media",
+    "damodaran_industry": "Entertainment",
+    "cik": null
+  },
+  {
+    "ticker": "CHTR",
+    "name": "Charter Communications",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Communication",
+    "theme": "Cable & Broadband",
+    "damodaran_industry": "Entertainment",
+    "cik": null
+  },
+  {
+    "ticker": "WBD",
+    "name": "Warner Bros. Discovery",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Communication",
+    "theme": "Media & Streaming",
+    "damodaran_industry": "Entertainment",
+    "cik": null
+  },
+  {
+    "ticker": "EA",
+    "name": "Electronic Arts",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Communication",
+    "theme": "Gaming",
+    "damodaran_industry": "Entertainment",
+    "cik": null
+  },
+  {
+    "ticker": "TTWO",
+    "name": "Take-Two Interactive",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Communication",
+    "theme": "Gaming",
+    "damodaran_industry": "Entertainment",
+    "cik": null
+  },
+  {
+    "ticker": "BKNG",
+    "name": "Booking Holdings",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Consumer",
+    "theme": "Online Travel",
+    "damodaran_industry": "Internet",
+    "cik": null
+  },
+  {
+    "ticker": "ABNB",
+    "name": "Airbnb Inc.",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Consumer",
+    "theme": "Short-Term Rentals",
+    "damodaran_industry": "Internet",
+    "cik": null
+  },
+  {
+    "ticker": "DASH",
+    "name": "DoorDash Inc.",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Consumer",
+    "theme": "Local Delivery",
+    "damodaran_industry": "Internet",
+    "cik": null
+  },
+  {
+    "ticker": "MELI",
+    "name": "MercadoLibre Inc.",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Consumer",
+    "theme": "LatAm E-Commerce",
+    "damodaran_industry": "Retail Online",
+    "cik": null
+  },
+  {
+    "ticker": "PDD",
+    "name": "PDD Holdings (ADR)",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Consumer",
+    "theme": "Global E-Commerce",
+    "damodaran_industry": "Retail Online",
+    "cik": null
+  },
+  {
+    "ticker": "PYPL",
+    "name": "PayPal Holdings",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Fintech & Crypto",
+    "theme": "Digital Payments",
+    "damodaran_industry": "Financials",
+    "cik": null
+  },
+  {
+    "ticker": "COST",
+    "name": "Costco Wholesale",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Consumer",
+    "theme": "Membership Retail",
+    "damodaran_industry": "Consumer Retail",
+    "cik": "0000909832"
+  },
+  {
+    "ticker": "SBUX",
+    "name": "Starbucks Corp.",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Consumer",
+    "theme": "Coffee & Retail",
+    "damodaran_industry": "Consumer Retail",
+    "cik": null
+  },
+  {
+    "ticker": "MAR",
+    "name": "Marriott International",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Consumer",
+    "theme": "Hotels & Lodging",
+    "damodaran_industry": "Consumer Retail",
+    "cik": null
+  },
+  {
+    "ticker": "ORLY",
+    "name": "O'Reilly Automotive",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Consumer",
+    "theme": "Auto Parts Retail",
+    "damodaran_industry": "Consumer Retail",
+    "cik": null
+  },
+  {
+    "ticker": "ROST",
+    "name": "Ross Stores",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Consumer",
+    "theme": "Off-Price Retail",
+    "damodaran_industry": "Consumer Retail",
+    "cik": null
+  },
+  {
+    "ticker": "LULU",
+    "name": "Lululemon Athletica",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Consumer",
+    "theme": "Athleisure Apparel",
+    "damodaran_industry": "Consumer Retail",
+    "cik": null
+  },
+  {
+    "ticker": "PEP",
+    "name": "PepsiCo Inc.",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Consumer Staples",
+    "theme": "Beverages & Snacks",
+    "damodaran_industry": "Consumer Retail",
+    "cik": null
+  },
+  {
+    "ticker": "MNST",
+    "name": "Monster Beverage",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Consumer Staples",
+    "theme": "Energy Drinks",
+    "damodaran_industry": "Consumer Retail",
+    "cik": null
+  },
+  {
+    "ticker": "MDLZ",
+    "name": "Mondelez International",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Consumer Staples",
+    "theme": "Global Snacks",
+    "damodaran_industry": "Consumer Retail",
+    "cik": null
+  },
+  {
+    "ticker": "KDP",
+    "name": "Keurig Dr Pepper",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Consumer Staples",
+    "theme": "Beverages",
+    "damodaran_industry": "Consumer Retail",
+    "cik": null
+  },
+  {
+    "ticker": "KHC",
+    "name": "Kraft Heinz Co.",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Consumer Staples",
+    "theme": "Packaged Foods",
+    "damodaran_industry": "Consumer Retail",
+    "cik": null
+  },
+  {
+    "ticker": "CCEP",
+    "name": "Coca-Cola Europacific Partners",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Consumer Staples",
+    "theme": "Beverage Bottling",
+    "damodaran_industry": "Consumer Retail",
+    "cik": null
+  },
+  {
+    "ticker": "AXON",
+    "name": "Axon Enterprise",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Industrials",
+    "theme": "Public Safety Tech",
+    "damodaran_industry": "Industrials",
+    "cik": null
+  },
+  {
+    "ticker": "HON",
+    "name": "Honeywell International",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Industrials",
+    "theme": "Aerospace & Auto",
+    "damodaran_industry": "Industrials",
+    "cik": null
+  },
+  {
+    "ticker": "CTAS",
+    "name": "Cintas Corp.",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Industrials",
+    "theme": "Business Services",
+    "damodaran_industry": "Industrials",
+    "cik": null
+  },
+  {
+    "ticker": "CPRT",
+    "name": "Copart Inc.",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Industrials",
+    "theme": "Online Auto Auction",
+    "damodaran_industry": "Industrials",
+    "cik": null
+  },
+  {
+    "ticker": "FAST",
+    "name": "Fastenal Co.",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Industrials",
+    "theme": "Industrial Supply",
+    "damodaran_industry": "Industrials",
+    "cik": null
+  },
+  {
+    "ticker": "ODFL",
+    "name": "Old Dominion Freight Line",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Industrials",
+    "theme": "Freight Logistics",
+    "damodaran_industry": "Industrials",
+    "cik": null
+  },
+  {
+    "ticker": "PCAR",
+    "name": "PACCAR Inc.",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Industrials",
+    "theme": "Commercial Trucks",
+    "damodaran_industry": "Industrials",
+    "cik": null
+  },
+  {
+    "ticker": "CSX",
+    "name": "CSX Corp.",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Industrials",
+    "theme": "Rail Transport",
+    "damodaran_industry": "Industrials",
+    "cik": null
+  },
+  {
+    "ticker": "VRSK",
+    "name": "Verisk Analytics",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Industrials",
+    "theme": "Data Analytics",
+    "damodaran_industry": "Software",
+    "cik": null
+  },
+  {
+    "ticker": "CSGP",
+    "name": "CoStar Group",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Real Estate",
+    "theme": "CRE Data & Tech",
+    "damodaran_industry": "Software",
+    "cik": null
+  },
+  {
+    "ticker": "CDW",
+    "name": "CDW Corp.",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Hardware",
+    "theme": "IT Solutions",
+    "damodaran_industry": "Hardware",
+    "cik": null
+  },
+  {
+    "ticker": "LIN",
+    "name": "Linde plc",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Materials",
+    "theme": "Industrial Gases",
+    "damodaran_industry": "Industrials",
+    "cik": null
+  },
+  {
+    "ticker": "BKR",
+    "name": "Baker Hughes Co.",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Energy",
+    "theme": "Energy Technology",
+    "damodaran_industry": "Energy",
+    "cik": null
+  },
+  {
+    "ticker": "FANG",
+    "name": "Diamondback Energy",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Energy",
+    "theme": "Permian Oil & Gas",
+    "damodaran_industry": "Energy",
+    "cik": null
+  },
+  {
+    "ticker": "CEG",
+    "name": "Constellation Energy",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Utilities",
+    "theme": "Nuclear & AI Power",
+    "damodaran_industry": "Energy",
+    "cik": null
+  },
+  {
+    "ticker": "AEP",
+    "name": "American Electric Power",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Utilities",
+    "theme": "Electric Utility",
+    "damodaran_industry": "Energy",
+    "cik": null
+  },
+  {
+    "ticker": "EXC",
+    "name": "Exelon Corp.",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Utilities",
+    "theme": "Regulated Utility",
+    "damodaran_industry": "Energy",
+    "cik": null
+  },
+  {
+    "ticker": "XEL",
+    "name": "Xcel Energy",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Utilities",
+    "theme": "Clean Utility",
+    "damodaran_industry": "Energy",
+    "cik": null
+  },
+  {
+    "ticker": "ISRG",
+    "name": "Intuitive Surgical",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Healthcare",
+    "theme": "Robotic Surgery",
+    "damodaran_industry": "Healthcare",
+    "cik": null
+  },
+  {
+    "ticker": "AMGN",
+    "name": "Amgen Inc.",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Healthcare",
+    "theme": "Biotechnology",
+    "damodaran_industry": "Healthcare",
+    "cik": null
+  },
+  {
+    "ticker": "GILD",
+    "name": "Gilead Sciences",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Healthcare",
+    "theme": "Biopharma",
+    "damodaran_industry": "Healthcare",
+    "cik": null
+  },
+  {
+    "ticker": "VRTX",
+    "name": "Vertex Pharmaceuticals",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Healthcare",
+    "theme": "Rare Disease Bio",
+    "damodaran_industry": "Healthcare",
+    "cik": null
+  },
+  {
+    "ticker": "REGN",
+    "name": "Regeneron Pharmaceuticals",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Healthcare",
+    "theme": "Biotechnology",
+    "damodaran_industry": "Healthcare",
+    "cik": null
+  },
+  {
+    "ticker": "AZN",
+    "name": "AstraZeneca (ADR)",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Healthcare",
+    "theme": "Global Pharma",
+    "damodaran_industry": "Healthcare",
+    "cik": null
+  },
+  {
+    "ticker": "IDXX",
+    "name": "IDEXX Laboratories",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Healthcare",
+    "theme": "Vet Diagnostics",
+    "damodaran_industry": "Healthcare",
+    "cik": null
+  },
+  {
+    "ticker": "DXCM",
+    "name": "DexCom Inc.",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Healthcare",
+    "theme": "CGM MedTech",
+    "damodaran_industry": "Healthcare",
+    "cik": null
+  },
+  {
+    "ticker": "BIIB",
+    "name": "Biogen Inc.",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Healthcare",
+    "theme": "Neurology Biotech",
+    "damodaran_industry": "Healthcare",
+    "cik": null
+  },
+  {
+    "ticker": "GEHC",
+    "name": "GE HealthCare Technologies",
+    "type": "Equity",
+    "index_group": "NASDAQ100",
+    "sector": "Healthcare",
+    "theme": "Medical Imaging",
+    "damodaran_industry": "Healthcare",
+    "cik": null
+  },
+  {
+    "ticker": "SPCX",
+    "name": "SpaceX / SPCX (Custom High-Vol)",
+    "type": "Equity",
+    "index_group": "NON_NDX_HIGHVOL",
+    "sector": "Space & Frontier",
+    "theme": "Space & New Issue",
+    "damodaran_industry": "Industrials",
+    "cik": null
+  },
+  {
+    "ticker": "ANT",
+    "name": "ANT (Custom High-Vol)",
+    "type": "Equity",
+    "index_group": "NON_NDX_HIGHVOL",
+    "sector": "AI & Frontier",
+    "theme": "Custom High-Volume",
+    "damodaran_industry": "Software",
+    "cik": null
+  },
+  {
+    "ticker": "TSM",
+    "name": "Taiwan Semiconductor (ADR)",
+    "type": "Equity",
+    "index_group": "NON_NDX_HIGHVOL",
+    "sector": "Semiconductors",
+    "theme": "Foundry",
+    "damodaran_industry": "Semiconductor",
+    "cik": "0001046179"
+  },
+  {
+    "ticker": "ORCL",
+    "name": "Oracle Corp.",
+    "type": "Equity",
+    "index_group": "NON_NDX_HIGHVOL",
+    "sector": "Software",
+    "theme": "AI Cloud & DB",
+    "damodaran_industry": "Software",
+    "cik": "0001341439"
+  },
+  {
+    "ticker": "CRM",
+    "name": "Salesforce Inc.",
+    "type": "Equity",
+    "index_group": "NON_NDX_HIGHVOL",
+    "sector": "Software",
+    "theme": "Enterprise SaaS",
+    "damodaran_industry": "Software",
+    "cik": "0001108524"
+  },
+  {
+    "ticker": "UBER",
+    "name": "Uber Technologies",
+    "type": "Equity",
+    "index_group": "NON_NDX_HIGHVOL",
+    "sector": "Consumer",
+    "theme": "Mobility & Delivery",
+    "damodaran_industry": "Internet",
+    "cik": "0001543151"
+  },
+  {
+    "ticker": "LLY",
+    "name": "Eli Lilly and Co.",
+    "type": "Equity",
+    "index_group": "NON_NDX_HIGHVOL",
+    "sector": "Healthcare",
+    "theme": "GLP-1 & Pharma",
+    "damodaran_industry": "Healthcare",
+    "cik": "0000059478"
+  },
+  {
+    "ticker": "UNH",
+    "name": "UnitedHealth Group",
+    "type": "Equity",
+    "index_group": "NON_NDX_HIGHVOL",
+    "sector": "Healthcare",
+    "theme": "Managed Care",
+    "damodaran_industry": "Healthcare",
+    "cik": "0000731766"
+  },
+  {
+    "ticker": "JPM",
+    "name": "JPMorgan Chase & Co.",
+    "type": "Equity",
+    "index_group": "NON_NDX_HIGHVOL",
+    "sector": "Financials",
+    "theme": "Money Center Bank",
+    "damodaran_industry": "Financials",
+    "cik": "0000019617"
+  },
+  {
+    "ticker": "BAC",
+    "name": "Bank of America Corp.",
+    "type": "Equity",
+    "index_group": "NON_NDX_HIGHVOL",
+    "sector": "Financials",
+    "theme": "Money Center Bank",
+    "damodaran_industry": "Financials",
+    "cik": "0000070858"
+  },
+  {
+    "ticker": "V",
+    "name": "Visa Inc.",
+    "type": "Equity",
+    "index_group": "NON_NDX_HIGHVOL",
+    "sector": "Financials",
+    "theme": "Payments Network",
+    "damodaran_industry": "Financials",
+    "cik": "0001403161"
+  },
+  {
+    "ticker": "MA",
+    "name": "Mastercard Inc.",
+    "type": "Equity",
+    "index_group": "NON_NDX_HIGHVOL",
+    "sector": "Financials",
+    "theme": "Payments Network",
+    "damodaran_industry": "Financials",
+    "cik": null
+  },
+  {
+    "ticker": "WMT",
+    "name": "Walmart Inc.",
+    "type": "Equity",
+    "index_group": "NON_NDX_HIGHVOL",
+    "sector": "Consumer Staples",
+    "theme": "Omnichannel Retail",
+    "damodaran_industry": "Consumer Retail",
+    "cik": null
+  },
+  {
+    "ticker": "GE",
+    "name": "GE Aerospace",
+    "type": "Equity",
+    "index_group": "NON_NDX_HIGHVOL",
+    "sector": "Industrials",
+    "theme": "Aerospace & Defense",
+    "damodaran_industry": "Industrials",
+    "cik": "0000040545"
+  },
+  {
+    "ticker": "XOM",
+    "name": "Exxon Mobil Corp.",
+    "type": "Equity",
+    "index_group": "NON_NDX_HIGHVOL",
+    "sector": "Energy",
+    "theme": "Integrated Oil",
+    "damodaran_industry": "Energy",
+    "cik": "0000034088"
+  },
+  {
+    "ticker": "NKE",
+    "name": "NIKE Inc.",
+    "type": "Equity",
+    "index_group": "NON_NDX_HIGHVOL",
+    "sector": "Consumer",
+    "theme": "Apparel",
+    "damodaran_industry": "Consumer Retail",
+    "cik": "0000320187"
+  },
+  {
+    "ticker": "DIS",
+    "name": "Walt Disney Co.",
+    "type": "Equity",
+    "index_group": "NON_NDX_HIGHVOL",
+    "sector": "Communication",
+    "theme": "Media & Parks",
+    "damodaran_industry": "Entertainment",
+    "cik": null
+  },
+  {
+    "ticker": "BA",
+    "name": "Boeing Co.",
+    "type": "Equity",
+    "index_group": "NON_NDX_HIGHVOL",
+    "sector": "Industrials",
+    "theme": "Commercial Aero",
+    "damodaran_industry": "Industrials",
+    "cik": null
+  },
+  {
+    "ticker": "HOOD",
+    "name": "Robinhood Markets",
+    "type": "Equity",
+    "index_group": "NON_NDX_HIGHVOL",
+    "sector": "Fintech & Crypto",
+    "theme": "Retail Brokerage",
+    "damodaran_industry": "Financials",
+    "cik": "0001783879"
+  },
+  {
+    "ticker": "SOFI",
+    "name": "SoFi Technologies",
+    "type": "Equity",
+    "index_group": "NON_NDX_HIGHVOL",
+    "sector": "Fintech & Crypto",
+    "theme": "Digital Banking",
+    "damodaran_industry": "Financials",
+    "cik": "0001818874"
+  },
+  {
+    "ticker": "RKLB",
+    "name": "Rocket Lab USA",
+    "type": "Equity",
+    "index_group": "NON_NDX_HIGHVOL",
+    "sector": "Space & Frontier",
+    "theme": "Launch & Space Sys",
+    "damodaran_industry": "Industrials",
+    "cik": null
+  },
+  {
+    "ticker": "IONQ",
+    "name": "IonQ Inc.",
+    "type": "Equity",
+    "index_group": "NON_NDX_HIGHVOL",
+    "sector": "Quantum & AI",
+    "theme": "Quantum Computing",
+    "damodaran_industry": "Semiconductor",
+    "cik": null
+  },
+  {
+    "ticker": "SMCI",
+    "name": "Super Micro Computer",
+    "type": "Equity",
+    "index_group": "NON_NDX_HIGHVOL",
+    "sector": "Hardware",
+    "theme": "AI Servers",
+    "damodaran_industry": "Hardware",
+    "cik": null
+  },
+  {
+    "ticker": "OKLO",
+    "name": "Oklo Inc.",
+    "type": "Equity",
+    "index_group": "NON_NDX_HIGHVOL",
+    "sector": "Utilities",
+    "theme": "SMR Nuclear Power",
+    "damodaran_industry": "Energy",
+    "cik": null
+  },
+  {
+    "ticker": "HIMS",
+    "name": "Hims & Hers Health",
+    "type": "Equity",
+    "index_group": "NON_NDX_HIGHVOL",
+    "sector": "Healthcare",
+    "theme": "Telehealth DTC",
+    "damodaran_industry": "Healthcare",
+    "cik": null
+  },
+  {
+    "ticker": "BABA",
+    "name": "Alibaba Group (ADR)",
+    "type": "Equity",
+    "index_group": "NON_NDX_HIGHVOL",
+    "sector": "Consumer",
+    "theme": "China E-Com & AI",
+    "damodaran_industry": "Retail Online",
+    "cik": null
+  },
+  {
+    "ticker": "SNOW",
+    "name": "Snowflake Inc.",
+    "type": "Equity",
+    "index_group": "NON_NDX_HIGHVOL",
+    "sector": "Software",
+    "theme": "AI Data Cloud",
+    "damodaran_industry": "Software",
+    "cik": null
+  },
+  {
+    "ticker": "NET",
+    "name": "Cloudflare Inc.",
+    "type": "Equity",
+    "index_group": "NON_NDX_HIGHVOL",
+    "sector": "Software",
+    "theme": "Edge & Security",
+    "damodaran_industry": "Software",
+    "cik": null
+  }
+]

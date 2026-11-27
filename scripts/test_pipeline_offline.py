@@ -1,0 +1,139 @@
+"""
+TRUTHLINE // 오프라인 단위 테스트 (네트워크 없이 수학·파서·계약 무결성 검증)
+"""
+
+import json
+import sys
+from pathlib import Path
+import pandas as pd
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from common import bs_gamma, bs_implied_vol, load_universe, resolve_cik
+from fetch_options_sigma import compute_sigma_and_gex, scale_option_rows_for_proxy
+from fetch_sec_fundamentals import parse_company_financials, parse_form4_xml, _parse_13f_infotable
+from run_valuation_engine import compute_damodaran_fcff
+from fetch_macro_fred import compute_macro_regime
+from generate_ai_narrative import build_ticker_narrative, evaluate_falsification
+
+
+def run_tests() -> None:
+    # 1. Universe v2 integrity (ETFs + Full Nasdaq-100 + Non-NDX High-Vol)
+    u = load_universe()
+    tickers = {x["ticker"] for x in u}
+    assert len(u) >= 130, f"Expected >=130 tickers, got {len(u)}"
+    assert len(tickers) == len(u), "Duplicate tickers detected"
+    for must_have in ("SPY", "QQQ", "SOXX", "BTC-USD", "TQQQ", "SOXL", "SMH", "NVDA", "AAPL", "SPCX", "ANT", "TSM", "ORCL"):
+        assert must_have in tickers, f"Missing required ticker: {must_have}"
+    for must_exclude in ("BRK-B", "DIA", "XLK", "XLV"):
+        assert must_exclude not in tickers, f"Excluded ticker still present: {must_exclude}"
+    assert resolve_cik("AAPL", None, {"AAPL": "0000320193"}) == "0000320193"
+
+    # 2. Black-Scholes Gamma & IV solver round-trip
+    g = bs_gamma(spot=100.0, strike=100.0, t_years=7 / 365.0, r=0.0425, iv=0.30)
+    assert 0.05 < g < 0.15, f"Unexpected ATM gamma: {g}"
+    solved_iv = bs_implied_vol(market_price=3.20, spot=100.0, strike=100.0, t_years=30 / 365.0, r=0.0425, option_type="call")
+    assert solved_iv is not None and 0.20 < solved_iv < 0.35, f"Unexpected solved IV: {solved_iv}"
+
+    # 3. 1σ & GEX engine (Purple confluence test)
+    mock_opts = [
+        {"expiration": "2026-12-04", "dte": 7, "type": "call", "strike": 100.0, "oi": 5000, "volume": 1200, "iv": 0.35, "gamma": None, "bid": 2.0, "ask": 2.1, "last": 2.05},
+        {"expiration": "2026-12-04", "dte": 7, "type": "put",  "strike": 100.0, "oi": 4000, "volume": 1000, "iv": 0.35, "gamma": None, "bid": 1.9, "ask": 2.0, "last": 1.95},
+        {"expiration": "2026-12-04", "dte": 7, "type": "call", "strike": 105.0, "oi": 9000, "volume": 2000, "iv": 0.34, "gamma": None, "bid": 0.7, "ask": 0.8, "last": 0.75},
+        {"expiration": "2026-12-04", "dte": 7, "type": "put",  "strike": 95.0,  "oi": 15000,"volume": 3500, "iv": 0.36, "gamma": None, "bid": 0.8, "ask": 0.9, "last": 0.85},
+    ]
+    sg = compute_sigma_and_gex(spot=96.0, anchor_price=100.0, option_rows=mock_opts, rf_rate=0.0425)
+    assert sg["gex_s1"] == 95.0, f"Expected S1=95.0, got {sg['gex_s1']}"
+    assert sg["gex_r1"] == 105.0, f"Expected R1=105.0, got {sg['gex_r1']}"
+    assert sg["sigma_gex_confluence"] is True, f"Expected purple confluence at ~95.07 vs 95.0, got {sg}"
+    assert sg["z_score"] < -0.5
+
+    # 4. Damodaran 2-Stage FCFF valuation sanity
+    dcf = compute_damodaran_fcff(
+        price=150.0, shares_m=1000.0, base_rev_m=100000.0, base_ebit_m=30000.0,
+        cash_m=20000.0, debt_m=10000.0, rev_growth_5y=0.12, target_op_margin=0.30,
+        sales_to_capital=2.0, wacc=0.09, terminal_growth=0.03, tax_rate=0.21, terminal_roic=0.18
+    )
+    assert dcf["valid"] is True and dcf["intrinsic_value"] > 200.0, f"Unexpected DCF output: {dcf}"
+    assert len(dcf["projections"]) == 5
+
+    # 5. SEC Form 4 & 13F XML parsers
+    sample_f4 = """<ownershipDocument>
+      <reportingOwner>
+        <reportingOwnerId><rptOwnerName>COOK TIMOTHY D</rptOwnerName></reportingOwnerId>
+        <reportingOwnerRelationship><officerTitle>CEO</officerTitle></reportingOwnerRelationship>
+      </reportingOwner>
+      <nonDerivativeTable><nonDerivativeTransaction>
+        <transactionDate><value>2026-11-10</value></transactionDate>
+        <transactionCoding><transactionCode>P</transactionCode></transactionCoding>
+        <transactionAmounts>
+          <transactionShares><value>10000</value></transactionShares>
+          <transactionPricePerShare><value>220.50</value></transactionPricePerShare>
+        </transactionAmounts>
+      </nonDerivativeTransaction></nonDerivativeTable>
+    </ownershipDocument>"""
+    txns = parse_form4_xml(sample_f4)
+    assert len(txns) == 1 and txns[0]["action"] == "BUY" and txns[0]["value_usd"] == 2205000.0
+
+    sample_13f = """<informationTable xmlns="http://www.sec.gov/edgar/document/thirteenf/informationtable">
+      <infoTable><nameOfIssuer>APPLE INC</nameOfIssuer><value>500000</value><shrsOrPrnAmt><sshPrnamt>2000000</sshPrnamt></shrsOrPrnAmt></infoTable>
+    </informationTable>"""
+    h13f = _parse_13f_infotable(sample_13f)
+    assert "APPLE" in h13f and h13f["APPLE"]["value_k"] == 500000.0
+
+    # 6. Macro Regime 4-Quadrant Engine
+    idx = pd.date_range("2023-01-31", periods=36, freq="ME")
+    series_map = {
+        "INDPRO": pd.Series([100 + i * 0.5 for i in range(36)], index=idx),
+        "PAYEMS": pd.Series([150000 + i * 250 for i in range(36)], index=idx),
+        "UNRATE": pd.Series([4.0 - i * 0.01 for i in range(36)], index=idx),
+        "CPIAUCSL": pd.Series([300 + i * 0.3 for i in range(36)], index=idx),
+        "PCEPILFE": pd.Series([120 + i * 0.1 for i in range(36)], index=idx),
+    }
+    reg = compute_macro_regime(series_map)
+    assert reg["current_regime"] in ("GOLDILOCKS", "REFLATION", "STAGFLATION", "DEFLATION_SLOWDOWN")
+    assert len(reg["trajectory_4m"]) == 4
+
+    # 7. Deterministic AI Narrative fallback
+    nar = build_ticker_narrative({
+        "ticker": "NVDA", "price": 140.0, "sigma_gex": sg,
+        "valuation": {"intrinsic_value": 180.0, "margin_of_safety_pct": 28.6, "verdict": "UNDERVALUED"},
+        "technicals": {"chart_score": 85, "below_ma20_2d": False},
+        "insiders": {"summary_90d": {"cluster_buy_signal": True, "net_usd": 500000}},
+        "superinvestors": [{"fund": "Duquesne Family Office", "action": "ADDED"}],
+    }, use_llm=False)
+    assert "NVDA" in nar["verdict_summary"] and len(nar["bull_case"]) >= 3
+
+    # 8. BTC-USD via IBIT option proxy scaling invariance test
+    ibit_spot = 55.0
+    btc_spot = 93500.0  # exact 1700x scale
+    ibit_opts = [
+        {"expiration": "2026-12-04", "dte": 7, "type": "call", "strike": 58.0, "oi": 20000, "volume": 5000, "iv": 0.55, "gamma": None, "bid": 1.1, "ask": 1.2, "last": 1.15},
+        {"expiration": "2026-12-04", "dte": 7, "type": "put",  "strike": 52.0, "oi": 25000, "volume": 6000, "iv": 0.57, "gamma": None, "bid": 1.0, "ask": 1.1, "last": 1.05},
+    ]
+    sg_ibit = compute_sigma_and_gex(spot=ibit_spot, anchor_price=55.0, option_rows=ibit_opts, rf_rate=0.0425)
+    scaled_btc_opts = scale_option_rows_for_proxy(ibit_opts, spot=btc_spot, proxy_spot=ibit_spot)
+    sg_btc = compute_sigma_and_gex(spot=btc_spot, anchor_price=93500.0, option_rows=scaled_btc_opts, rf_rate=0.0425, option_source="PROXY:IBIT", is_crypto=True)
+    assert sg_btc["option_source"] == "PROXY:IBIT"
+    assert abs(sg_btc["net_gex_m"] - sg_ibit["net_gex_m"]) < 0.05, f"GEX invariance broken: {sg_btc['net_gex_m']} vs {sg_ibit['net_gex_m']}"
+    assert sg_btc["gex_r1"] == 98600.0 and sg_btc["gex_s1"] == 88400.0, f"Unexpected BTC walls: {sg_btc['gex_s1']} / {sg_btc['gex_r1']}"
+    assert abs(sg_btc["atm_iv_pct"] - sg_ibit["atm_iv_pct"]) < 0.1
+
+    # 9. FALSIFICATION automated rule trigger engine
+    f_res = evaluate_falsification({
+        "ticker": "NVDA",
+        "price": 120.0,
+        "sigma_gex": {"gex_s1": 125.0, "gamma_regime": "SHORT_GAMMA", "z_score": -1.4, "band_status": "-1σ"},
+        "technicals": {"below_ma20_2d": True, "chart_score": 25},
+        "valuation": {"margin_of_safety_pct": 18.0},
+        "financials": {"annual": [{"revenue_yoy_pct": 42.0, "op_margin_pct": 58.0}]},
+        "insiders": {"summary_90d": {"buy_usd": 0, "sell_usd": 10000000, "net_usd": -10000000, "buy_count": 0}},
+    })
+    assert f_res["status"] == "TRIGGERED" and f_res["triggered_count"] == 2, f"Expected 2 triggers, got {f_res}"
+    assert f_res["custom_thesis"] is not None
+
+    print("ALL 9 OFFLINE VERIFICATION TESTS PASSED!")
+
+
+if __name__ == "__main__":
+    run_tests()

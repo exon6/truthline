@@ -1,0 +1,189 @@
+{
+  "meta": {
+    "source": "NYU Stern Aswath Damodaran Dataset Baseline",
+    "default_erp": 0.046,
+    "default_rf": 0.0425,
+    "marginal_tax_rate": 0.21,
+    "terminal_growth_cap": 0.035
+  },
+  "industries": {
+    "Semiconductor": {
+      "unlevered_beta": 1.38,
+      "target_op_margin": 0.3,
+      "sales_to_capital": 1.45,
+      "target_roic": 0.22,
+      "median_pe": 32.0,
+      "median_ev_ebitda": 22.0,
+      "median_ev_sales": 8.5
+    },
+    "Semi Equipment": {
+      "unlevered_beta": 1.32,
+      "target_op_margin": 0.31,
+      "sales_to_capital": 1.6,
+      "target_roic": 0.24,
+      "median_pe": 29.0,
+      "median_ev_ebitda": 21.0,
+      "median_ev_sales": 7.5
+    },
+    "Software": {
+      "unlevered_beta": 1.18,
+      "target_op_margin": 0.28,
+      "sales_to_capital": 2.1,
+      "target_roic": 0.2,
+      "median_pe": 36.0,
+      "median_ev_ebitda": 25.0,
+      "median_ev_sales": 9.0
+    },
+    "Hardware": {
+      "unlevered_beta": 1.12,
+      "target_op_margin": 0.24,
+      "sales_to_capital": 2.4,
+      "target_roic": 0.22,
+      "median_pe": 28.0,
+      "median_ev_ebitda": 20.0,
+      "median_ev_sales": 6.0
+    },
+    "Internet": {
+      "unlevered_beta": 1.2,
+      "target_op_margin": 0.28,
+      "sales_to_capital": 1.85,
+      "target_roic": 0.21,
+      "median_pe": 25.0,
+      "median_ev_ebitda": 16.0,
+      "median_ev_sales": 5.5
+    },
+    "Retail Online": {
+      "unlevered_beta": 1.15,
+      "target_op_margin": 0.14,
+      "sales_to_capital": 2.2,
+      "target_roic": 0.16,
+      "median_pe": 34.0,
+      "median_ev_ebitda": 18.0,
+      "median_ev_sales": 3.2
+    },
+    "Auto & EV": {
+      "unlevered_beta": 1.45,
+      "target_op_margin": 0.14,
+      "sales_to_capital": 1.65,
+      "target_roic": 0.15,
+      "median_pe": 45.0,
+      "median_ev_ebitda": 24.0,
+      "median_ev_sales": 5.0
+    },
+    "Entertainment": {
+      "unlevered_beta": 1.1,
+      "target_op_margin": 0.24,
+      "sales_to_capital": 1.75,
+      "target_roic": 0.17,
+      "median_pe": 32.0,
+      "median_ev_ebitda": 22.0,
+      "median_ev_sales": 6.5
+    },
+    "Consumer Retail": {
+      "unlevered_beta": 0.85,
+      "target_op_margin": 0.11,
+      "sales_to_capital": 2.6,
+      "target_roic": 0.16,
+      "median_pe": 26.0,
+      "median_ev_ebitda": 16.0,
+      "median_ev_sales": 2.0
+    },
+    "Healthcare": {
+      "unlevered_beta": 0.88,
+      "target_op_margin": 0.25,
+      "sales_to_capital": 1.5,
+      "target_roic": 0.18,
+      "median_pe": 24.0,
+      "median_ev_ebitda": 16.0,
+      "median_ev_sales": 4.5
+    },
+    "Financials": {
+      "unlevered_beta": 0.92,
+      "target_op_margin": 0.28,
+      "sales_to_capital": 1.25,
+      "target_roic": 0.14,
+      "median_pe": 15.0,
+      "median_ev_ebitda": 11.0,
+      "median_ev_sales": 3.5
+    },
+    "Industrials": {
+      "unlevered_beta": 1.05,
+      "target_op_margin": 0.17,
+      "sales_to_capital": 1.7,
+      "target_roic": 0.16,
+      "median_pe": 24.0,
+      "median_ev_ebitda": 15.0,
+      "median_ev_sales": 3.0
+    },
+    "Energy": {
+      "unlevered_beta": 0.98,
+      "target_op_margin": 0.15,
+      "sales_to_capital": 1.2,
+      "target_roic": 0.12,
+      "median_pe": 13.0,
+      "median_ev_ebitda": 7.5,
+      "median_ev_sales": 1.5
+    },
+    "Market": {
+      "unlevered_beta": 1.0,
+      "target_op_margin": 0.16,
+      "sales_to_capital": 1.6,
+      "target_roic": 0.14,
+      "median_pe": 22.0,
+      "median_ev_ebitda": 14.0,
+      "median_ev_sales": 3.0
+    }
+  },
+  "synthetic_credit_spreads": [
+    {
+      "min_icr": 8.5,
+      "rating": "AAA",
+      "spread": 0.0065
+    },
+    {
+      "min_icr": 6.5,
+      "rating": "AA",
+      "spread": 0.008
+    },
+    {
+      "min_icr": 5.5,
+      "rating": "A+",
+      "spread": 0.0105
+    },
+    {
+      "min_icr": 4.25,
+      "rating": "A",
+      "spread": 0.012
+    },
+    {
+      "min_icr": 3.0,
+      "rating": "A-",
+      "spread": 0.0145
+    },
+    {
+      "min_icr": 2.5,
+      "rating": "BBB",
+      "spread": 0.018
+    },
+    {
+      "min_icr": 2.0,
+      "rating": "BB+",
+      "spread": 0.025
+    },
+    {
+      "min_icr": 1.5,
+      "rating": "BB",
+      "spread": 0.032
+    },
+    {
+      "min_icr": 0.8,
+      "rating": "B",
+      "spread": 0.048
+    },
+    {
+      "min_icr": -999,
+      "rating": "CCC",
+      "spread": 0.085
+    }
+  ]
+}

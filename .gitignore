@@ -1,0 +1,27 @@
+# Python virtual environment & bytecode
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Local cache & build artifacts
+.cache/
+_site/
+_preview/
+
+# Ephemeral raw pipeline intermediates (regenerated every daily/weekly run; prevents Git bloat)
+data/options_sigma_raw.json
+data/valuation_raw.json
+
+# Environment variables & secrets (NEVER commit)
+.env
+.env.*
+!.env.example
+
+# OS / IDE metadata
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log

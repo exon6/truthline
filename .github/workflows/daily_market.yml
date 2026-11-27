@@ -1,0 +1,62 @@
+name: TRUTHLINE Daily Market Update (1σ · GEX · Macro · Briefing)
+
+on:
+  schedule:
+    # 화~토 오전 07:05 KST (= 월~금 22:05 UTC, 미국 정규장 마감 직후)
+    - cron: "5 22 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "실행 모드 (daily / weekly / quick)"
+        required: false
+        default: "daily"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: "truthline-data-pipeline"
+  cancel-in-progress: false
+
+jobs:
+  update-daily:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run TRUTHLINE Pipeline
+        env:
+          PYTHONUTF8: "1"
+          PYTHONUNBUFFERED: "1"
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT || 'TRUTHLINE-Research-JM truthline.research@example.com' }}
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          MODE="${{ github.event.inputs.mode || 'daily' }}"
+          python scripts/build_all.py --mode "$MODE"
+
+      - name: Commit & Push updated JSON data
+        run: |
+          git config user.name "truthline-bot"
+          git config user.email "truthline-bot@users.noreply.github.com"
+          git add data/
+          if git diff --staged --quiet; then
+            echo "No data changes to commit."
+          else
+            git commit -m "data: daily market snapshot $(date -u +'%Y-%m-%d %H:%M UTC')"
+            git pull --rebase --autostash origin main
+            git push
+          fi
