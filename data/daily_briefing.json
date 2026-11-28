@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-11-28T00:22:50Z",
+  "generated_at": "2026-11-28T02:46:59Z",
   "facts": {
-    "as_of": "2026-11-28T00:22:50Z",
+    "as_of": "2026-11-28T02:46:59Z",
     "stats": {
       "total": 139,
       "avg_z_score": 1.03,
@@ -25,6 +25,7 @@
         "theme": "US Large Cap",
         "price": 728.32,
         "change_pct": 1.62,
+        "market_cap_m": null,
         "anchor_price": 689.81,
         "upper_1s": 705.95,
         "lower_1s": 673.67,
@@ -97,6 +98,7 @@
         "theme": "Nasdaq 100",
         "price": 650.99,
         "change_pct": 2.69,
+        "market_cap_m": null,
         "anchor_price": 608.45,
         "upper_1s": 630.1,
         "lower_1s": 586.8,
@@ -169,6 +171,7 @@
         "theme": "Semiconductors",
         "price": 134.07,
         "change_pct": 4.76,
+        "market_cap_m": null,
         "anchor_price": 123.4,
         "upper_1s": 136.28,
         "lower_1s": 110.52,
@@ -239,25 +242,26 @@
         "index_group": "BENCHMARK_CRYPTO",
         "sector": "Benchmarks & ETF",
         "theme": "Bitcoin / Crypto",
-        "price": 59912.75,
-        "change_pct": -0.96,
+        "price": 59964.58,
+        "change_pct": -0.88,
+        "market_cap_m": null,
         "anchor_price": 61161.91,
         "upper_1s": 65049.56,
         "lower_1s": 57274.26,
         "band_width_pct": 6.36,
-        "z_score": -0.32,
+        "z_score": -0.31,
         "band_status": "NORMAL",
         "option_source": "PROXY:IBIT",
         "gamma_regime": "SHORT_GAMMA",
         "net_gex_m": -7.85,
-        "zero_gamma": 45120.5,
-        "gex_s1": 60160.0,
-        "gex_r1": 61045.0,
+        "zero_gamma": 45159.5,
+        "gex_s1": 60213.0,
+        "gex_r1": 61098.0,
         "support_gex_share_pct": 28.0,
         "sigma_gex_confluence": false,
         "weekly_struct_overlap": true,
         "chart_score": 0,
-        "rsi14": 27.0,
+        "rsi14": 27.1,
         "rsi_divergence": "NONE",
         "intrinsic_value": null,
         "margin_of_safety_pct": null,
@@ -286,11 +290,6 @@
           "total": 17
         },
         "sparkline": [
-          59886.62,
-          59604.51,
-          59840.85,
-          59779.62,
-          59843.27,
           59898.89,
           59834.09,
           59735.63,
@@ -301,7 +300,12 @@
           59674.85,
           59776.79,
           59801.09,
-          59912.76
+          59919.75,
+          59833.8,
+          60049.02,
+          60119.76,
+          60073.73,
+          59964.58
         ]
       }
     ],
@@ -419,8 +423,8 @@
       },
       {
         "ticker": "BTC-USD",
-        "price": 59912.75,
-        "z_score": -0.32,
+        "price": 59964.58,
+        "z_score": -0.31,
         "triggered_count": 2,
         "summary": "기각 조건 2건 발동 — 매수 가설을 원점에서 재점검하고 기준선을 재설정해야 합니다."
       },
@@ -428,13 +432,6 @@
         "ticker": "IWM",
         "price": 273.79,
         "z_score": 2.92,
-        "triggered_count": 2,
-        "summary": "기각 조건 2건 발동 — 매수 가설을 원점에서 재점검하고 기준선을 재설정해야 합니다."
-      },
-      {
-        "ticker": "NVDA",
-        "price": 150.49,
-        "z_score": 2.36,
         "triggered_count": 2,
         "summary": "기각 조건 2건 발동 — 매수 가설을 원점에서 재점검하고 기준선을 재설정해야 합니다."
       },
@@ -456,6 +453,13 @@
         "ticker": "ON",
         "price": 66.24,
         "z_score": 0.88,
+        "triggered_count": 2,
+        "summary": "기각 조건 2건 발동 — 매수 가설을 원점에서 재점검하고 기준선을 재설정해야 합니다."
+      },
+      {
+        "ticker": "MPWR",
+        "price": 1265.02,
+        "z_score": 1.02,
         "triggered_count": 2,
         "summary": "기각 조건 2건 발동 — 매수 가설을 원점에서 재점검하고 기준선을 재설정해야 합니다."
       }
@@ -483,7 +487,7 @@
     "headline": "139개 커버리지 평균 +1.03σ · 1σ 내부 59.0% · 거시 레짐 리플레이션 (성장↑ · 물가↑)",
     "summary_bullets": [
       "시장 분포: 전체 139종목 중 ±1σ 내부 82개(59.0%), +1σ 이상 과열 57개, -1σ 이하 과매도 0개.",
-      "4대 벤치마크 감마: SPY +2.39σ (SHORT_GAMMA, S1 $735.0 / R1 $730.0), QQQ +1.97σ (LONG_GAMMA, S1 $640.0 / R1 $650.0), SOXX +0.83σ (SHORT_GAMMA, S1 $125.0 / R1 $140.0), BTC-USD -0.32σ (SHORT_GAMMA, S1 $60160.0 / R1 $61045.0).",
+      "4대 벤치마크 감마: SPY +2.39σ (SHORT_GAMMA, S1 $735.0 / R1 $730.0), QQQ +1.97σ (LONG_GAMMA, S1 $640.0 / R1 $650.0), SOXX +0.83σ (SHORT_GAMMA, S1 $125.0 / R1 $140.0), BTC-USD -0.31σ (SHORT_GAMMA, S1 $60213.0 / R1 $61098.0).",
       "1σ 하단 + GEX 지지 중첩: XLF($57.16, S1 $54.5), XLE($61.67, S1 $58.5), AAPL($358.54, S1 $340.0), AMZN($254.12, S1 $240.0), AMD($424.54, S1 $390.0)",
       "펀더멘털 저평가 + 옵션 과매도 교차: 금일 교차 조건 충족 종목 없음.",
       "FALSIFICATION 기각 경보 발동: SPY(3건), CDNS(3건), JPM(3건), IONQ(3건), BTC-USD(2건), IWM(2건)"
