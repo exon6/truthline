@@ -124,7 +124,7 @@ def compute_macro_regime(series_map: dict[str, pd.Series]) -> dict[str, Any]:
     def monthly_yoy(s: pd.Series) -> pd.Series:
         if s is None or s.empty:
             return pd.Series(dtype=float)
-        m = s.resample("M").last().ffill()
+        m = s.resample("ME").last().ffill()
         return m.pct_change(12) * 100.0
 
     def z_norm(s: pd.Series) -> pd.Series:
@@ -135,7 +135,7 @@ def compute_macro_regime(series_map: dict[str, pd.Series]) -> dict[str, Any]:
 
     indpro_yoy = monthly_yoy(series_map.get("INDPRO"))
     payems_yoy = monthly_yoy(series_map.get("PAYEMS"))
-    unrate_m = series_map.get("UNRATE", pd.Series(dtype=float)).resample("M").last().ffill() if "UNRATE" in series_map and not series_map["UNRATE"].empty else pd.Series(dtype=float)
+    unrate_m = series_map.get("UNRATE", pd.Series(dtype=float)).resample("ME").last().ffill() if "UNRATE" in series_map and not series_map["UNRATE"].empty else pd.Series(dtype=float)
     unrate_inv = -(unrate_m.diff(3)) if not unrate_m.empty else pd.Series(dtype=float)
 
     cpi_yoy = monthly_yoy(series_map.get("CPIAUCSL"))
@@ -778,10 +778,10 @@ def run_macro_fred(limit: int | None = None) -> tuple[dict[str, Any], dict[str, 
         prev_val = float(s.iloc[-2]) if len(s) >= 2 else latest_val
         yoy_val = None
         if meta["yoy"]:
-            m = s.resample("M").last().ffill()
+            m = s.resample("ME").last().ffill()
             if len(m) >= 13 and m.iloc[-13] != 0:
                 yoy_val = round((float(m.iloc[-1]) / float(m.iloc[-13]) - 1.0) * 100.0, 2)
-        spark = [round(float(x), 2) for x in s.resample("M").last().dropna().tail(18).tolist()]
+        spark = [round(float(x), 2) for x in s.resample("ME").last().dropna().tail(18).tolist()]
         indicators[sid] = {
             "name": meta["name"],
             "unit": meta["unit"],

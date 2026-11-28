@@ -84,7 +84,7 @@ def run_tests() -> None:
     assert "APPLE" in h13f and h13f["APPLE"]["value_k"] == 500000.0
 
     # 6. Macro Regime 4-Quadrant Engine
-    idx = pd.date_range("2023-01-31", periods=36, freq="M")
+    idx = pd.date_range("2023-01-31", periods=36, freq="ME")
     series_map = {
         "INDPRO": pd.Series([100 + i * 0.5 for i in range(36)], index=idx),
         "PAYEMS": pd.Series([150000 + i * 250 for i in range(36)], index=idx),
