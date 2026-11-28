@@ -5,7 +5,7 @@
     "slogan": "Set the Line.",
     "author": "by JM"
   },
-  "generated_at": "2026-11-28T02:46:59Z",
+  "generated_at": "2026-11-28T09:37:30Z",
   "universe_count": 139,
   "benchmarks": [
     {
@@ -71,7 +71,7 @@
         717.73,
         715.48,
         715.44,
-        716.71,
+        716.76,
         720.09,
         723.06,
         725.04,
@@ -224,7 +224,7 @@
         132.2,
         132.29,
         132.2,
-        134.04
+        134.03
       ]
     },
     {
@@ -234,26 +234,26 @@
       "index_group": "BENCHMARK_CRYPTO",
       "sector": "Benchmarks & ETF",
       "theme": "Bitcoin / Crypto",
-      "price": 59964.58,
-      "change_pct": -0.88,
+      "price": 59560.63,
+      "change_pct": -0.51,
       "market_cap_m": null,
       "anchor_price": 61161.91,
       "upper_1s": 65049.56,
       "lower_1s": 57274.26,
       "band_width_pct": 6.36,
-      "z_score": -0.31,
+      "z_score": -0.41,
       "band_status": "NORMAL",
       "option_source": "PROXY:IBIT",
       "gamma_regime": "SHORT_GAMMA",
       "net_gex_m": -7.85,
-      "zero_gamma": 45159.5,
-      "gex_s1": 60213.0,
-      "gex_r1": 61098.0,
+      "zero_gamma": 44855.5,
+      "gex_s1": 59807.0,
+      "gex_r1": 60686.0,
       "support_gex_share_pct": 28.0,
       "sigma_gex_confluence": false,
       "weekly_struct_overlap": true,
       "chart_score": 0,
-      "rsi14": 27.1,
+      "rsi14": 26.4,
       "rsi_divergence": "NONE",
       "intrinsic_value": null,
       "margin_of_safety_pct": null,
@@ -282,22 +282,22 @@
         "total": 17
       },
       "sparkline": [
-        59898.89,
-        59834.09,
-        59735.63,
-        59733.06,
-        59760.56,
-        59722.14,
-        59691.89,
-        59674.85,
-        59776.79,
-        59801.09,
-        59919.75,
-        59833.8,
-        60049.02,
-        60119.76,
-        60073.73,
-        59964.58
+        60072.49,
+        59891.3,
+        59839.18,
+        59955.68,
+        59964.12,
+        59925.6,
+        59752.28,
+        59670.47,
+        59802.88,
+        59684.45,
+        59630.65,
+        59798.15,
+        59604.6,
+        59505.39,
+        59575.41,
+        59560.63
       ]
     }
   ],
@@ -851,6 +851,76 @@
       "enabled": true
     },
     {
+      "id": "fear_greed",
+      "category": "sentiment",
+      "title": "FEAR & GREED INDEX",
+      "subtitle": "4팩터 공포·탐욕 자체 합성 · 0(공포)~100(탐욕)",
+      "score": 39,
+      "signal": "NEUTRAL",
+      "confirm_text": "확인 0/2",
+      "left_label": "FEAR",
+      "right_label": "GREED",
+      "zones": {
+        "low_mark": "FEAR 30",
+        "high_mark": "GREED 75"
+      },
+      "metric_text": "SPY vs 125MA -3.4%",
+      "metric_delta_pct": -5.33,
+      "rows": [
+        {
+          "label": "모멘텀 SPY÷125일선",
+          "value": "-3.4%",
+          "status": "BUY"
+        },
+        {
+          "label": "주식 vs 국채(20D)",
+          "value": "-5.5%p",
+          "status": "BUY"
+        }
+      ],
+      "stat_note": "극단적 공포(≤30) 구간은 분할 매수 우위, 극단적 탐욕(≥75) 구간은 추격 매수 경계",
+      "rationale": [
+        "SPY 125일 이동평균 이격도 -3.4%, VIX 23.81, 하이일드 OAS 3.77%, 주식-채권 20일 스프레드 -5.5%p를 동일 가중 합성했습니다.",
+        "CNN Fear & Greed의 핵심 4팩터를 100% 무료 Yahoo+FRED 데이터로 재현한 지표입니다."
+      ],
+      "enabled": true
+    },
+    {
+      "id": "credit_liquidity",
+      "category": "macro",
+      "title": "CREDIT & LIQUIDITY",
+      "subtitle": "FRED 신용·유동성 0~100점 · St. Louis Fed",
+      "score": 83,
+      "signal": "BUY",
+      "confirm_text": "확인 1/2",
+      "left_label": "STRESS",
+      "right_label": "RISK-ON",
+      "zones": {
+        "low_mark": "OAS 5%",
+        "high_mark": "OAS 3.5%"
+      },
+      "metric_text": "HY OAS 3.77%",
+      "metric_delta_pct": null,
+      "rows": [
+        {
+          "label": "10Y-2Y 장단기 금리차",
+          "value": "+0.25%",
+          "status": "BUY"
+        },
+        {
+          "label": "미국 M2 통화량 YoY",
+          "value": "+5.9%",
+          "status": "BUY"
+        }
+      ],
+      "stat_note": "하이일드 스프레드 3.5% 미만·양(+)의 금리차 환경은 주식 위험프리미엄 안정 국면",
+      "rationale": [
+        "미국 하이일드 채권 스프레드(OAS) 3.77% — 5.0% 상회 시 신용 경색 경보, 3.5% 이하는 우호적 신용 환경.",
+        "국채 10Y-2Y 스프레드 +0.25% 및 M2 유동성 YoY +5.9% 결합 판정."
+      ],
+      "enabled": true
+    },
+    {
       "id": "soxx_us10y",
       "category": "rates_semi",
       "title": "SOXX × US 10Y Yield",
@@ -1397,146 +1467,6 @@
         "체크 결과: 반등 시그널 2/3 충족, 금리 압박 리스크 0/2 감지."
       ],
       "enabled": true
-    },
-    {
-      "id": "fear_greed_composite",
-      "category": "sentiment",
-      "title": "FEAR & GREED INDEX",
-      "subtitle": "4팩터 공포·탐욕 자체 합성 · 0(공포)~100(탐욕)",
-      "score": 39,
-      "signal": "NEUTRAL",
-      "confirm_text": "확인 0/2",
-      "left_label": "FEAR",
-      "right_label": "GREED",
-      "zones": {
-        "low_mark": "FEAR 30",
-        "high_mark": "GREED 75"
-      },
-      "metric_text": "SPY vs 125MA -3.4%",
-      "metric_delta_pct": -5.33,
-      "rows": [
-        {
-          "label": "모멘텀 SPY÷125일선",
-          "value": "-3.4%",
-          "status": "BUY"
-        },
-        {
-          "label": "주식 vs 국채(20D)",
-          "value": "-5.5%p",
-          "status": "BUY"
-        }
-      ],
-      "stat_note": "극단적 공포(≤30) 구간은 분할 매수 우위, 극단적 탐욕(≥75) 구간은 추격 매수 경계",
-      "rationale": [
-        "SPY 125일 이동평균 이격도 -3.4%, VIX 23.81, 하이일드 OAS 3.77%, 주식-채권 20일 스프레드 -5.5%p를 동일 가중 합성했습니다.",
-        "CNN Fear & Greed의 핵심 4팩터를 100% 무료 Yahoo+FRED 데이터로 재현한 지표입니다."
-      ],
-      "enabled": true
-    },
-    {
-      "id": "credit_liquidity",
-      "category": "macro",
-      "title": "CREDIT & LIQUIDITY",
-      "subtitle": "FRED 신용·유동성 0~100점 · St. Louis Fed",
-      "score": 83,
-      "signal": "BUY",
-      "confirm_text": "확인 1/2",
-      "left_label": "STRESS",
-      "right_label": "RISK-ON",
-      "zones": {
-        "low_mark": "OAS 5%",
-        "high_mark": "OAS 3.5%"
-      },
-      "metric_text": "HY OAS 3.77%",
-      "metric_delta_pct": null,
-      "rows": [
-        {
-          "label": "10Y-2Y 장단기 금리차",
-          "value": "+0.25%",
-          "status": "BUY"
-        },
-        {
-          "label": "미국 M2 통화량 YoY",
-          "value": "+5.9%",
-          "status": "BUY"
-        }
-      ],
-      "stat_note": "하이일드 스프레드 3.5% 미만·양(+)의 금리차 환경은 주식 위험프리미엄 안정 국면",
-      "rationale": [
-        "미국 하이일드 채권 스프레드(OAS) 3.77% — 5.0% 상회 시 신용 경색 경보, 3.5% 이하는 우호적 신용 환경.",
-        "국채 10Y-2Y 스프레드 +0.25% 및 M2 유동성 YoY +5.9% 결합 판정."
-      ],
-      "enabled": true
-    },
-    {
-      "id": "market_breadth_sigma",
-      "category": "internals",
-      "title": "BREADTH & 1σ REGIME",
-      "subtitle": "커버리지 139종목 자체 집계 · 0~100점",
-      "score": 25,
-      "signal": "SELL",
-      "confirm_text": "확인 1/2",
-      "left_label": "OVERHEATED",
-      "right_label": "OVERSOLD",
-      "zones": {
-        "low_mark": "+0.8σ",
-        "high_mark": "-0.5σ"
-      },
-      "metric_text": "평균 +1.03σ",
-      "metric_delta_pct": null,
-      "rows": [
-        {
-          "label": "추세 강세(점수≥50) 비중",
-          "value": "50.4%",
-          "status": "NEUTRAL"
-        },
-        {
-          "label": "주간 ±1σ 내부 안착률",
-          "value": "59.0%",
-          "status": "SELL"
-        }
-      ],
-      "stat_note": "커버리지 평균 -0.5σ 이하·추세 비중 40% 미만 동시 진입 시 단기 기술적 반등 확률 상승",
-      "rationale": [
-        "전체 139종목의 평균 주간 Z-Score는 +1.03σ이며 ±1σ 내부 비중은 59.0%입니다.",
-        "차트 추세 강세 종목 비율은 50.4%(70/139개)입니다."
-      ],
-      "enabled": true
-    },
-    {
-      "id": "gamma_line_integrity",
-      "category": "internals",
-      "title": "GAMMA & LINE INTEGRITY",
-      "subtitle": "4대 벤치마크 감마 레짐 × 가설 유효율",
-      "score": 8,
-      "signal": "SELL",
-      "confirm_text": "확인 0/2",
-      "left_label": "FRAGILE",
-      "right_label": "SOLID",
-      "zones": {
-        "low_mark": "SHORT / 기각↑",
-        "high_mark": "LONG / 유효≥70%"
-      },
-      "metric_text": "롱감마 1/4 · 유효 6%",
-      "metric_delta_pct": null,
-      "rows": [
-        {
-          "label": "4대 벤치마크 감마 레짐",
-          "value": "1/4 LONG",
-          "status": "SELL"
-        },
-        {
-          "label": "FALSIFICATION 유효율",
-          "value": "6.5% (기각 69%)",
-          "status": "SELL"
-        }
-      ],
-      "stat_note": "4대 벤치마크 3개 이상 롱감마 + 기준선 유효율 70% 이상 시 추세 추종 및 분할 매수 우위",
-      "rationale": [
-        "4대 벤치마크(SPY·QQQ·SOXX·BTC-USD) 중 1개가 딜러 롱감마(변동성 억제) 구간입니다.",
-        "커버리지 전체 FALSIFICATION 기준선 유효율은 6.5%, 기각 경보 발동은 69.1%입니다."
-      ],
-      "enabled": true
     }
   ],
   "sector_summary": [
@@ -1836,8 +1766,8 @@
       },
       {
         "ticker": "BTC-USD",
-        "price": 59964.58,
-        "gex_s1": 60213.0,
+        "price": 59560.63,
+        "gex_s1": 59807.0,
         "support_gex_share_pct": 28.0
       },
       {
@@ -1879,8 +1809,8 @@
       },
       {
         "ticker": "BTC-USD",
-        "price": 59964.58,
-        "z_score": -0.31,
+        "price": 59560.63,
+        "z_score": -0.41,
         "triggered_count": 2,
         "summary": "기각 조건 2건 발동 — 매수 가설을 원점에서 재점검하고 기준선을 재설정해야 합니다."
       },
@@ -3510,8 +3440,8 @@
       "intrinsic_value": 6.76,
       "margin_of_safety_pct": -92.5,
       "valuation_verdict": "OVERVALUED",
-      "target_mean": 158.05,
-      "analyst_upside_pct": 76.2,
+      "target_mean": 157.83,
+      "analyst_upside_pct": 76.0,
       "consensus_rating": "BUY",
       "dividend_yield_pct": 1.17,
       "pe": 114.9,
@@ -5105,8 +5035,8 @@
       "intrinsic_value": 47.12,
       "margin_of_safety_pct": -46.7,
       "valuation_verdict": "OVERVALUED",
-      "target_mean": 114.08,
-      "analyst_upside_pct": 29.0,
+      "target_mean": 113.93,
+      "analyst_upside_pct": 28.8,
       "consensus_rating": "BUY",
       "dividend_yield_pct": 0.0,
       "pe": 37.5,
@@ -5697,7 +5627,7 @@
       "band_status": "NORMAL",
       "option_source": "KLAC",
       "gamma_regime": "SHORT_GAMMA",
-      "net_gex_m": -0.19,
+      "net_gex_m": -0.22,
       "zero_gamma": 140.86,
       "gex_s1": 138.0,
       "gex_r1": 146.0,
@@ -6526,7 +6456,7 @@
       "zero_gamma": 140.0,
       "gex_s1": 165.0,
       "gex_r1": 210.0,
-      "support_gex_share_pct": 25.0,
+      "support_gex_share_pct": 24.9,
       "sigma_gex_confluence": false,
       "weekly_struct_overlap": true,
       "chart_score": 45,
@@ -8540,6 +8470,61 @@
       }
     },
     {
+      "ticker": "BTC-USD",
+      "name": "Bitcoin (BTC)",
+      "type": "Crypto",
+      "index_group": "BENCHMARK_CRYPTO",
+      "sector": "Benchmarks & ETF",
+      "theme": "Bitcoin / Crypto",
+      "price": 59560.63,
+      "change_pct": -0.51,
+      "market_cap_m": null,
+      "anchor_price": 61161.91,
+      "upper_1s": 65049.56,
+      "lower_1s": 57274.26,
+      "band_width_pct": 6.36,
+      "z_score": -0.41,
+      "band_status": "NORMAL",
+      "option_source": "PROXY:IBIT",
+      "gamma_regime": "SHORT_GAMMA",
+      "net_gex_m": -7.85,
+      "zero_gamma": 44855.5,
+      "gex_s1": 59807.0,
+      "gex_r1": 60686.0,
+      "support_gex_share_pct": 28.0,
+      "sigma_gex_confluence": false,
+      "weekly_struct_overlap": true,
+      "chart_score": 0,
+      "rsi14": 26.4,
+      "rsi_divergence": "NONE",
+      "intrinsic_value": null,
+      "margin_of_safety_pct": null,
+      "valuation_verdict": null,
+      "target_mean": null,
+      "analyst_upside_pct": null,
+      "consensus_rating": null,
+      "dividend_yield_pct": 0.0,
+      "pe": null,
+      "ev_ebitda": null,
+      "fcf_yield_pct": null,
+      "roic_pct": null,
+      "revenue_yoy_pct": null,
+      "insider_net_90d_usd": null,
+      "insider_cluster_buy": false,
+      "guru_count": 0,
+      "value_oversold_confluence": false,
+      "falsification_status": "TRIGGERED",
+      "falsification_triggers": 2,
+      "snowflake": {
+        "value": 3,
+        "future": 3,
+        "past": 4,
+        "health": 5,
+        "dividend": 2,
+        "total": 17
+      }
+    },
+    {
       "ticker": "LRCX",
       "name": "Lam Research Corp.",
       "type": "Equity",
@@ -8867,61 +8852,6 @@
         "health": 3,
         "dividend": 0,
         "total": 11
-      }
-    },
-    {
-      "ticker": "BTC-USD",
-      "name": "Bitcoin (BTC)",
-      "type": "Crypto",
-      "index_group": "BENCHMARK_CRYPTO",
-      "sector": "Benchmarks & ETF",
-      "theme": "Bitcoin / Crypto",
-      "price": 59964.58,
-      "change_pct": -0.88,
-      "market_cap_m": null,
-      "anchor_price": 61161.91,
-      "upper_1s": 65049.56,
-      "lower_1s": 57274.26,
-      "band_width_pct": 6.36,
-      "z_score": -0.31,
-      "band_status": "NORMAL",
-      "option_source": "PROXY:IBIT",
-      "gamma_regime": "SHORT_GAMMA",
-      "net_gex_m": -7.85,
-      "zero_gamma": 45159.5,
-      "gex_s1": 60213.0,
-      "gex_r1": 61098.0,
-      "support_gex_share_pct": 28.0,
-      "sigma_gex_confluence": false,
-      "weekly_struct_overlap": true,
-      "chart_score": 0,
-      "rsi14": 27.1,
-      "rsi_divergence": "NONE",
-      "intrinsic_value": null,
-      "margin_of_safety_pct": null,
-      "valuation_verdict": null,
-      "target_mean": null,
-      "analyst_upside_pct": null,
-      "consensus_rating": null,
-      "dividend_yield_pct": 0.0,
-      "pe": null,
-      "ev_ebitda": null,
-      "fcf_yield_pct": null,
-      "roic_pct": null,
-      "revenue_yoy_pct": null,
-      "insider_net_90d_usd": null,
-      "insider_cluster_buy": false,
-      "guru_count": 0,
-      "value_oversold_confluence": false,
-      "falsification_status": "TRIGGERED",
-      "falsification_triggers": 2,
-      "snowflake": {
-        "value": 3,
-        "future": 3,
-        "past": 4,
-        "health": 5,
-        "dividend": 2,
-        "total": 17
       }
     },
     {
@@ -9543,7 +9473,7 @@
       "upper_1s": 217.97,
       "lower_1s": 201.43,
       "band_width_pct": 3.94,
-      "z_score": 0.0,
+      "z_score": -0.0,
       "band_status": "NORMAL",
       "option_source": "HV20_FALLBACK",
       "gamma_regime": "LONG_GAMMA",

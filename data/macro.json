@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-28T02:41:05Z",
+  "generated_at": "2026-11-28T09:33:34Z",
   "us10y_yield": 4.85,
   "regime": {
     "current_regime": "REFLATION",
@@ -615,7 +615,7 @@
       ]
     },
     "gold": {
-      "latest": 3668.5,
+      "latest": 3639.6,
       "prev": 3535.8,
       "sparkline": [
         4038.4,
@@ -641,7 +641,7 @@
         3651.4,
         3561.9,
         3535.8,
-        3668.5
+        3639.6
       ]
     },
     "wti": {
@@ -1224,6 +1224,74 @@
       ]
     },
     {
+      "id": "fear_greed",
+      "category": "sentiment",
+      "title": "FEAR & GREED INDEX",
+      "subtitle": "4팩터 공포·탐욕 자체 합성 · 0(공포)~100(탐욕)",
+      "score": 39,
+      "signal": "NEUTRAL",
+      "confirm_text": "확인 0/2",
+      "left_label": "FEAR",
+      "right_label": "GREED",
+      "zones": {
+        "low_mark": "FEAR 30",
+        "high_mark": "GREED 75"
+      },
+      "metric_text": "SPY vs 125MA -3.4%",
+      "metric_delta_pct": -5.33,
+      "rows": [
+        {
+          "label": "모멘텀 SPY÷125일선",
+          "value": "-3.4%",
+          "status": "BUY"
+        },
+        {
+          "label": "주식 vs 국채(20D)",
+          "value": "-5.5%p",
+          "status": "BUY"
+        }
+      ],
+      "stat_note": "극단적 공포(≤30) 구간은 분할 매수 우위, 극단적 탐욕(≥75) 구간은 추격 매수 경계",
+      "rationale": [
+        "SPY 125일 이동평균 이격도 -3.4%, VIX 23.81, 하이일드 OAS 3.77%, 주식-채권 20일 스프레드 -5.5%p를 동일 가중 합성했습니다.",
+        "CNN Fear & Greed의 핵심 4팩터를 100% 무료 Yahoo+FRED 데이터로 재현한 지표입니다."
+      ]
+    },
+    {
+      "id": "credit_liquidity",
+      "category": "macro",
+      "title": "CREDIT & LIQUIDITY",
+      "subtitle": "FRED 신용·유동성 0~100점 · St. Louis Fed",
+      "score": 83,
+      "signal": "BUY",
+      "confirm_text": "확인 1/2",
+      "left_label": "STRESS",
+      "right_label": "RISK-ON",
+      "zones": {
+        "low_mark": "OAS 5%",
+        "high_mark": "OAS 3.5%"
+      },
+      "metric_text": "HY OAS 3.77%",
+      "metric_delta_pct": null,
+      "rows": [
+        {
+          "label": "10Y-2Y 장단기 금리차",
+          "value": "+0.25%",
+          "status": "BUY"
+        },
+        {
+          "label": "미국 M2 통화량 YoY",
+          "value": "+5.9%",
+          "status": "BUY"
+        }
+      ],
+      "stat_note": "하이일드 스프레드 3.5% 미만·양(+)의 금리차 환경은 주식 위험프리미엄 안정 국면",
+      "rationale": [
+        "미국 하이일드 채권 스프레드(OAS) 3.77% — 5.0% 상회 시 신용 경색 경보, 3.5% 이하는 우호적 신용 환경.",
+        "국채 10Y-2Y 스프레드 +0.25% 및 M2 유동성 YoY +5.9% 결합 판정."
+      ]
+    },
+    {
       "id": "soxx_us10y",
       "category": "rates_semi",
       "title": "SOXX × US 10Y Yield",
@@ -1768,74 +1836,6 @@
         "SOXX와 미국 10년물 국채금리(DGS10)의 20거래일 상관계수 +0.43, 금리 +10bp당 SOXX 민감도 β +3.00%로 현재 'Risk-off (동행)' 구간입니다.",
         "SOXX는 최근 1년 고점 대비 -38.6% 위치에 있으며, 최근 5거래일 10년물 금리 변화는 -19bp, SOXX 변화는 -2.8%입니다.",
         "체크 결과: 반등 시그널 2/3 충족, 금리 압박 리스크 0/2 감지."
-      ]
-    },
-    {
-      "id": "fear_greed_composite",
-      "category": "sentiment",
-      "title": "FEAR & GREED INDEX",
-      "subtitle": "4팩터 공포·탐욕 자체 합성 · 0(공포)~100(탐욕)",
-      "score": 39,
-      "signal": "NEUTRAL",
-      "confirm_text": "확인 0/2",
-      "left_label": "FEAR",
-      "right_label": "GREED",
-      "zones": {
-        "low_mark": "FEAR 30",
-        "high_mark": "GREED 75"
-      },
-      "metric_text": "SPY vs 125MA -3.4%",
-      "metric_delta_pct": -5.33,
-      "rows": [
-        {
-          "label": "모멘텀 SPY÷125일선",
-          "value": "-3.4%",
-          "status": "BUY"
-        },
-        {
-          "label": "주식 vs 국채(20D)",
-          "value": "-5.5%p",
-          "status": "BUY"
-        }
-      ],
-      "stat_note": "극단적 공포(≤30) 구간은 분할 매수 우위, 극단적 탐욕(≥75) 구간은 추격 매수 경계",
-      "rationale": [
-        "SPY 125일 이동평균 이격도 -3.4%, VIX 23.81, 하이일드 OAS 3.77%, 주식-채권 20일 스프레드 -5.5%p를 동일 가중 합성했습니다.",
-        "CNN Fear & Greed의 핵심 4팩터를 100% 무료 Yahoo+FRED 데이터로 재현한 지표입니다."
-      ]
-    },
-    {
-      "id": "credit_liquidity",
-      "category": "macro",
-      "title": "CREDIT & LIQUIDITY",
-      "subtitle": "FRED 신용·유동성 0~100점 · St. Louis Fed",
-      "score": 83,
-      "signal": "BUY",
-      "confirm_text": "확인 1/2",
-      "left_label": "STRESS",
-      "right_label": "RISK-ON",
-      "zones": {
-        "low_mark": "OAS 5%",
-        "high_mark": "OAS 3.5%"
-      },
-      "metric_text": "HY OAS 3.77%",
-      "metric_delta_pct": null,
-      "rows": [
-        {
-          "label": "10Y-2Y 장단기 금리차",
-          "value": "+0.25%",
-          "status": "BUY"
-        },
-        {
-          "label": "미국 M2 통화량 YoY",
-          "value": "+5.9%",
-          "status": "BUY"
-        }
-      ],
-      "stat_note": "하이일드 스프레드 3.5% 미만·양(+)의 금리차 환경은 주식 위험프리미엄 안정 국면",
-      "rationale": [
-        "미국 하이일드 채권 스프레드(OAS) 3.77% — 5.0% 상회 시 신용 경색 경보, 3.5% 이하는 우호적 신용 환경.",
-        "국채 10Y-2Y 스프레드 +0.25% 및 M2 유동성 YoY +5.9% 결합 판정."
       ]
     }
   ]
