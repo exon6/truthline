@@ -7,8 +7,8 @@
   <link id="faviconLink" rel="icon" type="image/png" href="./assets/png/truthline-favicon-64x64-dark.png" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./truthline-tokens.css?v=8.0" />
-  <link rel="stylesheet" href="./styles.css?v=8.0" />
+  <link rel="stylesheet" href="./truthline-tokens.css?v=9.0" />
+  <link rel="stylesheet" href="./styles.css?v=9.0" />
 </head>
 <body>
   <header class="tl-header">
@@ -48,6 +48,7 @@
         <button class="nav-tab" data-tab="quote"><span class="nav-num">02</span>종목 리서치 (AI 리서치 통합)</button>
         <button class="nav-tab" data-tab="macro"><span class="nav-num">03</span>글로벌 거시 · 13F 거장</button>
         <button class="nav-tab" data-tab="portfolio"><span class="nav-num">04</span>My Truthline · 리스크</button>
+        <button class="nav-tab" data-tab="guide"><span class="nav-num">05</span>가이드 (Guide)</button>
       </nav>
     </div>
   </header>
@@ -111,23 +112,48 @@
         </div>
       </div>
 
-      <!-- 12 Comprehensive Free-API Market Indicators (Photo-Matched Gauges + Show/Hide Customizer) -->
+      <!-- Top 4 Main Benchmarks Mini-Area Charts (SPY · QQQ · SOXX · BTC) -->
       <div class="section-head">
-        <div class="section-title"><span class="section-kicker">MARKET INDICATORS (12)</span><span>시장 타이밍 · 공포 · 금리 · 유동성 · 주도력 · 감마 인디케이터</span></div>
+        <div class="section-title"><span class="section-kicker">MAIN BENCHMARKS</span><span>4대 핵심 지수 · 주간 ±1σ · 감마 레짐</span></div>
+        <div id="asOfLabel" class="mono muted" style="font-size:11.5px;"></div>
+      </div>
+      <div id="benchmarksGrid" class="grid-4" style="margin-bottom:10px;"></div>
+
+      <!-- Curated 6 High-Value Market Indicators -->
+      <div class="section-head">
+        <div class="section-title"><span class="section-kicker">MARKET INDICATORS (6)</span><span>핵심 시장 타이밍 · VIX · SOXX×10Y · 공포·탐욕 · 신용 · 감마</span></div>
         <div class="chip-row">
-          <div id="asOfLabel" class="mono muted" style="font-size:11px; margin-right:6px;"></div>
-          <button id="indModeToggleBtn" class="tl-btn" type="button">핵심 4종만 보기</button>
+          <button id="indModeToggleBtn" class="tl-btn" type="button">핵심 3종만 보기</button>
           <button id="indCustomizeBtn" class="tl-btn" type="button">⚙ 표시 설정</button>
         </div>
       </div>
       <div id="indCategoryRow" class="chip-row" style="margin-bottom:12px;"></div>
-      <div id="indicatorsGrid" class="grid-4" style="margin-bottom:8px;"></div>
+      <div id="indicatorsGrid" class="grid-3" style="margin-bottom:10px;"></div>
 
-      <!-- 4 Benchmarks -->
+      <!-- Interactive Market Map (Nasdaq-100 & Full 139 Coverage Treemap) -->
       <div class="section-head">
-        <div class="section-title"><span class="section-kicker">BENCHMARKS</span><span>4대 벤치마크 주간 ±1σ · 감마 현황 (SPY · QQQ · SOXX · BTC)</span></div>
+        <div class="section-title"><span class="section-kicker">MARKET MAP (TREEMAP)</span><span>나스닥 100 · 전체 커버리지 섹터 히트맵 (클릭 시 종목 리서치)</span></div>
+        <div class="chip-row">
+          <div class="sws-pill-switch">
+            <button id="tmUniNdx" class="active" type="button" onclick="window.TL.setMapOpt('uni','NDX')">나스닥 100</button>
+            <button id="tmUniAll" type="button" onclick="window.TL.setMapOpt('uni','ALL')">전체 139</button>
+          </div>
+          <div class="sws-pill-switch">
+            <button id="tmSizeMcap" class="active" type="button" onclick="window.TL.setMapOpt('size','mcap')">시총 비례</button>
+            <button id="tmSizeEq" type="button" onclick="window.TL.setMapOpt('size','equal')">균등 크기</button>
+          </div>
+          <select id="tmColorSelect" class="tl-select">
+            <option value="change">색상: 1일 등락률 (-3%~+3%)</option>
+            <option value="zscore">색상: 주간 옵션 Z-Score (±2σ)</option>
+            <option value="mos">색상: 다모다란 안전마진 (MoS)</option>
+          </select>
+        </div>
       </div>
-      <div id="benchmarksGrid" class="grid-4"></div>
+      <div id="marketTreemap" class="treemap-stage"></div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin:8px 0 14px; flex-wrap:wrap; gap:8px;">
+        <span id="tmMetaLabel" class="mono muted" style="font-size:11px;"></span>
+        <div id="tmLegendBar" class="tm-legend"></div>
+      </div>
 
       <!-- Daily AI Briefing + Confluence / Falsification Signals -->
       <div class="section-head">
@@ -269,11 +295,16 @@
         </div>
       </div>
     </section>
+
+    <!-- ==================== TAB 05: TRUTHLINE GUIDE ==================== -->
+    <section id="tab-guide" class="tab-panel">
+      <div id="guideContainer"></div>
+    </section>
   </main>
 
   <!-- Indicator Rationale Modal -->
   <div id="indicatorModal" class="modal-backdrop" role="dialog" aria-modal="true">
-    <div class="modal-dialog" style="max-width:620px;">
+    <div class="modal-dialog" style="max-width:780px;">
       <div class="modal-head">
         <div>
           <div id="indModalTitle" style="font-size:17px; font-weight:600;"></div>
@@ -290,7 +321,7 @@
     <div class="modal-dialog" style="max-width:580px;">
       <div class="modal-head">
         <div>
-          <div style="font-size:17px; font-weight:600;">시장 인디케이터 표시 설정 (12종)</div>
+          <div style="font-size:17px; font-weight:600;">핵심 시장 인디케이터 표시 설정 (6종)</div>
           <div class="mono muted" style="font-size:11.5px; margin-top:4px;">필요 없는 인디케이터를 체크 해제하면 브라우저에 즉시 저장됩니다.</div>
         </div>
         <button id="indCustomClose" class="tl-btn" type="button">닫기</button>
@@ -298,8 +329,8 @@
       <div id="indCustomList" style="margin-top:14px; border:1px solid var(--tl-border); border-radius:10px; overflow:hidden; background:var(--tl-surface);"></div>
       <div style="margin-top:14px; display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;">
         <div class="chip-row">
-          <button id="indShowAllBtn" class="tl-btn" type="button">전체 선택 (12)</button>
-          <button id="indTop4Btn" class="tl-btn" type="button">핵심 4종만 보기</button>
+          <button id="indShowAllBtn" class="tl-btn" type="button">전체 선택 (6)</button>
+          <button id="indTop4Btn" class="tl-btn" type="button">핵심 3종만 보기</button>
         </div>
         <button id="indCopyCfgBtn" class="tl-btn crimson-btn" type="button">config/indicators.json 복사</button>
       </div>
@@ -328,11 +359,11 @@
           <span style="font-size:10.5px;">EOD Free-API Quantitative Terminal (SEC EDGAR · FRED · CBOE/Yahoo) · 투자 권유 아님</span>
         </div>
       </div>
-      <div class="mono muted" style="font-size:11px;"><code>./data/market_snapshot.json</code> 자동 연동 · v8</div>
+      <div class="mono muted" style="font-size:11px;"><code>./data/market_snapshot.json</code> 자동 연동 · v9</div>
     </div>
   </footer>
 
-  <script src="./demo_data.js?v=8.0"></script>
-  <script src="./app.js?v=8.0"></script>
+  <script src="./demo_data.js?v=9.0"></script>
+  <script src="./app.js?v=9.0"></script>
 </body>
 </html>

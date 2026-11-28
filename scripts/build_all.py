@@ -26,6 +26,8 @@ from fetch_options_sigma import run_options_sigma
 from fetch_sec_fundamentals import run_sec_fundamentals
 from generate_ai_narrative import (
     build_ticker_narrative,
+    build_timeline_narrative,
+    build_watchpoints,
     evaluate_falsification,
     run_daily_briefing,
 )
@@ -138,6 +140,7 @@ def assemble_frontend_contract(limit: int | None = None, refresh_narratives: boo
     insider_cluster_buys: list[dict[str, Any]] = []
     strongest_supports: list[dict[str, Any]] = []
     portfolio_series: dict[str, list[dict[str, Any]]] = {}
+    spy_daily = (opt_tickers.get("SPY") or {}).get("daily_1y") or []
 
     for item in universe:
         sym = item["ticker"]
@@ -204,6 +207,8 @@ def assemble_frontend_contract(limit: int | None = None, refresh_narratives: boo
             dossier["narrative"] = build_ticker_narrative(dossier, use_llm=refresh_narratives)
         else:
             dossier["narrative"] = existing_dossier["narrative"]
+        dossier["timeline_narrative"] = build_timeline_narrative(dossier, spy_daily=spy_daily)
+        dossier["watchpoints"] = build_watchpoints(dossier)
 
         tr_file = ROOT / "notes" / "transcripts" / f"{sym}.md"
         dossier["transcript_note"] = tr_file.read_text(encoding="utf-8") if tr_file.exists() else None
@@ -211,6 +216,16 @@ def assemble_frontend_contract(limit: int | None = None, refresh_narratives: boo
 
         if opt.get("yearly_weekly_closes"):
             portfolio_series[sym] = opt["yearly_weekly_closes"]
+
+        mcap_m = (
+            round(val["market_cap_m"], 1)
+            if (val and val.get("market_cap_m"))
+            else (
+                round(opt["fast_info"]["market_cap"] / 1e6, 1)
+                if (opt.get("fast_info", {}).get("market_cap"))
+                else None
+            )
+        )
 
         row = {
             "ticker": sym,
@@ -221,6 +236,7 @@ def assemble_frontend_contract(limit: int | None = None, refresh_narratives: boo
             "theme": item["theme"],
             "price": opt["price"],
             "change_pct": opt["change_pct"],
+            "market_cap_m": mcap_m,
             "anchor_price": sg.get("anchor_price"),
             "upper_1s": sg.get("upper_1s"),
             "lower_1s": sg.get("lower_1s"),
@@ -350,104 +366,41 @@ def assemble_frontend_contract(limit: int | None = None, refresh_narratives: boo
         ],
     }
 
-    eq_rows = [r for r in summary_rows if r["type"] == "Equity" and r.get("margin_of_safety_pct") is not None]
-    underval_pct = round(sum(1 for r in eq_rows if r["margin_of_safety_pct"] >= 15.0) / max(1, len(eq_rows)) * 100.0, 1)
-    long_g_bm = sum(1 for b in benchmarks if b.get("gamma_regime") == "LONG_GAMMA")
-    g_sig = "BUY" if long_g_bm >= 3 else ("SELL" if long_g_bm <= 1 else "NEUTRAL")
-    v_sig = "BUY" if underval_pct >= 35.0 else ("SELL" if underval_pct <= 15.0 else "NEUTRAL")
-    gv_score = int(round(max(8.0, min(95.0, 35.0 + long_g_bm * 10.0 + underval_pct * 0.55))))
-    gv_sig = "BUY" if gv_score >= 65 else ("SELL" if gv_score <= 35 else "NEUTRAL")
-    gv_conf = int(g_sig == gv_sig) + int(v_sig == gv_sig)
-
-    gamma_val_indicator = {
-        "id": "gamma_valuation_pulse",
-        "category": "internals",
-        "title": "GAMMA & VALUE PULSE",
-        "subtitle": "4대 벤치마크 GEX × 다모다란 저평가 · 0~100점",
-        "score": gv_score,
-        "signal": gv_sig,
-        "confirm_text": f"확인 {gv_conf}/2",
-        "left_label": "FRAGILE",
-        "right_label": "SOLID",
-        "zones": {"low_mark": "SHORT Γ", "high_mark": "LONG Γ"},
-        "metric_text": f"롱감마 {long_g_bm}/4",
-        "metric_delta_pct": None,
-        "rows": [
-            {"label": "벤치마크 GEX 레짐", "value": f"{long_g_bm}/4 LONG", "status": g_sig},
-            {"label": "다모다란 저평가 비중", "value": f"{underval_pct:.1f}%", "status": v_sig},
-        ],
-        "stat_note": "롱감마(변동성 억제) + 다모다란 안전마진 ≥15% 종목 35% 이상 구간에서 위험대비 보상 우수",
-        "rationale": [
-            f"4대 벤치마크(SPY·QQQ·SOXX·BTC-USD) 중 {long_g_bm}개가 롱감마(변동성 완화) 레짐에 위치합니다.",
-            f"밸류에이션 커버리지 주식 중 안전마진 +15% 이상 저평가 종목 비중은 {underval_pct:.1f}%입니다.",
-        ],
-    }
-
-    # #11 SMART MONEY FLOW (Form 4 Insiders + 13F Superinvestors)
-    cluster_cnt = len(insider_cluster_buys)
-    pos_insider_cnt = sum(1 for r in summary_rows if (r.get("insider_net_90d_usd") or 0) > 0)
-    guru_held_cnt = sum(1 for r in summary_rows if (r.get("guru_count") or 0) > 0)
-    sm_score = int(round(max(15.0, min(95.0, 42.0 + cluster_cnt * 10.0 + pos_insider_cnt * 1.5 + min(25.0, guru_held_cnt * 0.8)))))
-    sm_sig = "BUY" if sm_score >= 62 else ("SELL" if sm_score <= 38 else "NEUTRAL")
-    cl_st = "BUY" if cluster_cnt >= 2 else "NEUTRAL"
-    gh_st = "BUY" if guru_held_cnt >= 10 else "NEUTRAL"
-    smart_money_indicator = {
-        "id": "smart_money_flow",
-        "category": "internals",
-        "title": "SMART MONEY FLOW",
-        "subtitle": "SEC Form 4 내부자 · 13F 거장 수급 집계",
-        "score": sm_score,
-        "signal": sm_sig,
-        "confirm_text": f"확인 {int(cl_st == sm_sig) + int(gh_st == sm_sig)}/2",
-        "left_label": "DISTRIB",
-        "right_label": "ACCUM",
-        "zones": {"low_mark": "매도우위", "high_mark": "클러스터"},
-        "metric_text": f"클러스터 매수 {cluster_cnt}건",
-        "metric_delta_pct": None,
-        "rows": [
-            {"label": "90일 내부자 순매수 종목", "value": f"{pos_insider_cnt}개", "status": cl_st},
-            {"label": "13F 거장 보유 커버리지", "value": f"{guru_held_cnt}개", "status": gh_st},
-        ],
-        "stat_note": "임원 동반 장내 매수(클러스터)와 13F 거장 편입 종목 증가는 중기 바닥 신호로 작용",
-        "rationale": [
-            f"최근 90일 Form 4 기준 내부자 클러스터 매수 종목 {cluster_cnt}개, 순매수 종목 {pos_insider_cnt}개가 포착되었습니다.",
-            f"15대 슈퍼인베스터 13F-HR에서 커버리지 내 {guru_held_cnt}개 종목 보유가 확인되었습니다.",
-        ],
-    }
-
-    # #12 FALSIFICATION RISK INDEX (JM Signature Market Health)
+    # #6 GAMMA & LINE INTEGRITY (Combined TRUTHLINE Signature Indicator)
     intact_pct = round(sum(1 for r in summary_rows if r.get("falsification_status") == "INTACT") / n_tot * 100.0, 1)
     trig_pct = round(len(falsification_alerts) / n_tot * 100.0, 1)
-    short_g_pct = round(sum(1 for r in summary_rows if r.get("gamma_regime") == "SHORT_GAMMA") / n_tot * 100.0, 1)
-    fi_score = int(round(max(5.0, min(98.0, intact_pct - trig_pct * 0.8))))
-    fi_sig = "BUY" if fi_score >= 65 else ("SELL" if fi_score <= 40 else "NEUTRAL")
-    tr_st = "BUY" if trig_pct <= 15.0 else ("SELL" if trig_pct >= 30.0 else "NEUTRAL")
-    sg_st = "BUY" if short_g_pct <= 40.0 else ("SELL" if short_g_pct >= 60.0 else "NEUTRAL")
-    falsif_indicator = {
-        "id": "falsification_index",
+    long_g_bm = sum(1 for b in benchmarks if b.get("gamma_regime") == "LONG_GAMMA")
+    g_sig = "BUY" if long_g_bm >= 3 else ("SELL" if long_g_bm <= 1 else "NEUTRAL")
+    i_sig = "BUY" if intact_pct >= 70.0 else ("SELL" if trig_pct >= 30.0 else "NEUTRAL")
+    gl_score = int(round(max(8.0, min(96.0, intact_pct * 0.65 + long_g_bm * 8.5 - trig_pct * 0.4))))
+    gl_sig = "BUY" if gl_score >= 65 else ("SELL" if gl_score <= 38 else "NEUTRAL")
+    gl_conf = int(g_sig == "BUY") + int(i_sig == "BUY")
+
+    gamma_line_indicator = {
+        "id": "gamma_line_integrity",
         "category": "internals",
-        "title": "LINE INTEGRITY INDEX",
-        "subtitle": "TRUTHLINE 가설 유효율 · 숏감마 경고 비율",
-        "score": fi_score,
-        "signal": fi_sig,
-        "confirm_text": f"확인 {int(tr_st == fi_sig) + int(sg_st == fi_sig)}/2",
-        "left_label": "BROKEN",
-        "right_label": "INTACT",
-        "zones": {"low_mark": "기각≥30%", "high_mark": "유효≥70%"},
-        "metric_text": f"기준선 유효 {intact_pct:.0f}%",
+        "title": "GAMMA & LINE INTEGRITY",
+        "subtitle": "4대 벤치마크 감마 레짐 × 가설 유효율",
+        "score": gl_score,
+        "signal": gl_sig,
+        "confirm_text": f"확인 {gl_conf}/2",
+        "left_label": "FRAGILE",
+        "right_label": "SOLID",
+        "zones": {"low_mark": "SHORT / 기각↑", "high_mark": "LONG / 유효≥70%"},
+        "metric_text": f"롱감마 {long_g_bm}/4 · 유효 {intact_pct:.0f}%",
         "metric_delta_pct": None,
         "rows": [
-            {"label": "가설 기각(TRIGGERED) 비중", "value": f"{trig_pct:.1f}%", "status": tr_st},
-            {"label": "숏감마(변동성 증폭) 비중", "value": f"{short_g_pct:.1f}%", "status": sg_st},
+            {"label": "4대 벤치마크 감마 레짐", "value": f"{long_g_bm}/4 LONG", "status": g_sig},
+            {"label": "FALSIFICATION 유효율", "value": f"{intact_pct:.1f}% (기각 {trig_pct:.0f}%)", "status": i_sig},
         ],
-        "stat_note": "커버리지 전반의 기준선 유효율 70% 이상 시 추세 추종 유리, 기각 30% 돌파 시 방어 전환",
+        "stat_note": "4대 벤치마크 3개 이상 롱감마 + 기준선 유효율 70% 이상 시 추세 추종 및 분할 매수 우위",
         "rationale": [
-            f"전체 커버리지 중 FALSIFICATION 유효(INTACT) 비율 {intact_pct:.1f}%, 기각 발동(TRIGGERED) {trig_pct:.1f}%입니다.",
-            f"딜러 숏감마 구간 종목 비중은 {short_g_pct:.1f}%입니다.",
+            f"4대 벤치마크(SPY·QQQ·SOXX·BTC-USD) 중 {long_g_bm}개가 딜러 롱감마(변동성 억제) 구간입니다.",
+            f"커버리지 전체 FALSIFICATION 기준선 유효율은 {intact_pct:.1f}%, 기각 경보 발동은 {trig_pct:.1f}%입니다.",
         ],
     }
 
-    all_market_indicators = base_indicators + [breadth_indicator, gamma_val_indicator, smart_money_indicator, falsif_indicator]
+    all_market_indicators = base_indicators + [breadth_indicator, gamma_line_indicator]
     ind_cfg = load_json(CONFIG_DIR / "indicators.json", {}).get("indicators", [])
     if ind_cfg:
         order_map = {it["id"]: int(it.get("order", idx + 1)) for idx, it in enumerate(ind_cfg) if "id" in it}
@@ -487,7 +440,7 @@ def assemble_frontend_contract(limit: int | None = None, refresh_narratives: boo
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="TRUTHLINE Free-API Data Pipeline v7")
+    parser = argparse.ArgumentParser(description="TRUTHLINE Free-API Data Pipeline v9")
     parser.add_argument("--mode", choices=["daily", "weekly", "quick", "assemble-only"], default="daily")
     parser.add_argument("--limit", type=int, default=None, help="Limit universe size for fast local test")
     args = parser.parse_args()
@@ -507,7 +460,7 @@ def main() -> None:
 
     run_valuation_engine(limit=limit, quick_sample=quick_sample)
     assemble_frontend_contract(limit=limit, refresh_narratives=(args.mode in ("weekly", "quick")), quick_sample=quick_sample)
-    print("[TRUTHLINE] v7 Pipeline completed successfully.")
+    print("[TRUTHLINE] v9 Pipeline completed successfully.")
 
 
 if __name__ == "__main__":

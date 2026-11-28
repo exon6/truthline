@@ -13,8 +13,19 @@ from common import bs_gamma, bs_implied_vol, load_universe, resolve_cik
 from fetch_options_sigma import compute_sigma_and_gex, scale_option_rows_for_proxy
 from fetch_sec_fundamentals import parse_company_financials, parse_form4_xml, _parse_13f_infotable
 from run_valuation_engine import compute_damodaran_fcff
-from fetch_macro_fred import compute_macro_regime, compute_vix_buy_sell_indicator, compute_credit_liquidity_indicator, compute_extended_market_indicators
-from generate_ai_narrative import build_ticker_narrative, evaluate_falsification
+from fetch_macro_fred import (
+    compute_macro_regime,
+    compute_vix_buy_sell_indicator,
+    compute_credit_liquidity_indicator,
+    compute_extended_market_indicators,
+    compute_soxx_us10y_indicator,
+)
+from generate_ai_narrative import (
+    build_ticker_narrative,
+    evaluate_falsification,
+    build_timeline_narrative,
+    build_watchpoints,
+)
 from build_all import compute_snowflake_scores
 
 
@@ -155,7 +166,19 @@ def run_tests() -> None:
     sf = compute_snowflake_scores("Equity", {"margin_of_safety_pct": 22.0, "multiples": {"pe": 20, "industry_median_pe": 28}}, {"analyst_upside_pct": 18.0, "dividend_yield_pct": 1.6, "estimates": [{"eps_growth_pct": 18, "rev_growth_pct": 14}]}, [{"revenue_yoy_pct": 16, "roic_pct": 25, "op_margin_pct": 28, "net_debt_m": -5000, "fcf_m": 12000}])
     assert sf["total"] >= 22 and 0 <= sf["value"] <= 6, f"Unexpected snowflake: {sf}"
 
-    print("ALL 11 OFFLINE VERIFICATION TESTS PASSED!")
+    # 12. SOXX x US10Y Regime Indicator (tz-aware x tz-naive) + Timeline Narrative + Causal Watchpoints
+    soxx_s = pd.Series([220.0 + i * 0.4 for i in range(120)], index=d_idx.tz_localize("America/New_York"))
+    y10_s = pd.Series([4.0 + (i % 15) * 0.03 for i in range(120)], index=d_idx)
+    sx = compute_soxx_us10y_indicator(soxx_s, y10_s)
+    assert sx["id"] == "soxx_us10y" and len(sx["chart_series"]) >= 10, f"Unexpected SOXXx10Y: {sx}"
+    assert len(vi.get("chart_series") or []) >= 10, f"Expected VIX chart_series, got {vi.get('chart_series')}"
+    mock_daily = [{"d": (pd.Timestamp("2026-01-01") + pd.Timedelta(days=i)).strftime("%Y-%m-%d"), "c": 100.0 + i * 0.5} for i in range(60)]
+    tn = build_timeline_narrative({"ticker": "NVDA", "price": 149.3, "daily_1y": mock_daily, "ir_filings": [{"form": "10-Q", "date": "2026-02-10", "description": "Q3 Report"}], "valuation": {"intrinsic_value": 195.0, "wacc_breakdown": {"beta": 1.38}}, "analyst": {"target_mean": 180.0}}, spy_daily=mock_daily)
+    assert len(tn["phases"]) == 5 and tn["future_scenario"]["bull_target"] > 149.3
+    wps = build_watchpoints({"ticker": "NVDA", "name": "NVIDIA", "sigma_gex": {"anchor_price": 150, "band_width_pct": 6.0, "gamma_regime": "LONG_GAMMA", "z_score": -1.1, "gex_s1": 140, "gex_r1": 160, "lower_1s": 141, "zero_gamma": 145}, "valuation": {"intrinsic_value": 195, "margin_of_safety_pct": 25.0}, "financials": {"annual": [{"revenue_yoy_pct": 58.0, "op_margin_pct": 62.0}]}})
+    assert len(wps) == 2 and len(wps[0]["nodes"]) == 3 and len(wps[0]["checklist"]) >= 2
+
+    print("ALL 12 OFFLINE VERIFICATION TESTS PASSED!")
 
 
 if __name__ == "__main__":

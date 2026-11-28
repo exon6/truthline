@@ -247,6 +247,132 @@ def _fetch_calendar(universe: list[dict[str, Any]], web_sess) -> dict[str, Any]:
 
 
 
+def _normalize_daily_series(s: pd.Series | None) -> pd.Series:
+    """Normalize DatetimeIndex across exchanges/FRED (tz-aware vs tz-naive) to unique tz-naive date index."""
+    if s is None or s.empty:
+        return pd.Series(dtype=float)
+    norm = s.dropna().copy()
+    if norm.empty:
+        return pd.Series(dtype=float)
+    norm.index = pd.DatetimeIndex([pd.Timestamp(ts).date() for ts in norm.index])
+    norm = norm[~norm.index.duplicated(keep="last")].sort_index()
+    return norm
+
+
+def _build_vix_chart_series(vix_close: pd.Series, spy_close: pd.Series) -> list[dict[str, Any]]:
+    """최근 1년 SPY 종가 + VIX + BUY(>=20)/SELL(<=15) 구간 음영 시계열 (60포인트 샘플링)."""
+    v_norm = _normalize_daily_series(vix_close)
+    s_norm = _normalize_daily_series(spy_close)
+    if v_norm.empty or s_norm.empty:
+        return []
+    df = pd.concat([s_norm.rename("px"), v_norm.rename("vix")], axis=1).dropna().tail(252)
+    if df.empty:
+        return []
+    step = max(1, len(df) // 65)
+    sub = df.iloc[::step]
+    if sub.index[-1] != df.index[-1]:
+        sub = pd.concat([sub, df.iloc[[-1]]])
+    out = []
+    for dt, r in sub.iterrows():
+        v = float(r["vix"])
+        z = "BUY" if v >= 20.0 else ("SELL" if v <= 15.0 else "NEUTRAL")
+        out.append({"d": dt.strftime("%Y-%m-%d"), "px": round(float(r["px"]), 2), "v": round(v, 2), "zone": z})
+    return out
+
+
+def compute_soxx_us10y_indicator(soxx_close: pd.Series, dgs10_series: pd.Series) -> dict[str, Any]:
+    """
+    SOXX × US 10Y Yield 레짐 인디케이터:
+      - SOXX(반도체)와 미국 10년물 국채금리(FRED DGS10)의 20거래일 롤링 상관계수(corr) 및 민감도(β)
+      - corr >= +0.15 (동행): Risk-off / 성장·경기 동행 레짐
+      - corr <= -0.15 (역행): Rate-led (금리 상승이 반도체 멀티플을 압박하는 레짐)
+      - 고점 대비 낙폭(Drawdown), rebound 3조건(낙폭≥10%, 10Y 5D 진정, SOXX 5D 반등), risk 2조건(10Y 급등, 역행 악화)
+    """
+    corr_20, beta_20, dd_pct = 0.0, 0.0, 0.0
+    us10_cur, us10_5d_bp, soxx_5d_pct = 4.25, 0.0, 0.0
+    chart_series: list[dict[str, Any]] = []
+
+    soxx_norm = _normalize_daily_series(soxx_close)
+    y10_norm = _normalize_daily_series(dgs10_series)
+    if len(soxx_norm) >= 30 and len(y10_norm) >= 30:
+        # Forward-fill US10Y onto actual SOXX equity trading days so bond holidays don't create flat SOXX rows
+        y10_aligned = y10_norm.reindex(soxx_norm.index.union(y10_norm.index)).sort_index().ffill().reindex(soxx_norm.index)
+        df = pd.concat([soxx_norm.rename("soxx"), y10_aligned.rename("y10")], axis=1).dropna().tail(260)
+        if len(df) >= 25:
+            df["soxx_r"] = df["soxx"].pct_change() * 100.0
+            df["y10_chg"] = df["y10"].diff() * 100.0  # in bps
+            df["corr20"] = df["soxx_r"].rolling(20).corr(df["y10_chg"])
+            cov20 = df["soxx_r"].rolling(20).cov(df["y10_chg"])
+            var20 = df["y10_chg"].rolling(20).var().replace(0, np.nan)
+            # Beta: % move in SOXX per +10bp move in US10Y (scaled cleanly)
+            df["beta20"] = (cov20 / var20) * 10.0
+
+            peak = float(df["soxx"].max())
+            cur_soxx = float(df["soxx"].iloc[-1])
+            dd_pct = ((cur_soxx / peak) - 1.0) * 100.0 if peak > 0 else 0.0
+            us10_cur = float(df["y10"].iloc[-1])
+            us10_5d_bp = (us10_cur - float(df["y10"].iloc[-6])) * 100.0 if len(df) >= 6 else 0.0
+            soxx_5d_pct = ((cur_soxx / float(df["soxx"].iloc[-6])) - 1.0) * 100.0 if len(df) >= 6 else 0.0
+
+            c_last = safe_float(df["corr20"].iloc[-1], 0.0)
+            b_last = safe_float(df["beta20"].iloc[-1], 0.0)
+            corr_20 = round(c_last if c_last is not None else 0.0, 2)
+            beta_20 = round(max(-3.0, min(3.0, b_last if b_last is not None else 0.0)), 2)
+
+            step = max(1, len(df) // 65)
+            sub = df.iloc[::step]
+            if sub.index[-1] != df.index[-1]:
+                sub = pd.concat([sub, df.iloc[[-1]]])
+            for dt, r in sub.iterrows():
+                cv = safe_float(r["corr20"], 0.0) or 0.0
+                z = "BUY" if cv >= 0.15 else ("SELL" if cv <= -0.15 else "NEUTRAL")
+                chart_series.append({"d": dt.strftime("%Y-%m-%d"), "px": round(float(r["soxx"]), 2), "v": round(cv, 2), "zone": z})
+
+    if corr_20 >= 0.15:
+        regime_name = "Risk-off (동행)"
+        regime_st = "BUY" if dd_pct <= -10.0 else "NEUTRAL"
+    elif corr_20 <= -0.15:
+        regime_name = "Rate-led (금리압박)"
+        regime_st = "SELL" if us10_5d_bp >= 10.0 else "NEUTRAL"
+    else:
+        regime_name = "Transition (전환)"
+        regime_st = "NEUTRAL"
+
+    # 3 Rebound checks & 2 Risk checks
+    rebound_cnt = int(dd_pct <= -10.0) + int(us10_5d_bp <= 5.0) + int(soxx_5d_pct >= 0.0)
+    risk_cnt = int(us10_5d_bp >= 15.0) + int(corr_20 <= -0.25 and soxx_5d_pct < -2.0)
+
+    # 0~100 score: higher when rebound signals dominate & rate shock is absent
+    score = int(round(max(8.0, min(95.0, 50.0 + rebound_cnt * 13.0 - risk_cnt * 18.0 + corr_20 * 14.0))))
+    signal = "BUY" if score >= 65 else ("SELL" if score <= 38 else "NEUTRAL")
+
+    return {
+        "id": "soxx_us10y",
+        "category": "rates_semi",
+        "title": "SOXX × US 10Y Yield",
+        "subtitle": "반도체·10년금리 20D 상관 & β · Yahoo+FRED",
+        "score": score,
+        "signal": signal,
+        "confirm_text": f"반등 {rebound_cnt}/3 · 리스크 {risk_cnt}/2",
+        "left_label": "RATE-LED",
+        "right_label": "IN-STEP",
+        "zones": {"low_mark": "corr -0.2", "high_mark": "corr +0.2"},
+        "metric_text": f"corr {corr_20:+.2f} · β {beta_20:+.2f}",
+        "metric_delta_pct": round(dd_pct, 2),
+        "rows": [
+            {"label": f"레짐 ({regime_name})", "value": f"낙폭 {dd_pct:.1f}%", "status": regime_st},
+            {"label": "반등 / 리스크 시그널", "value": f"{rebound_cnt}/3 · {risk_cnt}/2", "status": "BUY" if rebound_cnt >= 2 and risk_cnt == 0 else ("SELL" if risk_cnt >= 1 else "NEUTRAL")},
+        ],
+        "stat_note": f"동행(corr>0)은 경기·위험선호 동조, 역행(corr<0)은 10년금리({us10_cur:.2f}%)가 반도체를 압박하는 금리 주도 장세",
+        "chart_series": chart_series,
+        "rationale": [
+            f"SOXX와 미국 10년물 국채금리(DGS10)의 20거래일 상관계수 {corr_20:+.2f}, 금리 +10bp당 SOXX 민감도 β {beta_20:+.2f}%로 현재 '{regime_name}' 구간입니다.",
+            f"SOXX는 최근 1년 고점 대비 {dd_pct:.1f}% 위치에 있으며, 최근 5거래일 10년물 금리 변화는 {us10_5d_bp:+.0f}bp, SOXX 변화는 {soxx_5d_pct:+.1f}%입니다.",
+            f"체크 결과: 반등 시그널 {rebound_cnt}/3 충족, 금리 압박 리스크 {risk_cnt}/2 감지.",
+        ],
+    }
+
+
 def compute_vix_buy_sell_indicator(
     vix_close: pd.Series,
     vix3m_close: pd.Series,
@@ -327,6 +453,7 @@ def compute_vix_buy_sell_indicator(
             {"label": "VIX 옵션 풋/콜 5일", "value": f"{pc_5d:.2f}", "status": pc_sig},
         ],
         "stat_note": f"VIX ≥ 20 이후 SPY 20거래일: 평균 {bt_avg_vix20:+.2f}% · 상승 {int(bt_win_vix20)}% (전체 {bt_avg_all:+.2f}% · {int(bt_win_all)}%)",
+        "chart_series": _build_vix_chart_series(vix_close, spy_close),
         "rationale": [
             f"현재 VIX {vix_latest:.2f} / VIX3M {vix3m_latest:.2f} → 기간구조 비율 {term_ratio:.2f} ({'백워데이션: 단기 공포 극대화·역발상 매수 구간' if term_ratio >= 1.0 else '콘탱고: 정상 변동성 구조'}).",
             f"옵션 풋/콜 비율 {pc_5d:.2f} ({'하방 헤지 과열로 반등 탄력 누적' if pc_5d >= 0.95 else '중립/낙관 포지셔닝'}).",
@@ -771,7 +898,12 @@ def run_macro_fred(limit: int | None = None, quick_sample: bool = False) -> tupl
         "yield_curve": yield_curve,
         "indicators": indicators,
         "market_proxies": market_proxies,
-        "market_indicators": [vix_indicator, ext_indicators[0], ext_indicators[1], credit_indicator] + ext_indicators[2:],
+        "market_indicators": [
+            vix_indicator,
+            compute_soxx_us10y_indicator(soxx_1y, series_map.get("DGS10", pd.Series(dtype=float))),
+            ext_indicators[0],
+            credit_indicator,
+        ],
     }
     save_json(MACRO_OUT_FILE, macro_payload)
     print(f"[Macro] Saved macro regime ({regime['current_regime']}) to {MACRO_OUT_FILE}")

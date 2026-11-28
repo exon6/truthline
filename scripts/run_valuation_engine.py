@@ -159,18 +159,27 @@ def run_valuation_engine(limit: int | None = None, quick_sample: bool = False) -
         ev_m = mcap_m + debt_m - cash_m
         ind = ind_map.get(item.get("damodaran_industry", "Market"), ind_map.get("Market", {}))
 
-        # Historical 3Y revenue CAGR (clamped to realistic Damodaran bounds: 2% ~ 32%)
+        # Historical 3Y CAGR + Wall Street Forward Consensus Growth Blend (unclamped for elite compounders)
         rev_hist = [r["revenue_m"] for r in annual[-4:] if r.get("revenue_m") and r["revenue_m"] > 0]
         if len(rev_hist) >= 2:
             cagr = (rev_hist[-1] / rev_hist[0]) ** (1.0 / (len(rev_hist) - 1)) - 1.0
         else:
-            cagr = 0.08
-        rev_growth_5y = max(0.02, min(0.32, cagr * 0.80))
+            cagr = 0.10
+        est_list = (opt.get("analyst") or {}).get("estimates") or []
+        fwd_rev_gs = [e["rev_growth_pct"] / 100.0 for e in est_list if e.get("rev_growth_pct") is not None]
+        if fwd_rev_gs:
+            blended_g = 0.50 * (cagr * 0.85) + 0.50 * (sum(fwd_rev_gs) / len(fwd_rev_gs))
+        else:
+            blended_g = cagr * 0.85
+        rev_growth_5y = max(0.02, min(0.50, blended_g))
 
-        # Blend company margin with industry benchmark
+        # Realistic Margin Convergence: avoid over-penalizing dominant high-margin leaders (e.g. NVDA 60%+)
         cur_margin = ebit_m / rev_m if rev_m > 0 else 0.15
         ind_margin = float(ind.get("target_op_margin", 0.20))
-        target_margin = max(0.05, min(0.55, 0.65 * cur_margin + 0.35 * ind_margin))
+        if cur_margin > ind_margin:
+            target_margin = max(0.05, min(0.78, 0.80 * cur_margin + 0.20 * ind_margin))
+        else:
+            target_margin = max(0.05, min(0.78, 0.65 * cur_margin + 0.35 * ind_margin))
 
         # Levered Beta (Hamada equation) & WACC
         unlev_beta = float(ind.get("unlevered_beta", 1.0))
@@ -257,6 +266,8 @@ def run_valuation_engine(limit: int | None = None, quick_sample: bool = False) -
                 "wacc_pct": round(wacc * 100.0, 2),
             },
             "inputs_default": {
+                "current_op_margin_pct": round(cur_margin * 100.0, 2),
+                "hist_cagr_pct": round(cagr * 100.0, 2),
                 "base_rev_m": round(rev_m, 1),
                 "base_ebit_m": round(ebit_m, 1),
                 "cash_m": round(cash_m, 1),

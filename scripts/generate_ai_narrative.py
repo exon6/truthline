@@ -12,7 +12,7 @@ from typing import Any
 
 import requests
 
-from common import CONFIG_DIR, DATA_DIR, load_json, save_json, utc_now_iso
+from common import CONFIG_DIR, DATA_DIR, load_json, safe_float, save_json, utc_now_iso
 
 BRIEFING_OUT_FILE = DATA_DIR / "daily_briefing.json"
 
@@ -225,6 +225,202 @@ def _rule_based_market_briefing(facts: dict[str, Any]) -> dict[str, Any]:
         "summary_bullets": bullets,
         "risk_note": "매수 논리보다 이 가설이 틀릴 조건을 먼저 점검합니다. 숫자가 바뀌면 기준선도 바꿉니다.",
     }
+
+
+def build_timeline_narrative(dossier: dict[str, Any], spy_daily: list[dict[str, Any]] | None = None) -> dict[str, Any]:
+    """
+    시계열 내러티브 그래프 데이터 자동 생성 (100% 무료 시세 + SEC 공시 + 다모다란/월가 미래 팬):
+      - 최근 1년(daily_1y)을 5개 국면(Phase 1..5)으로 분할
+      - 각 국면별 주가 수익률, 베타 조정 지수(SPY) 요인, 시장 외 요인(Alpha) 자동 분해
+      - 각 국면의 SEC 공시(10-K/10-Q/8-K) 및 변동성 이벤트를 매핑
+      - 우측 미래 시나리오 팬(Bull / Base / Bear 12개월 타깃) 산출
+    """
+    sym = dossier.get("ticker", "")
+    price = float(dossier.get("price") or 0.0)
+    daily = dossier.get("daily_1y") or []
+    ir = dossier.get("ir_filings") or []
+    val = dossier.get("valuation") or {}
+    an = dossier.get("analyst") or {}
+    beta = float(((val.get("wacc_breakdown") or {}).get("beta")) or ((dossier.get("company_profile") or {}).get("beta")) or 1.15)
+
+    spy_map = {r["d"]: r["c"] for r in (spy_daily or []) if r.get("d") and r.get("c")}
+    phases: list[dict[str, Any]] = []
+    series_out: list[dict[str, Any]] = []
+
+    if len(daily) >= 20:
+        # Downsample to ~75 points for sleek chart rendering while keeping exact start/end
+        step = max(1, len(daily) // 75)
+        sampled = daily[::step]
+        if sampled[-1]["d"] != daily[-1]["d"]:
+            sampled.append(daily[-1])
+
+        base_px = float(sampled[0]["c"]) or 1.0
+        base_spy = spy_map.get(sampled[0]["d"]) or (spy_daily[0]["c"] if spy_daily else None)
+        for pt in sampled:
+            sp = spy_map.get(pt["d"])
+            beta_adj = None
+            if sp and base_spy and base_spy > 0:
+                spy_ret = (sp / base_spy) - 1.0
+                beta_adj = round(base_px * (1.0 + spy_ret * beta), 2)
+            series_out.append({"d": pt["d"], "c": round(float(pt["c"]), 2), "beta_idx": beta_adj})
+
+        # Split into 5 chronological phases
+        n = len(daily)
+        chunk = max(4, n // 5)
+        for p_idx in range(5):
+            i0 = p_idx * chunk
+            i1 = (n - 1) if p_idx == 4 else min(n - 1, (p_idx + 1) * chunk)
+            if i0 >= i1:
+                continue
+            d0, d1 = daily[i0]["d"], daily[i1]["d"]
+            c0, c1 = float(daily[i0]["c"]), float(daily[i1]["c"])
+            p_ret = ((c1 / c0) - 1.0) * 100.0 if c0 > 0 else 0.0
+
+            sp0, sp1 = spy_map.get(d0), spy_map.get(d1)
+            mkt_factor = round((((sp1 / sp0) - 1.0) * beta) * 100.0, 1) if (sp0 and sp1 and sp0 > 0) else round(p_ret * 0.45, 1)
+            alpha_factor = round(p_ret - mkt_factor, 1)
+
+            # Match SEC filings inside this phase window
+            rel_events = []
+            for f in ir:
+                fd = f.get("date", "")
+                if d0 <= fd <= d1:
+                    rel_events.append({
+                        "date": fd,
+                        "tag": f.get("form", "SEC"),
+                        "title": f.get("description") or f"{sym} {f.get('form', '공시')} 제출",
+                        "impact_pct": round(alpha_factor * 0.35, 1),
+                        "detail": f"SEC EDGAR 공식 {f.get('form', '')} 공시 구간 — 시장 외 고유 요인 {alpha_factor:+.1f}%p 반영.",
+                    })
+            if not rel_events:
+                rel_events.append({
+                    "date": d1,
+                    "tag": "모멘텀" if p_ret >= 0 else "조정",
+                    "title": f"{sym} 구간 {p_idx + 1} 추세 {'확장' if p_ret >= 0 else '압박'} ({p_ret:+.1f}%)",
+                    "impact_pct": round(p_ret, 1),
+                    "detail": f"구간 내 시장(베타) 요인 {mkt_factor:+.1f}%p, 기업 고유(알파) 요인 {alpha_factor:+.1f}%p 분해 결과.",
+                })
+
+            if alpha_factor >= 8.0:
+                short_title = "고유 모멘텀 · 실적 우위"
+                insight = "시장 흐름을 상회하는 기업 고유 동력(Alpha)이 주가를 강하게 견인한 구간입니다."
+            elif alpha_factor <= -8.0:
+                short_title = "고유 리스크 · 밸류 조정"
+                insight = "시장 대비 상대 약세가 뚜렷하며 펀더멘털 또는 멀티플 압박 요인을 점검할 구간입니다."
+            elif p_ret >= 5.0:
+                short_title = "시장 동조 · 추세 상승"
+                insight = "거시 위험선호 개선과 함께 업종 전반의 상승 추세에 동조한 구간입니다."
+            elif p_ret <= -5.0:
+                short_title = "거시 압박 · 변동성 확대"
+                insight = "금리·거시 변수에 연동되며 단기 하방 변동성이 확대된 조정 구간입니다."
+            else:
+                short_title = "박스권 횡보 · 에너지 응축"
+                insight = "시장 및 고유 요인이 균형을 이루며 다음 방향성을 탐색한 횡보 구간입니다."
+
+            phases.append({
+                "id": p_idx + 1,
+                "title": short_title,
+                "start_date": d0,
+                "end_date": d1,
+                "start_px": round(c0, 2),
+                "end_px": round(c1, 2),
+                "return_pct": round(p_ret, 1),
+                "market_factor_pct": mkt_factor,
+                "alpha_factor_pct": alpha_factor,
+                "insight": insight,
+                "summary": f"{d0} ~ {d1} 기간 동안 {sym}은(는) {p_ret:+.1f}% 변동했습니다. 베타({beta:.2f}) 기반 시장 요인은 {mkt_factor:+.1f}%p, 시장 외 기업 고유 요인은 {alpha_factor:+.1f}%p로 분해됩니다.",
+                "events": rel_events[:3],
+            })
+
+    # Future 12M Scenario Fan (Bull / Base / Bear)
+    iv = safe_float(val.get("intrinsic_value"))
+    t_mean = safe_float(an.get("target_mean"))
+    t_high = safe_float(an.get("target_high"))
+    t_low = safe_float(an.get("target_low"))
+    base_tgt = round(0.5 * iv + 0.5 * t_mean, 2) if (iv and t_mean) else round(iv or t_mean or price * 1.12, 2)
+    bull_tgt = round(max(t_high or 0, base_tgt * 1.22, price * 1.15), 2)
+    bear_tgt = round(min(t_low or price * 0.82, base_tgt * 0.78, price * 0.88), 2)
+
+    return {
+        "beta_used": round(beta, 2),
+        "series": series_out,
+        "phases": phases,
+        "future_scenario": {
+            "horizon": "향후 12개월",
+            "bear_target": bear_tgt,
+            "base_target": base_tgt,
+            "bull_target": bull_tgt,
+            "bull_upside_pct": round((bull_tgt / price - 1.0) * 100.0, 1) if price > 0 else 0.0,
+            "bear_downside_pct": round((bear_tgt / price - 1.0) * 100.0, 1) if price > 0 else 0.0,
+        },
+    }
+
+
+def build_watchpoints(dossier: dict[str, Any]) -> list[dict[str, Any]]:
+    """
+    주요 관전 포인트 (인과 흐름도 + [강세]/[약세] 분기 트리 + 검증 체크리스트) 자동 생성.
+    """
+    sym = dossier.get("ticker", "")
+    name = dossier.get("name", sym)
+    sg = dossier.get("sigma_gex") or {}
+    val = dossier.get("valuation") or {}
+    ann = (dossier.get("financials") or {}).get("annual") or []
+    latest = ann[-1] if ann else {}
+    ir = dossier.get("ir_filings") or []
+    rev_yoy = latest.get("revenue_yoy_pct")
+    op_m = latest.get("op_margin_pct")
+    mos = val.get("margin_of_safety_pct")
+    iv_lbl = f"${val.get('intrinsic_value')}" if val.get("intrinsic_value") else "상단"
+    gamma_lbl = str(sg.get("gamma_regime") or "N/A").replace("_", " ")
+
+    dt1 = ir[1]["date"] if len(ir) >= 2 else "직전 분기"
+    dt2 = ir[0]["date"] if len(ir) >= 1 else "최근 공시"
+    ev1 = (ir[1].get("description") or f"{sym} 직전 실적 공시")[:24] if len(ir) >= 2 else f"{sym} 핵심 제품·실적 모멘텀"
+    ev2 = (ir[0].get("description") or f"{sym} 최신 실적 반영")[:24] if len(ir) >= 1 else f"{sym} 마진 및 가이던스 점검"
+
+    wp1 = {
+        "question": f"Q. {name}({sym})의 성장과 수익성은 현재 밸류에이션을 정당화할 수 있는가?",
+        "nodes": [
+            {"date": dt1, "label": ev1},
+            {"date": dt2, "label": ev2},
+            {"date": "현재 검증 구간", "label": f"매출 {f'{rev_yoy:+.1f}%' if rev_yoy is not None else '추적중'} · OPM {f'{op_m:.1f}%' if op_m is not None else '—'} 지속 검증"},
+        ],
+        "bull_branch": {
+            "tag": "[강세] 2026~2027년",
+            "title": f"고마진·성장 유지 시 다모다란 내재가치({iv_lbl}) 리레이팅 지속",
+        },
+        "bear_branch": {
+            "tag": "[약세] 2026~2027년",
+            "title": "성장률 둔화 또는 CAPEX·비용 압박 시 멀티플 압축 및 기준선 하회",
+        },
+        "checklist": [
+            f"차기 분기 실적에서 매출 성장률({f'{rev_yoy:+.1f}%' if rev_yoy is not None else '컨센서스'}) 둔화 여부를 점검합니다.",
+            f"영업이익률({f'{op_m:.1f}%' if op_m is not None else '업종 평균'}) 방어 및 FCF 전환율 유지를 확인합니다.",
+            f"다모다란 DCF 안전마진({f'{mos:+.1f}%' if mos is not None else 'N/A'})과 월가 목표가 괴리 축소 여부를 추적합니다.",
+        ],
+    }
+
+    wp2 = {
+        "question": f"Q. 단기 옵션 수급(1σ·GEX)과 차트 추세는 하방 기준선을 지켜내고 있는가?",
+        "nodes": [
+            {"date": "금요일 종가", "label": f"주간 앵커 ${sg.get('anchor_price', '—')} 확정"},
+            {"date": "주간 옵션", "label": f"±1σ 폭 ±{sg.get('band_width_pct', '—')}% · {gamma_lbl}"},
+            {"date": "현재 위치", "label": f"Z-Score {sg.get('z_score', 0):+.2f}σ · GEX S1 ${sg.get('gex_s1', '—')} 테스트"},
+        ],
+        "bull_branch": {
+            "tag": "[강세] 지지 방어",
+            "title": f"GEX S1(${sg.get('gex_s1', '—')}) 지지·롱감마 안착 시 R1(${sg.get('gex_r1', '—')}) 반등",
+        },
+        "bear_branch": {
+            "tag": "[약세] 기준선 이탈",
+            "title": f"숏감마·Zero Gamma(${sg.get('zero_gamma', '—')}) 이탈 시 기각 경보",
+        },
+        "checklist": [
+            f"주간 -1σ 하단(${sg.get('lower_1s', '—')})과 GEX S1(${sg.get('gex_s1', '—')}) 종가 방어 여부를 확인합니다.",
+            "20일 이동평균선 2거래일 연속 하회 여부를 매일 체크합니다.",
+        ],
+    }
+    return [wp1, wp2]
 
 
 def build_ticker_narrative(dossier: dict[str, Any], use_llm: bool = False) -> dict[str, Any]:
