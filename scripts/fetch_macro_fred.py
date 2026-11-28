@@ -247,11 +247,21 @@ def _fetch_calendar(universe: list[dict[str, Any]], web_sess) -> dict[str, Any]:
 
 
 
+def _strip_tz(s: pd.Series) -> pd.Series:
+    if s is None or s.empty:
+        return s
+    s = s.copy()
+    if getattr(s.index, 'tz', None) is not None:
+        s.index = s.index.tz_localize(None)
+    if hasattr(s.index, 'normalize'):
+        s.index = s.index.normalize()
+    return s
+
 def _build_vix_chart_series(vix_close: pd.Series, spy_close: pd.Series) -> list[dict[str, Any]]:
     """최근 1년 SPY 종가 + VIX + BUY(>=20)/SELL(<=15) 구간 음영 시계열 (60포인트 샘플링)."""
     if vix_close is None or spy_close is None or vix_close.empty or spy_close.empty:
         return []
-    df = pd.concat([spy_close.rename("px"), vix_close.rename("vix")], axis=1).dropna().tail(252)
+    df = pd.concat([_strip_tz(spy_close).rename("px"), _strip_tz(vix_close).rename("vix")], axis=1).dropna().tail(252)
     if df.empty:
         return []
     step = max(1, len(df) // 65)
@@ -279,7 +289,7 @@ def compute_soxx_us10y_indicator(soxx_close: pd.Series, dgs10_series: pd.Series)
     chart_series: list[dict[str, Any]] = []
 
     if soxx_close is not None and dgs10_series is not None and len(soxx_close) >= 30 and len(dgs10_series) >= 30:
-        df = pd.concat([soxx_close.rename("soxx"), dgs10_series.rename("y10")], axis=1).ffill().dropna().tail(260)
+        df = pd.concat([_strip_tz(soxx_close).rename("soxx"), _strip_tz(dgs10_series).rename("y10")], axis=1).ffill().dropna().tail(260)
         if len(df) >= 25:
             df["soxx_r"] = df["soxx"].pct_change() * 100.0
             df["y10_chg"] = df["y10"].diff() * 100.0  # in bps
@@ -398,7 +408,7 @@ def compute_vix_buy_sell_indicator(
     bt_avg_vix20, bt_win_vix20 = 1.18, 63.0
     bt_avg_all, bt_win_all = 0.92, 65.0
     if vix_close is not None and spy_close is not None and len(spy_close) > 60 and len(vix_close) > 60:
-        df_bt = pd.concat([vix_close.rename("vix"), spy_close.rename("spy")], axis=1).dropna()
+        df_bt = pd.concat([_strip_tz(vix_close).rename("vix"), _strip_tz(spy_close).rename("spy")], axis=1).dropna()
         if len(df_bt) > 40:
             df_bt["fwd20"] = (df_bt["spy"].shift(-20) / df_bt["spy"] - 1.0) * 100.0
             valid = df_bt.dropna(subset=["fwd20"])
@@ -815,15 +825,15 @@ def run_macro_fred(limit: int | None = None) -> tuple[dict[str, Any], dict[str, 
     vix_pc_ratio = None
     if yf is not None:
         try:
-            vix_5y = yf.Ticker("^VIX").history(period="5y")["Close"].dropna()
+            vix_5y = _strip_tz(yf.Ticker("^VIX").history(period="5y")["Close"].dropna())
         except Exception:
             pass
         try:
-            vix3m_5y = yf.Ticker("^VIX3M").history(period="1y")["Close"].dropna()
+            vix3m_5y = _strip_tz(yf.Ticker("^VIX3M").history(period="1y")["Close"].dropna())
         except Exception:
             pass
         try:
-            spy_5y = yf.Ticker("SPY").history(period="5y")["Close"].dropna()
+            spy_5y = _strip_tz(yf.Ticker("SPY").history(period="5y")["Close"].dropna())
         except Exception:
             pass
         # Try ^VIX or SPY near-term options Put/Call volume ratio (100% free)
@@ -848,7 +858,7 @@ def run_macro_fred(limit: int | None = None) -> tuple[dict[str, Any], dict[str, 
         if yf is None:
             return pd.Series(dtype=float)
         try:
-            return yf.Ticker(sym_str).history(period=per)["Close"].dropna()
+            return _strip_tz(yf.Ticker(sym_str).history(period=per)["Close"].dropna())
         except Exception:
             return pd.Series(dtype=float)
 
