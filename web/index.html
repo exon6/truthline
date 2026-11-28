@@ -7,8 +7,8 @@
   <link id="faviconLink" rel="icon" type="image/png" href="./assets/png/truthline-favicon-64x64-dark.png" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./truthline-tokens.css?v=7.0" />
-  <link rel="stylesheet" href="./styles.css?v=7.0" />
+  <link rel="stylesheet" href="./truthline-tokens.css?v=8.0" />
+  <link rel="stylesheet" href="./styles.css?v=8.0" />
 </head>
 <body>
   <header class="tl-header">
@@ -45,7 +45,7 @@
 
       <nav class="nav-bar" role="tablist">
         <button class="nav-tab active" data-tab="market"><span class="nav-num">01</span>시장 인디케이터 · 1σ 모니터</button>
-        <button class="nav-tab" data-tab="quote"><span class="nav-num">02</span>종목 리서치 (Valley AI 통합)</button>
+        <button class="nav-tab" data-tab="quote"><span class="nav-num">02</span>종목 리서치 (AI 리서치 통합)</button>
         <button class="nav-tab" data-tab="macro"><span class="nav-num">03</span>글로벌 거시 · 13F 거장</button>
         <button class="nav-tab" data-tab="portfolio"><span class="nav-num">04</span>My Truthline · 리스크</button>
       </nav>
@@ -55,12 +55,69 @@
   <main class="wrap">
     <!-- ==================== TAB 01: MARKET INDICATORS & 1σ MONITOR ==================== -->
     <section id="tab-market" class="tab-panel active">
+      <!-- ==================== KINETIC ANIMATED HOME HERO STAGE ==================== -->
+      <div id="tlHeroStage" class="tl-hero-stage">
+        <canvas id="tlHeroCanvas" aria-hidden="true"></canvas>
+        <div class="hero-scanline" aria-hidden="true"></div>
+        <div class="hero-content">
+          <div class="hero-main-grid">
+            <div>
+              <div id="heroLivePill" class="hero-live-pill">
+                <span class="hero-live-dot"></span>
+                <span>LIVE QUANT SIGNAL · LOADING...</span>
+              </div>
+              <div class="hero-emblem-wrap">
+                <div class="hero-emblem-ring">
+                  <svg width="16" height="40" viewBox="48 13 24 94" fill="none" style="color:var(--tl-text);">
+                    <line x1="60" y1="15" x2="60" y2="26.5" stroke="currentColor" stroke-width="1.6" />
+                    <line x1="60" y1="33.5" x2="60" y2="49.5" stroke="currentColor" stroke-width="1.6" />
+                    <line x1="60" y1="63.5" x2="60" y2="79.5" stroke="currentColor" stroke-width="1.6" />
+                    <line x1="60" y1="93.5" x2="60" y2="105" stroke="currentColor" stroke-width="1.6" />
+                    <line x1="50" y1="105" x2="70" y2="105" stroke="currentColor" stroke-width="1.6" />
+                    <circle cx="60" cy="30" r="3.5" fill="none" stroke="currentColor" stroke-width="1.6" />
+                    <circle cx="60" cy="56.5" r="7" fill="none" stroke="currentColor" stroke-width="1.6" />
+                    <circle cx="60" cy="56.5" r="3.5" fill="none" stroke="currentColor" stroke-width="1.6" />
+                    <circle cx="60" cy="86.5" r="7" fill="none" stroke="currentColor" stroke-width="1.6" />
+                    <circle cx="60" cy="86.5" r="3.5" fill="#E13B3D" stroke="currentColor" stroke-width="1.5" />
+                  </svg>
+                </div>
+                <div>
+                  <div class="hero-title-shimmer">TRUTHLINE</div>
+                  <div class="mono muted" style="font-size:10.5px; letter-spacing:0.2em; margin-top:4px;">MACRO · FUNDAMENTALS · VALUATION</div>
+                </div>
+              </div>
+              <div class="hero-headline">Set the Line. — <span class="muted" style="font-weight:400;">가격이 진실과 만나는 기준선</span></div>
+              <p class="hero-desc">
+                옵션 1σ·감마 익스포저(GEX), 다모다란 2단계 FCFF 내재가치, FRED 거시경제 레짐, SEC 10년 재무·내부자·13F, 그리고 가설 기각 조건(FALSIFICATION)을 하나의 화면에서 실시간 검증합니다.
+              </p>
+              <div class="hero-cta-row">
+                <button class="hero-cta-primary" type="button" onclick="window.TL.openQuote('NVDA','summary')">AI 종목 리서치 열기 →</button>
+                <button class="hero-cta-ghost" type="button" onclick="window.TL.switchTab('portfolio')">My Truthline 리스크</button>
+                <button class="hero-cta-ghost" type="button" onclick="document.getElementById('screenerSection').scrollIntoView({behavior:'smooth'})">139종목 스크리너 ↓</button>
+              </div>
+            </div>
+
+            <div id="heroStatGrid" class="hero-stat-grid"></div>
+          </div>
+
+          <!-- Infinite Kinetic Ticker Tape -->
+          <div class="hero-marquee-bar">
+            <div class="hero-marquee-label"><span class="dot crimson"></span>LIVE TAPE</div>
+            <div class="hero-marquee-viewport">
+              <div id="heroMarqueeTrack" class="hero-marquee-track"></div>
+            </div>
+            <button id="heroCollapseBtn" class="hero-collapse-btn" type="button">▲ 히어로 접기</button>
+          </div>
+        </div>
+      </div>
+
       <!-- 12 Comprehensive Free-API Market Indicators (Photo-Matched Gauges + Show/Hide Customizer) -->
       <div class="section-head">
         <div class="section-title"><span class="section-kicker">MARKET INDICATORS (12)</span><span>시장 타이밍 · 공포 · 금리 · 유동성 · 주도력 · 감마 인디케이터</span></div>
         <div class="chip-row">
           <div id="asOfLabel" class="mono muted" style="font-size:11px; margin-right:6px;"></div>
-          <button id="indCustomizeBtn" class="tl-btn" type="button">⚙ 인디케이터 표시 설정</button>
+          <button id="indModeToggleBtn" class="tl-btn" type="button">핵심 4종만 보기</button>
+          <button id="indCustomizeBtn" class="tl-btn" type="button">⚙ 표시 설정</button>
         </div>
       </div>
       <div id="indCategoryRow" class="chip-row" style="margin-bottom:12px;"></div>
@@ -93,7 +150,7 @@
       <div id="calendarGrid" class="grid-2"></div>
 
       <!-- 139-Ticker Unified Screener -->
-      <div class="section-head">
+      <div id="screenerSection" class="section-head">
         <div class="section-title"><span class="section-kicker">SCREENER</span><span>통합 퀀트 · 옵션 · 기각조건 모니터 (클릭 시 종목 풀페이지 오픈)</span></div>
         <div class="chip-row">
           <select id="sectorFilter" class="tl-select"></select>
@@ -113,7 +170,7 @@
       <div id="screenerContainer"></div>
     </section>
 
-    <!-- ==================== TAB 02: STOCK REPORT WORKSPACE (SWS SIDEBAR + VALLEY AI 7-TABS) ==================== -->
+    <!-- ==================== TAB 02: STOCK REPORT WORKSPACE (LEFT SIDEBAR + AI RESEARCH 7-TABS) ==================== -->
     <section id="tab-quote" class="tab-panel">
       <div class="quote-topbar">
         <div class="chip-row">
@@ -128,10 +185,10 @@
       </div>
 
       <div class="quote-shell">
-        <!-- Simply Wall St Iconic Sticky Left Sidebar -->
+        <!-- Sticky Left Sidebar -->
         <aside class="quote-sidebar">
           <div id="quoteSidebarTop"></div>
-          <nav class="quote-side-nav" id="valleyTabBar" role="tablist">
+          <nav class="quote-side-nav" id="quoteTabBar" role="tablist">
             <button class="quote-side-item active" data-qtab="summary" type="button"><span class="quote-side-num">●</span>종목개요 (Overview)</button>
             <button class="quote-side-item" data-qtab="valuation" type="button"><span class="quote-side-num">1</span>밸류에이션 (DCF)</button>
             <button class="quote-side-item" data-qtab="narrative" type="button"><span class="quote-side-num">2</span>내러티브 · FALSIFICATION</button>
@@ -182,39 +239,35 @@
       <div id="guruBoard"></div>
     </section>
 
-    <!-- ==================== TAB 04: PORTFOLIO DASHBOARD (SIMPLY WALL ST FAITHFUL LAYOUT) ==================== -->
+    <!-- ==================== TAB 04: MY TRUTHLINE PORTFOLIO (SIDEBAR + FULL-HEIGHT STAGE) ==================== -->
     <section id="tab-portfolio" class="tab-panel">
-      <div class="section-head" style="margin-bottom:10px;">
-        <div>
-          <div style="display:flex; align-items:center; gap:10px;">
-            <span style="font-size:21px; font-weight:600; letter-spacing:-0.01em;">My Truthline Portfolio</span>
-            <span class="badge pos">Set the Line.</span>
+      <div class="port-shell">
+        <!-- Left Sticky Compact Portfolio Rail (Total Value + Mini Snowflake + Vertical Menu) -->
+        <aside class="port-sidebar">
+          <div id="portSidebarSummary"></div>
+
+          <nav id="swsSubtabBar" class="port-side-nav" role="tablist">
+            <button class="port-side-btn active" data-ptab="holdings" type="button"><span>01 · Holdings · 가치추이</span></button>
+            <button class="port-side-btn" data-ptab="analysis" type="button"><span>02 · Analysis (분산 · 상관)</span></button>
+            <button class="port-side-btn" data-ptab="valuation" type="button"><span>03 · Valuations (적정가)</span></button>
+            <button class="port-side-btn" data-ptab="dividends" type="button"><span>04 · Dividends (배당흐름)</span></button>
+            <button class="port-side-btn" data-ptab="tools" type="button"><span>05 · 편집 · 헤지 · Obsidian</span></button>
+            <button class="port-side-btn" data-ptab="updates" type="button"><span>06 · Updates · 기각경보</span><span id="portUpdatesBadge" class="badge violet">0</span></button>
+          </nav>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+            <button id="portQuickAddBtn" class="tl-btn primary" type="button">+ 거래 추가</button>
+            <button id="portQuickEditBtn" class="tl-btn" type="button">✎ 일괄 편집</button>
+            <button id="portExportBtn" class="tl-btn" type="button">JSON 저장</button>
+            <button id="portResetBtn" class="tl-btn" type="button">샘플 복원</button>
           </div>
-          <div id="portUpdatedSub" class="mono muted" style="font-size:11px; margin-top:4px;">스노우플레이크 · 적정가 · 리스크 · 1σ GEX 통합 추적</div>
-        </div>
-        <div class="chip-row">
-          <button id="portQuickAddBtn" class="tl-btn primary" type="button">+ 거래 추가</button>
-          <button id="portQuickEditBtn" class="tl-btn" type="button">✎ 보유 일괄 편집</button>
-          <button id="portExportBtn" class="tl-btn" type="button">JSON</button>
-          <button id="portResetBtn" class="tl-btn" type="button">샘플 복원</button>
+        </aside>
+
+        <!-- Right Main Stage: Always Starts Immediately at Top! -->
+        <div class="port-main-stage">
+          <div id="swsPortfolioBody"></div>
         </div>
       </div>
-
-      <!-- Exact SWS Subtabs: Holdings | Analysis | Valuations | Dividends | Returns | Updates -->
-      <div id="swsSubtabBar" class="sws-subtabs" role="tablist">
-        <button class="sws-subtab active" data-ptab="holdings" type="button">Holdings</button>
-        <button class="sws-subtab" data-ptab="analysis" type="button">Analysis (분산 · 상관관계)</button>
-        <button class="sws-subtab" data-ptab="valuation" type="button">Valuations</button>
-        <button class="sws-subtab" data-ptab="dividends" type="button">Dividends</button>
-        <button class="sws-subtab" data-ptab="tools" type="button">헤지 계산기 · Obsidian</button>
-        <button class="sws-subtab" data-ptab="updates" type="button">Updates <span id="portUpdatesBadge" class="badge violet" style="margin-left:4px;">0</span></button>
-      </div>
-
-      <!-- 2-Column Hero: Value Over Time / Performance vs Market (Left) + Portfolio Snowflake (Right) -->
-      <div id="swsHero" class="sws-port-grid"></div>
-
-      <!-- Active Subtab Body -->
-      <div id="swsPortfolioBody"></div>
     </section>
   </main>
 
@@ -275,11 +328,11 @@
           <span style="font-size:10.5px;">EOD Free-API Quantitative Terminal (SEC EDGAR · FRED · CBOE/Yahoo) · 투자 권유 아님</span>
         </div>
       </div>
-      <div class="mono muted" style="font-size:11px;"><code>./data/market_snapshot.json</code> 자동 연동 · v7</div>
+      <div class="mono muted" style="font-size:11px;"><code>./data/market_snapshot.json</code> 자동 연동 · v8</div>
     </div>
   </footer>
 
-  <script src="./demo_data.js?v=7.0"></script>
-  <script src="./app.js?v=7.0"></script>
+  <script src="./demo_data.js?v=8.0"></script>
+  <script src="./app.js?v=8.0"></script>
 </body>
 </html>

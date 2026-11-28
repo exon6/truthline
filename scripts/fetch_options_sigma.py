@@ -650,7 +650,7 @@ def run_options_sigma(limit: int | None = None, force_anchor: bool = False, quic
                         "v": int(row["Volume"]) if not pd.isna(row["Volume"]) else 0,
                     })
 
-            # 1Y daily OHLCV (for Valley AI Summary 1M/3M/6M/1Y price chart) + 52W weekly closes
+            # 1Y daily OHLCV (for Stock Summary 1M/3M/6M/1Y price chart) + 52W weekly closes
             daily_1y = []
             for ts, row in hist_1y.tail(252).iterrows():
                 if any(pd.isna(row[c]) for c in ("Open", "High", "Low", "Close")):

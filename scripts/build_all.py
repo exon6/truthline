@@ -44,7 +44,7 @@ def compute_snowflake_scores(
     annuals: list[dict[str, Any]],
 ) -> dict[str, int]:
     """
-    Simply Wall St 스타일 5축 스노우플레이크 점수 (각 축 0~6점, 합계 0~30점):
+    5축 스노우플레이크 점수 (각 축 0~6점, 합계 0~30점):
       - value: 다모다란 안전마진(MoS) + 업종 대비 PER/EV-EBITDA
       - future: 애널리스트 향후 매출/EPS 성장 추정치 + 목표가 상승여력
       - past: 최근 매출 YoY + ROIC + ROE + 영업이익률
