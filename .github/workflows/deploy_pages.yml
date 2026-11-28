@@ -15,6 +15,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 
@@ -51,6 +52,19 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: "_site"
+
+      - name: Wait for Pages artifact metadata propagation
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in $(seq 1 10); do
+            cnt=$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/artifacts" --jq '[.artifacts[] | select(.name=="github-pages")] | length' 2>/dev/null || echo 0)
+            echo "Artifact propagation check #$i: count=$cnt"
+            if [ "$cnt" -ge 1 ]; then
+              break
+            fi
+            sleep 2
+          done
 
       - name: Deploy to GitHub Pages
         id: deployment
