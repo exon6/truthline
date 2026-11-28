@@ -1,39 +1,48 @@
 /* =========================================================================
-   TRUTHLINE v13 // ORDERBLOCK ARCHITECTURE — SINGLE TOKEN SOURCE OF TRUTH
-   90% Monochrome Structure · 7% Vivid 3-Primary Data · 3% Brand Crimson
-   Dual Palette: OBSIDIAN CARBON (Dark) & PAPER LEDGER (Light)
+   TRUTHLINE v14.1 // EDITORIAL SHADER & LOGO WORKBENCH
+   Inspired by SkillsMP × NotebookLM × Figma Shader Reminder × shadcn/ui
+   Default Theme: Warm Editorial Light | Optional: Warm Charcoal Obsidian
 ========================================================================= */
 
 :root,
-[data-theme="dark"] {
-  /* 90% Architectural Neutral Layers (4-Step Depth) */
-  --tl-bg: #07090C;              /* L0: Terminal Void */
-  --tl-surface: #0D1117;         /* L1: Primary Panel */
-  --tl-surface-subtle: #0A0D12;  /* L1b: Recessed Header / Track */
-  --tl-surface-hover: #151C26;   /* L2: Hover / Active Focus */
-  --tl-border: #1F2A3A;          /* 1px Shared Hairline Grid */
-  --tl-border-strong: #364761;   /* Active Focus Border */
-  --tl-text: #F4F7FB;            /* Primary High-Contrast Ink */
-  --tl-muted: #8B9BB2;           /* Secondary Metadata */
-  --tl-stroke: #C6D3E3;          /* Architectural Hairline Stroke */
+[data-theme="light"] {
+  /* shadcn/ui Warm Editorial Surface Hierarchy */
+  --tl-bg: #FFFFFF;
+  --tl-surface: #FFFFFF;
+  --tl-surface-card: #F6F5F2;        /* NotebookLM signature warm soft card */
+  --tl-surface-subtle: #F9F8F6;
+  --tl-surface-hover: #EFECE6;
+  --tl-border: #E4E4E7;              /* shadcn Zinc-200 */
+  --tl-border-strong: #D4D4D8;       /* shadcn Zinc-300 */
+  --tl-text: #09090B;                /* shadcn Zinc-950 */
+  --tl-muted: #71717A;               /* shadcn Zinc-500 */
+  --tl-stroke: #27272A;
 
-  /* 7% Vivid High-Contrast 3-Primary Signals */
-  --tl-green: #00DC7A;
-  --tl-green-bg: rgba(0, 220, 122, 0.14);
-  --tl-red: #FF3B47;
-  --tl-red-bg: rgba(255, 59, 71, 0.15);
-  --tl-blue: #2294FF;
-  --tl-blue-bg: rgba(34, 148, 255, 0.15);
-  --tl-amber: #F5B027;
-  --tl-amber-bg: rgba(245, 176, 39, 0.14);
-  --tl-violet: #A586FF;
-  --tl-violet-bg: rgba(165, 134, 255, 0.14);
+  /* Grid & Elevation (SkillsMP Hairline + shadcn Soft Shadows) */
+  --tl-grid-line: rgba(24, 24, 27, 0.036);
+  --tl-shadow-xs: 0 1px 2px rgba(9, 9, 11, 0.04);
+  --tl-shadow-sm: 0 2px 8px -2px rgba(9, 9, 11, 0.05), 0 1px 2px rgba(9, 9, 11, 0.04);
+  --tl-shadow-md: 0 12px 32px -12px rgba(9, 9, 11, 0.10), 0 2px 6px rgba(9, 9, 11, 0.04);
+  --tl-shadow-lg: 0 24px 56px -16px rgba(9, 9, 11, 0.16);
 
-  /* 3% Immutable Brand Crimson (Node 3 · Active Tab · Falsification · Spot Line) */
-  --tl-crimson: #C92329;
-  --tl-crimson-bg: rgba(201, 35, 41, 0.16);
+  /* Refined Editorial Signals (Vivid & Calm, Zero Neon Harshness) */
+  --tl-green: #059669;
+  --tl-green-bg: rgba(5, 150, 105, 0.10);
+  --tl-red: #DC2626;
+  --tl-red-bg: rgba(220, 38, 38, 0.09);
+  --tl-blue: #2563EB;
+  --tl-blue-bg: rgba(37, 99, 235, 0.09);
+  --tl-amber: #D97706;
+  --tl-amber-bg: rgba(217, 119, 6, 0.10);
+  --tl-violet: #7C3AED;
+  --tl-violet-bg: rgba(124, 58, 237, 0.10);
 
-  /* Active Market Direction (US Default: Up=Green, Down=Red) */
+  /* TRUTHLINE Signature Brand Crimson × SkillsMP Terracotta */
+  --tl-crimson: #9E2A2B;
+  --tl-terracotta: #A8543F;
+  --tl-crimson-bg: rgba(158, 42, 43, 0.09);
+
+  /* Active Market Direction (US Default: Up=Emerald, Down=Red) */
   --tl-pos: var(--tl-green);
   --tl-pos-bg: var(--tl-green-bg);
   --tl-neg: var(--tl-red);
@@ -41,36 +50,60 @@
   --tl-cyan: var(--tl-blue);
   --tl-cyan-bg: var(--tl-blue-bg);
 
-  /* Typography Stack (Orderblock Precision) */
-  --tl-font-display: 'Space Grotesk', 'Pretendard', -apple-system, sans-serif;
+  /* Easy-to-Tune Layout & Typography Tokens */
+  --tl-font-size-base: 14px;
+  --tl-hero-title-size: 46px;
+  --tl-card-cols: 4;
+  --tl-card-gap: 16px;
+  --tl-card-pad: 20px;
+  --tl-wrap-max: 1360px;
+
+  /* Radii Scale (shadcn/ui + NotebookLM Soft Curves) */
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --r-xl: 20px;
+  --r-2xl: 26px;
+  --r-pill: 9999px;
+
+  /* Editorial Typography */
+  --tl-font-display: 'Plus Jakarta Sans', 'Space Grotesk', 'Pretendard', -apple-system, sans-serif;
   --tl-font-sans: 'Pretendard', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   --tl-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 }
 
-[data-theme="light"] {
-  --tl-bg: #F3F2EC;
-  --tl-surface: #FFFFFF;
-  --tl-surface-subtle: #EAE8E0;
-  --tl-surface-hover: #E5E2D9;
-  --tl-border: #CFC9BC;
-  --tl-border-strong: #12161E;
-  --tl-text: #0F131A;
-  --tl-muted: #4C5667;
-  --tl-stroke: #151A22;
+[data-theme="dark"] {
+  --tl-bg: #09090B;
+  --tl-surface: #111114;
+  --tl-surface-card: #16161A;
+  --tl-surface-subtle: #141418;
+  --tl-surface-hover: #1E1E24;
+  --tl-border: #27272A;
+  --tl-border-strong: #3F3F46;
+  --tl-text: #FAFAFA;
+  --tl-muted: #A1A1AA;
+  --tl-stroke: #D4D4D8;
 
-  --tl-green: #007F43;
-  --tl-green-bg: rgba(0, 127, 67, 0.12);
-  --tl-red: #D11926;
-  --tl-red-bg: rgba(209, 25, 38, 0.11);
-  --tl-blue: #0055D4;
-  --tl-blue-bg: rgba(0, 85, 212, 0.11);
-  --tl-amber: #A86500;
-  --tl-amber-bg: rgba(168, 101, 0, 0.11);
-  --tl-violet: #5B3FD1;
-  --tl-violet-bg: rgba(91, 63, 209, 0.11);
+  --tl-grid-line: rgba(250, 250, 250, 0.032);
+  --tl-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --tl-shadow-sm: 0 4px 14px -4px rgba(0, 0, 0, 0.45);
+  --tl-shadow-md: 0 16px 36px -12px rgba(0, 0, 0, 0.65);
+  --tl-shadow-lg: 0 24px 64px -16px rgba(0, 0, 0, 0.8);
 
-  --tl-crimson: #A81920;
-  --tl-crimson-bg: rgba(168, 25, 32, 0.10);
+  --tl-green: #10B981;
+  --tl-green-bg: rgba(16, 185, 129, 0.14);
+  --tl-red: #F43F5E;
+  --tl-red-bg: rgba(244, 63, 94, 0.14);
+  --tl-blue: #3B82F6;
+  --tl-blue-bg: rgba(59, 130, 246, 0.15);
+  --tl-amber: #F59E0B;
+  --tl-amber-bg: rgba(245, 158, 11, 0.14);
+  --tl-violet: #A78BFA;
+  --tl-violet-bg: rgba(167, 139, 250, 0.14);
+
+  --tl-crimson: #C93B3D;
+  --tl-terracotta: #B95D45;
+  --tl-crimson-bg: rgba(201, 59, 61, 0.16);
 
   --tl-pos: var(--tl-green);
   --tl-pos-bg: var(--tl-green-bg);
@@ -80,7 +113,7 @@
   --tl-cyan-bg: var(--tl-blue-bg);
 }
 
-/* KR Market Color Mode: Up = Vivid Red, Down = Vivid Blue */
+/* KR Market Color Mode: Up = Red, Down = Blue */
 [data-market-color="kr"] {
   --tl-pos: var(--tl-red);
   --tl-pos-bg: var(--tl-red-bg);
