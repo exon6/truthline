@@ -17,6 +17,7 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
+_ME = "ME" if tuple(int(x) for x in pd.__version__.split(".")[:2]) >= (2, 2) else "M"
 try:
     import yfinance as yf
 except ImportError:
@@ -124,7 +125,7 @@ def compute_macro_regime(series_map: dict[str, pd.Series]) -> dict[str, Any]:
     def monthly_yoy(s: pd.Series) -> pd.Series:
         if s is None or s.empty:
             return pd.Series(dtype=float)
-        m = s.resample("ME").last().ffill()
+        m = s.resample(_ME).last().ffill()
         return m.pct_change(12) * 100.0
 
     def z_norm(s: pd.Series) -> pd.Series:
@@ -135,7 +136,7 @@ def compute_macro_regime(series_map: dict[str, pd.Series]) -> dict[str, Any]:
 
     indpro_yoy = monthly_yoy(series_map.get("INDPRO"))
     payems_yoy = monthly_yoy(series_map.get("PAYEMS"))
-    unrate_m = series_map.get("UNRATE", pd.Series(dtype=float)).resample("ME").last().ffill() if "UNRATE" in series_map and not series_map["UNRATE"].empty else pd.Series(dtype=float)
+    unrate_m = series_map.get("UNRATE", pd.Series(dtype=float)).resample(_ME).last().ffill() if "UNRATE" in series_map and not series_map["UNRATE"].empty else pd.Series(dtype=float)
     unrate_inv = -(unrate_m.diff(3)) if not unrate_m.empty else pd.Series(dtype=float)
 
     cpi_yoy = monthly_yoy(series_map.get("CPIAUCSL"))
@@ -251,11 +252,12 @@ def _strip_tz(s: pd.Series) -> pd.Series:
     if s is None or s.empty:
         return s
     s = s.copy()
-    if getattr(s.index, 'tz', None) is not None:
+    if getattr(s.index, "tz", None) is not None:
         s.index = s.index.tz_localize(None)
-    if hasattr(s.index, 'normalize'):
+    if hasattr(s.index, "normalize"):
         s.index = s.index.normalize()
     return s
+
 
 def _build_vix_chart_series(vix_close: pd.Series, spy_close: pd.Series) -> list[dict[str, Any]]:
     """최근 1년 SPY 종가 + VIX + BUY(>=20)/SELL(<=15) 구간 음영 시계열 (60포인트 샘플링)."""
@@ -788,10 +790,10 @@ def run_macro_fred(limit: int | None = None) -> tuple[dict[str, Any], dict[str, 
         prev_val = float(s.iloc[-2]) if len(s) >= 2 else latest_val
         yoy_val = None
         if meta["yoy"]:
-            m = s.resample("ME").last().ffill()
+            m = s.resample(_ME).last().ffill()
             if len(m) >= 13 and m.iloc[-13] != 0:
                 yoy_val = round((float(m.iloc[-1]) / float(m.iloc[-13]) - 1.0) * 100.0, 2)
-        spark = [round(float(x), 2) for x in s.resample("ME").last().dropna().tail(18).tolist()]
+        spark = [round(float(x), 2) for x in s.resample(_ME).last().dropna().tail(18).tolist()]
         indicators[sid] = {
             "name": meta["name"],
             "unit": meta["unit"],

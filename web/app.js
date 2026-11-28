@@ -8,9 +8,9 @@
 
   const STATE = {
     mode: 'DEMO',
-    theme: localStorage.getItem('tl_theme') || 'dark',
+    theme: localStorage.getItem('tl_theme_v14') || 'light',
     tz: 'KST',
-    viewMode: 'list',
+    viewMode: 'card',
     groupFilter: 'ALL',
     sectorFilter: 'ALL',
     sortBy: 'tl_low',
@@ -108,7 +108,7 @@
   function applyTheme(theme) {
     STATE.theme = theme;
     document.documentElement.setAttribute('data-theme', theme);
-    localStorage.setItem('tl_theme', theme);
+    localStorage.setItem('tl_theme_v14', theme);
     const ob = $('themeObsBtn'), pb = $('themePapBtn');
     if (ob) ob.classList.toggle('active', theme === 'dark');
     if (pb) pb.classList.toggle('active', theme === 'light');
@@ -144,6 +144,19 @@
     const min = Math.min(...arr), max = Math.max(...arr), span = max - min || 1;
     const pts = arr.map((v, i) => `${((i / (arr.length - 1)) * (w - 4) + 2).toFixed(1)},${(h - 3 - ((v - min) / span) * (h - 6)).toFixed(1)}`).join(' ');
     return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="display:block;"><polyline fill="none" stroke="${color}" stroke-width="1.5" points="${pts}"/></svg>`;
+  }
+
+  // Real Company Brand Logo Tile (Free Parqet SVG CDN + Artistic Monogram Fallback)
+  function brandLogoHtml(ticker, sizeClass = '') {
+    const raw = String(ticker || 'TL').toUpperCase();
+    const sym = raw === 'BTC-USD' ? 'BTC' : raw.replace(/[^A-Z0-9.-]/g, '');
+    const palette = ['#9E2A2B', '#2563EB', '#059669', '#7C3AED', '#B45309', '#0F766E', '#334155', '#BE123C'];
+    let h = 0;
+    for (let i = 0; i < raw.length; i++) h = (h * 31 + raw.charCodeAt(i)) % palette.length;
+    const bg = palette[Math.abs(h) % palette.length];
+    const mono = sym.slice(0, 3);
+    const url = `https://assets.parqet.com/logos/symbol/${encodeURIComponent(sym)}?format=svg`;
+    return `<span class="brand-logo-tile ${sizeClass}" title="${esc(raw)}"><img src="${url}" alt="${esc(raw)}" loading="lazy" onerror="this.parentElement.classList.add('is-fallback')" /><span class="brand-logo-fallback" style="background:${bg};">${esc(mono)}</span></span>`;
   }
 
   function tlRangeOf(obj) {
@@ -337,25 +350,15 @@
     const canvas = $('tlHeroCanvas');
     const stage = $('tlHeroStage');
     if (!canvas || !stage) return;
-
     if (HERO_RAF) cancelAnimationFrame(HERO_RAF);
 
     const ctx = canvas.getContext('2d');
     let W = 0, H = 0, dpr = 1;
-    const particles = Array.from({ length: 42 }, () => ({
-      x: Math.random(),
-      y: Math.random(),
-      vx: (Math.random() - 0.5) * 0.00055,
-      vy: (Math.random() - 0.5) * 0.00045,
-      r: 1.2 + Math.random() * 1.8,
-      crimson: Math.random() < 0.22,
-    }));
-
     function resize() {
       const rect = stage.getBoundingClientRect();
       dpr = Math.min(window.devicePixelRatio || 1, 2);
-      W = Math.max(300, rect.width);
-      H = Math.max(160, rect.height);
+      W = Math.max(320, rect.width);
+      H = Math.max(200, rect.height);
       canvas.width = W * dpr;
       canvas.height = H * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -370,103 +373,58 @@
     });
     stage.addEventListener('mouseleave', () => { HERO_MOUSE.active = false; });
 
+    // Organic Shader-Reminder inspired breathing warm mesh orbs
+    const orbs = [
+      { bx: 0.16, by: 0.25, r: 0.56, sp: 0.35, ph: 0.0, col: 'rgba(238, 168, 118, 0.52)' },
+      { bx: 0.52, by: 0.78, r: 0.62, sp: 0.28, ph: 1.7, col: 'rgba(130, 26, 36, 0.62)' },
+      { bx: 0.84, by: 0.22, r: 0.50, sp: 0.41, ph: 3.1, col: 'rgba(224, 114, 88, 0.48)' },
+      { bx: 0.35, by: 0.45, r: 0.42, sp: 0.24, ph: 4.5, col: 'rgba(255, 212, 168, 0.28)' },
+    ];
+
     let t = 0;
     function frame() {
       HERO_RAF = requestAnimationFrame(frame);
       if (STATE.activeTab !== 'market' || STATE.heroCollapsed) return;
-      t += 0.014;
+      t += 0.0085;
       ctx.clearRect(0, 0, W, H);
-      const isLight = STATE.theme === 'light';
 
-      // A) Subtle 3D Perspective Quant Grid Floor
+      // Rich Terracotta-Crimson Editorial Base
+      const base = ctx.createLinearGradient(0, 0, W, H);
+      base.addColorStop(0, '#9E2A2B');
+      base.addColorStop(0.52, '#AE533D');
+      base.addColorStop(1, '#7A2429');
+      ctx.fillStyle = base;
+      ctx.fillRect(0, 0, W, H);
+
+      // Soft fluid shader blobs (smooth organic drift + gentle cursor attraction)
       ctx.save();
-      ctx.strokeStyle = isLight ? 'rgba(24, 28, 34, 0.06)' : 'rgba(148, 163, 184, 0.075)';
-      ctx.lineWidth = 1;
-      const horizonY = H * 0.56;
-      for (let i = 0; i <= 6; i++) {
-        const p = Math.pow(i / 6, 1.75);
-        const y = horizonY + p * (H - horizonY);
-        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
-      }
-      const cols = 14;
-      const driftX = (t * 14) % (W / cols);
-      for (let i = -2; i <= cols + 2; i++) {
-        const bx = (i * (W / cols)) + driftX;
-        const tx = W * 0.5 + (bx - W * 0.5) * 0.36;
-        ctx.beginPath(); ctx.moveTo(tx, horizonY); ctx.lineTo(bx, H); ctx.stroke();
-      }
+      ctx.globalCompositeOperation = 'screen';
+      orbs.forEach((o) => {
+        const mx = HERO_MOUSE.active ? (HERO_MOUSE.x - 0.5) * W * 0.08 : 0;
+        const my = HERO_MOUSE.active ? (HERO_MOUSE.y - 0.5) * H * 0.08 : 0;
+        const cx = W * (o.bx + Math.sin(t * o.sp + o.ph) * 0.11) + mx;
+        const cy = H * (o.by + Math.cos(t * o.sp * 0.85 + o.ph) * 0.14) + my;
+        const rad = Math.max(W, H) * o.r;
+        const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, rad);
+        g.addColorStop(0, o.col);
+        g.addColorStop(0.55, o.col.replace(/[\d.]+\)$/, '0.16)'));
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, W, H);
+      });
       ctx.restore();
 
-      // B) 4 Layered Harmonic Signal Waves (Cyan, Violet, Emerald, Crimson Truthline Laser)
-      const waves = [
-        { amp: 24, freq: 0.0042, speed: 1.1, yBase: 0.62, col: isLight ? 'rgba(33,108,145,0.22)' : 'rgba(34,148,255,0.40)', lw: 1.4 },
-        { amp: 18, freq: 0.0058, speed: -0.85, yBase: 0.52, col: isLight ? 'rgba(93,76,184,0.18)' : 'rgba(176,163,255,0.22)', lw: 1.2 },
-        { amp: 20, freq: 0.0036, speed: 0.7, yBase: 0.72, col: isLight ? 'rgba(27,122,87,0.18)' : 'rgba(0,220,122,0.34)', lw: 1.3 },
-        { amp: 14, freq: 0.0048, speed: 1.45, yBase: 0.44, col: isLight ? 'rgba(158,42,43,0.48)' : 'rgba(255,59,71,0.82)', lw: 2.0, glow: true },
-      ];
-      const mxShift = (HERO_MOUSE.x - 0.5) * 26;
-      const myShift = (HERO_MOUSE.y - 0.5) * 14;
-
-      waves.forEach((wv) => {
-        ctx.save();
-        ctx.beginPath();
-        for (let x = 0; x <= W; x += 10) {
-          const y = H * wv.yBase + myShift * 0.4
-            + Math.sin(x * wv.freq + t * wv.speed + mxShift * 0.02) * wv.amp
-            + Math.cos(x * wv.freq * 1.9 - t * wv.speed * 0.6) * (wv.amp * 0.35);
-          if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-        }
-        ctx.strokeStyle = wv.col;
-        ctx.lineWidth = wv.lw;
-        if (wv.glow) {
-          ctx.shadowColor = 'rgba(225, 59, 61, 0.75)';
-          ctx.shadowBlur = 12;
-        }
-        ctx.stroke();
-        ctx.restore();
-      });
-
-      // C) Pulsing Crimson Signal Node Traveling Along Truthline Laser
-      const travelX = ((t * 72) % (W + 120)) - 60;
-      const travelY = H * 0.44 + myShift * 0.4
-        + Math.sin(travelX * 0.0048 + t * 1.45 + mxShift * 0.02) * 14
-        + Math.cos(travelX * 0.0048 * 1.9 - t * 1.45 * 0.6) * 4.9;
+      // Delicate luminous hairline ribbon wave (subtle TRUTHLINE signature line)
       ctx.save();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+      ctx.lineWidth = 1.1;
       ctx.beginPath();
-      ctx.arc(travelX, travelY, 4.2, 0, Math.PI * 2);
-      ctx.fillStyle = '#FF5557';
-      ctx.shadowColor = '#FF5557';
-      ctx.shadowBlur = 16;
-      ctx.fill();
-      ctx.restore();
-
-      // D) Floating Constellation Nodes & Hairline Connections
-      particles.forEach((p) => {
-        p.x += p.vx; p.y += p.vy;
-        if (p.x < 0 || p.x > 1) p.vx *= -1;
-        if (p.y < 0 || p.y > 1) p.vy *= -1;
-      });
-      for (let i = 0; i < particles.length; i++) {
-        const a = particles[i], ax = a.x * W, ay = a.y * H;
-        for (let j = i + 1; j < particles.length; j++) {
-          const b = particles[j], bx = b.x * W, by = b.y * H;
-          const dist = Math.hypot(ax - bx, ay - by);
-          if (dist < 115) {
-            const alpha = (1 - dist / 115) * (isLight ? 0.14 : 0.22);
-            ctx.strokeStyle = (a.crimson || b.crimson)
-              ? `rgba(225, 59, 61, ${alpha.toFixed(3)})`
-              : (isLight ? `rgba(24, 28, 34, ${alpha.toFixed(3)})` : `rgba(148, 194, 232, ${alpha.toFixed(3)})`);
-            ctx.lineWidth = 0.8;
-            ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
-          }
-        }
-        ctx.beginPath();
-        ctx.arc(ax, ay, a.r, 0, Math.PI * 2);
-        ctx.fillStyle = a.crimson
-          ? 'rgba(225, 59, 61, 0.78)'
-          : (isLight ? 'rgba(24, 28, 34, 0.25)' : 'rgba(200, 215, 235, 0.45)');
-        ctx.fill();
+      for (let x = 0; x <= W; x += 14) {
+        const y = H * 0.62 + Math.sin(x * 0.0045 + t * 1.4) * 16 + Math.cos(x * 0.002 - t) * 10;
+        if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
       }
+      ctx.stroke();
+      ctx.restore();
     }
     frame();
   }
@@ -530,6 +488,34 @@
     const tapeHtml = tapeTickers.map(mkTapeItem).join('');
     const track = $('heroMarqueeTrack');
     if (track) track.innerHTML = tapeHtml + tapeHtml;
+
+    // SkillsMP-Style 3x4 Brand Logo Bento Showcase (12 iconic stocks)
+    const bentoEl = $('logoBentoGrid');
+    if (bentoEl) {
+      const preferred = ['NVDA', 'AAPL', 'MSFT', 'GOOGL', 'AMZN', 'META', 'TSLA', 'TSM', 'AVGO', 'PLTR', 'AMD', 'NFLX'];
+      const byTicker = Object.fromEntries(tickers.map((t) => [t.ticker, t]));
+      let pick = preferred.map((s) => byTicker[s]).filter(Boolean);
+      if (pick.length < 12) {
+        const seen = new Set(pick.map((x) => x.ticker));
+        for (const t of tickers) {
+          if (pick.length >= 12) break;
+          if (!seen.has(t.ticker) && t.type === 'Equity') { pick.push(t); seen.add(t.ticker); }
+        }
+      }
+      bentoEl.innerHTML = pick.slice(0, 12).map((t) => {
+        const up = (t.change_pct || 0) >= 0;
+        return `
+          <div class="logo-bento-cell" onclick="window.TL.openQuickDrawer('${esc(t.ticker)}')" ondblclick="window.TL.openQuote('${esc(t.ticker)}','summary')">
+            ${brandLogoHtml(t.ticker)}
+            <div class="logo-bento-sym">${esc(t.ticker)}</div>
+            <div class="logo-bento-meta">
+              <span class="${up ? 'pos' : 'neg'}" style="font-weight:600;">${fmtPct(t.change_pct)}</span>
+              <span class="muted"> · TL ${tlRangeOf(t)}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
   }
 
   // =========================================================================
@@ -759,9 +745,12 @@
       return `
         <div class="fv-bm-card" onclick="window.TL.openQuote('${esc(b.ticker)}', 'options')">
           <div class="fv-bm-top">
-            <div style="display:flex; align-items:center; gap:6px;">
-              <strong class="mono" style="font-size:16px;">${esc(b.ticker)}</strong>
-              ${proxyTag}
+            <div style="display:flex; align-items:center; gap:9px;">
+              ${brandLogoHtml(b.ticker, 'sm')}
+              <div>
+                <strong class="mono" style="font-size:15px;">${esc(b.ticker)}</strong>
+                ${proxyTag}
+              </div>
             </div>
             <div style="text-align:right;">
               <strong class="mono" style="font-size:16px;">${fmtPx(b.price)}</strong>
@@ -1160,32 +1149,30 @@
     if (!rows.length) { el.innerHTML = '<div class="card muted">조건에 맞는 종목이 없습니다.</div>'; return; }
 
     if (STATE.viewMode === 'card') {
-      el.innerHTML = `<div class="grid-3">${rows.map((r) => `
-        <div class="card-sm card-clickable" onclick="window.TL.openQuote('${esc(r.ticker)}','summary')">
-          <div style="display:flex; justify-content:space-between; align-items:flex-start;">
-            <div>
-              <strong class="mono" style="font-size:14.5px;">${STATE.watchlist.includes(r.ticker) ? '★ ' : ''}${esc(r.ticker)}</strong>
-              <span class="muted" style="font-size:11px; margin-left:6px;">${esc(r.sector)}</span>
-              <div class="muted" style="font-size:11px;">${esc(r.name)}</div>
+      el.innerHTML = `<div class="nlm-card-grid">${rows.map((r) => `
+        <article class="nlm-card ${STATE.quickDrawerTicker === r.ticker ? 'row-focused' : ''}" onclick="window.TL.openQuickDrawer('${esc(r.ticker)}')" ondblclick="window.TL.openQuote('${esc(r.ticker)}','summary')">
+          <div class="nlm-card-top">
+            ${brandLogoHtml(r.ticker)}
+            ${tlSymbolBadgeHtml(r.tl_symbol, r.tl_state, r.tl_state_label)}
+          </div>
+          <div>
+            <div class="nlm-card-title">
+              <span>${STATE.watchlist.includes(r.ticker) ? '★ ' : ''}${esc(r.ticker)}</span>
+              <span class="mono" style="font-size:14px; font-weight:600; margin-left:auto;">${fmtPx(r.price)}</span>
             </div>
-            <div style="text-align:right;">
-              <div class="mono" style="font-weight:600;">${fmtPx(r.price)}</div>
-              <div class="mono ${r.change_pct >= 0 ? 'pos' : 'neg'}" style="font-size:11px;">${fmtPct(r.change_pct)}</div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <div class="nlm-card-sub">${esc(r.name)}</div>
+              <span class="mono ${r.change_pct >= 0 ? 'pos' : 'neg'}" style="font-size:12px; font-weight:600; flex-shrink:0;">${fmtPct(r.change_pct)}</span>
             </div>
           </div>
-          <div class="chip-row" style="margin-top:10px;">
-            <span class="badge ${Math.abs(r.z_score) >= 1.5 ? 'neg' : (r.z_score <= -1 ? 'pos' : '')}">${fmtZ(r.z_score)}</span>
-            <span class="badge ${r.gamma_regime === 'LONG_GAMMA' ? 'pos' : 'neg'}">${r.gamma_regime === 'LONG_GAMMA' ? 'LONG GAMMA' : 'SHORT GAMMA'}</span>
-            ${r.truthline_signal === 'STRONG_LINE_LOCK' ? '<span class="badge lock">LINE LOCK</span>' : ''}
-                  ${r.sigma_gex_confluence ? '<span class="badge violet">1σ+GEX</span>' : ''}
-            ${falsifBadgeHtml(r.falsification_status, r.falsification_triggers)}
+          <div class="nlm-card-foot">
+            <span title="월간 OpEx 고도계">TL <strong class="${tlRangeOf(r) <= 20 ? 'pos' : (tlRangeOf(r) > 100 ? 'neg' : '')}">${tlRangeOf(r)}</strong></span>
+            <span class="muted">·</span>
+            <span title="직전 실적/분기 대비">실적 <strong class="${(r.earnings_drift_pct || 0) >= 0 ? 'pos' : 'neg'}">${r.earnings_drift_pct != null ? fmtPct(r.earnings_drift_pct) : '—'}</strong></span>
+            <span class="muted">·</span>
+            <span title="TRUTHLINE 수렴주가 여력">${r.truthline_upside_pct != null ? `<strong class="${r.truthline_upside_pct >= 15 ? 'pos' : (r.truthline_upside_pct <= -15 ? 'neg' : '')}">${fmtPct(r.truthline_upside_pct)}</strong>` : '<span class="muted">ETF</span>'}</span>
           </div>
-          <div class="mono muted" style="display:flex; justify-content:space-between; font-size:11px; margin-top:10px; padding-top:8px; border-top:1px solid var(--tl-border);">
-            <span>DCF: ${r.margin_of_safety_pct != null ? fmtPct(r.margin_of_safety_pct) : '—'}</span>
-            <span>목표가: ${r.analyst_upside_pct != null ? fmtPct(r.analyst_upside_pct) : '—'}</span>
-            <span>S1: ${fmtPx(r.gex_s1)}</span>
-          </div>
-        </div>
+        </article>
       `).join('')}</div>`;
       return;
     }
@@ -1204,7 +1191,7 @@
             ${rows.map((r) => `
               <tr class="clickable ${STATE.quickDrawerTicker === r.ticker ? 'row-focused' : ''}" onclick="window.TL.openQuickDrawer('${esc(r.ticker)}')" ondblclick="window.TL.openQuote('${esc(r.ticker)}','summary')">
                 <td>${tlSymbolBadgeHtml(r.tl_symbol, r.tl_state, r.tl_state_label)}</td>
-                <td><strong class="mono" style="font-size:13px;">${STATE.watchlist.includes(r.ticker) ? '★ ' : ''}${esc(r.ticker)}</strong> <span class="muted" style="margin-left:6px; font-size:11.5px;">${esc(r.name)}</span></td>
+                <td><div style="display:flex; align-items:center; gap:9px;">${brandLogoHtml(r.ticker, 'sm')}<div><strong class="mono" style="font-size:13px;">${STATE.watchlist.includes(r.ticker) ? '★ ' : ''}${esc(r.ticker)}</strong><div class="muted" style="font-size:11px; max-width:165px; overflow:hidden; text-overflow:ellipsis;">${esc(r.name)}</div></div></div></td>
                 <td class="num mono"><strong style="font-size:13.5px;">${fmtPx(r.price)}</strong> <span class="${r.change_pct >= 0 ? 'pos' : 'neg'}" style="font-size:11.5px; margin-left:4px;">${fmtPct(r.change_pct)}</span></td>
                 <td>${buildTlMicroHtml(tlRangeOf(r))}</td>
                 <td class="num mono ${(r.earnings_drift_pct || 0) >= 0 ? 'pos' : 'neg'}">${r.earnings_drift_pct != null ? fmtPct(r.earnings_drift_pct) : '—'}</td>
@@ -1284,8 +1271,9 @@
     $('quoteMasthead').innerHTML = `
       <div class="quote-masthead-top">
         <div>
-          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-            <span style="font-size:22px; font-weight:600;">${esc(d.name)}</span>
+          <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+            ${brandLogoHtml(d.ticker, 'lg')}
+            <span style="font-size:23px; font-weight:700;">${esc(d.name)}</span>
             <span class="mono muted" style="font-size:15px;">${esc(d.ticker)}:US</span>
             <span class="badge">${esc(d.sector)}</span>
             <span class="badge">${esc(d.theme)}</span>
@@ -3716,12 +3704,15 @@
 
     $('quickDrawerBody').innerHTML = `
       <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; border-bottom:1px solid var(--tl-border); padding-bottom:12px;">
-        <div>
-          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-            <strong class="mono" style="font-size:20px;">${esc(d.ticker)}</strong>
-            ${tlSymbolBadgeHtml(st.symbol, st.state, st.label_ko)}
+        <div style="display:flex; align-items:center; gap:12px;">
+          ${brandLogoHtml(d.ticker, 'lg')}
+          <div>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <strong class="mono" style="font-size:20px;">${esc(d.ticker)}</strong>
+              ${tlSymbolBadgeHtml(st.symbol, st.state, st.label_ko)}
+            </div>
+            <div class="muted" style="font-size:12.5px; margin-top:2px;">${esc(d.name)} · ${esc(d.sector)}</div>
           </div>
-          <div class="muted" style="font-size:12px; margin-top:3px;">${esc(d.name)} · ${esc(d.sector)}</div>
         </div>
         <div style="text-align:right;">
           <div class="mono" style="font-size:20px; font-weight:700;">${fmtPx(d.price)}</div>
@@ -3818,7 +3809,7 @@
     $('cmdPaletteList').innerHTML = [
       ...matchedT.map((m) => `
         <div class="cmd-item" data-first-cmd="1" onclick="window.TL.closeCmdPalette(); window.TL.openQuote('${esc(m.ticker)}','summary')">
-          <span>${tlSymbolBadgeHtml(m.tl_symbol, m.tl_state, m.tl_state_label)} <strong class="mono" style="margin-left:6px;">${esc(m.ticker)}</strong> <span class="muted" style="margin-left:5px;">${esc(m.name)}</span></span>
+          <span style="display:inline-flex; align-items:center; gap:8px;">${brandLogoHtml(m.ticker, 'sm')} <strong class="mono">${esc(m.ticker)}</strong> <span class="muted">${esc(m.name)}</span> ${tlSymbolBadgeHtml(m.tl_symbol, m.tl_state, m.tl_state_label)}</span>
           <span class="mono">${fmtPx(m.price)} <span class="${m.change_pct >= 0 ? 'pos' : 'neg'}">${fmtPct(m.change_pct)}</span> · TL ${tlRangeOf(m)}</span>
         </div>
       `),
