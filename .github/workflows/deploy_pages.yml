@@ -9,7 +9,7 @@ on:
   workflow_run:
     workflows:
       - "TRUTHLINE Daily Market Update (1σ · GEX · Macro · Briefing)"
-      - "TRUTHLINE Weekly Anchor + SEC + Valuation + 13F Refresh"
+      - "TRUTHLINE Weekly Fundamentals Refresh"
     types: [completed]
   workflow_dispatch:
 
