@@ -99,6 +99,7 @@ def evaluate_falsification(dossier: dict[str, Any], rules_cfg: dict[str, Any] | 
 
     # Rule 3: Valuation / 1σ Stretch
     mos = val.get("margin_of_safety_pct")
+    iv_lbl = f"${val.get('intrinsic_value')}" if val.get("intrinsic_value") else "상단"
     z = float(sg.get("z_score") or 0.0)
     max_overval = float(th.get("max_overvaluation_mos_pct", -25.0))
     max_z = float(th.get("max_z_score_stretch", 1.8))
@@ -225,6 +226,8 @@ def _rule_based_market_briefing(facts: dict[str, Any]) -> dict[str, Any]:
         "summary_bullets": bullets,
         "risk_note": "매수 논리보다 이 가설이 틀릴 조건을 먼저 점검합니다. 숫자가 바뀌면 기준선도 바꿉니다.",
     }
+
+
 
 
 def build_timeline_narrative(dossier: dict[str, Any], spy_daily: list[dict[str, Any]] | None = None) -> dict[str, Any]:
@@ -371,7 +374,6 @@ def build_watchpoints(dossier: dict[str, Any]) -> list[dict[str, Any]]:
     op_m = latest.get("op_margin_pct")
     mos = val.get("margin_of_safety_pct")
     iv_lbl = f"${val.get('intrinsic_value')}" if val.get("intrinsic_value") else "상단"
-    gamma_lbl = str(sg.get("gamma_regime") or "N/A").replace("_", " ")
 
     dt1 = ir[1]["date"] if len(ir) >= 2 else "직전 분기"
     dt2 = ir[0]["date"] if len(ir) >= 1 else "최근 공시"
@@ -404,16 +406,16 @@ def build_watchpoints(dossier: dict[str, Any]) -> list[dict[str, Any]]:
         "question": f"Q. 단기 옵션 수급(1σ·GEX)과 차트 추세는 하방 기준선을 지켜내고 있는가?",
         "nodes": [
             {"date": "금요일 종가", "label": f"주간 앵커 ${sg.get('anchor_price', '—')} 확정"},
-            {"date": "주간 옵션", "label": f"±1σ 폭 ±{sg.get('band_width_pct', '—')}% · {gamma_lbl}"},
+            {"date": "주간 옵션", "label": f"±1σ 폭 ±{sg.get('band_width_pct', '—')}% · {sg.get('gamma_regime', 'N/A')}"},
             {"date": "현재 위치", "label": f"Z-Score {sg.get('z_score', 0):+.2f}σ · GEX S1 ${sg.get('gex_s1', '—')} 테스트"},
         ],
         "bull_branch": {
             "tag": "[강세] 지지 방어",
-            "title": f"GEX S1(${sg.get('gex_s1', '—')}) 지지·롱감마 안착 시 R1(${sg.get('gex_r1', '—')}) 반등",
+            "title": f"GEX S1(${sg.get('gex_s1', '—')}) 지지 및 롱감마 안착 시 R1(${sg.get('gex_r1', '—')}) 향한 반등",
         },
         "bear_branch": {
             "tag": "[약세] 기준선 이탈",
-            "title": f"숏감마·Zero Gamma(${sg.get('zero_gamma', '—')}) 이탈 시 기각 경보",
+            "title": f"숏감마 전환 + Zero Gamma(${sg.get('zero_gamma', '—')}) 이탈 시 FALSIFICATION 기각 경보",
         },
         "checklist": [
             f"주간 -1σ 하단(${sg.get('lower_1s', '—')})과 GEX S1(${sg.get('gex_s1', '—')}) 종가 방어 여부를 확인합니다.",
@@ -436,6 +438,7 @@ def build_ticker_narrative(dossier: dict[str, Any], use_llm: bool = False) -> di
 
     z = sg.get("z_score", 0.0)
     mos = val.get("margin_of_safety_pct")
+    iv_lbl = f"${val.get('intrinsic_value')}" if val.get("intrinsic_value") else "상단"
     iv = val.get("intrinsic_value")
     gamma_reg = sg.get("gamma_regime", "N/A")
     t_mean = analyst.get("target_mean")

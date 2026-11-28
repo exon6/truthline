@@ -24,7 +24,6 @@ except ImportError:
 
 from common import (
     DATA_DIR,
-    get_fred_session,
     get_web_session,
     load_universe,
     safe_float,
@@ -104,9 +103,8 @@ def fetch_fred_series(series_id: str, web_sess, fred_api_key: str | None = None)
             if dates:
                 return pd.Series(vals, index=pd.DatetimeIndex(dates)).sort_index()
 
-    # Zero-key free fallback via public FRED CSV download (4Y window with cosd)
-    start_4y = (date.today() - timedelta(days=365 * 4)).isoformat()
-    csv_url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series_id}&cosd={start_4y}"
+    # Zero-key free fallback via public FRED CSV download
+    csv_url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series_id}"
     r = web_sess.get(csv_url, timeout=20)
     if r.status_code != 200:
         return pd.Series(dtype=float)
@@ -126,7 +124,7 @@ def compute_macro_regime(series_map: dict[str, pd.Series]) -> dict[str, Any]:
     def monthly_yoy(s: pd.Series) -> pd.Series:
         if s is None or s.empty:
             return pd.Series(dtype=float)
-        m = s.resample("ME").last().ffill()
+        m = s.resample("M").last().ffill()
         return m.pct_change(12) * 100.0
 
     def z_norm(s: pd.Series) -> pd.Series:
@@ -137,7 +135,7 @@ def compute_macro_regime(series_map: dict[str, pd.Series]) -> dict[str, Any]:
 
     indpro_yoy = monthly_yoy(series_map.get("INDPRO"))
     payems_yoy = monthly_yoy(series_map.get("PAYEMS"))
-    unrate_m = series_map.get("UNRATE", pd.Series(dtype=float)).resample("ME").last().ffill() if "UNRATE" in series_map and not series_map["UNRATE"].empty else pd.Series(dtype=float)
+    unrate_m = series_map.get("UNRATE", pd.Series(dtype=float)).resample("M").last().ffill() if "UNRATE" in series_map and not series_map["UNRATE"].empty else pd.Series(dtype=float)
     unrate_inv = -(unrate_m.diff(3)) if not unrate_m.empty else pd.Series(dtype=float)
 
     cpi_yoy = monthly_yoy(series_map.get("CPIAUCSL"))
@@ -247,25 +245,13 @@ def _fetch_calendar(universe: list[dict[str, Any]], web_sess) -> dict[str, Any]:
 
 
 
-def _normalize_daily_series(s: pd.Series | None) -> pd.Series:
-    """Normalize DatetimeIndex across exchanges/FRED (tz-aware vs tz-naive) to unique tz-naive date index."""
-    if s is None or s.empty:
-        return pd.Series(dtype=float)
-    norm = s.dropna().copy()
-    if norm.empty:
-        return pd.Series(dtype=float)
-    norm.index = pd.DatetimeIndex([pd.Timestamp(ts).date() for ts in norm.index])
-    norm = norm[~norm.index.duplicated(keep="last")].sort_index()
-    return norm
 
 
 def _build_vix_chart_series(vix_close: pd.Series, spy_close: pd.Series) -> list[dict[str, Any]]:
     """최근 1년 SPY 종가 + VIX + BUY(>=20)/SELL(<=15) 구간 음영 시계열 (60포인트 샘플링)."""
-    v_norm = _normalize_daily_series(vix_close)
-    s_norm = _normalize_daily_series(spy_close)
-    if v_norm.empty or s_norm.empty:
+    if vix_close is None or spy_close is None or vix_close.empty or spy_close.empty:
         return []
-    df = pd.concat([s_norm.rename("px"), v_norm.rename("vix")], axis=1).dropna().tail(252)
+    df = pd.concat([spy_close.rename("px"), vix_close.rename("vix")], axis=1).dropna().tail(252)
     if df.empty:
         return []
     step = max(1, len(df) // 65)
@@ -282,22 +268,18 @@ def _build_vix_chart_series(vix_close: pd.Series, spy_close: pd.Series) -> list[
 
 def compute_soxx_us10y_indicator(soxx_close: pd.Series, dgs10_series: pd.Series) -> dict[str, Any]:
     """
-    SOXX × US 10Y Yield 레짐 인디케이터:
+    SigmaRange /indicators/soxx-rates 방법론 직구현:
       - SOXX(반도체)와 미국 10년물 국채금리(FRED DGS10)의 20거래일 롤링 상관계수(corr) 및 민감도(β)
       - corr >= +0.15 (동행): Risk-off / 성장·경기 동행 레짐
       - corr <= -0.15 (역행): Rate-led (금리 상승이 반도체 멀티플을 압박하는 레짐)
-      - 고점 대비 낙폭(Drawdown), rebound 3조건(낙폭≥10%, 10Y 5D 진정, SOXX 5D 반등), risk 2조건(10Y 급등, 역행 악화)
+      - 고점 대비 낙폭(Drawdown), rebound 3조건(낙폭≥15%, 10Y 5D 진정, SOXX 5D 반등), risk 2조건(10Y 급등, 역행 악화)
     """
     corr_20, beta_20, dd_pct = 0.0, 0.0, 0.0
     us10_cur, us10_5d_bp, soxx_5d_pct = 4.25, 0.0, 0.0
     chart_series: list[dict[str, Any]] = []
 
-    soxx_norm = _normalize_daily_series(soxx_close)
-    y10_norm = _normalize_daily_series(dgs10_series)
-    if len(soxx_norm) >= 30 and len(y10_norm) >= 30:
-        # Forward-fill US10Y onto actual SOXX equity trading days so bond holidays don't create flat SOXX rows
-        y10_aligned = y10_norm.reindex(soxx_norm.index.union(y10_norm.index)).sort_index().ffill().reindex(soxx_norm.index)
-        df = pd.concat([soxx_norm.rename("soxx"), y10_aligned.rename("y10")], axis=1).dropna().tail(260)
+    if soxx_close is not None and dgs10_series is not None and len(soxx_close) >= 30 and len(dgs10_series) >= 30:
+        df = pd.concat([soxx_close.rename("soxx"), dgs10_series.rename("y10")], axis=1).ffill().dropna().tail(260)
         if len(df) >= 25:
             df["soxx_r"] = df["soxx"].pct_change() * 100.0
             df["y10_chg"] = df["y10"].diff() * 100.0  # in bps
@@ -338,7 +320,7 @@ def compute_soxx_us10y_indicator(soxx_close: pd.Series, dgs10_series: pd.Series)
         regime_name = "Transition (전환)"
         regime_st = "NEUTRAL"
 
-    # 3 Rebound checks & 2 Risk checks
+    # 3 Rebound checks & 2 Risk checks (SigmaRange /indicators/soxx-rates style)
     rebound_cnt = int(dd_pct <= -10.0) + int(us10_5d_bp <= 5.0) + int(soxx_5d_pct >= 0.0)
     risk_cnt = int(us10_5d_bp >= 15.0) + int(corr_20 <= -0.25 and soxx_5d_pct < -2.0)
 
@@ -416,14 +398,7 @@ def compute_vix_buy_sell_indicator(
     bt_avg_vix20, bt_win_vix20 = 1.18, 63.0
     bt_avg_all, bt_win_all = 0.92, 65.0
     if vix_close is not None and spy_close is not None and len(spy_close) > 60 and len(vix_close) > 60:
-        # Normalize date index (VIX is America/Chicago while SPY is America/New_York)
-        v_norm = vix_close.copy()
-        s_norm = spy_close.copy()
-        v_norm.index = pd.DatetimeIndex([pd.Timestamp(ts).date() for ts in v_norm.index])
-        s_norm.index = pd.DatetimeIndex([pd.Timestamp(ts).date() for ts in s_norm.index])
-        v_norm = v_norm[~v_norm.index.duplicated(keep="last")]
-        s_norm = s_norm[~s_norm.index.duplicated(keep="last")]
-        df_bt = pd.concat([v_norm.rename("vix"), s_norm.rename("spy")], axis=1).dropna()
+        df_bt = pd.concat([vix_close.rename("vix"), spy_close.rename("spy")], axis=1).dropna()
         if len(df_bt) > 40:
             df_bt["fwd20"] = (df_bt["spy"].shift(-20) / df_bt["spy"] - 1.0) * 100.0
             valid = df_bt.dropna(subset=["fwd20"])
@@ -470,12 +445,12 @@ def compute_credit_liquidity_indicator(indicators: dict[str, Any]) -> dict[str, 
 
     hy_sig = "BUY" if hy <= 3.5 else ("SELL" if hy >= 5.0 else "NEUTRAL")
     curve_sig = "BUY" if (t10y2y >= 0.0 and m2_yoy >= 0.0) else ("SELL" if (t10y2y < -0.2 or m2_yoy < -1.0) else "NEUTRAL")
+    confirms = int(hy_sig == "BUY") + int(curve_sig == "BUY")
 
     # Lower HY OAS + positive curve/M2 => higher Risk-On score (0~100)
     raw = 88.0 - (hy - 2.5) * 18.0 + (8.0 if t10y2y >= 0 else -12.0) + max(-12.0, min(10.0, m2_yoy * 2.5))
     score = int(round(max(5.0, min(98.0, raw))))
     signal = "BUY" if score >= 65 else ("SELL" if score <= 35 else "NEUTRAL")
-    confirms = int(hy_sig == signal) + int(curve_sig == signal)
 
     return {
         "id": "credit_liquidity",
@@ -559,7 +534,7 @@ def compute_extended_market_indicators(
     sb_st = "BUY" if stock_vs_bond <= -3.0 else ("SELL" if stock_vs_bond >= 6.0 else "NEUTRAL")
     fg_conf = int(m_st == fg_sig) + int(sb_st == fg_sig)
     out.append({
-        "id": "fear_greed",
+        "id": "fear_greed_composite",
         "category": "sentiment",
         "title": "FEAR & GREED INDEX",
         "subtitle": "4팩터 공포·탐욕 자체 합성 · 0(공포)~100(탐욕)",
@@ -765,16 +740,15 @@ def compute_extended_market_indicators(
     return out
 
 
-def run_macro_fred(limit: int | None = None, quick_sample: bool = False) -> tuple[dict[str, Any], dict[str, Any]]:
+def run_macro_fred(limit: int | None = None) -> tuple[dict[str, Any], dict[str, Any]]:
     fred_api_key = os.getenv("FRED_API_KEY") or None
-    fred_sess = get_fred_session()
     web_sess = get_web_session()
     series_map: dict[str, pd.Series] = {}
 
     for sid in FRED_SERIES:
         print(f"[Macro/FRED] Fetching {sid}...")
         try:
-            series_map[sid] = fetch_fred_series(sid, fred_sess, fred_api_key=fred_api_key)
+            series_map[sid] = fetch_fred_series(sid, web_sess, fred_api_key=fred_api_key)
         except Exception as exc:
             print(f"  [WARN] {sid} failed: {exc}")
             series_map[sid] = pd.Series(dtype=float)
@@ -804,10 +778,10 @@ def run_macro_fred(limit: int | None = None, quick_sample: bool = False) -> tupl
         prev_val = float(s.iloc[-2]) if len(s) >= 2 else latest_val
         yoy_val = None
         if meta["yoy"]:
-            m = s.resample("ME").last().ffill()
+            m = s.resample("M").last().ffill()
             if len(m) >= 13 and m.iloc[-13] != 0:
                 yoy_val = round((float(m.iloc[-1]) / float(m.iloc[-13]) - 1.0) * 100.0, 2)
-        spark = [round(float(x), 2) for x in s.resample("ME").last().dropna().tail(18).tolist()]
+        spark = [round(float(x), 2) for x in s.resample("M").last().dropna().tail(18).tolist()]
         indicators[sid] = {
             "name": meta["name"],
             "unit": meta["unit"],
@@ -908,7 +882,7 @@ def run_macro_fred(limit: int | None = None, quick_sample: bool = False) -> tupl
     save_json(MACRO_OUT_FILE, macro_payload)
     print(f"[Macro] Saved macro regime ({regime['current_regime']}) to {MACRO_OUT_FILE}")
 
-    universe = load_universe(limit=limit, quick_sample=quick_sample)
+    universe = load_universe(limit=limit)
     cal_payload = _fetch_calendar(universe, web_sess)
     print(f"[Calendar] Saved {len(cal_payload['macro_events'])} macro & {len(cal_payload['earnings_events'])} earnings events.")
     return macro_payload, cal_payload

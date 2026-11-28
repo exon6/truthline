@@ -55,7 +55,7 @@ XBRL_TAGS: dict[str, list[str]] = {
         "PaymentsToAcquireProductiveAssets",
     ],
     "rd": ["ResearchAndDevelopmentExpense"],
-    "interest_expense": ["InterestExpense", "InterestExpenseDebt", "InterestExpenseNonoperating", "FinanceCosts"],
+    "interest_expense": ["InterestExpense", "InterestExpenseDebt", "FinanceCosts"],
     "income_tax": ["IncomeTaxExpenseBenefit", "IncomeTaxExpenseContinuingOperations"],
     "pretax_income": [
         "IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest",
@@ -93,7 +93,7 @@ XBRL_TAGS: dict[str, list[str]] = {
 
 
 def _extract_xbrl_series(facts: dict[str, Any], tags: list[str], form_types: tuple[str, ...], max_items: int = 10) -> dict[str, float]:
-    """US-GAAP / IFRS / DEI 순회하며 연도별(또는 분기별) 최신 보고 수치 추출 (태그 전환 연도 병합)."""
+    """US-GAAP / IFRS / DEI 순회하며 연도별(또는 분기별) 최신 보고 수치 추출."""
     buckets: dict[str, tuple[str, float]] = {}  # period_key -> (filed_date, val)
     for taxonomy in ("us-gaap", "ifrs-full", "dei"):
         tax_dict = facts.get(taxonomy, {})
@@ -112,7 +112,6 @@ def _extract_xbrl_series(facts: dict[str, Any], tags: list[str], form_types: tup
             if not unit_list:
                 continue
 
-            tag_buckets: dict[str, tuple[str, float]] = {}
             for item in unit_list:
                 form = item.get("form", "")
                 if form not in form_types:
@@ -141,12 +140,13 @@ def _extract_xbrl_series(facts: dict[str, Any], tags: list[str], form_types: tup
                         pass
 
                 key = end_dt[:4] if ("10-K" in form_types or "20-F" in form_types) else f"{end_dt[:7]}({fp})"
-                prev = tag_buckets.get(key)
+                prev = buckets.get(key)
                 if prev is None or filed_dt >= prev[0]:
-                    tag_buckets[key] = (filed_dt, val)
-            for k, v in tag_buckets.items():
-                if k not in buckets:
-                    buckets[k] = v
+                    buckets[key] = (filed_dt, val)
+            if buckets:
+                break
+        if buckets:
+            break
 
     sorted_keys = sorted(buckets.keys())[-max_items:]
     return {k: buckets[k][1] for k in sorted_keys}
@@ -159,15 +159,9 @@ def parse_company_financials(facts_json: dict[str, Any]) -> dict[str, Any]:
     quarterly_forms = ("10-Q", "10-Q/A")
 
     ann_raw = {k: _extract_xbrl_series(facts, tags, annual_forms, max_items=10) for k, tags in XBRL_TAGS.items()}
-    qtr_keys = (
-        "revenue", "gross_profit", "operating_income", "net_income", "eps_diluted",
-        "ocf", "capex", "cash", "short_term_inv", "long_term_debt", "short_term_debt",
-        "equity", "total_assets", "current_assets", "total_liabilities", "current_liabilities",
-        "sbc", "buybacks", "dividends_paid",
-    )
-    qtr_raw = {
+    qtr_raw = {k: _extract_xbrl_series(facts, tags, quarterly_forms, max_items=8) for k, tags in ("revenue", "operating_income", "net_income", "eps_diluted", "ocf", "capex") if k in XBRL_TAGS} if False else {
         k: _extract_xbrl_series(facts, XBRL_TAGS[k], quarterly_forms, max_items=8)
-        for k in qtr_keys
+        for k in ("revenue", "operating_income", "net_income", "eps_diluted", "ocf", "capex")
     }
 
     years = sorted(set(ann_raw["revenue"].keys()) | set(ann_raw["net_income"].keys()))[-10:]
@@ -244,40 +238,15 @@ def parse_company_financials(facts_json: dict[str, Any]) -> dict[str, Any]:
     q_keys = sorted(set(qtr_raw["revenue"].keys()) | set(qtr_raw["net_income"].keys()))[-8:]
     quarterly_rows = []
     for qk in q_keys:
-        q_rev = qtr_raw["revenue"].get(qk)
-        q_gp = qtr_raw["gross_profit"].get(qk)
-        q_ebit = qtr_raw["operating_income"].get(qk)
-        q_ni = qtr_raw["net_income"].get(qk)
         ocf = qtr_raw["ocf"].get(qk)
         capex = abs(qtr_raw["capex"].get(qk) or 0.0) if qtr_raw["capex"].get(qk) is not None else None
-        q_fcf = (ocf - capex) if (ocf is not None and capex is not None) else None
-        q_cash = (qtr_raw["cash"].get(qk) or 0.0) + (qtr_raw["short_term_inv"].get(qk) or 0.0) if (qk in qtr_raw["cash"] or qk in qtr_raw["short_term_inv"]) else None
-        q_debt = (qtr_raw["long_term_debt"].get(qk) or 0.0) + (qtr_raw["short_term_debt"].get(qk) or 0.0) if (qk in qtr_raw["long_term_debt"] or qk in qtr_raw["short_term_debt"]) else None
-        q_eq = qtr_raw["equity"].get(qk)
         quarterly_rows.append({
             "period": qk,
-            "revenue_m": safe_round(q_rev / 1e6, 1) if q_rev is not None else None,
-            "gross_profit_m": safe_round(q_gp / 1e6, 1) if q_gp is not None else None,
-            "ebit_m": safe_round(q_ebit / 1e6, 1) if q_ebit is not None else None,
-            "net_income_m": safe_round(q_ni / 1e6, 1) if q_ni is not None else None,
+            "revenue_m": safe_round(qtr_raw["revenue"][qk] / 1e6, 1) if qk in qtr_raw["revenue"] else None,
+            "ebit_m": safe_round(qtr_raw["operating_income"][qk] / 1e6, 1) if qk in qtr_raw["operating_income"] else None,
+            "net_income_m": safe_round(qtr_raw["net_income"][qk] / 1e6, 1) if qk in qtr_raw["net_income"] else None,
             "eps_diluted": safe_round(qtr_raw["eps_diluted"].get(qk), 2),
-            "ocf_m": safe_round(ocf / 1e6, 1) if ocf is not None else None,
-            "capex_m": safe_round(capex / 1e6, 1) if capex is not None else None,
-            "fcf_m": safe_round(q_fcf / 1e6, 1) if q_fcf is not None else None,
-            "cash_m": safe_round(q_cash / 1e6, 1) if q_cash is not None else None,
-            "debt_m": safe_round(q_debt / 1e6, 1) if q_debt is not None else None,
-            "net_debt_m": safe_round((q_debt - q_cash) / 1e6, 1) if (q_debt is not None and q_cash is not None) else None,
-            "equity_m": safe_round(q_eq / 1e6, 1) if q_eq is not None else None,
-            "total_assets_m": safe_round(qtr_raw["total_assets"][qk] / 1e6, 1) if qk in qtr_raw["total_assets"] else None,
-            "current_assets_m": safe_round(qtr_raw["current_assets"][qk] / 1e6, 1) if qk in qtr_raw["current_assets"] else None,
-            "total_liabilities_m": safe_round(qtr_raw["total_liabilities"][qk] / 1e6, 1) if qk in qtr_raw["total_liabilities"] else None,
-            "current_liabilities_m": safe_round(qtr_raw["current_liabilities"][qk] / 1e6, 1) if qk in qtr_raw["current_liabilities"] else None,
-            "sbc_m": safe_round(qtr_raw["sbc"][qk] / 1e6, 1) if qk in qtr_raw["sbc"] else None,
-            "buybacks_m": safe_round(abs(qtr_raw["buybacks"][qk]) / 1e6, 1) if qk in qtr_raw["buybacks"] else None,
-            "dividends_paid_m": safe_round(abs(qtr_raw["dividends_paid"][qk]) / 1e6, 1) if qk in qtr_raw["dividends_paid"] else None,
-            "op_margin_pct": round((q_ebit / q_rev) * 100.0, 2) if (q_ebit is not None and q_rev and q_rev > 0) else None,
-            "net_margin_pct": round((q_ni / q_rev) * 100.0, 2) if (q_ni is not None and q_rev and q_rev > 0) else None,
-            "fcf_margin_pct": round((q_fcf / q_rev) * 100.0, 2) if (q_fcf is not None and q_rev and q_rev > 0) else None,
+            "fcf_m": safe_round((ocf - capex) / 1e6, 1) if (ocf is not None and capex is not None) else None,
         })
 
     return {"annual": annual_rows, "quarterly": quarterly_rows}
@@ -324,7 +293,7 @@ def fetch_ir_and_insiders(cik: str, sec_sess, max_form4: int = 8) -> tuple[list[
     url = f"https://data.sec.gov/submissions/CIK{cik_pad}.json"
     r = sec_sess.get(url)
     if r.status_code != 200:
-        return [], {"summary_90d": {}, "transactions": []}
+        return [], {"summary": {}, "transactions": []}
     sub = r.json()
     recent = sub.get("filings", {}).get("recent", {})
     forms = recent.get("form", [])
@@ -549,15 +518,13 @@ def fetch_superinvestors_13f(universe: list[dict[str, Any]], sec_sess) -> tuple[
     return payload, ticker_gurus
 
 
-def run_sec_fundamentals(limit: int | None = None, skip_13f: bool = False, quick_sample: bool = False) -> dict[str, Any]:
-    universe = load_universe(limit=limit, quick_sample=quick_sample)
+def run_sec_fundamentals(limit: int | None = None, skip_13f: bool = False) -> dict[str, Any]:
+    universe = load_universe(limit=limit)
     sec_sess = get_sec_session()
 
     ticker_gurus: dict[str, list[dict[str, Any]]] = {}
     if not skip_13f:
         _, ticker_gurus = fetch_superinvestors_13f(universe, sec_sess)
-    elif not SUPERINVESTORS_OUT_FILE.exists():
-        save_json(SUPERINVESTORS_OUT_FILE, {"generated_at": utc_now_iso(), "guru_count": 0, "gurus": []})
 
     sec_cik_map = load_sec_ticker_to_cik_map(sec_sess)
     equities = [u for u in universe if u["type"] == "Equity"]
@@ -591,7 +558,7 @@ def run_sec_fundamentals(limit: int | None = None, skip_13f: bool = False, quick
         "count": len(results),
         "tickers": results,
     }
-    save_json(SEC_OUT_FILE, payload, indent=None)
+    save_json(SEC_OUT_FILE, payload)
     print(f"[SEC] Saved {len(results)} equity dossiers to {SEC_OUT_FILE}")
     return payload
 

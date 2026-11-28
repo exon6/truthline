@@ -1,4 +1,4 @@
-name: TRUTHLINE Weekly Fundamentals Refresh
+name: TRUTHLINE Weekly Anchor + SEC + Valuation + 13F Refresh
 
 on:
   schedule:
@@ -8,10 +8,6 @@ on:
 
 permissions:
   contents: write
-
-concurrency:
-  group: "truthline-data-pipeline"
-  cancel-in-progress: false
 
 jobs:
   update-weekly:
@@ -32,8 +28,6 @@ jobs:
 
       - name: Run Full Weekly Pipeline
         env:
-          PYTHONUTF8: "1"
-          PYTHONUNBUFFERED: "1"
           SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT || 'TRUTHLINE-Research-JM truthline.research@example.com' }}
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -50,6 +44,5 @@ jobs:
             echo "No weekly changes to commit."
           else
             git commit -m "data: weekly anchor & SEC/DCF refresh $(date -u +'%Y-%m-%d')"
-            git pull --rebase --autostash origin main
-            git push origin main
+            git push
           fi

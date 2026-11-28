@@ -1,39 +1,25 @@
-# TRUTHLINE v10 — Orderblock Terminal Edition
+# TRUTHLINE v13 — Orderblock Workbench Redesign + Dual Anchor + Convergence Target
 
 > **TRUTHLINE** · MACRO · FUNDAMENTALS · VALUATION — *Set the Line. by JM*
 
-## v10 핵심 업그레이드 (85% Orderblock + 15% TRUTHLINE)
-1. **오더블록 디자인 시스템 & 듀얼 테마·마켓 컬러:**
-   - **Strict Zero-Radius (`0px`) · Zero-Shadow · `1px` 공유 헤어라인 격자(`.ob-grid`)** 및 `Space Grotesk`(Display) + `JetBrains Mono`(Numerics) + `Pretendard`(KR) 서체 위계
-   - **`OBSIDIAN CARBON` / `PAPER LEDGER`** 듀얼 테마 & **`US / INST` / `KR`** 듀얼 마켓 컬러 실시간 전환 (`#00D67D`/`#047847` 진한 초록 · `#F03E42`/`#C81E22` 진한 빨강 · `#2589FF`/`#0B5ED7` 진한 파랑, 전 탭 Canvas/SVG 동적 변수 동기화)
-2. **메인 히어로 우측 4-박스 전환 (`4대 벤치마크` ↔ `4대 인디케이터`):**
-   - `SPY · QQQ · SOXX · BTC-USD(PROXY:IBIT)` 4대 벤치마크(미니 영역 차트 · 주간 `±2σ` 바 · `LONG GAMMA`/`SHORT GAMMA`)와 4대 정예 인디케이터 요약 카드를 `localStorage` 유지하며 원클릭 전환
-   - 키네틱 Canvas(원근 그리드 · S/R 존 · 크림슨 레이저 웨이브) 및 `LIVE TAPE` 마퀴(접기/타 탭 이동 시 `requestAnimationFrame` 완전 일시정지)
-3. **정예 4종 시장 인디케이터 (4열 1줄 `.ob-grid-4` 고정):**
-   - `BUY & SELL Indicator` (`VIX` + SPY 1년 음영 모달), `FEAR & GREED INDEX`, `CREDIT & LIQUIDITY`, `SOXX × US 10Y Yield` (20D `corr`/`β` + SOXX 1년 음영 모달)
-4. **Bruls Squarified Zero-Overflow 히트맵:**
-   - 실제 픽셀 기반 **Bruls Squarified 알고리즘** + 픽셀 크기별 Zero-Overflow 라벨 규칙(`≥64×44` 2줄 / `≥38×22` 티커 1줄 / 미만 순수 컬러 타일 + 고정 플로팅 툴팁) + 섹터 헤더 클릭 시 **`100%` 단독 줌인** & `전체 리셋 ←` + 고채도 US/KR 컬러 스케일 + `ResizeObserver` 반응형 리렌더링
-5. **5개 풀페이지 워크스페이스 오더블록 통일:**
-   - Tab 01(`1σ 모니터`), Tab 02(`종목 리서치 (AI 리서치 통합)` 7-탭 · 시계열 내러티브 · 관전 포인트 SVG · 현실화 DCF 3단 프리셋), Tab 03(`글로벌 거시 · 13F 거장`), Tab 04(`My Truthline · 리스크` 278px 좌측 고정 사이드바), Tab 05(`05 가이드`)
+## v13 전면 디자인 혁신 핵심 (CSS 부채 0 · 3-Band Pro Workbench)
+1. **CSS 아키텍처 완전 재설계 (`styles.css` 바닥부터 재작성):**
+   - 중복 `:root` 0건, `!important` 0건, `border-radius` 0건, 67개 난립 색상을 9개 정밀 토큰(90-7-3 법칙)으로 통합
+   - `truthline-tokens.css`의 진한 고채도 초록(`#00DC7A`/`#007F43`) · 빨강(`#FF3B47`/`#D11926`) · 파랑(`#2294FF`/`#0055D4`)이 충돌 없이 100% 실제 발현
+2. **48px 1단 슬림 커맨드 헤더 + 30px 상시 라이브 테이프 + `Ctrl+K` 커맨드 팔레트**
+3. **홈(Tab 01) 3-Band 터미널 워크벤치 (중복 제거 · `1520px` 풀폭):**
+   - 상단 컴팩트 키네틱 텔레메트리 배너 (60fps 캔버스 + AI 헤드라인 + 3대 액션 KPI: `◉ LINE LOCK` / `✕ FALSIFIED` / `Avg TL-Range`)
+   - **Band A (50:50):** 4대 벤치마크 2×2 + 정예 4대 정밀 눈금 다이얼 인디케이터 2×2
+   - **Band B (68:32):** Squarified 나스닥 100 히트맵 + 우측 탭 레일(`◉ 시그널` · `주간 일정` · `마감 브리핑`)
+   - **Band C (풀폭 원장):** 1줄 인라인 마이크로 `TL-Range` 게이지 + 배지 다이어트(고스트 기본 · `◉ LINE LOCK` & `✕ FALSIFIED`만 솔리드 채움)
+4. **2단계 프로 탐색 UX:** 1클릭 **우측 슬라이드오버 퀵 인스펙터 드로어** + 키보드 `↑↓` 고속 탐색 + 더블클릭 7-탭 풀페이지
+5. **전체 퀀트 백엔드 유지 (15종 오프라인 테스트 통과):** 월간 OpEx·실적 듀얼 앵커, `TL-Range (0~100)` + `◉ ◎ ○ ✕`, TRUTHLINE 수렴주가 엔진, 3년 워크포워드 백테스트, 5분 초보자 해설서
 
-## 로컬 실행 명령어 (Windows PowerShell)
+## 직접 로컬 확인 및 GitHub 배포 (Windows PowerShell)
 ```powershell
-# 1) 오프라인 단위 테스트 13종
 .\run_local.ps1 -Mode test
-
-# 2) 무료 공개 API 빠른 수집
-.\run_local.ps1 -Mode quick
-
-# 3) 로컬 LIVE JSON 프리뷰 서버 (web/ + data/ 동일 루트 서빙)
-.\run_local.ps1 -Mode serve -Port 8765
-
-# 4) 일간 / 주간 전체(139종목) 배치 실행
-.\run_local.ps1 -Mode daily
-.\run_local.ps1 -Mode weekly
+python -m http.server 8000 --directory web
+git add .
+git commit -m "Deploy TRUTHLINE v13 (Orderblock Workbench Reset + Quick Drawer + Cmd Palette)"
+git push origin main
 ```
-
-## GitHub Actions & Secrets (100% 무료 티어)
-- `SEC_USER_AGENT` (권장): `TRUTHLINE-JM your-email@example.com`
-- `FRED_API_KEY` (선택): 미설정 시 FRED 공개 CSV(`fredgraph.csv`) 자동 폴백
-- `GEMINI_API_KEY` (선택): 미설정 시 결정론적 룰 엔진 자동 폴백
-- `TELEGRAM_BOT_TOKEN` / `TELEGRAM_CHAT_ID` (선택): 미설정 시 조용히 스킵

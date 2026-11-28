@@ -33,7 +33,7 @@ from common import (
     utc_now_iso,
 )
 
-ANCHOR_FILE = DATA_DIR / "weekly_anchors.json"
+ANCHOR_FILE = DATA_DIR / "monthly_opex_anchors.json"
 OPTIONS_OUT_FILE = DATA_DIR / "options_sigma_raw.json"
 
 LEVERAGE_MAP = [
@@ -73,7 +73,7 @@ def _detect_rsi_divergence(close: pd.Series, rsi: pd.Series, lookback: int = 20)
 def _compute_chart_score(price: float, hist: pd.DataFrame) -> dict[str, Any]:
     close = hist["Close"].dropna()
     if len(close) < 20:
-        return {"chart_score": 50, "rsi14": None, "rsi_divergence": "NONE", "ma5": None, "ma20": None, "ma50": None, "ma200": None, "below_ma20_2d": False}
+        return {"chart_score": 50, "rsi14": None, "rsi_divergence": "NONE", "ma5": None, "ma20": None, "ma50": None, "ma200": None}
     ma5 = float(close.tail(5).mean())
     ma20 = float(close.tail(20).mean())
     ma50 = float(close.tail(50).mean()) if len(close) >= 50 else ma20
@@ -288,6 +288,112 @@ def scale_option_rows_for_proxy(
     return scaled
 
 
+
+
+def third_friday_of_month(year: int, month: int) -> date:
+    """해당 연/월의 셋째 주 금요일(미국 월간 표준 옵션 만기일 Monthly OpEx) 반환."""
+    first_day = date(year, month, 1)
+    # Monday=0 .. Friday=4
+    days_to_fri = (4 - first_day.weekday()) % 7
+    first_friday = 1 + days_to_fri
+    return date(year, month, first_friday + 14)
+
+
+def latest_monthly_opex_date(ref_date: date | None = None) -> date:
+    """
+    기준일(ref_date) 이전 가장 최근 완료된 월간 OpEx(셋째 주 금요일) 날짜를 반환.
+    - 오늘이 이번 달 3번째 금요일보다 전이거나 당일이면 직전 달 3번째 금요일 사용
+    - 오늘이 이번 달 3번째 금요일 다음 날(토요일) 이후면 이번 달 3번째 금요일 사용
+    """
+    d = ref_date or date.today()
+    opex_this = third_friday_of_month(d.year, d.month)
+    if d > opex_this:
+        return opex_this
+    prev_y, prev_m = (d.year - 1, 12) if d.month == 1 else (d.year, d.month - 1)
+    return third_friday_of_month(prev_y, prev_m)
+
+
+def compute_tl_range(z_score: float) -> tuple[int, str]:
+    """
+    TRUTHLINE 고도계/온도계 스케일 (TL-Range 0~100):
+      - 하단 예상폭(-1σ 월간) = 0
+      - 월간 OpEx 앵커 기준선 = 50
+      - 상단 예상폭(+1σ 월간) = 100
+    """
+    tl_range = int(round(50.0 + float(z_score) * 50.0))
+    if tl_range < 0:
+        zone = "LOWER_BREACH"
+    elif tl_range <= 20:
+        zone = "FLOOR_ZONE"
+    elif tl_range <= 80:
+        zone = "CRUISE"
+    elif tl_range <= 100:
+        zone = "CEILING_ZONE"
+    else:
+        zone = "OVERHEAT"
+    return tl_range, zone
+
+
+def _extract_earnings_or_quarter_anchor(
+    yf_ticker,
+    hist_daily: pd.DataFrame,
+    is_equity: bool,
+) -> dict[str, Any]:
+    """
+    듀얼 앵커 #2:
+      - 개별주(Equity): 직전 분기 실적 발표 직후 정규장 종가 (실적 기준선 / Earnings Anchor)
+      - ETF·크립토: 최근 63거래일(약 1분기) 시작 종가 (분기 기준선 / Quarter Anchor)
+    """
+    close = hist_daily["Close"].dropna()
+    if close.empty:
+        return {
+            "earnings_anchor_price": None,
+            "earnings_anchor_date": None,
+            "earnings_drift_pct": None,
+            "earnings_anchor_label": "실적 기준선" if is_equity else "분기 기준선",
+        }
+    spot = float(close.iloc[-1])
+    today = date.today()
+
+    if is_equity and yf_ticker is not None:
+        try:
+            ed = yf_ticker.earnings_dates
+            if ed is not None and not ed.empty:
+                past_dates = []
+                for ts in ed.index:
+                    dt_d = ts.date() if hasattr(ts, "date") else None
+                    if dt_d and dt_d <= today and (today - dt_d).days <= 135:
+                        past_dates.append(dt_d)
+                if past_dates:
+                    last_earn = max(past_dates)
+                    # First trading session on or after earnings release
+                    after_s = close[close.index.date >= last_earn]
+                    if not after_s.empty:
+                        e_px = float(after_s.iloc[0])
+                        e_dt = after_s.index[0].strftime("%Y-%m-%d")
+                        drift = ((spot / e_px) - 1.0) * 100.0 if e_px > 0 else 0.0
+                        return {
+                            "earnings_anchor_price": round(e_px, 2),
+                            "earnings_anchor_date": e_dt,
+                            "earnings_drift_pct": round(drift, 2),
+                            "earnings_anchor_label": "직전 실적 기준선",
+                        }
+        except Exception:
+            pass
+
+    # Fallback (ETFs, Crypto, or missing earnings_dates): 63 trading days (~1 quarter) ago close
+    idx_q = max(0, len(close) - 63)
+    q_px = float(close.iloc[idx_q])
+    q_dt = close.index[idx_q].strftime("%Y-%m-%d")
+    q_drift = ((spot / q_px) - 1.0) * 100.0 if q_px > 0 else 0.0
+    return {
+        "earnings_anchor_price": round(q_px, 2),
+        "earnings_anchor_date": q_dt,
+        "earnings_drift_pct": round(q_drift, 2),
+        "earnings_anchor_label": "분기 기준선 (63D)",
+    }
+
+
 def compute_sigma_and_gex(
     spot: float,
     anchor_price: float,
@@ -325,8 +431,8 @@ def compute_sigma_and_gex(
                 atm_ivs.append(iv)
 
     atm_iv = float(np.median(atm_ivs)) if atm_ivs else max(hv20_fallback, 0.15)
-    # Weekly 1-sigma move = Anchor * ATM_IV * sqrt(5/252)
-    time_factor = math.sqrt(7.0 / 365.0) if is_crypto else math.sqrt(5.0 / 252.0)
+    # Monthly OpEx 1-sigma move = OpEx_Anchor * ATM_IV * sqrt(21/252) (Crypto: sqrt(30/365))
+    time_factor = math.sqrt(30.0 / 365.0) if is_crypto else math.sqrt(21.0 / 252.0)
     move_1s = anchor_price * atm_iv * time_factor
     upper_1s = anchor_price + move_1s
     lower_1s = max(0.01, anchor_price - move_1s)
@@ -335,6 +441,7 @@ def compute_sigma_and_gex(
     band_width_pct = (move_1s / anchor_price) * 100.0 if anchor_price > 0 else 0.0
     z_score = (spot - anchor_price) / move_1s if move_1s > 0 else 0.0
 
+    tl_range, tl_range_zone = compute_tl_range(z_score)
     if z_score >= 1.5:
         band_status = "OVERHEATED"
     elif z_score >= 1.0:
@@ -445,6 +552,9 @@ def compute_sigma_and_gex(
         "upper_2s": round(upper_2s, 2),
         "lower_2s": round(lower_2s, 2),
         "z_score": round(z_score, 2),
+        "tl_range": tl_range,
+        "tl_range_zone": tl_range_zone,
+        "anchor_cycle": "MONTHLY_OPEX",
         "band_status": band_status,
         "net_gex_m": round(total_net_gex / 1e6, 2),
         "gamma_regime": gamma_regime,
@@ -462,29 +572,37 @@ def compute_sigma_and_gex(
     }
 
 
-def _get_or_update_anchor(ticker: str, hist_daily: pd.DataFrame, anchors_cache: dict[str, Any], force_anchor: bool) -> float:
-    """매주 금요일 종가(앵커)를 고정 유지. 월~금 중에는 직전 금요일 종가를 사용."""
+def _get_or_update_anchor(ticker: str, hist_daily: pd.DataFrame, anchors_cache: dict[str, Any], force_anchor: bool) -> tuple[float, str, str]:
+    """
+    듀얼 앵커 #1 (월간 OpEx 앵커):
+    매월 셋째 주 금요일(미국 표준 월간 옵션 만기일) 종가를 기준선(TL-Range 50)으로 고정한다.
+    """
     close = hist_daily["Close"].dropna()
     if close.empty:
-        return 0.0
-    today = date.today()
-    iso_week = f"{today.isocalendar().year}-W{today.isocalendar().week:02d}"
+        return 0.0, date.today().isoformat(), "OPEX"
+    opex_dt = latest_monthly_opex_date()
+    opex_cycle = opex_dt.strftime("%Y-%m")
 
     cached = anchors_cache.get(ticker)
-    if not force_anchor and cached and cached.get("iso_week") == iso_week and cached.get("anchor_price"):
-        return float(cached["anchor_price"])
+    if not force_anchor and cached and cached.get("opex_cycle") == opex_cycle and cached.get("anchor_price"):
+        return float(cached["anchor_price"]), str(cached.get("opex_date", opex_dt.isoformat())), opex_cycle
 
-    # Determine last trading day of previous week (Friday or Thursday before holiday)
-    monday_this_week = today - timedelta(days=today.weekday())
-    prev_week = close[close.index.date < monday_this_week]
-    anchor_px = float(prev_week.iloc[-1]) if not prev_week.empty else float(close.iloc[-1])
+    # Close on or immediately preceding 3rd Friday (handles holidays like Good Friday cleanly)
+    upto_opex = close[close.index.date <= opex_dt]
+    if not upto_opex.empty:
+        anchor_px = float(upto_opex.iloc[-1])
+        actual_dt = upto_opex.index[-1].strftime("%Y-%m-%d")
+    else:
+        anchor_px = float(close.iloc[0])
+        actual_dt = close.index[0].strftime("%Y-%m-%d")
 
     anchors_cache[ticker] = {
-        "iso_week": iso_week,
+        "opex_cycle": opex_cycle,
+        "opex_date": actual_dt,
         "anchor_price": round(anchor_px, 4),
         "updated_at": utc_now_iso(),
     }
-    return anchor_px
+    return anchor_px, actual_dt, opex_cycle
 
 
 def _extract_analyst_and_dividend(yf_ticker, spot: float, is_equity: bool) -> dict[str, Any]:
@@ -511,16 +629,13 @@ def _extract_analyst_and_dividend(yf_ticker, spot: float, is_equity: bool) -> di
     try:
         info = yf_ticker.info or {}
         dy = safe_float(info.get("dividendYield"))
-        t_dy = safe_float(info.get("trailingAnnualDividendYield"))
         dr = safe_float(info.get("dividendRate")) or safe_float(info.get("trailingAnnualDividendRate"))
-        if dr is not None and dr > 0 and spot > 0:
+        if dy is not None:
+            # yfinance sometimes returns 0.0045 (decimal) or 0.45 (percent) depending on version
+            out["dividend_yield_pct"] = round(dy * 100.0 if dy < 0.25 else dy, 2)
+        elif dr is not None and spot > 0:
             out["dividend_yield_pct"] = round((dr / spot) * 100.0, 2)
-        elif t_dy is not None and t_dy > 0:
-            out["dividend_yield_pct"] = round(t_dy * 100.0 if t_dy < 0.5 else t_dy, 2)
-        elif dy is not None and dy > 0:
-            # yfinance >= 0.2.54 returns dividendYield already in percent (e.g. 0.45 = 0.45%)
-            out["dividend_yield_pct"] = round(dy, 2)
-        if dr is not None and dr > 0:
+        if dr is not None:
             out["dividend_rate_usd"] = round(dr, 2)
         elif out["dividend_yield_pct"] > 0 and spot > 0:
             out["dividend_rate_usd"] = round(spot * (out["dividend_yield_pct"] / 100.0), 2)
@@ -603,8 +718,8 @@ def _extract_analyst_and_dividend(yf_ticker, spot: float, is_equity: bool) -> di
     return out
 
 
-def run_options_sigma(limit: int | None = None, force_anchor: bool = False, quick_sample: bool = False) -> dict[str, Any]:
-    universe = load_universe(limit=limit, quick_sample=quick_sample)
+def run_options_sigma(limit: int | None = None, force_anchor: bool = False) -> dict[str, Any]:
+    universe = load_universe(limit=limit)
     anchors_cache = load_json(ANCHOR_FILE, {})
     macro_data = load_json(DATA_DIR / "macro.json", {})
     rf_rate = (safe_float(macro_data.get("us10y_yield"), 4.25) or 4.25) / 100.0
@@ -632,15 +747,13 @@ def run_options_sigma(limit: int | None = None, force_anchor: bool = False, quic
             if math.isnan(hv20) or hv20 <= 0:
                 hv20 = 0.28
 
-            anchor_px = _get_or_update_anchor(sym, hist_1y, anchors_cache, force_anchor)
+            anchor_px, opex_date, opex_cycle = _get_or_update_anchor(sym, hist_1y, anchors_cache, force_anchor)
 
             # 5-Day 30m intraday candles
             hist_30m = t.history(period="5d", interval="30m", auto_adjust=False)
             intraday_30m = []
             if hist_30m is not None and not hist_30m.empty:
                 for ts, row in hist_30m.tail(78).iterrows():
-                    if any(pd.isna(row[c]) for c in ("Open", "High", "Low", "Close")):
-                        continue
                     intraday_30m.append({
                         "t": ts.strftime("%Y-%m-%d %H:%M"),
                         "o": round(float(row["Open"]), 2),
@@ -650,10 +763,10 @@ def run_options_sigma(limit: int | None = None, force_anchor: bool = False, quic
                         "v": int(row["Volume"]) if not pd.isna(row["Volume"]) else 0,
                     })
 
-            # 1Y daily OHLCV (for Stock Summary 1M/3M/6M/1Y price chart) + 52W weekly closes
+            # 1Y daily OHLCV (for Valley AI Summary 1M/3M/6M/1Y price chart) + 52W weekly closes
             daily_1y = []
             for ts, row in hist_1y.tail(252).iterrows():
-                if any(pd.isna(row[c]) for c in ("Open", "High", "Low", "Close")):
+                if pd.isna(row["Close"]):
                     continue
                 daily_1y.append({
                     "d": ts.strftime("%Y-%m-%d"),
@@ -695,6 +808,11 @@ def run_options_sigma(limit: int | None = None, force_anchor: bool = False, quic
                 option_source=option_source,
                 is_crypto=is_crypto,
             )
+            earn_anchor = _extract_earnings_or_quarter_anchor(t, hist_1y, is_equity=(item["type"] == "Equity"))
+            sigma_gex["opex_anchor_price"] = round(anchor_px, 2)
+            sigma_gex["opex_anchor_date"] = opex_date
+            sigma_gex["opex_cycle"] = opex_cycle
+            sigma_gex.update(earn_anchor)
             tech = _compute_chart_score(spot, hist_1y)
             recap = _compute_weekly_band_recap(hist_1y)
 
@@ -780,7 +898,7 @@ def run_options_sigma(limit: int | None = None, force_anchor: bool = False, quic
         "tickers": results,
         "errors": errors,
     }
-    save_json(OPTIONS_OUT_FILE, payload, indent=None)
+    save_json(OPTIONS_OUT_FILE, payload)
     print(f"[Options/1σ] Saved {len(results)} tickers to {OPTIONS_OUT_FILE}")
     return payload
 

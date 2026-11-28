@@ -7,6 +7,8 @@ TRUTHLINE // 다모다란(Aswath Damodaran) 2단계 FCFF 내재가치 & 상대�
 
 from __future__ import annotations
 
+import math
+
 from typing import Any
 
 import numpy as np
@@ -106,8 +108,209 @@ def compute_damodaran_fcff(
     }
 
 
-def run_valuation_engine(limit: int | None = None, quick_sample: bool = False) -> dict[str, Any]:
-    universe = load_universe(limit=limit, quick_sample=quick_sample)
+
+
+def compute_truthline_target(
+    price: float,
+    row_type: str,
+    val: dict[str, Any] | None,
+    analyst: dict[str, Any] | None,
+    annuals: list[dict[str, Any]],
+    macro: dict[str, Any] | None,
+    snowflake: dict[str, Any] | None,
+    insiders_90d: dict[str, Any] | None,
+    guru_count: int,
+    falsif_status: str,
+    sigma_gex: dict[str, Any] | None,
+) -> dict[str, Any] | None:
+    """
+    TRUTHLINE v11 수렴주가(12M Convergence Target) 2계층 앙상블 엔진:
+      1단계: 4대 독립 밸류에이션(DCF · 상대멀티플 · 월가컨센서스×0.95 · FCF역산)
+             기업 유형별 자동 가중치 + 극단값 Winsorizing([-60%, +80%])
+      2단계: 3대 승수 보정 (M_macro × M_quality × M_falsif)
+      3단계: 모델 간 분산 기반 신뢰도 등급 (A / B / C) 및 Bear~Bull 밴드
+      4단계: 단기 수급(1σ · GEX 중첩) 결합 전술 시그널 (STRONG LINE LOCK 등)
+    """
+    if row_type != "Equity" or price <= 0 or not val:
+        return None
+
+    mult = val.get("multiples") or {}
+    latest = annuals[-1] if annuals else {}
+    analyst = analyst or {}
+    macro = macro or {}
+    snowflake = snowflake or {}
+    insiders_90d = insiders_90d or {}
+    sigma_gex = sigma_gex or {}
+
+    # Helper: Winsorize extreme model outliers to [-60%, +80%] vs spot so one wild model never breaks the average
+    def _clip_model(v: float | None) -> float | None:
+        if v is None or v <= 0 or math.isnan(v):
+            return None
+        return max(price * 0.40, min(price * 1.80, float(v)))
+
+    # --- Model 1: Damodaran 2-Stage FCFF DCF ---
+    raw_dcf = safe_float(val.get("intrinsic_value"))
+    v_dcf = _clip_model(raw_dcf)
+
+    # --- Model 2: Relative Multiple Implied Price (Industry Median PE & EV/EBITDA or EV/Sales) ---
+    rel_candidates: list[float] = []
+    pe = safe_float(mult.get("pe"))
+    ind_pe = safe_float(mult.get("industry_median_pe"))
+    if pe and pe > 0 and ind_pe and ind_pe > 0:
+        rel_candidates.append(price * (ind_pe / pe))
+
+    ev_eb = safe_float(mult.get("ev_ebitda"))
+    ind_ev_eb = safe_float(mult.get("industry_median_ev_ebitda"))
+    if ev_eb and ev_eb > 0 and ind_ev_eb and ind_ev_eb > 0:
+        rel_candidates.append(price * (ind_ev_eb / ev_eb))
+
+    ev_s = safe_float(mult.get("ev_sales"))
+    ind_ev_s = safe_float(mult.get("industry_median_ev_sales"))
+    if not rel_candidates and ev_s and ev_s > 0 and ind_ev_s and ind_ev_s > 0:
+        rel_candidates.append(price * (ind_ev_s / ev_s))
+
+    raw_rel = (sum(rel_candidates) / len(rel_candidates)) if rel_candidates else None
+    v_rel = _clip_model(raw_rel)
+
+    # --- Model 3: Wall Street Consensus (Median/Mean × 0.95 optimism-bias correction) ---
+    t_med = safe_float(analyst.get("target_median")) or safe_float(analyst.get("target_mean"))
+    raw_street = (t_med * 0.95) if (t_med and t_med > 0) else None
+    v_street = _clip_model(raw_street)
+
+    # --- Model 4: FCF Yield Implied Value (Cash Flow Reality Anchor) ---
+    us10y_pct = safe_float(macro.get("us10y_yield"), 4.25) or 4.25
+    fcf_yield_pct = safe_float(mult.get("fcf_yield_pct"))
+    rev_yoy = safe_float(latest.get("revenue_yoy_pct"), 10.0) or 10.0
+    # Target FCF yield scales inversely with growth: high growth tolerates lower FCF yield (~3.0%), mature expects (~5.2%)
+    target_fcf_y = max(2.6, min(6.0, (us10y_pct + 1.8) - max(0.0, min(25.0, rev_yoy)) * 0.12))
+    raw_fcf = (price * (fcf_yield_pct / target_fcf_y)) if (fcf_yield_pct and fcf_yield_pct > 0.3) else None
+    v_fcf = _clip_model(raw_fcf)
+
+    # --- Company-Type Automatic Weighting ---
+    fcf_m = safe_float(latest.get("fcf_m"))
+    if (fcf_m is not None and fcf_m <= 0) or (pe is not None and pe <= 0):
+        profile_type = "UNPROFITABLE_GROWTH"
+        profile_label_ko = "초기·적자 성장형"
+        base_w = {"dcf": 0.15, "rel": 0.45, "street": 0.40, "fcf": 0.00}
+    elif rev_yoy >= 20.0 or (pe is not None and pe >= 38.0):
+        profile_type = "HIGH_GROWTH"
+        profile_label_ko = "고성장 테크형"
+        base_w = {"dcf": 0.35, "rel": 0.25, "street": 0.30, "fcf": 0.10}
+    else:
+        profile_type = "MATURE_QUALITY"
+        profile_label_ko = "성숙 우량형"
+        base_w = {"dcf": 0.40, "rel": 0.25, "street": 0.15, "fcf": 0.20}
+
+    model_vals = {"dcf": v_dcf, "rel": v_rel, "street": v_street, "fcf": v_fcf}
+    avail = {k: v for k, v in model_vals.items() if v is not None and base_w[k] > 0}
+    if not avail:
+        return None
+
+    w_sum = sum(base_w[k] for k in avail)
+    eff_w = {k: (base_w[k] / w_sum) if k in avail else 0.0 for k in ("dcf", "rel", "street", "fcf")}
+    p_base = sum(avail[k] * eff_w[k] for k in avail)
+
+    # --- Step 2: 3 Multipliers (M_macro × M_quality × M_falsif) ---
+    # 2a) Macro Multiplier (0.90 ~ 1.05) from HY OAS & SOXX x 10Y / Macro Regime
+    hy_oas = safe_float(((macro.get("indicators") or {}).get("BAMLH0A0HYM2") or {}).get("latest"), 3.1) or 3.1
+    m_macro = 1.00
+    if hy_oas >= 5.0:
+        m_macro -= 0.08
+    elif hy_oas >= 4.2:
+        m_macro -= 0.04
+    elif hy_oas <= 3.2:
+        m_macro += 0.02
+
+    cur_reg = ((macro.get("regime") or {}).get("current_regime")) or "GOLDILOCKS"
+    if cur_reg == "GOLDILOCKS":
+        m_macro += 0.02
+    elif cur_reg == "STAGFLATION":
+        m_macro -= 0.05
+    elif cur_reg == "SLOWDOWN":
+        m_macro -= 0.02
+    m_macro = round(max(0.90, min(1.05, m_macro)), 3)
+
+    # 2b) Quality & Smart Money Multiplier (0.93 ~ 1.07)
+    sf_past = float(snowflake.get("past", 3) or 3)
+    sf_health = float(snowflake.get("health", 3) or 3)
+    m_quality = 1.00 + ((sf_past + sf_health - 6.0) / 6.0) * 0.04
+    if insiders_90d.get("cluster_buy_signal"):
+        m_quality += 0.025
+    if guru_count >= 2:
+        m_quality += 0.015
+    m_quality = round(max(0.93, min(1.07, m_quality)), 3)
+
+    # 2c) FALSIFICATION Haircut Multiplier (TRUTHLINE Signature Safety Rule)
+    f_map = {"INTACT": 1.00, "WARNING": 0.92, "TRIGGERED": 0.80}
+    m_falsif = f_map.get(falsif_status or "INTACT", 1.00)
+
+    target_price = round(p_base * m_macro * m_quality * m_falsif, 2)
+    upside_pct = round(((target_price / price) - 1.0) * 100.0, 1)
+
+    # --- Step 3: Dispersion & Confidence Grade (A / B / C) ---
+    vals_list = list(avail.values())
+    mean_v = sum(vals_list) / len(vals_list)
+    if len(vals_list) >= 2 and mean_v > 0:
+        std_v = math.sqrt(sum((x - mean_v) ** 2 for x in vals_list) / len(vals_list))
+        disp_pct = round((std_v / mean_v) * 100.0, 1)
+    else:
+        disp_pct = 35.0
+
+    if len(vals_list) >= 3 and disp_pct <= 15.0:
+        conf_grade = "A"
+    elif len(vals_list) >= 2 and disp_pct <= 32.0:
+        conf_grade = "B"
+    else:
+        conf_grade = "C"
+
+    band_spread = max(0.10, min(0.28, (disp_pct / 100.0) * 0.9 + 0.06))
+    bear_target = round(target_price * (1.0 - band_spread), 2)
+    bull_target = round(target_price * (1.0 + band_spread), 2)
+
+    # --- Step 4: Tactical Lock-On Signal (Convergence + 1σ / GEX Confluence) ---
+    z_score = float(sigma_gex.get("z_score") or 0.0)
+    has_gex_conf = bool(sigma_gex.get("sigma_gex_confluence"))
+
+    if falsif_status == "TRIGGERED":
+        tactical_signal = "FALSIFIED"
+    elif upside_pct >= 15.0 and (z_score <= -1.0 or has_gex_conf):
+        tactical_signal = "STRONG_LINE_LOCK"
+    elif upside_pct >= 15.0:
+        tactical_signal = "ACCUMULATE"
+    elif upside_pct <= -15.0:
+        tactical_signal = "TRIM_OVERVALUED"
+    else:
+        tactical_signal = "HOLD_FAIR"
+
+    return {
+        "target_price": target_price,
+        "bear_target": bear_target,
+        "bull_target": bull_target,
+        "base_ensemble_price": round(p_base, 2),
+        "upside_pct": upside_pct,
+        "confidence_grade": conf_grade,
+        "model_dispersion_pct": disp_pct,
+        "tactical_signal": tactical_signal,
+        "profile_type": profile_type,
+        "profile_label_ko": profile_label_ko,
+        "models": {
+            "dcf": safe_round(v_dcf, 2),
+            "rel": safe_round(v_rel, 2),
+            "street": safe_round(v_street, 2),
+            "fcf": safe_round(v_fcf, 2),
+        },
+        "weights": {k: round(eff_w[k] * 100.0, 1) for k in ("dcf", "rel", "street", "fcf")},
+        "multipliers": {
+            "macro": m_macro,
+            "quality": m_quality,
+            "falsif": m_falsif,
+            "combined": round(m_macro * m_quality * m_falsif, 3),
+        },
+    }
+
+
+def run_valuation_engine(limit: int | None = None) -> dict[str, Any]:
+    universe = load_universe(limit=limit)
     benchmarks = load_json(CONFIG_DIR / "damodaran_benchmarks.json", {})
     options_raw = load_json(DATA_DIR / "options_sigma_raw.json", {}).get("tickers", {})
     sec_raw = load_json(DATA_DIR / "sec_fundamentals_raw.json", {}).get("tickers", {})
@@ -305,7 +508,7 @@ def run_valuation_engine(limit: int | None = None, quick_sample: bool = False) -
         "count": len(results),
         "tickers": results,
     }
-    save_json(VALUATION_OUT_FILE, payload, indent=None)
+    save_json(VALUATION_OUT_FILE, payload)
     print(f"[Valuation] Computed Damodaran 2-Stage FCFF for {len(results)} equities.")
     return payload
 

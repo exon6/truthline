@@ -1,149 +1,89 @@
 /* =========================================================================
-   TRUTHLINE v10 // ORDERBLOCK TERMINAL — VIVID SIGNAL PALETTE
-   Dual Theme: [data-theme="obsidian"] (Default) | [data-theme="paper"]
-   Dual Market: [data-market="us"] (Default) | [data-market="kr"]
+   TRUTHLINE v13 // ORDERBLOCK ARCHITECTURE — SINGLE TOKEN SOURCE OF TRUTH
+   90% Monochrome Structure · 7% Vivid 3-Primary Data · 3% Brand Crimson
+   Dual Palette: OBSIDIAN CARBON (Dark) & PAPER LEDGER (Light)
 ========================================================================= */
 
 :root,
-html[data-theme="obsidian"] {
-  /* Obsidian Carbon Surfaces */
-  --ob-bg: #080A0D;
-  --ob-surface: #0F1319;
-  --ob-surface-alt: #131820;
-  --ob-hover: #18202B;
-  --ob-border: #252E3D;
-  --ob-border-strong: #3E4D64;
+[data-theme="dark"] {
+  /* 90% Architectural Neutral Layers (4-Step Depth) */
+  --tl-bg: #07090C;              /* L0: Terminal Void */
+  --tl-surface: #0D1117;         /* L1: Primary Panel */
+  --tl-surface-subtle: #0A0D12;  /* L1b: Recessed Header / Track */
+  --tl-surface-hover: #151C26;   /* L2: Hover / Active Focus */
+  --tl-border: #1F2A3A;          /* 1px Shared Hairline Grid */
+  --tl-border-strong: #364761;   /* Active Focus Border */
+  --tl-text: #F4F7FB;            /* Primary High-Contrast Ink */
+  --tl-muted: #8B9BB2;           /* Secondary Metadata */
+  --tl-stroke: #C6D3E3;          /* Architectural Hairline Stroke */
 
-  /* High-Contrast Neutral Typography */
-  --ob-text: #F4F7FC;
-  --ob-text-sub: #CDD7E6;
-  --ob-muted: #8E9DB3;
-  --ob-inv-bg: #F4F7FC;
-  --ob-inv-text: #080A0D;
-  --ob-zebra: rgba(255, 255, 255, 0.02);
+  /* 7% Vivid High-Contrast 3-Primary Signals */
+  --tl-green: #00DC7A;
+  --tl-green-bg: rgba(0, 220, 122, 0.14);
+  --tl-red: #FF3B47;
+  --tl-red-bg: rgba(255, 59, 71, 0.15);
+  --tl-blue: #2294FF;
+  --tl-blue-bg: rgba(34, 148, 255, 0.15);
+  --tl-amber: #F5B027;
+  --tl-amber-bg: rgba(245, 176, 39, 0.14);
+  --tl-violet: #A586FF;
+  --tl-violet-bg: rgba(165, 134, 255, 0.14);
 
-  /* TRUTHLINE Surgical Crimson (Deeper & Sharper) */
-  --ob-crimson: #B52325;
-  --ob-crimson-bright: #E8383B;
-  --ob-crimson-bg: rgba(181, 35, 37, 0.17);
+  /* 3% Immutable Brand Crimson (Node 3 · Active Tab · Falsification · Spot Line) */
+  --tl-crimson: #C92329;
+  --tl-crimson-bg: rgba(201, 35, 41, 0.16);
 
-  /* Vivid Deep Financial Signals — US / INST Default */
-  --ob-green: #00D67D;
-  --ob-green-bg: rgba(0, 214, 125, 0.16);
-  --ob-green-border: rgba(0, 214, 125, 0.45);
+  /* Active Market Direction (US Default: Up=Green, Down=Red) */
+  --tl-pos: var(--tl-green);
+  --tl-pos-bg: var(--tl-green-bg);
+  --tl-neg: var(--tl-red);
+  --tl-neg-bg: var(--tl-red-bg);
+  --tl-cyan: var(--tl-blue);
+  --tl-cyan-bg: var(--tl-blue-bg);
 
-  --ob-red: #F03E42;
-  --ob-red-bg: rgba(240, 62, 66, 0.16);
-  --ob-red-border: rgba(240, 62, 66, 0.45);
-
-  --ob-blue: #2589FF;
-  --ob-blue-bg: rgba(37, 137, 255, 0.16);
-  --ob-blue-border: rgba(37, 137, 255, 0.45);
-
-  --ob-violet: #8F7AFF;
-  --ob-violet-bg: rgba(143, 122, 255, 0.17);
-
-  --ob-amber: #F5A623;
-  --ob-amber-bg: rgba(245, 166, 35, 0.16);
-
-  /* Semantic Mapping (US / INST) */
-  --ob-up: var(--ob-green);
-  --ob-up-bg: var(--ob-green-bg);
-  --ob-up-border: var(--ob-green-border);
-  --ob-down: var(--ob-red);
-  --ob-down-bg: var(--ob-red-bg);
-  --ob-down-border: var(--ob-red-border);
-  --ob-accent-blue: var(--ob-blue);
-  --ob-accent-blue-bg: var(--ob-blue-bg);
-
-  /* Orderblock Typography Hierarchy */
-  --tl-font-display: 'Space Grotesk', 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
-  --tl-font-sans: 'Pretendard', 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+  /* Typography Stack (Orderblock Precision) */
+  --tl-font-display: 'Space Grotesk', 'Pretendard', -apple-system, sans-serif;
+  --tl-font-sans: 'Pretendard', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   --tl-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
-
-  /* Unified Component Aliases */
-  --tl-bg: var(--ob-bg);
-  --tl-surface: var(--ob-surface);
-  --tl-surface-hover: var(--ob-hover);
-  --tl-surface-subtle: var(--ob-surface-alt);
-  --tl-border: var(--ob-border);
-  --tl-text: var(--ob-text);
-  --tl-muted: var(--ob-muted);
-  --tl-stroke: var(--ob-text-sub);
-  --tl-crimson: var(--ob-crimson);
-  --tl-crimson-bg: var(--ob-crimson-bg);
-  --tl-pos: var(--ob-up);
-  --tl-pos-bg: var(--ob-up-bg);
-  --tl-neg: var(--ob-down);
-  --tl-neg-bg: var(--ob-down-bg);
-  --tl-cyan: var(--ob-accent-blue);
-  --tl-cyan-bg: var(--ob-accent-blue-bg);
-  --tl-violet: var(--ob-violet);
-  --tl-violet-bg: var(--ob-violet-bg);
-  --tl-amber: var(--ob-amber);
-  --tl-amber-bg: var(--ob-amber-bg);
-  --tl-radius-card: 0px;
-  --tl-radius-sm: 0px;
 }
 
-html[data-theme="paper"] {
-  /* Paper Ledger Surfaces */
-  --ob-bg: #F4F3EE;
-  --ob-surface: #FFFFFF;
-  --ob-surface-alt: #F9F8F4;
-  --ob-hover: #EBE8DF;
-  --ob-border: #CAC5BA;
-  --ob-border-strong: #12161D;
+[data-theme="light"] {
+  --tl-bg: #F3F2EC;
+  --tl-surface: #FFFFFF;
+  --tl-surface-subtle: #EAE8E0;
+  --tl-surface-hover: #E5E2D9;
+  --tl-border: #CFC9BC;
+  --tl-border-strong: #12161E;
+  --tl-text: #0F131A;
+  --tl-muted: #4C5667;
+  --tl-stroke: #151A22;
 
-  /* Crisp Print Typography */
-  --ob-text: #0F1319;
-  --ob-text-sub: #27303C;
-  --ob-muted: #535F70;
-  --ob-inv-bg: #0F1319;
-  --ob-inv-text: #FFFFFF;
-  --ob-zebra: rgba(15, 19, 25, 0.028);
+  --tl-green: #007F43;
+  --tl-green-bg: rgba(0, 127, 67, 0.12);
+  --tl-red: #D11926;
+  --tl-red-bg: rgba(209, 25, 38, 0.11);
+  --tl-blue: #0055D4;
+  --tl-blue-bg: rgba(0, 85, 212, 0.11);
+  --tl-amber: #A86500;
+  --tl-amber-bg: rgba(168, 101, 0, 0.11);
+  --tl-violet: #5B3FD1;
+  --tl-violet-bg: rgba(91, 63, 209, 0.11);
 
-  /* TRUTHLINE Surgical Crimson (Print Grade) */
-  --ob-crimson: #9E1F21;
-  --ob-crimson-bright: #B81D20;
-  --ob-crimson-bg: rgba(158, 31, 33, 0.09);
+  --tl-crimson: #A81920;
+  --tl-crimson-bg: rgba(168, 25, 32, 0.10);
 
-  /* Vivid Deep Financial Signals — Paper Light (WCAG AAA) */
-  --ob-green: #047847;
-  --ob-green-bg: rgba(4, 120, 71, 0.12);
-  --ob-green-border: rgba(4, 120, 71, 0.42);
-
-  --ob-red: #C81E22;
-  --ob-red-bg: rgba(200, 30, 34, 0.11);
-  --ob-red-border: rgba(200, 30, 34, 0.42);
-
-  --ob-blue: #0B5ED7;
-  --ob-blue-bg: rgba(11, 94, 215, 0.11);
-  --ob-blue-border: rgba(11, 94, 215, 0.42);
-
-  --ob-violet: #4F36C4;
-  --ob-violet-bg: rgba(79, 54, 196, 0.11);
-
-  --ob-amber: #B4690E;
-  --ob-amber-bg: rgba(180, 105, 14, 0.11);
-
-  /* Semantic Mapping (US / INST) */
-  --ob-up: var(--ob-green);
-  --ob-up-bg: var(--ob-green-bg);
-  --ob-up-border: var(--ob-green-border);
-  --ob-down: var(--ob-red);
-  --ob-down-bg: var(--ob-red-bg);
-  --ob-down-border: var(--ob-red-border);
-  --ob-accent-blue: var(--ob-blue);
-  --ob-accent-blue-bg: var(--ob-blue-bg);
+  --tl-pos: var(--tl-green);
+  --tl-pos-bg: var(--tl-green-bg);
+  --tl-neg: var(--tl-red);
+  --tl-neg-bg: var(--tl-red-bg);
+  --tl-cyan: var(--tl-blue);
+  --tl-cyan-bg: var(--tl-blue-bg);
 }
 
-/* KR Market Color Override (Vivid Red Up / Deep Cobalt Blue Down) */
-html[data-market="kr"] {
-  --ob-up: var(--ob-red);
-  --ob-up-bg: var(--ob-red-bg);
-  --ob-up-border: var(--ob-red-border);
-  --ob-down: var(--ob-blue);
-  --ob-down-bg: var(--ob-blue-bg);
-  --ob-down-border: var(--ob-blue-border);
+/* KR Market Color Mode: Up = Vivid Red, Down = Vivid Blue */
+[data-market-color="kr"] {
+  --tl-pos: var(--tl-red);
+  --tl-pos-bg: var(--tl-red-bg);
+  --tl-neg: var(--tl-blue);
+  --tl-neg-bg: var(--tl-blue-bg);
 }

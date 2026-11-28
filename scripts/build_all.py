@@ -31,7 +31,7 @@ from generate_ai_narrative import (
     evaluate_falsification,
     run_daily_briefing,
 )
-from run_valuation_engine import run_valuation_engine
+from run_valuation_engine import compute_truthline_target, run_valuation_engine
 
 SNAPSHOT_FILE = DATA_DIR / "market_snapshot.json"
 PORTFOLIO_SERIES_FILE = DATA_DIR / "portfolio_series.json"
@@ -46,7 +46,7 @@ def compute_snowflake_scores(
     annuals: list[dict[str, Any]],
 ) -> dict[str, int]:
     """
-    5축 스노우플레이크 점수 (각 축 0~6점, 합계 0~30점):
+    Simply Wall St 스타일 5축 스노우플레이크 점수 (각 축 0~6점, 합계 0~30점):
       - value: 다모다란 안전마진(MoS) + 업종 대비 PER/EV-EBITDA
       - future: 애널리스트 향후 매출/EPS 성장 추정치 + 목표가 상승여력
       - past: 최근 매출 YoY + ROIC + ROE + 영업이익률
@@ -122,9 +122,43 @@ def compute_snowflake_scores(
     return {"value": v_sc, "future": f_sc, "past": p_sc, "health": h_sc, "dividend": d_sc, "total": v_sc + f_sc + p_sc + h_sc + d_sc}
 
 
-def assemble_frontend_contract(limit: int | None = None, refresh_narratives: bool = False, quick_sample: bool = False) -> dict[str, Any]:
+
+
+def compute_truthline_symbol_state(
+    row_type: str,
+    tl_range: int,
+    falsif_status: str,
+    sigma_gex_confluence: bool,
+    tl_target: dict[str, Any] | None,
+) -> dict[str, str]:
+    """
+    TRUTHLINE v12 고유 기호 체계 (안 B + 안 C 혼합):
+      - ✕ FALSIFIED : 가설 기각 조건 발동 (매수 가설 정지)
+      - ◉ LINE_LOCK : 3중 공명 락온 (수렴주가 저평가 ≥15% + TL-Range ≤20 또는 GEX 중첩 + 기각 미발동)
+      - ○ DRIFT     : 상단 과열(TL-Range >100), 단순 하단 이탈(<0), 또는 수렴주가 고평가(≤-15%)
+      - ◎ ON_LINE   : 월간 OpEx 기준선(0~100) 내 정상 순항
+    """
+    if falsif_status == "TRIGGERED":
+        return {"symbol": "✕", "state": "FALSIFIED", "label_ko": "기각 발동"}
+
+    up_pct = tl_target.get("upside_pct") if tl_target else None
+    if row_type == "Equity":
+        if up_pct is not None and up_pct >= 15.0 and (tl_range <= 20 or sigma_gex_confluence):
+            return {"symbol": "◉", "state": "LINE_LOCK", "label_ko": "기준선 락온"}
+    else:
+        if tl_range <= 15 and sigma_gex_confluence:
+            return {"symbol": "◉", "state": "LINE_LOCK", "label_ko": "수급 락온"}
+
+    if tl_range > 100 or tl_range < 0 or (up_pct is not None and up_pct <= -15.0):
+        lbl = "상단 과열" if tl_range > 100 else ("하단 이탈" if tl_range < 0 else "고평가 이탈")
+        return {"symbol": "○", "state": "DRIFT", "label_ko": lbl}
+
+    return {"symbol": "◎", "state": "ON_LINE", "label_ko": "기준선 순항"}
+
+
+def assemble_frontend_contract(limit: int | None = None, refresh_narratives: bool = False) -> dict[str, Any]:
     """모든 원천 산출물을 프론트엔드 UI가 즉시 읽는 표준 JSON 계약(7종)으로 병합."""
-    universe = load_universe(limit=limit, quick_sample=quick_sample)
+    universe = load_universe(limit=limit)
     options_raw = load_json(DATA_DIR / "options_sigma_raw.json", {})
     sec_raw = load_json(DATA_DIR / "sec_fundamentals_raw.json", {}).get("tickers", {})
     val_raw = load_json(DATA_DIR / "valuation_raw.json", {}).get("tickers", {})
@@ -139,7 +173,9 @@ def assemble_frontend_contract(limit: int | None = None, refresh_narratives: boo
     falsification_alerts: list[dict[str, Any]] = []
     insider_cluster_buys: list[dict[str, Any]] = []
     strongest_supports: list[dict[str, Any]] = []
+    strong_line_locks: list[dict[str, Any]] = []
     portfolio_series: dict[str, list[dict[str, Any]]] = {}
+
     spy_daily = (opt_tickers.get("SPY") or {}).get("daily_1y") or []
 
     for item in universe:
@@ -202,6 +238,47 @@ def assemble_frontend_contract(limit: int | None = None, refresh_narratives: boo
         dossier["falsification"] = falsif
         snowflake = compute_snowflake_scores(item["type"], val, analyst, annuals)
         dossier["snowflake"] = snowflake
+        tl_target = compute_truthline_target(
+            price=opt["price"],
+            row_type=item["type"],
+            val=val,
+            analyst=analyst,
+            annuals=annuals,
+            macro=macro,
+            snowflake=snowflake,
+            insiders_90d=ins_summary,
+            guru_count=len(gurus),
+            falsif_status=falsif["status"],
+            sigma_gex=sg,
+        )
+        dossier["truthline_target"] = tl_target
+        tl_range_val = sg.get("tl_range")
+        if tl_range_val is None:
+            tl_range_val = int(round(50.0 + float(z_score or 0.0) * 50.0))
+            sg["tl_range"] = tl_range_val
+
+        # If equity lacked yfinance earnings_dates, enrich Earnings Anchor from latest SEC 10-Q/10-K/8-K filing + daily_1y!
+        if item["type"] == "Equity" and sg.get("earnings_anchor_label") != "직전 실적 기준선":
+            ir_list = sec.get("ir_filings") or []
+            daily_1y = opt.get("daily_1y") or []
+            if ir_list and daily_1y:
+                e_dt = ir_list[0].get("date", "")
+                matched = [b for b in daily_1y if b.get("d", "") >= e_dt]
+                if matched:
+                    epx = float(matched[0]["c"])
+                    sg["earnings_anchor_price"] = round(epx, 2)
+                    sg["earnings_anchor_date"] = matched[0]["d"]
+                    sg["earnings_drift_pct"] = round(((opt["price"] / epx) - 1.0) * 100.0, 2) if epx > 0 else 0.0
+                    sg["earnings_anchor_label"] = f"직전 공시({ir_list[0].get('form', 'SEC')}) 기준선"
+
+        tl_sym_obj = compute_truthline_symbol_state(
+            row_type=item["type"],
+            tl_range=tl_range_val,
+            falsif_status=falsif["status"],
+            sigma_gex_confluence=bool(sg.get("sigma_gex_confluence")),
+            tl_target=tl_target,
+        )
+        dossier["tl_state_info"] = tl_sym_obj
 
         if refresh_narratives or not existing_dossier.get("narrative"):
             dossier["narrative"] = build_ticker_narrative(dossier, use_llm=refresh_narratives)
@@ -212,20 +289,10 @@ def assemble_frontend_contract(limit: int | None = None, refresh_narratives: boo
 
         tr_file = ROOT / "notes" / "transcripts" / f"{sym}.md"
         dossier["transcript_note"] = tr_file.read_text(encoding="utf-8") if tr_file.exists() else None
-        save_json(TICKERS_DIR / f"{sym}.json", dossier, indent=None)
+        save_json(TICKERS_DIR / f"{sym}.json", dossier, indent=2)
 
         if opt.get("yearly_weekly_closes"):
             portfolio_series[sym] = opt["yearly_weekly_closes"]
-
-        mcap_m = (
-            round(val["market_cap_m"], 1)
-            if (val and val.get("market_cap_m"))
-            else (
-                round(opt["fast_info"]["market_cap"] / 1e6, 1)
-                if (opt.get("fast_info", {}).get("market_cap"))
-                else None
-            )
-        )
 
         row = {
             "ticker": sym,
@@ -236,7 +303,7 @@ def assemble_frontend_contract(limit: int | None = None, refresh_narratives: boo
             "theme": item["theme"],
             "price": opt["price"],
             "change_pct": opt["change_pct"],
-            "market_cap_m": mcap_m,
+            "market_cap_m": round(val["market_cap_m"], 1) if (val and val.get("market_cap_m")) else (round(opt["fast_info"]["market_cap"] / 1e6, 1) if (opt.get("fast_info", {}).get("market_cap")) else None),
             "anchor_price": sg.get("anchor_price"),
             "upper_1s": sg.get("upper_1s"),
             "lower_1s": sg.get("lower_1s"),
@@ -274,6 +341,21 @@ def assemble_frontend_contract(limit: int | None = None, refresh_narratives: boo
             "falsification_status": falsif["status"],
             "falsification_triggers": falsif["triggered_count"],
             "snowflake": snowflake,
+            "truthline_target": tl_target["target_price"] if tl_target else None,
+            "truthline_upside_pct": tl_target["upside_pct"] if tl_target else None,
+            "truthline_confidence": tl_target["confidence_grade"] if tl_target else None,
+            "truthline_signal": tl_target["tactical_signal"] if tl_target else None,
+            "tl_range": tl_range_val,
+            "tl_range_zone": sg.get("tl_range_zone", "CRUISE"),
+            "tl_symbol": tl_sym_obj["symbol"],
+            "tl_state": tl_sym_obj["state"],
+            "tl_state_label": tl_sym_obj["label_ko"],
+            "opex_anchor_price": sg.get("opex_anchor_price", sg.get("anchor_price")),
+            "opex_anchor_date": sg.get("opex_anchor_date"),
+            "earnings_anchor_price": sg.get("earnings_anchor_price"),
+            "earnings_anchor_date": sg.get("earnings_anchor_date"),
+            "earnings_drift_pct": sg.get("earnings_drift_pct"),
+            "earnings_anchor_label": sg.get("earnings_anchor_label"),
         }
         summary_rows.append(row)
 
@@ -287,6 +369,12 @@ def assemble_frontend_contract(limit: int | None = None, refresh_narratives: boo
                 "ticker": sym, "price": row["price"], "z_score": z_score,
                 "lower_1s": row["lower_1s"], "gex_s1": row["gex_s1"],
                 "support_gex_share_pct": row["support_gex_share_pct"],
+            })
+        if tl_target and tl_target["tactical_signal"] == "STRONG_LINE_LOCK":
+            strong_line_locks.append({
+                "ticker": sym, "price": row["price"], "z_score": z_score,
+                "target_price": tl_target["target_price"], "upside_pct": tl_target["upside_pct"],
+                "confidence": tl_target["confidence_grade"],
             })
         if is_val_oversold:
             value_oversold.append({
@@ -328,26 +416,11 @@ def assemble_frontend_contract(limit: int | None = None, refresh_narratives: boo
         for sec_name, zs in sorted(sector_map.items())
     ]
 
-    # v10 Curated 4 Market Indicators (VIX, Fear & Greed, Credit & Liquidity, SOXX x US10Y)
-    base_indicators = []
-    for ind_item in (macro.get("market_indicators") or []):
-        item_copy = dict(ind_item)
-        if item_copy.get("id") == "fear_greed_composite":
-            item_copy["id"] = "fear_greed"
-        base_indicators.append(item_copy)
-
-    ind_cfg = load_json(CONFIG_DIR / "indicators.json", {}).get("indicators", [])
-    if ind_cfg:
-        enabled_ids = [it["id"] for it in sorted(ind_cfg, key=lambda x: int(x.get("order", 999))) if it.get("enabled", True) and "id" in it]
-        by_id = {x.get("id"): x for x in base_indicators if x.get("id")}
-        all_market_indicators = []
-        for iid in enabled_ids:
-            if iid in by_id:
-                rec = dict(by_id[iid])
-                rec["enabled"] = True
-                all_market_indicators.append(rec)
-    else:
-        all_market_indicators = base_indicators[:4]
+    # v10 Exact 4 Curated Market Indicators:
+    # 1) BUY & SELL Indicator  2) FEAR & GREED INDEX  3) CREDIT & LIQUIDITY  4) SOXX x US 10Y Yield
+    desired_order = ["vix_buy_sell", "fear_greed_composite", "credit_liquidity", "soxx_us10y"]
+    base_map = {x.get("id"): x for x in (macro.get("market_indicators") or []) if x.get("id")}
+    all_market_indicators = [base_map[i] for i in desired_order if i in base_map]
 
     snapshot = {
         "brand": {
@@ -363,6 +436,7 @@ def assemble_frontend_contract(limit: int | None = None, refresh_narratives: boo
         "sector_summary": sector_summary,
         "leverage_pairs": options_raw.get("leverage_pairs", []),
         "todays_cards": {
+            "strong_line_locks": sorted(strong_line_locks, key=lambda x: x["upside_pct"], reverse=True)[:10],
             "sigma_gex_confluence": sigma_gex_confluences[:10],
             "strongest_option_support": strongest_supports[:10],
             "value_oversold": value_oversold[:10],
@@ -372,7 +446,7 @@ def assemble_frontend_contract(limit: int | None = None, refresh_narratives: boo
         "tickers": summary_rows,
     }
     save_json(SNAPSHOT_FILE, snapshot, indent=2)
-    save_json(PORTFOLIO_SERIES_FILE, {"generated_at": utc_now_iso(), "series": portfolio_series}, indent=None)
+    save_json(PORTFOLIO_SERIES_FILE, {"generated_at": utc_now_iso(), "series": portfolio_series}, indent=0)
     print(f"[Build] Master snapshot ({len(summary_rows)} tickers) & portfolio_series.json saved.")
 
     run_daily_briefing(snapshot, macro)
@@ -380,27 +454,26 @@ def assemble_frontend_contract(limit: int | None = None, refresh_narratives: boo
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="TRUTHLINE Free-API Data Pipeline v10")
+    parser = argparse.ArgumentParser(description="TRUTHLINE Free-API Data Pipeline v4")
     parser.add_argument("--mode", choices=["daily", "weekly", "quick", "assemble-only"], default="daily")
     parser.add_argument("--limit", type=int, default=None, help="Limit universe size for fast local test")
     args = parser.parse_args()
 
-    quick_sample = (args.mode == "quick" and args.limit is None)
-    limit = args.limit
+    limit = args.limit or (8 if args.mode == "quick" else None)
 
     if args.mode == "assemble-only":
-        assemble_frontend_contract(limit=limit, refresh_narratives=False, quick_sample=quick_sample)
+        assemble_frontend_contract(limit=limit, refresh_narratives=False)
         return
 
-    run_macro_fred(limit=limit, quick_sample=quick_sample)
-    run_options_sigma(limit=limit, force_anchor=(args.mode == "weekly"), quick_sample=quick_sample)
+    run_macro_fred(limit=limit)
+    run_options_sigma(limit=limit, force_anchor=(args.mode == "weekly"))
 
     if args.mode in ("weekly", "quick"):
-        run_sec_fundamentals(limit=limit, skip_13f=(args.mode == "quick"), quick_sample=quick_sample)
+        run_sec_fundamentals(limit=limit, skip_13f=(args.mode == "quick"))
 
-    run_valuation_engine(limit=limit, quick_sample=quick_sample)
-    assemble_frontend_contract(limit=limit, refresh_narratives=(args.mode in ("weekly", "quick")), quick_sample=quick_sample)
-    print("[TRUTHLINE] v10 Pipeline completed successfully.")
+    run_valuation_engine(limit=limit)
+    assemble_frontend_contract(limit=limit, refresh_narratives=(args.mode in ("weekly", "quick")))
+    print("[TRUTHLINE] v4 Pipeline completed successfully.")
 
 
 if __name__ == "__main__":

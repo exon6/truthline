@@ -1,35 +1,19 @@
 /* =========================================================================
-   TRUTHLINE v10 — Orderblock Terminal (Obsidian/Paper · US/KR · 4 Indicators · Squarified Map)
+   TRUTHLINE v5 — AI Research Full-Page Workspace + Market Indicators + SigmaRange + Damodaran
    MACRO · FUNDAMENTALS · VALUATION | Set the Line. — by JM
 ========================================================================= */
 
 (function () {
   'use strict';
 
-  function loadSavedTheme() {
-    const raw = localStorage.getItem('tl_theme_v10') || localStorage.getItem('tl_theme') || 'obsidian';
-    if (raw === 'paper' || raw === 'light') return 'paper';
-    return 'obsidian';
-  }
-  function loadSavedMarket() {
-    return localStorage.getItem('tl_market_v10') === 'kr' ? 'kr' : 'us';
-  }
-  function loadSavedHeroMode() {
-    return localStorage.getItem('tl_hero_mode_v10') === 'indicators' ? 'indicators' : 'benchmarks';
-  }
-
-  const CURATED_INDICATOR_IDS = ['vix_buy_sell', 'fear_greed', 'credit_liquidity', 'soxx_us10y'];
-
   const STATE = {
     mode: 'DEMO',
-    theme: loadSavedTheme(),
-    market: loadSavedMarket(),
-    heroMode: loadSavedHeroMode(),
+    theme: localStorage.getItem('tl_theme') || 'dark',
     tz: 'KST',
     viewMode: 'list',
     groupFilter: 'ALL',
     sectorFilter: 'ALL',
-    sortBy: 'abs_z',
+    sortBy: 'tl_low',
     snapshot: null,
     briefing: null,
     macro: null,
@@ -53,20 +37,28 @@
     insiderFilter: 'ALL',
     optChartMode: 'candle',
     optOverlays: { sigma: true, gex1: true, gex2: false, zg: true },
+    indCategory: 'ALL',
+    hiddenIndicators: JSON.parse(localStorage.getItem('tl_hidden_inds_v6') || '[]'),
     activePortSubtab: 'holdings',
     portChartTab: 'value',
     portStackMode: 'stacked',
     portTf: '1Y',
-    selectedHoldingTicker: undefined,
+    selectedHoldingTicker: null,
     drawerTab: 'overview',
     heroCollapsed: localStorage.getItem('tl_hero_collapsed_v8') === '1',
+    indCompactMode: false,
     portChartCollapsed: false,
     tmUni: 'NDX',
     tmSize: 'mcap',
     tmColor: 'change',
-    tmZoomSector: null,
     activeNarrativePhase: 5,
     openWatchpointIdx: 0,
+    marketColor: localStorage.getItem('tl_mkt_color_v10') || 'us',
+    heroBoxMode: localStorage.getItem('tl_hero_box_v10') || 'benchmarks',
+    tmZoomSector: null,
+    guideMode: 'beginner',
+    railTab: 'signals',
+    quickDrawerTicker: null,
   };
 
   const DEFAULT_PORTFOLIO = [
@@ -113,58 +105,18 @@
   };
   const getCssVar = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
-  function hexToRgba(hex, alpha) {
-    const clean = String(hex || '').trim().replace('#', '');
-    if (clean.length === 3) {
-      const r = parseInt(clean[0] + clean[0], 16);
-      const g = parseInt(clean[1] + clean[1], 16);
-      const b = parseInt(clean[2] + clean[2], 16);
-      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
-    }
-    if (clean.length === 6) {
-      const r = parseInt(clean.slice(0, 2), 16);
-      const g = parseInt(clean.slice(2, 4), 16);
-      const b = parseInt(clean.slice(4, 6), 16);
-      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
-    }
-    return hex || `rgba(148, 163, 184, ${alpha})`;
-  }
-
-  function themeColors() {
-    const s = getComputedStyle(document.documentElement);
-    const g = (k, fb) => (s.getPropertyValue(k) || '').trim() || fb;
-    return {
-      bg: g('--ob-bg', '#080A0D'),
-      surface: g('--ob-surface', '#0F1319'),
-      surfaceAlt: g('--ob-surface-alt', '#131820'),
-      border: g('--ob-border', '#252E3D'),
-      borderStrong: g('--ob-border-strong', '#3E4D64'),
-      text: g('--ob-text', '#F4F7FC'),
-      textSub: g('--ob-text-sub', '#CDD7E6'),
-      muted: g('--ob-muted', '#8E9DB3'),
-      up: g('--ob-up', '#00D67D'),
-      down: g('--ob-down', '#F03E42'),
-      blue: g('--ob-blue', '#2589FF'),
-      crimson: g('--ob-crimson', '#B52325'),
-      crimsonBright: g('--ob-crimson-bright', '#E8383B'),
-      violet: g('--ob-violet', '#8F7AFF'),
-      amber: g('--ob-amber', '#F5A623'),
-      green: g('--ob-green', '#00D67D'),
-      red: g('--ob-red', '#F03E42'),
-    };
-  }
-
-  function rerenderVisualViews() {
-    if (!STATE.snapshot) return;
-    renderHomeHero();
-    renderMarketIndicators();
-    renderMarketTreemap();
-    renderMacroTab();
-    renderPortfolioTab();
+  function applyTheme(theme) {
+    STATE.theme = theme;
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('tl_theme', theme);
+    const ob = $('themeObsBtn'), pb = $('themePapBtn');
+    if (ob) ob.classList.toggle('active', theme === 'dark');
+    if (pb) pb.classList.toggle('active', theme === 'light');
+    const fav = $('faviconLink');
+    if (fav) fav.href = `./assets/png/truthline-favicon-64x64-${theme === 'light' ? 'white' : 'dark'}.png`;
     if (STATE.activeTab === 'quote') {
       const d = STATE.detailCache[STATE.activeQuoteTicker];
       if (d) {
-        renderQuoteWorkspace();
         if (STATE.activeQuoteSubtab === 'summary') setTimeout(() => drawSummaryChart(d), 20);
         if (STATE.activeQuoteSubtab === 'options') setTimeout(() => drawOptionsCanvas(d), 20);
         if (STATE.activeQuoteSubtab === 'narrative') setTimeout(() => drawTimelineNarrativeCanvas(d), 20);
@@ -172,47 +124,19 @@
     }
   }
 
-  function syncHeaderToggles() {
-    document.querySelectorAll('[data-theme-set]').forEach((b) => b.classList.toggle('active', b.dataset.themeSet === STATE.theme));
-    document.querySelectorAll('[data-market-set]').forEach((b) => b.classList.toggle('active', b.dataset.marketSet === STATE.market));
-    document.querySelectorAll('[data-hero-mode]').forEach((b) => b.classList.toggle('active', b.dataset.heroMode === STATE.heroMode));
-  }
 
-  function applyTheme(theme) {
-    STATE.theme = (theme === 'paper' || theme === 'light') ? 'paper' : 'obsidian';
-    document.documentElement.setAttribute('data-theme', STATE.theme);
-    localStorage.setItem('tl_theme_v10', STATE.theme);
-    const fav = $('faviconLink');
-    if (fav) fav.href = `./assets/png/truthline-favicon-64x64-${STATE.theme === 'paper' ? 'white' : 'dark'}.png`;
-    syncHeaderToggles();
-    rerenderVisualViews();
-  }
-
-  function applyMarket(market) {
-    STATE.market = market === 'kr' ? 'kr' : 'us';
-    document.documentElement.setAttribute('data-market', STATE.market);
-    localStorage.setItem('tl_market_v10', STATE.market);
-    syncHeaderToggles();
-    rerenderVisualViews();
-  }
-
-  function setHeroMode(mode) {
-    STATE.heroMode = mode === 'indicators' ? 'indicators' : 'benchmarks';
-    localStorage.setItem('tl_hero_mode_v10', STATE.heroMode);
-    syncHeaderToggles();
-    renderHomeHero();
-  }
-
-  function getCuratedIndicators() {
-    const raw = (STATE.snapshot && STATE.snapshot.market_indicators) || [];
-    const byId = {};
-    raw.forEach((item) => {
-      if (!item || !item.id) return;
-      const normId = item.id === 'fear_greed_composite' ? 'fear_greed' : item.id;
-      byId[normId] = { ...item, id: normId };
-    });
-    const ordered = CURATED_INDICATOR_IDS.map((id) => byId[id]).filter(Boolean);
-    return ordered.length ? ordered : raw.slice(0, 4);
+  function applyMarketColor(mc) {
+    STATE.marketColor = mc;
+    document.documentElement.setAttribute('data-market-color', mc);
+    localStorage.setItem('tl_mkt_color_v10', mc);
+    const ub = $('colorUsBtn'), kb = $('colorKrBtn');
+    if (ub) ub.classList.toggle('active', mc === 'us');
+    if (kb) kb.classList.toggle('active', mc === 'kr');
+    if (STATE.snapshot) {
+      renderMarketTab();
+      if (STATE.activeTab === 'quote') renderQuoteWorkspace();
+      if (STATE.activeTab === 'portfolio') renderPortfolioTab();
+    }
   }
 
   function miniSparkSvg(arr, w = 100, h = 26, color = 'var(--tl-stroke)') {
@@ -220,6 +144,63 @@
     const min = Math.min(...arr), max = Math.max(...arr), span = max - min || 1;
     const pts = arr.map((v, i) => `${((i / (arr.length - 1)) * (w - 4) + 2).toFixed(1)},${(h - 3 - ((v - min) / span) * (h - 6)).toFixed(1)}`).join(' ');
     return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="display:block;"><polyline fill="none" stroke="${color}" stroke-width="1.5" points="${pts}"/></svg>`;
+  }
+
+  function tlRangeOf(obj) {
+    if (!obj) return 50;
+    if (obj.tl_range != null && !isNaN(obj.tl_range)) return Math.round(Number(obj.tl_range));
+    return Math.round(50 + Number(obj.z_score || 0) * 50);
+  }
+
+  function tlSymbolBadgeHtml(sym, st, lbl) {
+    const s = sym || (st === 'FALSIFIED' ? '✕' : (st === 'LINE_LOCK' ? '◉' : (st === 'DRIFT' ? '○' : '◎')));
+    const stateKey = st || 'ON_LINE';
+    const text = lbl || (stateKey === 'LINE_LOCK' ? 'LOCK' : (stateKey === 'FALSIFIED' ? '기각' : (stateKey === 'DRIFT' ? 'DRIFT' : 'ON LINE')));
+    return `<span class="tl-sym-badge ${esc(stateKey)}">${esc(s)} ${esc(text)}</span>`;
+  }
+
+  function buildTlThermoHtml(tlRange, showTicks = true) {
+    const v = Math.round(Number(tlRange == null ? 50 : tlRange));
+    // Map -25..125 onto 0%..100% so <0 breaches left of green 0-line and >100 breaches right of red 100-line
+    const pct = Math.max(2, Math.min(98, ((v + 25) / 150) * 100));
+    const pinCol = v > 100 ? 'var(--tl-red)' : (v <= 20 ? 'var(--tl-green)' : 'var(--tl-blue)');
+    const valCls = v > 100 ? 'neg' : (v <= 20 ? 'pos' : '');
+    return `
+      <div class="tl-thermo">
+        <div class="tl-thermo-track" title="TL-Range ${v} (0=월간 하단, 50=OpEx 앵커, 100=월간 상단)">
+          <div class="tl-thermo-env"></div>
+          <div class="tl-thermo-mid"></div>
+          <div class="tl-thermo-pin" style="left:${pct.toFixed(1)}%; background:${pinCol};"></div>
+        </div>
+        ${showTicks ? `<div class="tl-thermo-labels"><span>0</span><span>OpEx 50</span><strong class="${valCls}" style="font-size:10.5px;">TL ${v}</strong><span>100</span></div>` : ''}
+      </div>
+    `;
+  }
+
+  function buildTlMicroHtml(tlRange) {
+    const v = Math.round(Number(tlRange == null ? 50 : tlRange));
+    const pct = Math.max(2, Math.min(98, ((v + 25) / 150) * 100));
+    const pinCol = v > 100 ? 'var(--tl-red)' : (v <= 20 ? 'var(--tl-green)' : 'var(--tl-blue)');
+    const valCls = v > 100 ? 'neg' : (v <= 20 ? 'pos' : '');
+    return `
+      <span class="tl-micro-gauge" title="TL-Range ${v} (0=월간 하단, 50=OpEx 앵커, 100=월간 상단)">
+        <span class="tl-micro-track">
+          <span class="tl-micro-env"></span>
+          <span class="tl-micro-mid"></span>
+          <span class="tl-micro-pin" style="left:${pct.toFixed(1)}%; background:${pinCol};"></span>
+        </span>
+        <span class="tl-micro-val ${valCls}">${v}</span>
+      </span>
+    `;
+  }
+
+  function tacticalBadgeHtml(sig) {
+    if (sig === 'STRONG_LINE_LOCK') return '<span class="badge lock">STRONG LINE LOCK</span>';
+    if (sig === 'ACCUMULATE') return '<span class="badge pos">분할매수</span>';
+    if (sig === 'FALSIFIED') return '<span class="badge crimson">기각 할인</span>';
+    if (sig === 'TRIM_OVERVALUED') return '<span class="badge neg">고평가 경계</span>';
+    if (sig === 'HOLD_FAIR') return '<span class="badge">적정 구간</span>';
+    return '';
   }
 
   function falsifBadgeHtml(status, triggers) {
@@ -251,10 +232,7 @@
       STATE.briefing = (await fetchJsonSafe('./data/daily_briefing.json')) || demo.briefing;
       STATE.macro = (await fetchJsonSafe('./data/macro.json')) || demo.macro;
       STATE.calendar = (await fetchJsonSafe('./data/calendar.json')) || demo.calendar;
-      const liveGurus = await fetchJsonSafe('./data/superinvestors.json');
-      STATE.superinvestors = (liveGurus && Array.isArray(liveGurus.gurus) && liveGurus.gurus.length > 0)
-        ? liveGurus
-        : demo.superinvestors;
+      STATE.superinvestors = (await fetchJsonSafe('./data/superinvestors.json')) || demo.superinvestors;
       STATE.portfolioSeries = (await fetchJsonSafe('./data/portfolio_series.json')) || demo.portfolio_series;
     } else {
       STATE.mode = 'DEMO';
@@ -353,33 +331,14 @@
   // 0. KINETIC ANIMATED HOME HERO ENGINE (60fps Reactive Canvas + Marquee)
   // =========================================================================
   let HERO_RAF = null;
-  let HERO_FRAME_COUNT = 0;
-  let HERO_DRAW_FN = null;
-  let HERO_RESIZE_FN = null;
   const HERO_MOUSE = { x: 0.5, y: 0.5, active: false };
-
-  function syncHeroAnimation() {
-    const shouldRun = STATE.activeTab === 'market' && !STATE.heroCollapsed && !document.hidden;
-    if (shouldRun) {
-      if (HERO_RESIZE_FN) HERO_RESIZE_FN();
-      if (HERO_RAF === null && HERO_DRAW_FN) {
-        HERO_RAF = requestAnimationFrame(HERO_DRAW_FN);
-      }
-    } else if (HERO_RAF !== null) {
-      cancelAnimationFrame(HERO_RAF);
-      HERO_RAF = null;
-    }
-  }
 
   function initHeroCanvas() {
     const canvas = $('tlHeroCanvas');
     const stage = $('tlHeroStage');
     if (!canvas || !stage) return;
 
-    if (HERO_RAF !== null) {
-      cancelAnimationFrame(HERO_RAF);
-      HERO_RAF = null;
-    }
+    if (HERO_RAF) cancelAnimationFrame(HERO_RAF);
 
     const ctx = canvas.getContext('2d');
     let W = 0, H = 0, dpr = 1;
@@ -401,37 +360,27 @@
       canvas.height = H * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
-    HERO_RESIZE_FN = resize;
     resize();
-    if (!stage.dataset.heroListenersBound) {
-      stage.dataset.heroListenersBound = '1';
-      window.addEventListener('resize', () => { if (HERO_RESIZE_FN) HERO_RESIZE_FN(); });
-      document.addEventListener('visibilitychange', syncHeroAnimation);
-      stage.addEventListener('mousemove', (e) => {
-        const r = stage.getBoundingClientRect();
-        HERO_MOUSE.x = (e.clientX - r.left) / Math.max(1, r.width);
-        HERO_MOUSE.y = (e.clientY - r.top) / Math.max(1, r.height);
-        HERO_MOUSE.active = true;
-      });
-      stage.addEventListener('mouseleave', () => { HERO_MOUSE.active = false; });
-    }
+    window.addEventListener('resize', resize);
+    stage.addEventListener('mousemove', (e) => {
+      const r = stage.getBoundingClientRect();
+      HERO_MOUSE.x = (e.clientX - r.left) / Math.max(1, r.width);
+      HERO_MOUSE.y = (e.clientY - r.top) / Math.max(1, r.height);
+      HERO_MOUSE.active = true;
+    });
+    stage.addEventListener('mouseleave', () => { HERO_MOUSE.active = false; });
 
     let t = 0;
     function frame() {
-      if (STATE.activeTab !== 'market' || STATE.heroCollapsed || document.hidden) {
-        HERO_RAF = null;
-        return;
-      }
       HERO_RAF = requestAnimationFrame(frame);
-      HERO_FRAME_COUNT += 1;
+      if (STATE.activeTab !== 'market' || STATE.heroCollapsed) return;
       t += 0.014;
       ctx.clearRect(0, 0, W, H);
-      const isPaper = STATE.theme === 'paper';
-      const c = themeColors();
+      const isLight = STATE.theme === 'light';
 
-      // A) Subtle 3D Perspective Orderblock Grid Floor
+      // A) Subtle 3D Perspective Quant Grid Floor
       ctx.save();
-      ctx.strokeStyle = isPaper ? 'rgba(15, 19, 25, 0.08)' : 'rgba(142, 157, 179, 0.09)';
+      ctx.strokeStyle = isLight ? 'rgba(24, 28, 34, 0.06)' : 'rgba(148, 163, 184, 0.075)';
       ctx.lineWidth = 1;
       const horizonY = H * 0.56;
       for (let i = 0; i <= 6; i++) {
@@ -446,19 +395,14 @@
         const tx = W * 0.5 + (bx - W * 0.5) * 0.36;
         ctx.beginPath(); ctx.moveTo(tx, horizonY); ctx.lineTo(bx, H); ctx.stroke();
       }
-      // Subtle S/R horizontal zone bands
-      ctx.fillStyle = hexToRgba(c.up, isPaper ? 0.045 : 0.055);
-      ctx.fillRect(0, H * 0.72, W, H * 0.14);
-      ctx.fillStyle = hexToRgba(c.down, isPaper ? 0.04 : 0.05);
-      ctx.fillRect(0, H * 0.14, W, H * 0.12);
       ctx.restore();
 
-      // B) 4 Layered Harmonic Signal Waves (Blue, Violet, Up-Signal, Surgical Crimson Laser)
+      // B) 4 Layered Harmonic Signal Waves (Cyan, Violet, Emerald, Crimson Truthline Laser)
       const waves = [
-        { amp: 22, freq: 0.0042, speed: 1.1, yBase: 0.62, col: hexToRgba(c.blue, isPaper ? 0.28 : 0.32), lw: 1.4 },
-        { amp: 16, freq: 0.0058, speed: -0.85, yBase: 0.52, col: hexToRgba(c.violet, isPaper ? 0.22 : 0.24), lw: 1.2 },
-        { amp: 18, freq: 0.0036, speed: 0.7, yBase: 0.72, col: hexToRgba(c.up, isPaper ? 0.22 : 0.28), lw: 1.3 },
-        { amp: 13, freq: 0.0048, speed: 1.45, yBase: 0.44, col: hexToRgba(c.crimsonBright, isPaper ? 0.65 : 0.80), lw: 2.0 },
+        { amp: 24, freq: 0.0042, speed: 1.1, yBase: 0.62, col: isLight ? 'rgba(33,108,145,0.22)' : 'rgba(34,148,255,0.40)', lw: 1.4 },
+        { amp: 18, freq: 0.0058, speed: -0.85, yBase: 0.52, col: isLight ? 'rgba(93,76,184,0.18)' : 'rgba(176,163,255,0.22)', lw: 1.2 },
+        { amp: 20, freq: 0.0036, speed: 0.7, yBase: 0.72, col: isLight ? 'rgba(27,122,87,0.18)' : 'rgba(0,220,122,0.34)', lw: 1.3 },
+        { amp: 14, freq: 0.0048, speed: 1.45, yBase: 0.44, col: isLight ? 'rgba(158,42,43,0.48)' : 'rgba(255,59,71,0.82)', lw: 2.0, glow: true },
       ];
       const mxShift = (HERO_MOUSE.x - 0.5) * 26;
       const myShift = (HERO_MOUSE.y - 0.5) * 14;
@@ -474,18 +418,26 @@
         }
         ctx.strokeStyle = wv.col;
         ctx.lineWidth = wv.lw;
+        if (wv.glow) {
+          ctx.shadowColor = 'rgba(225, 59, 61, 0.75)';
+          ctx.shadowBlur = 12;
+        }
         ctx.stroke();
         ctx.restore();
       });
 
-      // C) Crisp Square Crimson Signal Node Traveling Along Truthline Laser
+      // C) Pulsing Crimson Signal Node Traveling Along Truthline Laser
       const travelX = ((t * 72) % (W + 120)) - 60;
       const travelY = H * 0.44 + myShift * 0.4
-        + Math.sin(travelX * 0.0048 + t * 1.45 + mxShift * 0.02) * 13
-        + Math.cos(travelX * 0.0048 * 1.9 - t * 1.45 * 0.6) * 4.55;
+        + Math.sin(travelX * 0.0048 + t * 1.45 + mxShift * 0.02) * 14
+        + Math.cos(travelX * 0.0048 * 1.9 - t * 1.45 * 0.6) * 4.9;
       ctx.save();
-      ctx.fillStyle = c.crimsonBright;
-      ctx.fillRect(travelX - 3.5, travelY - 3.5, 7, 7);
+      ctx.beginPath();
+      ctx.arc(travelX, travelY, 4.2, 0, Math.PI * 2);
+      ctx.fillStyle = '#FF5557';
+      ctx.shadowColor = '#FF5557';
+      ctx.shadowBlur = 16;
+      ctx.fill();
       ctx.restore();
 
       // D) Floating Constellation Nodes & Hairline Connections
@@ -500,117 +452,79 @@
           const b = particles[j], bx = b.x * W, by = b.y * H;
           const dist = Math.hypot(ax - bx, ay - by);
           if (dist < 115) {
-            const alpha = (1 - dist / 115) * (isPaper ? 0.14 : 0.22);
+            const alpha = (1 - dist / 115) * (isLight ? 0.14 : 0.22);
             ctx.strokeStyle = (a.crimson || b.crimson)
-              ? hexToRgba(c.crimsonBright, alpha.toFixed(3))
-              : hexToRgba(isPaper ? c.text : c.blue, alpha.toFixed(3));
+              ? `rgba(225, 59, 61, ${alpha.toFixed(3)})`
+              : (isLight ? `rgba(24, 28, 34, ${alpha.toFixed(3)})` : `rgba(148, 194, 232, ${alpha.toFixed(3)})`);
             ctx.lineWidth = 0.8;
             ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
           }
         }
+        ctx.beginPath();
+        ctx.arc(ax, ay, a.r, 0, Math.PI * 2);
         ctx.fillStyle = a.crimson
-          ? hexToRgba(c.crimsonBright, 0.82)
-          : hexToRgba(isPaper ? c.text : c.textSub, isPaper ? 0.28 : 0.45);
-        ctx.fillRect(ax - a.r * 0.6, ay - a.r * 0.6, a.r * 1.2, a.r * 1.2);
+          ? 'rgba(225, 59, 61, 0.78)'
+          : (isLight ? 'rgba(24, 28, 34, 0.25)' : 'rgba(200, 215, 235, 0.45)');
+        ctx.fill();
       }
     }
-    HERO_DRAW_FN = frame;
-    syncHeroAnimation();
+    frame();
   }
 
   function renderHomeHero() {
     const stage = $('tlHeroStage');
     const colBtn = $('heroCollapseBtn');
     if (stage) stage.classList.toggle('collapsed', STATE.heroCollapsed);
-    if (colBtn) colBtn.textContent = STATE.heroCollapsed ? '▼ 히어로 펼치기' : '▲ 히어로 접기';
+    if (colBtn) colBtn.textContent = STATE.heroCollapsed ? '▼ 배너' : '▲ 배너';
 
     const tickers = STATE.snapshot.tickers || [];
-    const inds = getCuratedIndicators();
-    const bms = STATE.snapshot.benchmarks || [];
-    const vixInd = inds.find((x) => x.id === 'vix_buy_sell') || inds[0] || {};
+    const br = (STATE.briefing && STATE.briefing.briefing) || {};
     const reg = (STATE.macro && STATE.macro.regime) || {};
     const regLbl = (reg.playbook && reg.playbook.label_ko) || reg.current_regime || 'GOLDILOCKS';
 
-    // Live Pulse Pill
-    const pill = $('heroLivePill');
-    if (pill) {
-      const sigCol = vixInd.signal === 'BUY' ? 'var(--ob-up)' : (vixInd.signal === 'SELL' ? 'var(--ob-down)' : 'var(--ob-amber)');
-      pill.innerHTML = `<span class="hero-live-dot"></span><span>${esc(regLbl)} · ${esc(vixInd.metric_text || 'VIX')} · <strong style="color:${sigCol};">${esc(vixInd.signal || 'BUY')} ${vixInd.score ?? 50}/100</strong></span>`;
+    const regEl = $('heroRegimeTag');
+    if (regEl) regEl.textContent = regLbl;
+    const briefEl = $('heroBriefLine');
+    if (briefEl && br.headline) briefEl.textContent = br.headline;
+
+    const lockCnt = tickers.filter((t) => t.tl_state === 'LINE_LOCK').length;
+    const falsifCnt = tickers.filter((t) => t.falsification_status === 'TRIGGERED').length;
+    const avgTl = tickers.length ? Math.round(tickers.reduce((s, t) => s + tlRangeOf(t), 0) / tickers.length) : 50;
+    const intactPct = tickers.length ? Math.round((tickers.filter((t) => t.falsification_status === 'INTACT').length / tickers.length) * 100) : 80;
+
+    const kpiEl = $('heroActionKpis');
+    if (kpiEl) {
+      kpiEl.innerHTML = `
+        <div class="hero-kpi-tile" onclick="window.TL.setGroup('LINE_LOCK'); document.getElementById('screenerSection').scrollIntoView({behavior:'smooth'});">
+          <div class="hero-kpi-k">◉ LINE LOCK</div>
+          <div class="hero-kpi-v pos">${lockCnt}</div>
+          <div class="hero-kpi-s">3중 공명 매수 후보</div>
+        </div>
+        <div class="hero-kpi-tile" onclick="window.TL.setGroup('FALSIF'); document.getElementById('screenerSection').scrollIntoView({behavior:'smooth'});">
+          <div class="hero-kpi-k">✕ FALSIFIED</div>
+          <div class="hero-kpi-v crimson">${falsifCnt}</div>
+          <div class="hero-kpi-s">기준선 유효율 ${intactPct}%</div>
+        </div>
+        <div class="hero-kpi-tile" onclick="window.TL.setGroup('ALL'); document.getElementById('screenerSection').scrollIntoView({behavior:'smooth'});">
+          <div class="hero-kpi-k">AVG TL-RANGE</div>
+          <div class="hero-kpi-v blue">${avgTl}</div>
+          <div class="hero-kpi-s">${tickers.length}종목 월간 OpEx 고도</div>
+        </div>
+      `;
     }
 
-    // Right 4-Box Switcher (Mode A: 4 Main Benchmarks ↔ Mode B: 4 Curated Indicators)
-    const lblEl = $('hero4BoxLabel');
-    const sgEl = $('heroStatGrid');
-    if (lblEl) {
-      lblEl.textContent = STATE.heroMode === 'benchmarks'
-        ? '4대 핵심 벤치마크 · SPY · QQQ · SOXX · BTC-USD'
-        : '4대 정예 시장 인디케이터 요약 (클릭 시 음영 차트 모달)';
-    }
-
-    if (sgEl) {
-      if (STATE.heroMode === 'benchmarks') {
-        sgEl.innerHTML = bms.map((b) => {
-          const z = Number(b.z_score || 0);
-          const isUp = Number(b.change_pct || 0) >= 0;
-          const pctPos = Math.max(2, Math.min(98, ((z + 2) / 4) * 100));
-          const dotColor = z >= 1.5 ? 'var(--ob-down)' : (z <= -1.0 ? 'var(--ob-up)' : 'var(--ob-text)');
-          const proxyTag = b.option_source && b.option_source.startsWith('PROXY:') ? `<span class="badge cyan">${esc(b.option_source)}</span>` : '';
-          return `
-            <div class="hero-bm-cell" onclick="window.TL.openQuote('${esc(b.ticker)}', 'options')">
-              <div class="fv-bm-top">
-                <div style="display:flex; align-items:center; gap:5px;">
-                  <strong class="mono" style="font-size:14.5px;">${esc(b.ticker)}</strong>
-                  ${proxyTag}
-                </div>
-                <div style="text-align:right;">
-                  <strong class="mono" style="font-size:14.5px;">${fmtPx(b.price)}</strong>
-                  <span class="mono ${isUp ? 'pos' : 'neg'}" style="font-size:11.5px; margin-left:5px; font-weight:700;">${fmtPct(b.change_pct)}</span>
-                </div>
-              </div>
-              ${benchmarkAreaSvg(b.sparkline, isUp)}
-              <div class="sigma-ruler" style="margin:3px 0 6px;"><div class="sigma-ruler-zone"></div><div class="sigma-ruler-dot" style="left:${pctPos}%; background:${dotColor};"></div></div>
-              <div class="mono" style="display:flex; justify-content:space-between; align-items:center; gap:4px; font-size:10.5px;">
-                <span class="badge ${b.gamma_regime === 'LONG_GAMMA' ? 'pos' : 'neg'}">${b.gamma_regime === 'LONG_GAMMA' ? 'LONG GAMMA' : 'SHORT GAMMA'}</span>
-                <span class="muted">S1 ${fmtPx(b.gex_s1)}</span>
-                <strong style="color:var(--ob-text);">${fmtZ(z)}</strong>
-              </div>
-            </div>
-          `;
-        }).join('');
-      } else {
-        sgEl.innerHTML = inds.map((ind) => {
-          const score = Math.max(0, Math.min(100, Number(ind.score || 50)));
-          const sigCol = ind.signal === 'BUY' ? 'var(--ob-up)' : (ind.signal === 'SELL' ? 'var(--ob-down)' : 'var(--ob-amber)');
-          const badgeCls = ind.signal === 'BUY' ? 'pos' : (ind.signal === 'SELL' ? 'neg' : 'amber');
-          return `
-            <div class="hero-ind-cell" onclick="window.TL.openIndicatorModal('${esc(ind.id)}')">
-              <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:6px;">
-                <strong style="font-family:var(--tl-font-display); font-size:12.5px; line-height:1.25;">${esc(ind.title)}</strong>
-                <span class="badge ${badgeCls}">${esc(ind.signal)}</span>
-              </div>
-              <div class="hero-ind-score" style="color:${sigCol};">${score}<span class="muted" style="font-size:12px; font-weight:500;">/100</span></div>
-              <div class="hero-ind-track"><div class="hero-ind-fill" style="width:${score}%; background:${sigCol};"></div></div>
-              <div class="mono muted" style="display:flex; justify-content:space-between; font-size:10.5px; gap:6px;">
-                <span>${esc(ind.metric_text || '')}</span>
-                <span>${esc(ind.confirm_text || '')}</span>
-              </div>
-            </div>
-          `;
-        }).join('');
-      }
-    }
-
-    // Seamless Infinite Ticker Marquee (duplicate list 2x for continuous loop)
+    // Permanent 30px Live Ticker Tape (duplicate 2x for seamless marquee loop)
     const tapeTickers = [
-      ...bms,
+      ...(STATE.snapshot.benchmarks || []),
       ...tickers.filter((t) => !['SPY', 'QQQ', 'SOXX', 'BTC-USD'].includes(t.ticker)).slice(0, 14),
     ];
     const mkTapeItem = (t) => `
-      <span class="marquee-item" onclick="window.TL.openQuote('${esc(t.ticker)}','summary')">
+      <span class="marquee-item" onclick="window.TL.openQuickDrawer('${esc(t.ticker)}')">
+        <span style="color:${t.tl_state === 'LINE_LOCK' ? 'var(--tl-green)' : (t.tl_state === 'FALSIFIED' ? 'var(--tl-crimson)' : 'var(--tl-blue)')};">${esc(t.tl_symbol || '◎')}</span>
         <strong>${esc(t.ticker)}</strong>
         <span>${fmtPx(t.price)}</span>
         <span class="${t.change_pct >= 0 ? 'pos' : 'neg'}">${fmtPct(t.change_pct)}</span>
-        <span class="muted">${fmtZ(t.z_score)}</span>
+        <span class="muted">TL ${tlRangeOf(t)}</span>
       </span>
     `;
     const tapeHtml = tapeTickers.map(mkTapeItem).join('');
@@ -619,7 +533,7 @@
   }
 
   // =========================================================================
-  // 1. CURATED 4 SEMI-CIRCULAR MARKET INDICATORS (Dynamic --ob-* Tokens)
+  // 1. SEMI-CIRCULAR MARKET INDICATORS (Photo-Matched Style)
   // =========================================================================
   function polarToCartesian(cx, cy, r, angleDeg) {
     const rad = (angleDeg * Math.PI) / 180.0;
@@ -632,22 +546,67 @@
     return `M ${s.x.toFixed(2)} ${s.y.toFixed(2)} A ${r} ${r} 0 ${largeArc} 1 ${e.x.toFixed(2)} ${e.y.toFixed(2)}`;
   }
 
+  function renderIndicatorCategories() {
+    const all = STATE.snapshot.market_indicators || [];
+    const visCount = all.filter((x) => !STATE.hiddenIndicators.includes(x.id)).length;
+    const cats = [
+      { id: 'ALL', label: `전체 표시 (${visCount}/${all.length})` },
+      { id: 'volatility', label: 'VIX 매수·매도' },
+      { id: 'rates_semi', label: 'SOXX × 10Y' },
+      { id: 'sentiment', label: '공포 · 탐욕' },
+      { id: 'macro', label: '신용 · 금리차' },
+      { id: 'internals', label: '시장내부 · 감마' },
+    ];
+    const row = $('indCategoryRow');
+    if (row) {
+      row.innerHTML = cats.map((c) => `<button class="chip ${STATE.indCategory === c.id ? 'active' : ''}" type="button" onclick="window.TL.setIndCategory('${c.id}')">${esc(c.label)}</button>`).join('');
+    }
+  }
+
+  function openIndicatorCustomizer() {
+    const all = STATE.snapshot.market_indicators || [];
+    $('indCustomList').innerHTML = all.map((ind) => {
+      const checked = !STATE.hiddenIndicators.includes(ind.id);
+      return `
+        <label class="ind-custom-row" style="cursor:pointer;">
+          <span>
+            <input type="checkbox" ${checked ? 'checked' : ''} onchange="window.TL.toggleIndicatorVis('${esc(ind.id)}')" style="margin-right:8px; accent-color:var(--tl-crimson);" />
+            <strong>${esc(ind.title)}</strong>
+            <span class="muted" style="font-size:11.5px; margin-left:6px;">${esc(ind.subtitle || '')}</span>
+          </span>
+          <span class="badge ${ind.signal === 'BUY' ? 'pos' : (ind.signal === 'SELL' ? 'neg' : 'amber')}">${ind.score}/100</span>
+        </label>
+      `;
+    }).join('');
+    $('indCustomModal').classList.add('open');
+  }
+
   function renderMarketIndicators() {
-    const list = getCuratedIndicators();
-    const grid = $('indicatorsGrid');
-    if (!grid) return;
+    const all = (STATE.snapshot.market_indicators || []).slice(0, 4);
+    const list = all.filter((x) => !STATE.hiddenIndicators.includes(x.id));
     if (!list.length) {
-      grid.innerHTML = '<div class="card muted" style="grid-column:1/-1;">시장 인디케이터 데이터를 불러오는 중입니다.</div>';
+      $('indicatorsGrid').innerHTML = '<div class="card muted" style="grid-column:1/-1;">표시 중인 인디케이터가 없습니다. 우측 상단 [⚙ 표시 설정]에서 선택해 주세요.</div>';
       return;
     }
-    const c = themeColors();
-    grid.innerHTML = list.map((ind) => {
+
+    $('indicatorsGrid').innerHTML = list.map((ind) => {
       const score = Math.max(0, Math.min(100, Number(ind.score || 50)));
-      const cx = 120, cy = 104, r = 70;
-      const needleDeg = 170 + (score / 100) * 200;
-      const needlePt = polarToCartesian(cx, cy, r, needleDeg);
-      const scoreColor = ind.signal === 'BUY' ? c.up : (ind.signal === 'SELL' ? c.down : c.amber);
-      const zones = ind.zones || { low_mark: 'LOW', high_mark: 'HIGH' };
+      const cx = 62, cy = 60, r = 46;
+      const needleDeg = 180 + (score / 100) * 180;
+      const tip = polarToCartesian(cx, cy, r - 6, needleDeg);
+      const baseL = polarToCartesian(cx, cy, 4, needleDeg - 90);
+      const baseR = polarToCartesian(cx, cy, 4, needleDeg + 90);
+      const scoreColor = ind.signal === 'BUY' ? 'var(--tl-green)' : (ind.signal === 'SELL' ? 'var(--tl-red)' : 'var(--tl-amber)');
+
+      // Precision radial tick marks at 0, 25, 50, 75, 100
+      const ticks = [0, 25, 50, 75, 100].map((v) => {
+        const deg = 180 + (v / 100) * 180;
+        const p1 = polarToCartesian(cx, cy, r - 4, deg);
+        const p2 = polarToCartesian(cx, cy, r + 4, deg);
+        return `<line x1="${p1.x.toFixed(1)}" y1="${p1.y.toFixed(1)}" x2="${p2.x.toFixed(1)}" y2="${p2.y.toFixed(1)}" stroke="var(--tl-stroke)" stroke-width="${v === 50 ? 1.4 : 0.9}" opacity="0.7" />`;
+      }).join('');
+
+      const sigCls = ind.signal === 'BUY' ? 'pos' : (ind.signal === 'SELL' ? 'neg' : 'amber');
       const deltaHtml = ind.metric_delta_pct != null
         ? `<span class="${ind.metric_delta_pct >= 0 ? 'pos' : 'neg'}" style="margin-left:5px;">${fmtPct(ind.metric_delta_pct)}</span>`
         : '';
@@ -656,33 +615,26 @@
         <div class="ind-card">
           <div>
             <div class="ind-head">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--ob-accent-blue)" stroke-width="2" stroke-linecap="square"><path d="M12 14l4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>
               <span>${esc(ind.title)}</span>
+              <span class="badge ${sigCls}">${esc(ind.signal)}</span>
             </div>
-            <div class="ind-sub">${esc(ind.subtitle || '')}</div>
+            <div class="ind-sub">${esc(ind.metric_text || '')}${deltaHtml} · ${esc(ind.confirm_text || '')}</div>
 
-            <div class="ind-gauge-wrap">
-              <svg viewBox="0 0 240 138" style="width:100%; height:auto; display:block;">
-                <path d="${describeArc(cx, cy, r, 170, 232)}" fill="none" stroke="${hexToRgba(c.down, 0.72)}" stroke-width="11" stroke-linecap="butt" />
-                <path d="${describeArc(cx, cy, r, 236, 304)}" fill="none" stroke="${c.borderStrong}" stroke-width="11" stroke-linecap="butt" />
-                <path d="${describeArc(cx, cy, r, 308, 370)}" fill="none" stroke="${c.up}" stroke-width="11" stroke-linecap="butt" />
-                <text x="52" y="16" fill="${c.muted}" font-size="9" font-family="JetBrains Mono" text-anchor="middle">${esc(zones.low_mark)}</text>
-                <text x="188" y="16" fill="${c.muted}" font-size="9" font-family="JetBrains Mono" text-anchor="middle">${esc(zones.high_mark)}</text>
-                <text x="48" y="133" fill="${c.muted}" font-size="8.8" font-family="JetBrains Mono" text-anchor="middle">${esc(ind.left_label || 'SELL')}</text>
-                <text x="192" y="133" fill="${c.muted}" font-size="8.8" font-family="JetBrains Mono" text-anchor="middle">${esc(ind.right_label || 'BUY')}</text>
-                <circle cx="${needlePt.x.toFixed(1)}" cy="${needlePt.y.toFixed(1)}" r="8" fill="${c.bg}" stroke="${scoreColor}" stroke-width="3.5" />
-                <circle cx="${needlePt.x.toFixed(1)}" cy="${needlePt.y.toFixed(1)}" r="2.6" fill="${c.text}" />
+            <div class="ind-dial-row">
+              <svg viewBox="0 0 124 72" style="width:124px; height:72px; display:block;">
+                <path d="${describeArc(cx, cy, r, 180, 236)}" fill="none" stroke="var(--tl-red)" stroke-width="4.5" opacity="0.65" />
+                <path d="${describeArc(cx, cy, r, 240, 300)}" fill="none" stroke="var(--tl-border-strong)" stroke-width="4.5" />
+                <path d="${describeArc(cx, cy, r, 304, 360)}" fill="none" stroke="var(--tl-green)" stroke-width="4.5" opacity="0.85" />
+                ${ticks}
+                <polygon points="${tip.x.toFixed(1)},${tip.y.toFixed(1)} ${baseL.x.toFixed(1)},${baseL.y.toFixed(1)} ${baseR.x.toFixed(1)},${baseR.y.toFixed(1)}" fill="${scoreColor}" />
+                <circle cx="${cx}" cy="${cy}" r="4.5" fill="var(--tl-bg)" stroke="${scoreColor}" stroke-width="2" />
+                <text x="12" y="70" fill="var(--tl-muted)" font-size="8" font-family="JetBrains Mono">${esc(ind.left_label || 'SELL')}</text>
+                <text x="112" y="70" fill="var(--tl-muted)" font-size="8" font-family="JetBrains Mono" text-anchor="end">${esc(ind.right_label || 'BUY')}</text>
               </svg>
-              <div class="ind-score-row">
-                <span class="ind-score-num" style="color:${scoreColor};">${score}</span>
-                <span class="ind-score-den">/100</span>
+              <div>
+                <div class="mono" style="font-size:28px; font-weight:700; line-height:1; color:${scoreColor};">${score}<span class="muted" style="font-size:11px; font-weight:400;">/100</span></div>
+                <div class="muted" style="font-size:10.5px; margin-top:4px; line-height:1.4;">${esc((ind.stat_note || '').slice(0, 56))}</div>
               </div>
-              <div class="ind-metric-line">${esc(ind.metric_text || '')}${deltaHtml}</div>
-            </div>
-
-            <div class="ind-pill-row">
-              <span class="ind-signal-pill ${esc(ind.signal)}">${esc(ind.signal)}</span>
-              <span class="mono muted" style="font-size:11px;">${esc(ind.confirm_text || '')}</span>
             </div>
 
             <div class="ind-rows">
@@ -694,61 +646,56 @@
                 </div>
               `).join('')}
             </div>
-
-            <div class="ind-stat">${esc(ind.stat_note || '')}</div>
           </div>
-          <button class="ind-link" type="button" onclick="window.TL.openIndicatorModal('${esc(ind.id)}')">근거 · 1년 음영 차트 보기 &gt;</button>
+          <button class="ind-link" type="button" onclick="window.TL.openIndicatorModal('${esc(ind.id)}')">히스토리 음영 차트 · 근거 ↗</button>
         </div>
       `;
     }).join('');
   }
 
   function openIndicatorModal(idOrIdx) {
-    const all = getCuratedIndicators();
-    const normId = idOrIdx === 'fear_greed_composite' ? 'fear_greed' : idOrIdx;
-    const ind = typeof normId === 'number' ? all[normId] : all.find((x) => x.id === normId);
+    const all = STATE.snapshot.market_indicators || [];
+    const ind = typeof idOrIdx === 'number' ? all[idOrIdx] : all.find((x) => x.id === idOrIdx);
     if (!ind) return;
-    const c = themeColors();
     $('indModalTitle').textContent = `${ind.title} — ${ind.score}/100 (${ind.signal})`;
     $('indModalSub').textContent = ind.subtitle || '';
     let regimeChartHtml = '';
     const cs = ind.chart_series || [];
     if (cs.length >= 6) {
-      const CW = 700, CH = 204, pL = 48, pR = 12, pT = 16, pB = 22;
+      const CW = 700, CH = 200, pL = 48, pR = 12, pT = 16, pB = 22;
       const cw = CW - pL - pR, ch = CH - pT - pB;
-      const pxs = cs.map((pt) => pt.px);
+      const pxs = cs.map((c) => c.px);
       const minP = Math.min(...pxs) * 0.985, maxP = Math.max(...pxs) * 1.015;
       const xOf = (i) => pL + (i / Math.max(1, cs.length - 1)) * cw;
       const yOf = (p) => pT + ch - ((p - minP) / (maxP - minP || 1)) * ch;
       const bandW = cw / Math.max(1, cs.length - 1);
-      const bands = cs.map((pt, i) => {
-        if (pt.zone === 'NEUTRAL') return '';
-        const col = pt.zone === 'BUY' ? hexToRgba(c.up, 0.22) : hexToRgba(c.down, 0.22);
+      const bands = cs.map((c, i) => {
+        if (c.zone === 'NEUTRAL') return '';
+        const col = c.zone === 'BUY' ? 'rgba(59, 214, 147, 0.20)' : 'rgba(240, 101, 103, 0.20)';
         return `<rect x="${(xOf(i) - bandW * 0.5).toFixed(1)}" y="${pT}" width="${(bandW + 0.8).toFixed(1)}" height="${ch}" fill="${col}" />`;
       }).join('');
-      const linePts = cs.map((pt, i) => `${xOf(i).toFixed(1)},${yOf(pt.px).toFixed(1)}`).join(' ');
-      const titleLbl = ind.id === 'soxx_us10y'
-        ? 'SOXX 주가 + 20D 상관 레짐 음영 (상승색: 동행 / 하락색: 금리압박)'
-        : 'SPY 주가 + VIX BUY(≥20) / SELL(≤15) 구간 음영';
+      const linePts = cs.map((c, i) => `${xOf(i).toFixed(1)},${yOf(c.px).toFixed(1)}`).join(' ');
+      const titleLbl = ind.id === 'soxx_us10y' ? 'SOXX 주가 + 20D 상관 레짐 음영 (녹색: 동행 / 적색: 금리압박)' : 'SPY 주가 + VIX BUY(≥20 녹색) / SELL(≤15 적색) 구간 음영';
       regimeChartHtml = `
         <div class="card-sm" style="margin-bottom:14px;">
           <div class="section-kicker" style="margin-bottom:8px;">${esc(titleLbl)}</div>
-          <svg viewBox="0 0 ${CW} ${CH}" style="width:100%; height:auto; background:${c.bg}; border:1px solid ${c.border}; display:block;">
+          <svg viewBox="0 0 ${CW} ${CH}" style="width:100%; height:auto; background:var(--tl-bg); border:1px solid var(--tl-border); border-radius:8px; display:block;">
             ${bands}
-            ${[0, 0.5, 1].map((f) => { const v = maxP - (maxP - minP) * f, y = yOf(v); return `<line x1="${pL}" y1="${y}" x2="${CW - pR}" y2="${y}" stroke="${c.border}" stroke-width="0.7"/><text x="${pL - 6}" y="${y + 3}" text-anchor="end" fill="${c.muted}" font-size="9.5" font-family="JetBrains Mono">${fmtPx(v)}</text>`; }).join('')}
-            <polyline fill="none" stroke="${c.text}" stroke-width="1.8" points="${linePts}" />
-            <text x="${pL}" y="${CH - 5}" fill="${c.muted}" font-size="9.5" font-family="JetBrains Mono">${esc(cs[0].d)}</text>
-            <text x="${CW - pR}" y="${CH - 5}" text-anchor="end" fill="${c.muted}" font-size="9.5" font-family="JetBrains Mono">${esc(cs[cs.length - 1].d)}</text>
+            ${[0, 0.5, 1].map((f) => { const v = maxP - (maxP - minP) * f, y = yOf(v); return `<line x1="${pL}" y1="${y}" x2="${CW - pR}" y2="${y}" stroke="var(--tl-border)" stroke-width="0.7"/><text x="${pL - 6}" y="${y + 3}" text-anchor="end" fill="var(--tl-muted)" font-size="9.5" font-family="JetBrains Mono">${fmtPx(v)}</text>`; }).join('')}
+            <polyline fill="none" stroke="var(--tl-text)" stroke-width="1.8" points="${linePts}" />
+            <text x="${pL}" y="${CH - 5}" fill="var(--tl-muted)" font-size="9.5" font-family="JetBrains Mono">${esc(cs[0].d)}</text>
+            <text x="${CW - pR}" y="${CH - 5}" text-anchor="end" fill="var(--tl-muted)" font-size="9.5" font-family="JetBrains Mono">${esc(cs[cs.length - 1].d)}</text>
           </svg>
         </div>
       `;
     }
+
     $('indModalBody').innerHTML = `
       ${regimeChartHtml}
       <div class="card-sm" style="margin-bottom:14px;">
         <div class="section-kicker" style="margin-bottom:8px;">CONFIRMATION BREAKDOWN (${esc(ind.confirm_text)})</div>
         ${(ind.rows || []).map((r) => `
-          <div style="display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid var(--ob-border); font-size:13px;">
+          <div style="display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid var(--tl-border); font-size:13px;">
             <span>${esc(r.label)}</span>
             <span class="mono"><strong>${esc(r.value)}</strong> <span class="badge ${r.status === 'BUY' ? 'pos' : (r.status === 'SELL' ? 'neg' : 'amber')}" style="margin-left:6px;">${esc(r.status)}</span></span>
           </div>
@@ -759,192 +706,220 @@
         <ul style="margin:10px 0 0; padding-left:18px; font-size:13px; line-height:1.65; display:flex; flex-direction:column; gap:6px;">
           ${(ind.rationale || []).map((t) => `<li>${esc(t)}</li>`).join('')}
         </ul>
-        <div class="mono muted" style="font-size:11.5px; margin-top:10px; padding-top:8px; border-top:1px solid var(--ob-border);">${esc(ind.stat_note || '')}</div>
+        <div class="mono muted" style="font-size:11.5px; margin-top:10px; padding-top:8px; border-top:1px solid var(--tl-border);">${esc(ind.stat_note || '')}</div>
       </div>
     `;
     $('indicatorModal').classList.add('open');
   }
 
   // =========================================================================
-  // 2. TAB 01: MARKET MONITOR (Squarified Map, Briefing, Calendar, Screener)
+  // 2. TAB 01: MARKET MONITOR (Benchmarks, Briefing, Calendar, Screener)
   // =========================================================================
   function renderMarketTab() {
     renderHomeHero();
     renderMarketIndicators();
-    renderMarketTreemap();
-    renderBriefingAndSignals();
-    renderCalendar();
+    renderBenchmarks();
+    renderFinvizTreemap();
+    renderRightRail();
     renderGroupChips();
     renderScreener();
   }
 
-  function benchmarkAreaSvg(arr, isUp) {
+  function finvizAreaSvg(arr, isUp) {
     if (!arr || arr.length < 2) return '';
-    const c = themeColors();
-    const W = 240, H = 48, pad = 2;
+    const W = 260, H = 62, pad = 3;
     const min = Math.min(...arr), max = Math.max(...arr), span = max - min || 1;
     const pts = arr.map((v, i) => {
       const x = pad + (i / (arr.length - 1)) * (W - pad * 2);
-      const y = H - pad - ((v - min) / span) * (H - pad * 2 - 3);
+      const y = H - pad - ((v - min) / span) * (H - pad * 2 - 4);
       return [x, y];
     });
     const linePts = pts.map((p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
     const areaPts = `${linePts} ${(W - pad).toFixed(1)},${H} ${pad},${H}`;
-    const strokeCol = isUp ? c.up : c.down;
-    const fillCol = hexToRgba(strokeCol, STATE.theme === 'paper' ? 0.16 : 0.24);
+    const strokeCol = isUp ? 'var(--tl-pos)' : 'var(--tl-neg)';
+    const fillCol = isUp ? 'var(--tl-pos-bg)' : 'var(--tl-neg-bg)';
     const baseY = pts[0][1].toFixed(1);
     return `
       <svg viewBox="0 0 ${W} ${H}" class="fv-bm-chart" preserveAspectRatio="none">
-        <line x1="0" y1="${baseY}" x2="${W}" y2="${baseY}" stroke="${c.border}" stroke-width="0.9" stroke-dasharray="3,3" />
+        <line x1="0" y1="${baseY}" x2="${W}" y2="${baseY}" stroke="var(--tl-border)" stroke-width="0.9" stroke-dasharray="3,3" />
         <polygon points="${areaPts}" fill="${fillCol}" />
         <polyline fill="none" stroke="${strokeCol}" stroke-width="1.8" points="${linePts}" />
       </svg>
     `;
   }
 
-  // Authentic Bruls, Huizing, van Wijk (2000) Squarified Treemap Algorithm (Pixel-Exact)
-  function squarifyLayout(items, x, y, w, h) {
-    const out = [];
-    if (!items.length || w <= 0 || h <= 0) return out;
-    const totalWeight = items.reduce((s, it) => s + Math.max(0.0001, it._weight), 0) || 1;
-    const totalArea = w * h;
-    const scaled = items
-      .map((it) => ({ ...it, _area: (Math.max(0.0001, it._weight) / totalWeight) * totalArea }))
-      .sort((a, b) => b._area - a._area);
+  function renderBenchmarks() {
+    const bms = STATE.snapshot.benchmarks || [];
+    $('benchmarksGrid').innerHTML = bms.map((b) => {
+      const z = Number(b.z_score || 0);
+      const isUp = Number(b.change_pct || 0) >= 0;
+      const pctPos = Math.max(2, Math.min(98, ((z + 2) / 4) * 100));
+      const dotColor = z >= 1.5 ? 'var(--tl-neg)' : (z <= -1.0 ? 'var(--tl-pos)' : 'var(--tl-stroke)');
+      const proxyTag = b.option_source && b.option_source.startsWith('PROXY:') ? `<span class="badge cyan">${esc(b.option_source)}</span>` : '';
+      return `
+        <div class="fv-bm-card" onclick="window.TL.openQuote('${esc(b.ticker)}', 'options')">
+          <div class="fv-bm-top">
+            <div style="display:flex; align-items:center; gap:6px;">
+              <strong class="mono" style="font-size:16px;">${esc(b.ticker)}</strong>
+              ${proxyTag}
+            </div>
+            <div style="text-align:right;">
+              <strong class="mono" style="font-size:16px;">${fmtPx(b.price)}</strong>
+              <span class="mono ${isUp ? 'pos' : 'neg'}" style="font-size:12px; margin-left:6px; font-weight:600;">${fmtPct(b.change_pct)}</span>
+            </div>
+          </div>
+          ${finvizAreaSvg(b.sparkline, isUp)}
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px;"><span class="mono muted" style="font-size:10px;">OpEx TL-Range</span>${buildTlMicroHtml(tlRangeOf(b))}</div>
+          <div class="mono" style="display:flex; justify-content:space-between; align-items:center; font-size:10.5px; margin-top:6px; padding-top:6px; border-top:1px solid var(--tl-border);">
+            ${tlSymbolBadgeHtml(b.tl_symbol, b.tl_state, b.tl_state_label)}
+            <span class="muted">OpEx ${fmtPx(b.opex_anchor_price || b.anchor_price)}</span>
+            <span class="${(b.earnings_drift_pct || 0) >= 0 ? 'pos' : 'neg'}">분기 ${b.earnings_drift_pct != null ? fmtPct(b.earnings_drift_pct) : '—'}</span>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
 
-    const worstRatio = (row, sideLen) => {
-      if (!row.length || sideLen <= 0) return Infinity;
-      let sum = 0, maxA = 0, minA = Infinity;
-      for (let i = 0; i < row.length; i++) {
-        const a = row[i]._area;
-        sum += a;
-        if (a > maxA) maxA = a;
-        if (a < minA) minA = a;
-      }
-      if (minA <= 0 || sum <= 0) return Infinity;
-      const s2 = sideLen * sideLen;
-      const sum2 = sum * sum;
-      return Math.max((s2 * maxA) / sum2, sum2 / (s2 * minA));
-    };
+  // =========================================================================
+  // TRUE BRULS SQUARIFIED TREEMAP (ZERO OVERLAPPING / ZERO CLIPPING TICKERS)
+  // =========================================================================
+  function worstAspect(row, sideLen, scale) {
+    if (!row.length || sideLen <= 0) return Infinity;
+    const sum = row.reduce((a, b) => a + b._w * scale, 0);
+    const maxA = Math.max(...row.map((r) => r._w * scale));
+    const minA = Math.min(...row.map((r) => r._w * scale));
+    if (minA <= 0 || sum <= 0) return Infinity;
+    const s2 = sideLen * sideLen;
+    return Math.max((s2 * maxA) / (sum * sum), (sum * sum) / (s2 * minA));
+  }
+
+  function squarifyLayout(items, x, y, w, h) {
+    const result = [];
+    if (!items.length || w <= 0 || h <= 0) return result;
+    const sorted = [...items].sort((a, b) => b._w - a._w);
+    const totalW = sorted.reduce((a, b) => a + b._w, 0) || 1;
+    const scale = (w * h) / totalW;
 
     let rx = x, ry = y, rw = w, rh = h;
-    let idx = 0;
-    while (idx < scaled.length && rw > 0.5 && rh > 0.5) {
-      const horizStrip = rw < rh; // Lay row across shorter side
-      const side = horizStrip ? rw : rh;
-      const row = [scaled[idx++]];
-      let best = worstRatio(row, side);
-      while (idx < scaled.length) {
-        row.push(scaled[idx]);
-        const nxt = worstRatio(row, side);
-        if (nxt <= best) {
-          best = nxt;
+    let remaining = sorted;
+
+    while (remaining.length > 0) {
+      const shortSide = Math.min(rw, rh);
+      const row = [remaining[0]];
+      let idx = 1;
+      while (idx < remaining.length) {
+        const nextRow = row.concat([remaining[idx]]);
+        if (worstAspect(nextRow, shortSide, scale) <= worstAspect(row, shortSide, scale)) {
+          row.push(remaining[idx]);
           idx++;
         } else {
-          row.pop();
           break;
         }
       }
-      const rowArea = row.reduce((s, it) => s + it._area, 0);
-      if (horizStrip) {
-        const stripH = Math.min(rh, rowArea / Math.max(0.001, rw));
-        let cx = rx;
-        row.forEach((it, j) => {
-          const tw = j === row.length - 1 ? Math.max(0, rx + rw - cx) : (it._area / Math.max(0.001, stripH));
-          out.push({ ...it, x: cx, y: ry, w: tw, h: stripH });
-          cx += tw;
-        });
-        ry += stripH;
-        rh = Math.max(0, rh - stripH);
-      } else {
-        const stripW = Math.min(rw, rowArea / Math.max(0.001, rh));
+      const rowArea = row.reduce((a, b) => a + b._w * scale, 0);
+      if (rw >= rh) {
+        const colW = shortSide > 0 ? rowArea / rh : 0;
         let cy = ry;
-        row.forEach((it, j) => {
-          const th = j === row.length - 1 ? Math.max(0, ry + rh - cy) : (it._area / Math.max(0.001, stripW));
-          out.push({ ...it, x: rx, y: cy, w: stripW, h: th });
-          cy += th;
+        row.forEach((it) => {
+          const itemH = colW > 0 ? (it._w * scale) / colW : 0;
+          result.push({ ...it, x: rx, y: cy, w: colW, h: itemH });
+          cy += itemH;
         });
-        rx += stripW;
-        rw = Math.max(0, rw - stripW);
+        rx += colW;
+        rw = Math.max(0, rw - colW);
+      } else {
+        const rowH = shortSide > 0 ? rowArea / rw : 0;
+        let cx = rx;
+        row.forEach((it) => {
+          const itemW = rowH > 0 ? (it._w * scale) / rowH : 0;
+          result.push({ ...it, x: cx, y: ry, w: itemW, h: rowH });
+          cx += itemW;
+        });
+        ry += rowH;
+        rh = Math.max(0, rh - rowH);
       }
+      remaining = remaining.slice(row.length);
     }
-    return out;
+    return result;
   }
 
-  // Vivid High-Saturation Heatmap Color Scale (US: Deep Emerald / Deep Red | KR: Deep Red / Cobalt Blue)
   function treemapColor(val, mode) {
-    const neutral = STATE.theme === 'paper' ? '#475569' : '#26303D';
-    if (val == null || isNaN(val)) return neutral;
+    if (val == null || isNaN(val)) return '#232B38';
     const v = Number(val);
-    const isKr = STATE.market === 'kr';
-    const upScale = isKr ? ['#7D1A1D', '#A61D22', '#CF2329'] : ['#0E5A38', '#0B7A4B', '#059E5E'];
-    const dnScale = isKr ? ['#12417A', '#1356A8', '#166CD6'] : ['#7D1A1D', '#A61D22', '#CF2329'];
+    const kr = STATE.marketColor === 'kr';
+    // Vivid Deeper Greens, Reds, and Blues
+    const up3 = kr ? '#D91E2A' : '#00A858';
+    const up2 = kr ? '#AD1924' : '#008245';
+    const up1 = kr ? '#781A22' : '#0B5E38';
+    const dn3 = kr ? '#006BE6' : '#D91E2A';
+    const dn2 = kr ? '#0D52AD' : '#AD1924';
+    const dn1 = kr ? '#153B75' : '#781A22';
 
     if (mode === 'zscore') {
-      if (v >= 1.5) return dnScale[2];
-      if (v >= 0.8) return dnScale[1];
-      if (v <= -1.5) return upScale[2];
-      if (v <= -0.8) return upScale[1];
-      return neutral;
+      if (v >= 1.5) return dn3;
+      if (v >= 0.8) return dn1;
+      if (v <= -1.5) return up3;
+      if (v <= -0.8) return up1;
+      return '#262F3E';
     }
     if (mode === 'mos') {
-      if (v >= 25) return upScale[2];
-      if (v >= 10) return upScale[1];
-      if (v <= -20) return dnScale[2];
-      if (v <= -10) return dnScale[1];
-      return neutral;
+      if (v >= 25) return up3;
+      if (v >= 10) return up2;
+      if (v <= -20) return dn3;
+      if (v <= -10) return dn1;
+      return '#262F3E';
     }
-    // 1-Day Change: ±0.3% / ±1.2% / ±2.8% (up) & ±2.5% (down)
-    if (v >= 2.8) return upScale[2];
-    if (v >= 1.2) return upScale[1];
-    if (v >= 0.3) return upScale[0];
-    if (v <= -2.5) return dnScale[2];
-    if (v <= -1.2) return dnScale[1];
-    if (v <= -0.3) return dnScale[0];
-    return neutral;
+    if (v >= 2.5) return up3;
+    if (v >= 1.2) return up2;
+    if (v >= 0.25) return up1;
+    if (v <= -2.5) return dn3;
+    if (v <= -1.2) return dn2;
+    if (v <= -0.25) return dn1;
+    return '#27303F';
   }
 
-  const HM_TILE_DATA = {};
-  function showHmTooltip(sym, ev) {
-    const tip = $('hmTooltip');
-    const t = HM_TILE_DATA[sym];
-    if (!tip || !t) return;
+  function showTreemapTip(e, ticker) {
+    const tip = $('tmFloatingTip');
+    if (!tip) return;
+    const t = (STATE.snapshot.tickers || []).find((x) => x.ticker === ticker);
+    if (!t) return;
+    const chgCls = t.change_pct >= 0 ? 'pos' : 'neg';
     tip.innerHTML = `
-      <div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin-bottom:4px;">
-        <strong class="mono" style="font-size:13px;">${esc(t.ticker)}</strong>
-        <span class="mono ${t.change_pct >= 0 ? 'pos' : 'neg'}" style="font-weight:700;">${fmtPct(t.change_pct)}</span>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; border-bottom:1px solid #253144; padding-bottom:5px; margin-bottom:5px;">
+        <strong style="font-size:13px; color:#FFFFFF;">${esc(t.ticker)}</strong>
+        <span class="${chgCls}" style="font-weight:700;">${fmtPx(t.price)} (${fmtPct(t.change_pct)})</span>
       </div>
-      <div class="muted" style="font-size:11px; margin-bottom:6px;">${esc(t.name)} · ${esc(t.sector)}</div>
-      <div class="mono" style="display:grid; grid-template-columns:1fr 1fr; gap:4px 10px; font-size:11px; border-top:1px solid var(--ob-border); padding-top:6px;">
-        <span>현재가 <strong>${fmtPx(t.price)}</strong></span>
-        <span>시총 <strong>${t.market_cap_m ? fmtM(t.market_cap_m) : '—'}</strong></span>
-        <span>Z-Score <strong>${fmtZ(t.z_score)}</strong></span>
-        <span>안전마진 <strong>${t.margin_of_safety_pct != null ? fmtPct(t.margin_of_safety_pct) : '—'}</strong></span>
-      </div>
+      <div style="color:#98A9BF; font-size:11px; margin-bottom:4px;">${esc(t.name)} · ${esc(t.sector)}</div>
+      <div>상태: <strong>${esc(t.tl_symbol || '◎')} ${esc(t.tl_state_label || '기준선')} · TL-Range ${tlRangeOf(t)}</strong> · ${t.gamma_regime === 'LONG_GAMMA' ? 'LONG GAMMA' : 'SHORT GAMMA'}</div>
+      <div>실적/분기 대비: <strong class="${(t.earnings_drift_pct || 0) >= 0 ? 'pos' : 'neg'}">${t.earnings_drift_pct != null ? fmtPct(t.earnings_drift_pct) : '—'}</strong> · OpEx ${fmtPx(t.opex_anchor_price || t.anchor_price)}</div>
+      <div>DCF 안전마진: <strong>${t.margin_of_safety_pct != null ? fmtPct(t.margin_of_safety_pct) : '—'}</strong> · 시총 ${t.market_cap_m ? fmtM(t.market_cap_m) : '—'}</div>
     `;
-    tip.classList.add('open');
-    moveHmTooltip(ev);
-  }
-  function moveHmTooltip(ev) {
-    const tip = $('hmTooltip');
-    if (!tip || !tip.classList.contains('open')) return;
-    const pad = 14;
-    const tw = tip.offsetWidth || 230;
-    const th = tip.offsetHeight || 100;
-    const lx = (ev.clientX + pad + tw > window.innerWidth) ? Math.max(8, ev.clientX - tw - pad) : (ev.clientX + pad);
-    const ly = (ev.clientY + pad + th > window.innerHeight) ? Math.max(8, ev.clientY - th - pad) : (ev.clientY + pad);
-    tip.style.left = `${lx}px`;
-    tip.style.top = `${ly}px`;
-  }
-  function hideHmTooltip() {
-    const tip = $('hmTooltip');
-    if (tip) tip.classList.remove('open');
+    tip.classList.add('show');
+    moveTreemapTip(e);
   }
 
-  function renderMarketTreemap() {
-    const container = $('marketTreemap');
+  function moveTreemapTip(e) {
+    const tip = $('tmFloatingTip');
+    if (!tip || !tip.classList.contains('show')) return;
+    const pad = 14;
+    let x = e.clientX + pad, y = e.clientY + pad;
+    if (x + 230 > window.innerWidth) x = e.clientX - 235;
+    if (y + 115 > window.innerHeight) y = e.clientY - 120;
+    tip.style.left = Math.max(8, x) + 'px';
+    tip.style.top = Math.max(8, y) + 'px';
+  }
+
+  function hideTreemapTip() {
+    const tip = $('tmFloatingTip');
+    if (tip) tip.classList.remove('show');
+  }
+
+  function renderFinvizTreemap() {
+    const container = $('finvizTreemap');
     if (!container) return;
-    hideHmTooltip();
+    const W = container.clientWidth || 1100;
+    const H = container.clientHeight || 510;
+
     const all = STATE.snapshot.tickers || [];
     let rows = all.filter((t) => t.type === 'Equity');
     if (STATE.tmUni === 'NDX') {
@@ -958,68 +933,66 @@
     if (szM) szM.classList.toggle('active', STATE.tmSize === 'mcap');
     if (szE) szE.classList.toggle('active', STATE.tmSize === 'equal');
 
+    const zBar = $('tmZoomBar'), zLbl = $('tmZoomLabel');
+    if (STATE.tmZoomSector) {
+      const subRows = rows.filter((r) => r.sector === STATE.tmZoomSector);
+      if (subRows.length) rows = subRows;
+      else STATE.tmZoomSector = null;
+    }
+    if (zBar) zBar.style.display = STATE.tmZoomSector ? 'flex' : 'none';
+    if (zLbl && STATE.tmZoomSector) zLbl.textContent = `ZOOMED SECTOR: ${STATE.tmZoomSector} (${rows.length}종목)`;
+
     const bySec = {};
     rows.forEach((r) => {
-      HM_TILE_DATA[r.ticker] = r;
-      const w = STATE.tmSize === 'equal' ? 1 : Math.max(15, Number(r.market_cap_m || 45000));
+      // Dampen extreme mega-cap skew slightly (pow 0.78) so mid-cap NDX names remain crisp & readable!
+      const rawCap = Math.max(20000, Number(r.market_cap_m || 45000));
+      const w = STATE.tmSize === 'equal' ? 1 : Math.pow(rawCap, 0.78);
       bySec[r.sector] = bySec[r.sector] || [];
-      bySec[r.sector].push({ ...r, _weight: w });
+      bySec[r.sector].push({ ...r, _w: w });
     });
 
-    if (STATE.tmZoomSector && !bySec[STATE.tmZoomSector]) {
-      STATE.tmZoomSector = null;
-    }
-    const resetBtn = $('hmZoomResetBtn');
-    if (resetBtn) resetBtn.style.display = STATE.tmZoomSector ? 'inline-block' : 'none';
+    const secItems = Object.entries(bySec).map(([sec, list]) => ({
+      sector: sec,
+      list,
+      _w: list.reduce((s, x) => s + x._w, 0),
+    }));
 
-    const secEntries = STATE.tmZoomSector
-      ? [[STATE.tmZoomSector, bySec[STATE.tmZoomSector]]]
-      : Object.entries(bySec);
-
-    const secItems = secEntries.map(([sec, list]) => {
-      list.sort((a, b) => b._weight - a._weight);
-      return { sector: sec, list, _weight: list.reduce((s, x) => s + x._weight, 0) };
-    }).sort((a, b) => b._weight - a._weight);
-
-    const stageW = Math.max(300, container.clientWidth || container.getBoundingClientRect().width || 1100);
-    const stageH = Math.max(320, container.clientHeight || container.getBoundingClientRect().height || 500);
-    const secRects = squarifyLayout(secItems, 0, 0, stageW, stageH);
+    const secRects = squarifyLayout(secItems, 0, 0, W, H);
     const mode = STATE.tmColor;
+    const headerH = 21;
 
     container.innerHTML = secRects.map((sr) => {
-      const innerH = Math.max(1, sr.h - 20);
-      const innerW = Math.max(1, sr.w);
-      const innerRects = squarifyLayout(sr.list, 0, 0, innerW, innerH);
-      const zoomHint = STATE.tmZoomSector ? '클릭: 전체 복귀' : '클릭: 100% 줌인';
+      const innerH = Math.max(0, sr.h - headerH);
+      const innerRects = squarifyLayout(sr.list, 0, 0, sr.w, innerH);
+      const showSecLbl = sr.w >= 54 && sr.h >= 24;
       return `
-        <div class="hm-sector" style="left:${sr.x.toFixed(1)}px; top:${sr.y.toFixed(1)}px; width:${sr.w.toFixed(1)}px; height:${sr.h.toFixed(1)}px;">
-          <div class="hm-sector-head" data-sector="${esc(sr.sector)}" title="${esc(sr.sector)} (${sr.list.length}종목) — ${zoomHint}" onclick="window.TL.zoomSector(this.dataset.sector)">
-            <span style="overflow:hidden; text-overflow:ellipsis;">${esc(sr.sector)} (${sr.list.length})</span>
-            ${sr.w >= 135 ? `<span style="font-size:9px; opacity:0.8;">${STATE.tmZoomSector ? '← ALL' : 'ZOOM +'}</span>` : ''}
+        <div class="tm-sector" style="left:${sr.x.toFixed(1)}px; top:${sr.y.toFixed(1)}px; width:${sr.w.toFixed(1)}px; height:${sr.h.toFixed(1)}px;">
+          <div class="tm-sector-label" onclick="window.TL.zoomSector(${STATE.tmZoomSector ? 'null' : `'${esc(sr.sector)}'`})" title="클릭하여 섹터 확대/복귀">
+            <span>${showSecLbl ? `${esc(sr.sector)} (${sr.list.length})` : ''}</span>
+            <span style="opacity:0.7;">${sr.w >= 110 ? (STATE.tmZoomSector ? '↩' : '⊕') : ''}</span>
           </div>
-          <div class="hm-sector-body">
+          <div style="position:absolute; top:${headerH}px; left:0; right:0; bottom:0;">
             ${innerRects.map((t) => {
               const rawVal = mode === 'zscore' ? t.z_score : (mode === 'mos' ? t.margin_of_safety_pct : t.change_pct);
-              const valStr = mode === 'zscore' ? fmtZ(rawVal) : (rawVal != null ? fmtPct(rawVal) : '—');
+              const valStr = mode === 'zscore' ? `${t.tl_symbol || '◎'} ${tlRangeOf(t)}` : (rawVal != null ? fmtPct(rawVal) : '—');
               const bg = treemapColor(rawVal, mode);
-              const pxW = t.w, pxH = t.h;
-              let labelHtml = '';
-              if (pxW >= 64 && pxH >= 44) {
-                const symFs = Math.max(10.5, Math.min(18, Math.floor(Math.min(pxW / 4.8, pxH / 2.6))));
-                const valFs = Math.max(9.5, Math.min(13, symFs - 2.5));
-                labelHtml = `<div class="hm-sym" style="font-size:${symFs}px;">${esc(t.ticker)}</div><div class="hm-val" style="font-size:${valFs}px;">${esc(valStr)}</div>`;
-              } else if (pxW >= 38 && pxH >= 22) {
-                labelHtml = `<div class="hm-sym" style="font-size:10px;">${esc(t.ticker)}</div>`;
+              // Strict Pixel-Aware Zero-Overflow Label Thresholds
+              let innerHtml = '';
+              if (t.w >= 58 && t.h >= 38) {
+                const fSym = t.w >= 135 && t.h >= 78 ? 16 : (t.w >= 86 && t.h >= 50 ? 13 : 11);
+                const fVal = fSym >= 16 ? 12 : (fSym >= 13 ? 10.5 : 9.5);
+                innerHtml = `<div class="tm-sym" style="font-size:${fSym}px;">${esc(t.ticker)}</div><div class="tm-val" style="font-size:${fVal}px;">${esc(valStr)}</div>`;
+              } else if (t.w >= 34 && t.h >= 19) {
+                innerHtml = `<div class="tm-sym" style="font-size:9.5px;">${esc(t.ticker)}</div>`;
               }
               return `
-                <div class="hm-tile"
-                     data-ticker="${esc(t.ticker)}"
-                     style="left:${t.x.toFixed(1)}px; top:${t.y.toFixed(1)}px; width:${pxW.toFixed(1)}px; height:${pxH.toFixed(1)}px; background:${bg};"
-                     onmouseenter="window.TL.showHmTip('${esc(t.ticker)}', event)"
-                     onmousemove="window.TL.moveHmTip(event)"
-                     onmouseleave="window.TL.hideHmTip()"
-                     onclick="window.TL.openQuote('${esc(t.ticker)}','summary')">
-                  ${labelHtml}
+                <div class="tm-tile"
+                     style="left:${t.x.toFixed(1)}px; top:${t.y.toFixed(1)}px; width:${t.w.toFixed(1)}px; height:${t.h.toFixed(1)}px; background:${bg};"
+                     onmouseenter="window.TL.showTmTip(event,'${esc(t.ticker)}')"
+                     onmousemove="window.TL.moveTmTip(event)"
+                     onmouseleave="window.TL.hideTmTip()"
+                     onclick="window.TL.hideTmTip(); window.TL.openQuickDrawer('${esc(t.ticker)}')">
+                  ${innerHtml}
                 </div>
               `;
             }).join('')}
@@ -1028,69 +1001,21 @@
       `;
     }).join('');
 
-    const shownCount = secItems.reduce((s, x) => s + x.list.length, 0);
     const metaEl = $('tmMetaLabel');
-    if (metaEl) {
-      const scopeLbl = STATE.tmZoomSector ? `ZOOM: ${STATE.tmZoomSector}` : (STATE.tmUni === 'NDX' ? 'NASDAQ-100' : 'ALL EQUITIES');
-      metaEl.textContent = `${scopeLbl} (${shownCount}종목) · Bruls Squarified · 크기: ${STATE.tmSize === 'mcap' ? '시가총액 비례' : '균등 분할'} · 마켓: ${STATE.market.toUpperCase()}`;
-    }
+    if (metaEl) metaEl.textContent = `${STATE.tmUni === 'NDX' ? 'NASDAQ-100' : 'ALL EQUITIES'} (${rows.length}종목) · Squarified Zero-Overflow · 소형 타일은 마우스 오버로 확인`;
 
     const legEl = $('tmLegendBar');
     if (legEl) {
-      const neutral = STATE.theme === 'paper' ? '#475569' : '#26303D';
-      const isKr = STATE.market === 'kr';
-      const upS = isKr ? ['#7D1A1D', '#A61D22', '#CF2329'] : ['#0E5A38', '#0B7A4B', '#059E5E'];
-      const dnS = isKr ? ['#12417A', '#1356A8', '#166CD6'] : ['#7D1A1D', '#A61D22', '#CF2329'];
+      const kr = STATE.marketColor === 'kr';
+      const up3 = kr ? '#D91E2A' : '#00A858', up2 = kr ? '#AD1924' : '#008245', up1 = kr ? '#781A22' : '#0B5E38';
+      const dn3 = kr ? '#006BE6' : '#D91E2A', dn2 = kr ? '#0D52AD' : '#AD1924', dn1 = kr ? '#153B75' : '#781A22';
       const cells = mode === 'zscore'
-        ? [['-2σ 과매도', upS[2]], ['-1σ', upS[1]], ['0σ', neutral], ['+1σ', dnS[1]], ['+2σ 과열', dnS[2]]]
+        ? [['TL <0 눌림', up3], ['0~20 바닥', up1], ['50 OpEx', '#262F3E'], ['80~100', dn1], ['>100 과열', dn3]]
         : (mode === 'mos'
-          ? [['-20% 고평가', dnS[2]], ['-10%', dnS[1]], ['적정', neutral], ['+10%', upS[1]], ['+25% 저평가', upS[2]]]
-          : [['-2.5%-', dnS[2]], ['-1.2%', dnS[1]], ['-0.3%', dnS[0]], ['0%', neutral], ['+0.3%', upS[0]], ['+1.2%', upS[1]], ['+2.8%+', upS[2]]]);
+          ? [['-20% 고평가', dn3], ['-10%', dn1], ['적정', '#262F3E'], ['+10%', up2], ['+25% 저평가', up3]]
+          : [['-3%', dn3], ['-2%', dn2], ['-1%', dn1], ['0%', '#27303F'], ['+1%', up1], ['+2%', up2], ['+3%', up3]]);
       legEl.innerHTML = cells.map(([lbl, col]) => `<span class="tm-legend-cell" style="background:${col};">${lbl}</span>`).join('');
     }
-  }
-
-  function renderBriefingAndSignals() {
-    const br = (STATE.briefing && STATE.briefing.briefing) || {};
-    $('briefingEngineBadge').textContent = (br.engine || 'RULE ENGINE').toUpperCase();
-    $('briefingCard').innerHTML = `
-      <div class="mono muted" style="font-size:10.5px; letter-spacing:0.12em;">INDEPENDENT QUANT SUMMARY · by JM</div>
-      <h2 style="margin:8px 0 12px; font-size:16px; font-weight:500; line-height:1.45;">${esc(br.headline || 'Set the Line.')}</h2>
-      <ul style="margin:0; padding-left:18px; display:flex; flex-direction:column; gap:7px; font-size:12.5px;">
-        ${(br.summary_bullets || []).map((b) => `<li>${esc(b)}</li>`).join('')}
-      </ul>
-      <div class="falsification-box" style="margin-top:14px;">
-        <div class="falsification-kicker"><span>FALSIFICATION · 기준선 원칙</span><span>SET THE LINE.</span></div>
-        <div class="muted" style="font-size:12px; margin-top:6px;">${esc(br.risk_note || '매수 논리보다 이 가설이 틀릴 조건을 먼저 점검합니다. 숫자가 바뀌면 기준선도 바꿉니다.')}</div>
-      </div>
-    `;
-
-    const cards = STATE.snapshot.todays_cards || {};
-    const mkPills = (list, fmtFn, cls, tab) => (list && list.length)
-      ? list.slice(0, 6).map((x) => `<button class="badge ${cls}" style="cursor:pointer;" onclick="window.TL.openQuote('${esc(x.ticker)}','${tab}')">${fmtFn(x)}</button>`).join(' ')
-      : '<span class="muted" style="font-size:11.5px;">금일 해당 종목 없음</span>';
-
-    $('signalsBoard').innerHTML = `
-      <div class="mono muted" style="font-size:10.5px; letter-spacing:0.12em; margin-bottom:12px;">TODAY'S CONFLUENCE &amp; FALSIFICATION BOARD</div>
-      <div style="display:flex; flex-direction:column; gap:12px;">
-        <div>
-          <div style="font-size:12px; font-weight:500; margin-bottom:6px; display:flex; align-items:center; gap:6px;"><span class="dot violet"></span>1σ 하단 + GEX 주요 지지 중첩</div>
-          <div class="chip-row">${mkPills(cards.sigma_gex_confluence, (x) => `${x.ticker} · S1 ${fmtPx(x.gex_s1)} (${fmtZ(x.z_score)})`, 'violet', 'options')}</div>
-        </div>
-        <div style="border-top:1px solid var(--tl-border); padding-top:10px;">
-          <div style="font-size:12px; font-weight:500; margin-bottom:6px; display:flex; align-items:center; gap:6px;"><span class="dot pos"></span>다모다란 저평가(≥+15%) + 옵션 과매도(≤-1σ)</div>
-          <div class="chip-row">${mkPills(cards.value_oversold, (x) => `${x.ticker} · 안전마진 +${x.mos_pct}% (${fmtZ(x.z_score)})`, 'pos', 'valuation')}</div>
-        </div>
-        <div style="border-top:1px solid var(--tl-border); padding-top:10px;">
-          <div style="font-size:12px; font-weight:500; margin-bottom:6px; display:flex; align-items:center; gap:6px;"><span class="dot crimson"></span>FALSIFICATION · 가설 기각 경보 발동</div>
-          <div class="chip-row">${mkPills(cards.falsification_alerts, (x) => `${x.ticker} · 기각 ${x.triggered_count}건`, 'crimson', 'narrative')}</div>
-        </div>
-        <div style="border-top:1px solid var(--tl-border); padding-top:10px;">
-          <div style="font-size:12px; font-weight:500; margin-bottom:6px; display:flex; align-items:center; gap:6px;"><span class="dot amber"></span>90일 내부자 클러스터 매수 (Form 4)</div>
-          <div class="chip-row">${mkPills(cards.insider_cluster_buys, (x) => `${x.ticker} · ${fmtMoneyCompact(x.net_90d_usd)}`, 'amber', 'insiders')}</div>
-        </div>
-      </div>
-    `;
   }
 
   function formatEventTime(iso) {
@@ -1101,27 +1026,81 @@
     return d.toLocaleString('ko-KR', { timeZone: tz, month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false });
   }
 
-  function renderCalendar() {
-    const cal = STATE.calendar || { macro_events: [], earnings_events: [] };
-    const macroRows = (cal.macro_events || []).slice(0, 7).map((e) => `
-      <tr>
-        <td class="mono muted">${esc(formatEventTime(e.date_iso))}</td>
-        <td><span class="badge ${e.impact === 'HIGH' ? 'crimson' : 'amber'}" style="margin-right:6px;">${esc(e.impact)}</span>${esc(e.title)}</td>
-        <td class="num mono">${e.actual ? `<strong>${esc(e.actual)}</strong>` : '<span class="muted">대기</span>'}</td>
-        <td class="num mono muted">${esc(e.forecast || '—')} / ${esc(e.previous || '—')}</td>
-      </tr>
-    `).join('');
-    const earnRows = (cal.earnings_events || []).slice(0, 7).map((e) => `
-      <tr class="clickable" onclick="window.TL.openQuote('${esc(e.ticker)}','ir')">
-        <td class="mono muted">${esc(e.date)}</td>
-        <td><strong class="mono">${esc(e.ticker)}</strong> <span class="muted">${esc(e.name)}</span></td>
-        <td class="num mono">${e.eps_estimate != null ? '$' + Number(e.eps_estimate).toFixed(2) : '—'}</td>
-        <td class="num mono muted">${e.rev_estimate_m != null ? fmtM(e.rev_estimate_m) : '—'}</td>
-      </tr>
-    `).join('');
-    $('calendarGrid').innerHTML = `
-      <div class="table-wrap"><table class="tl-table"><thead><tr><th>일시 (${STATE.tz})</th><th>미국 주요 거시지표</th><th class="num">실제치</th><th class="num">예상 / 이전</th></tr></thead><tbody>${macroRows || '<tr><td colspan="4" class="muted">예정 없음</td></tr>'}</tbody></table></div>
-      <div class="table-wrap"><table class="tl-table"><thead><tr><th>발표일</th><th>커버리지 실적 발표</th><th class="num">EPS 예상</th><th class="num">매출 예상</th></tr></thead><tbody>${earnRows || '<tr><td colspan="4" class="muted">예정 없음</td></tr>'}</tbody></table></div>
+  function renderRightRail() {
+    document.querySelectorAll('.rail-tab').forEach((b) => b.classList.toggle('active', b.dataset.rail === STATE.railTab));
+    const el = $('railBody');
+    if (!el) return;
+
+    if (STATE.railTab === 'signals') {
+      const cards = STATE.snapshot.todays_cards || {};
+      const mkPills = (list, fmtFn, cls) => (list && list.length)
+        ? list.slice(0, 8).map((x) => `<button class="badge ${cls}" style="cursor:pointer;" onclick="window.TL.openQuickDrawer('${esc(x.ticker)}')">${fmtFn(x)}</button>`).join(' ')
+        : '<span class="muted" style="font-size:11px;">금일 해당 종목 없음</span>';
+      el.innerHTML = `
+        <div style="display:flex; flex-direction:column; gap:13px;">
+          <div>
+            <div class="mono" style="font-size:10.5px; font-weight:700; margin-bottom:6px; color:var(--tl-green);">◉ LINE LOCK · 3중 공명 매수 후보</div>
+            <div class="chip-row">${mkPills(cards.strong_line_locks, (x) => `${x.ticker} · ${fmtPx(x.target_price)} (+${x.upside_pct}%)`, 'lock')}</div>
+          </div>
+          <div style="border-top:1px solid var(--tl-border); padding-top:10px;">
+            <div class="mono" style="font-size:10.5px; font-weight:700; margin-bottom:6px; color:var(--tl-crimson);">✕ FALSIFICATION · 가설 기각 경보</div>
+            <div class="chip-row">${mkPills(cards.falsification_alerts, (x) => `${x.ticker} · 기각 ${x.triggered_count}`, 'crimson')}</div>
+          </div>
+          <div style="border-top:1px solid var(--tl-border); padding-top:10px;">
+            <div class="mono muted" style="font-size:10.5px; font-weight:600; margin-bottom:6px;">OpEx 하단 + GEX S1 지지 중첩</div>
+            <div class="chip-row">${mkPills(cards.sigma_gex_confluence, (x) => `${x.ticker} · S1 ${fmtPx(x.gex_s1)}`, 'cyan')}</div>
+          </div>
+          <div style="border-top:1px solid var(--tl-border); padding-top:10px;">
+            <div class="mono muted" style="font-size:10.5px; font-weight:600; margin-bottom:6px;">90일 내부자 클러스터 매수 (Form 4)</div>
+            <div class="chip-row">${mkPills(cards.insider_cluster_buys, (x) => `${x.ticker} · ${fmtMoneyCompact(x.net_90d_usd)}`, 'pos')}</div>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    if (STATE.railTab === 'calendar') {
+      const cal = STATE.calendar || { macro_events: [], earnings_events: [] };
+      el.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <span class="section-kicker">MACRO &amp; EARNINGS</span>
+          <div class="tl-seg">
+            <button type="button" class="${STATE.tz === 'KST' ? 'active' : ''}" onclick="window.TL.setTz('KST')">KST</button>
+            <button type="button" class="${STATE.tz === 'ET' ? 'active' : ''}" onclick="window.TL.setTz('ET')">ET</button>
+          </div>
+        </div>
+        <div class="mono muted" style="font-size:10px; margin-bottom:5px;">미국 주요 거시지표</div>
+        ${(cal.macro_events || []).slice(0, 6).map((e) => `
+          <div style="display:flex; justify-content:space-between; gap:8px; padding:6px 0; border-bottom:1px solid var(--tl-border); font-size:11.5px;">
+            <span><span class="badge ${e.impact === 'HIGH' ? 'crimson' : 'amber'}" style="margin-right:4px;">${esc(e.impact)}</span>${esc(e.title)}</span>
+            <span class="mono muted" style="flex-shrink:0;">${esc(formatEventTime(e.date_iso))}</span>
+          </div>
+        `).join('') || '<div class="muted" style="font-size:11.5px;">예정 없음</div>'}
+        <div class="mono muted" style="font-size:10px; margin:12px 0 5px;">커버리지 실적 발표</div>
+        ${(cal.earnings_events || []).slice(0, 5).map((e) => `
+          <div style="display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid var(--tl-border); font-size:11.5px; cursor:pointer;" onclick="window.TL.openQuickDrawer('${esc(e.ticker)}')">
+            <span><strong class="mono">${esc(e.ticker)}</strong> <span class="muted">${esc(e.name)}</span></span>
+            <span class="mono muted">${esc(e.date)}</span>
+          </div>
+        `).join('') || '<div class="muted" style="font-size:11.5px;">예정 없음</div>'}
+      `;
+      return;
+    }
+
+    const br = (STATE.briefing && STATE.briefing.briefing) || {};
+    el.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <span class="section-kicker">DAILY QUANT BRIEFING</span>
+        <span class="badge">${esc((br.engine || 'RULE').toUpperCase())}</span>
+      </div>
+      <div style="font-size:13px; font-weight:600; margin-bottom:10px; line-height:1.45;">${esc(br.headline || 'Set the Line.')}</div>
+      <ul style="margin:0; padding-left:16px; display:flex; flex-direction:column; gap:6px; font-size:12px; color:var(--tl-muted); line-height:1.55;">
+        ${(br.summary_bullets || []).map((b) => `<li>${esc(b)}</li>`).join('')}
+      </ul>
+      <div class="falsification-box" style="margin-top:12px;">
+        <div class="falsification-kicker"><span>FALSIFICATION</span><span>SET THE LINE.</span></div>
+        <div class="muted" style="font-size:11.5px; margin-top:5px;">${esc(br.risk_note || '매수 논리보다 이 가설이 틀릴 조건을 먼저 점검합니다.')}</div>
+      </div>
     `;
   }
 
@@ -1133,9 +1112,11 @@
       { id: 'ETF', label: `ETF · 크립토 (${tickers.filter((t) => t.type !== 'Equity').length})` },
       { id: 'NASDAQ100', label: `나스닥 100 (${tickers.filter((t) => t.index_group === 'NASDAQ100').length})` },
       { id: 'NON_NDX_HIGHVOL', label: `비나스닥100 고거래량 (${tickers.filter((t) => t.index_group === 'NON_NDX_HIGHVOL').length})` },
-      { id: 'CONFLUENCE', label: `1σ+GEX 중첩 (${tickers.filter((t) => t.sigma_gex_confluence).length})` },
-      { id: 'VAL_OVERSOLD', label: `저평가+과매도 (${tickers.filter((t) => t.value_oversold_confluence).length})` },
-      { id: 'FALSIF', label: `기각 경보 (${tickers.filter((t) => t.falsification_status === 'TRIGGERED').length})` },
+      { id: 'LINE_LOCK', label: `◉ 락온 (${tickers.filter((t) => t.tl_state === 'LINE_LOCK').length})` },
+      { id: 'ON_LINE', label: `◎ 순항 (${tickers.filter((t) => t.tl_state === 'ON_LINE').length})` },
+      { id: 'DRIFT', label: `○ 이탈 (${tickers.filter((t) => t.tl_state === 'DRIFT').length})` },
+      { id: 'FALSIF', label: `✕ 기각 (${tickers.filter((t) => t.falsification_status === 'TRIGGERED').length})` },
+      { id: 'CONFLUENCE', label: `OpEx+GEX 중첩 (${tickers.filter((t) => t.sigma_gex_confluence).length})` },
     ];
     $('groupFilterRow').innerHTML = groups.map((g) => `<button class="chip ${STATE.groupFilter === g.id ? 'active' : ''}" type="button" onclick="window.TL.setGroup('${g.id}')">${esc(g.label)}</button>`).join('');
   }
@@ -1143,26 +1124,33 @@
   function getFilteredTickers() {
     let rows = (STATE.snapshot.tickers || []).map((r) => {
       const ov = STATE.valOverrides[r.ticker];
-      return ov ? { ...r, intrinsic_value: ov.intrinsic_value, margin_of_safety_pct: ov.margin_of_safety_pct } : r;
+      return ov ? { ...r, intrinsic_value: ov.intrinsic_value, margin_of_safety_pct: ov.margin_of_safety_pct, truthline_target: ov.truthline_target ?? r.truthline_target, truthline_upside_pct: ov.truthline_upside_pct ?? r.truthline_upside_pct } : r;
     });
     if (STATE.groupFilter === 'WATCHLIST') rows = rows.filter((r) => STATE.watchlist.includes(r.ticker));
     else if (STATE.groupFilter === 'ETF') rows = rows.filter((r) => r.type !== 'Equity');
     else if (STATE.groupFilter === 'NASDAQ100') rows = rows.filter((r) => r.index_group === 'NASDAQ100');
     else if (STATE.groupFilter === 'NON_NDX_HIGHVOL') rows = rows.filter((r) => r.index_group === 'NON_NDX_HIGHVOL');
+    else if (STATE.groupFilter === 'LINE_LOCK') rows = rows.filter((r) => r.tl_state === 'LINE_LOCK');
+    else if (STATE.groupFilter === 'ON_LINE') rows = rows.filter((r) => r.tl_state === 'ON_LINE');
+    else if (STATE.groupFilter === 'DRIFT') rows = rows.filter((r) => r.tl_state === 'DRIFT');
     else if (STATE.groupFilter === 'CONFLUENCE') rows = rows.filter((r) => r.sigma_gex_confluence);
     else if (STATE.groupFilter === 'VAL_OVERSOLD') rows = rows.filter((r) => r.value_oversold_confluence);
     else if (STATE.groupFilter === 'FALSIF') rows = rows.filter((r) => r.falsification_status === 'TRIGGERED');
     if (STATE.sectorFilter !== 'ALL') rows = rows.filter((r) => r.sector === STATE.sectorFilter);
 
     const sorters = {
+      tl_low: (a, b) => tlRangeOf(a) - tlRangeOf(b),
+      tl_high: (a, b) => tlRangeOf(b) - tlRangeOf(a),
+      earn_drift: (a, b) => (b.earnings_drift_pct ?? -999) - (a.earnings_drift_pct ?? -999),
       abs_z: (a, b) => Math.abs(b.z_score || 0) - Math.abs(a.z_score || 0),
+      tl_upside: (a, b) => (b.truthline_upside_pct ?? -999) - (a.truthline_upside_pct ?? -999),
       mos: (a, b) => (b.margin_of_safety_pct ?? -999) - (a.margin_of_safety_pct ?? -999),
       upside: (a, b) => (b.analyst_upside_pct ?? -999) - (a.analyst_upside_pct ?? -999),
       roic: (a, b) => (b.roic_pct ?? -999) - (a.roic_pct ?? -999),
       chart: (a, b) => (b.chart_score ?? -1) - (a.chart_score ?? -1),
       change: (a, b) => (b.change_pct ?? -999) - (a.change_pct ?? -999),
     };
-    rows.sort(sorters[STATE.sortBy] || sorters.abs_z);
+    rows.sort(sorters[STATE.sortBy] || sorters.tl_low);
     return rows;
   }
 
@@ -1188,7 +1176,8 @@
           <div class="chip-row" style="margin-top:10px;">
             <span class="badge ${Math.abs(r.z_score) >= 1.5 ? 'neg' : (r.z_score <= -1 ? 'pos' : '')}">${fmtZ(r.z_score)}</span>
             <span class="badge ${r.gamma_regime === 'LONG_GAMMA' ? 'pos' : 'neg'}">${r.gamma_regime === 'LONG_GAMMA' ? 'LONG GAMMA' : 'SHORT GAMMA'}</span>
-            ${r.sigma_gex_confluence ? '<span class="badge violet">1σ+GEX</span>' : ''}
+            ${r.truthline_signal === 'STRONG_LINE_LOCK' ? '<span class="badge lock">LINE LOCK</span>' : ''}
+                  ${r.sigma_gex_confluence ? '<span class="badge violet">1σ+GEX</span>' : ''}
             ${falsifBadgeHtml(r.falsification_status, r.falsification_triggers)}
           </div>
           <div class="mono muted" style="display:flex; justify-content:space-between; font-size:11px; margin-top:10px; padding-top:8px; border-top:1px solid var(--tl-border);">
@@ -1206,28 +1195,29 @@
         <table class="tl-table">
           <thead>
             <tr>
-              <th>티커 / 종목명</th><th class="num">현재가</th><th class="num">등락</th><th class="num">Z-Score</th>
-              <th>감마 · 시그널</th><th class="num">GEX S1 / R1</th><th class="num">DCF 안전마진</th>
-              <th class="num">컨센서스 여력</th><th class="num">ROIC</th><th>가설 기각</th>
+              <th>상태 (◉◎○✕)</th><th>티커 / 종목명</th><th class="num">현재가 / 등락</th><th>TL-Range (0~100)</th>
+              <th class="num">실적·분기 대비</th><th>감마 · GEX S1</th><th class="num">TRUTHLINE 수렴주가</th>
+              <th class="num">DCF 안전마진</th><th class="num">ROIC</th>
             </tr>
           </thead>
           <tbody>
             ${rows.map((r) => `
-              <tr class="clickable" onclick="window.TL.openQuote('${esc(r.ticker)}','summary')">
-                <td><strong class="mono">${STATE.watchlist.includes(r.ticker) ? '★ ' : ''}${esc(r.ticker)}</strong> <span class="muted" style="margin-left:6px; font-size:11.5px;">${esc(r.name)}</span></td>
-                <td class="num mono">${fmtPx(r.price)}</td>
-                <td class="num mono ${r.change_pct >= 0 ? 'pos' : 'neg'}">${fmtPct(r.change_pct)}</td>
-                <td class="num mono" style="font-weight:600; color:${r.z_score >= 1.5 ? 'var(--tl-neg)' : (r.z_score <= -1.0 ? 'var(--tl-pos)' : 'var(--tl-text)')};">${fmtZ(r.z_score)}</td>
+              <tr class="clickable ${STATE.quickDrawerTicker === r.ticker ? 'row-focused' : ''}" onclick="window.TL.openQuickDrawer('${esc(r.ticker)}')" ondblclick="window.TL.openQuote('${esc(r.ticker)}','summary')">
+                <td>${tlSymbolBadgeHtml(r.tl_symbol, r.tl_state, r.tl_state_label)}</td>
+                <td><strong class="mono" style="font-size:13px;">${STATE.watchlist.includes(r.ticker) ? '★ ' : ''}${esc(r.ticker)}</strong> <span class="muted" style="margin-left:6px; font-size:11.5px;">${esc(r.name)}</span></td>
+                <td class="num mono"><strong style="font-size:13.5px;">${fmtPx(r.price)}</strong> <span class="${r.change_pct >= 0 ? 'pos' : 'neg'}" style="font-size:11.5px; margin-left:4px;">${fmtPct(r.change_pct)}</span></td>
+                <td>${buildTlMicroHtml(tlRangeOf(r))}</td>
+                <td class="num mono ${(r.earnings_drift_pct || 0) >= 0 ? 'pos' : 'neg'}">${r.earnings_drift_pct != null ? fmtPct(r.earnings_drift_pct) : '—'}</td>
                 <td>
-                  <span class="badge ${r.gamma_regime === 'LONG_GAMMA' ? 'pos' : 'neg'}">${r.gamma_regime === 'LONG_GAMMA' ? 'LONG GAMMA' : 'SHORT GAMMA'}</span>
-                  ${r.sigma_gex_confluence ? '<span class="badge violet">1σ+GEX</span>' : ''}
-                  ${r.value_oversold_confluence ? '<span class="badge cyan">저평가×과매도</span>' : ''}
+                  <span class="badge ${r.gamma_regime === 'LONG_GAMMA' ? 'pos' : 'neg'}">${r.gamma_regime === 'LONG_GAMMA' ? 'LONG' : 'SHORT'}</span>
+                  <span class="mono muted" style="font-size:11px; margin-left:4px;">S1 ${fmtPx(r.gex_s1)}</span>
+                  ${r.sigma_gex_confluence ? '<span class="badge violet" style="margin-left:4px;">중첩</span>' : ''}
                 </td>
-                <td class="num mono muted">${fmtPx(r.gex_s1)} / ${fmtPx(r.gex_r1)}</td>
+                <td class="num mono">
+                  ${r.truthline_target ? `<strong>${fmtPx(r.truthline_target)}</strong> <span class="${r.truthline_upside_pct >= 15 ? 'pos' : (r.truthline_upside_pct <= -15 ? 'neg' : 'muted')}">(${fmtPct(r.truthline_upside_pct)})</span> <span class="grade-chip ${esc(r.truthline_confidence || 'B')}" style="margin-left:3px;">${esc(r.truthline_confidence || 'B')}</span>` : '<span class="muted">—</span>'}
+                </td>
                 <td class="num mono ${r.margin_of_safety_pct >= 15 ? 'pos' : (r.margin_of_safety_pct <= -15 ? 'neg' : '')}">${r.margin_of_safety_pct != null ? fmtPct(r.margin_of_safety_pct) : '—'}</td>
-                <td class="num mono ${r.analyst_upside_pct >= 10 ? 'pos' : (r.analyst_upside_pct < 0 ? 'neg' : 'muted')}">${r.analyst_upside_pct != null ? fmtPct(r.analyst_upside_pct) : '—'}</td>
                 <td class="num mono muted">${r.roic_pct != null ? r.roic_pct.toFixed(1) + '%' : '—'}</td>
-                <td>${falsifBadgeHtml(r.falsification_status, r.falsification_triggers)}</td>
               </tr>
             `).join('')}
           </tbody>
@@ -1239,16 +1229,9 @@
   // =========================================================================
   // 3. TAB 02: AI RESEARCH FULL-PAGE STOCK WORKSPACE (7 TABS)
   // =========================================================================
-  const VALID_QUOTE_SUBTABS = ['summary', 'narrative', 'valuation', 'financials', 'ir', 'insiders', 'options'];
-  function normalizeQuoteSubtab(subtab) {
-    const s = String(subtab || 'summary').toLowerCase();
-    if (s === 'overview') return 'summary';
-    return VALID_QUOTE_SUBTABS.includes(s) ? s : 'summary';
-  }
-
   async function openQuote(sym, subtab = 'summary', pushHash = true) {
     STATE.activeQuoteTicker = sym;
-    STATE.activeQuoteSubtab = normalizeQuoteSubtab(subtab);
+    STATE.activeQuoteSubtab = subtab || 'summary';
     switchTab('quote', false);
     $('quoteTickerSelect').value = sym;
     if (pushHash) {
@@ -1268,8 +1251,8 @@
     $('quoteWatchBtn').textContent = isWatched ? '★ 관심종목 등록됨' : '☆ 관심종목 추가';
     $('quoteWatchBtn').classList.toggle('active', isWatched);
 
-    // Sync 7-tab active state
-    document.querySelectorAll('#quoteTabBar .quote-side-item').forEach((b) => {
+    // Sync Valley 7-tab active state
+    document.querySelectorAll('#valleyTabBar .quote-side-item').forEach((b) => {
       b.classList.toggle('active', b.dataset.qtab === STATE.activeQuoteSubtab);
     });
 
@@ -1282,7 +1265,7 @@
     const iv = ov ? ov.intrinsic_value : val.intrinsic_value;
     const mcap = val.market_cap_m ? fmtM(val.market_cap_m) : fmtMoneyCompact(d.fast_info && d.fast_info.market_cap);
 
-    // Sticky Left Sidebar (Curved Snowflake + Meta)
+    // Simply Wall St Iconic Left Sticky Sidebar (Curved Snowflake + Meta)
     const sfObj = d.snowflake || { value: 3, future: 3, past: 3, health: 4, dividend: 1, total: 14 };
     const sideTop = $('quoteSidebarTop');
     if (sideTop) {
@@ -1291,9 +1274,8 @@
         <div style="font-size:15.5px; font-weight:600; line-height:1.3;">${esc(d.name)}</div>
         <div class="mono muted" style="font-size:11px; margin-top:3px;">US:${esc(d.ticker)} Stock Report</div>
         <div class="mono muted" style="font-size:11.5px; margin-top:6px;">Market Cap: <strong style="color:var(--tl-text);">${mcap}</strong></div>
-        <div class="chip-row" style="margin-top:8px;">
-          <span class="badge pos">Snowflake ${sfObj.total}/30</span>
-          ${falsifBadgeHtml(f.status, f.triggered_count)}
+        <div class="mono muted" style="font-size:11px; margin-top:8px; padding-top:8px; border-top:1px solid var(--tl-border); display:flex; justify-content:space-between;">
+          <span>Snowflake</span><strong style="color:var(--tl-text);">${sfObj.total} / 30</strong>
         </div>
       `;
     }
@@ -1310,8 +1292,9 @@
             ${sg.sigma_gex_confluence ? '<span class="badge violet">1σ+GEX 지지 중첩</span>' : ''}
             ${falsifBadgeHtml(f.status, f.triggered_count)}
           </div>
-          <div class="mono muted" style="font-size:11.5px; margin-top:6px;">
-            EOD 종가 기준 · 옵션 소스 ${esc(sg.option_source || d.ticker)} · 앵커 ${fmtPx(sg.anchor_price)} · 주간 ±1σ [${fmtPx(sg.lower_1s)} – ${fmtPx(sg.upper_1s)}]
+          <div style="margin-top:6px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            ${tlSymbolBadgeHtml(d.tl_state_info && d.tl_state_info.symbol, d.tl_state_info && d.tl_state_info.state, d.tl_state_info && d.tl_state_info.label_ko)}
+            <span class="mono muted" style="font-size:11.5px;">TL-Range <strong style="color:var(--tl-text);">${tlRangeOf(sg)}/100</strong> · 옵션 소스 ${esc(sg.option_source || d.ticker)} · 월간 예상범위 [${fmtPx(sg.lower_1s)} – ${fmtPx(sg.upper_1s)}]</span>
           </div>
         </div>
         <div style="text-align:right;">
@@ -1323,12 +1306,22 @@
       </div>
 
       <div class="quote-kpi-strip">
-        <div class="quote-kpi-item"><div class="k">시가총액</div><div class="v">${mcap}</div></div>
+        <div class="quote-kpi-item"><div class="k">TRUTHLINE 수렴주가</div><div class="v ${(d.truthline_target && d.truthline_target.upside_pct >= 15) ? 'pos' : ((d.truthline_target && d.truthline_target.upside_pct <= -15) ? 'neg' : 'cyan')}">${d.truthline_target ? `${fmtPx((ov && ov.truthline_target) || d.truthline_target.target_price)} <span style="font-size:11px;">(${fmtPct((ov && ov.truthline_upside_pct) ?? d.truthline_target.upside_pct)})</span> <span class="grade-chip ${esc(d.truthline_target.confidence_grade)}">${esc(d.truthline_target.confidence_grade)}</span>` : '—'}</div></div>
         <div class="quote-kpi-item"><div class="k">다모다란 내재가치</div><div class="v ${mos >= 15 ? 'pos' : (mos <= -15 ? 'neg' : '')}">${iv ? fmtPx(iv) : '—'} <span style="font-size:11px;">(${mos != null ? fmtPct(mos) : '—'})</span></div></div>
-        <div class="quote-kpi-item"><div class="k">월가 평균 목표가</div><div class="v cyan">${an.target_mean ? fmtPx(an.target_mean) : '—'} <span style="font-size:11px;">(${an.analyst_upside_pct != null ? fmtPct(an.analyst_upside_pct) : '—'})</span></div></div>
-        <div class="quote-kpi-item"><div class="k">주간 옵션 Z-Score</div><div class="v">${fmtZ(sg.z_score)} <span class="muted" style="font-size:11px;">(${sg.gamma_regime === 'LONG_GAMMA' ? 'LONG GAMMA' : 'SHORT GAMMA'})</span></div></div>
+        <div class="quote-kpi-item"><div class="k">월가 목표가 · 시총</div><div class="v">${an.target_mean ? fmtPx(an.target_mean) : '—'} <span class="muted" style="font-size:11px;">/ ${mcap}</span></div></div>
+        <div class="quote-kpi-item"><div class="k">TL-Range (0~100)</div><div class="v">TL ${tlRangeOf(sg)} <span class="muted" style="font-size:11px;">(${sg.gamma_regime === 'LONG_GAMMA' ? 'LONG GAMMA' : 'SHORT GAMMA'})</span></div></div>
         <div class="quote-kpi-item"><div class="k">GEX S1 / R1</div><div class="v">${fmtPx(sg.gex_s1)} <span class="muted">/</span> ${fmtPx(sg.gex_r1)}</div></div>
         <div class="quote-kpi-item"><div class="k">FALSIFICATION 판정</div><div class="v">${falsifBadgeHtml(f.status, f.triggered_count)}</div></div>
+      </div>
+      <div class="dual-anchor-strip">
+        <div class="dual-anchor-cell">
+          <span class="muted">ANCHOR 1 · 월간 OpEx (${esc(sg.opex_anchor_date || '3rd Fri')})</span>
+          <span><strong>${fmtPx(sg.opex_anchor_price || sg.anchor_price)}</strong> <span class="muted">(TL 50 기준)</span></span>
+        </div>
+        <div class="dual-anchor-cell">
+          <span class="muted">ANCHOR 2 · ${esc(sg.earnings_anchor_label || '직전 실적 기준선')} (${esc(sg.earnings_anchor_date || '—')})</span>
+          <span><strong>${fmtPx(sg.earnings_anchor_price)}</strong> <span class="${(sg.earnings_drift_pct || 0) >= 0 ? 'pos' : 'neg'}" style="font-weight:700; margin-left:4px;">${sg.earnings_drift_pct != null ? fmtPct(sg.earnings_drift_pct) : '—'}</span></span>
+        </div>
       </div>
     `;
 
@@ -1350,12 +1343,12 @@
     if (!iv && !an.target_mean) return '';
     const base = iv || an.target_mean || d.price;
     const buckets = [
-      { label: 'Bear DCF',   px: base * 0.78, w: 34, col: 'var(--ob-crimson)' },
-      { label: 'Wall St Low',px: an.target_low || base * 0.85, w: 46, col: 'var(--ob-violet)' },
-      { label: 'Base DCF',   px: base, w: 94, col: 'var(--ob-blue)' },
-      { label: 'Wall St Mean', px: an.target_mean || base * 1.06, w: 88, col: 'var(--ob-blue)' },
-      { label: 'Bull DCF',   px: base * 1.24, w: 58, col: 'var(--ob-violet)' },
-      { label: 'Wall St High', px: an.target_high || base * 1.35, w: 32, col: 'var(--ob-up)' },
+      { label: 'Bear DCF',   px: base * 0.78, w: 34, col: '#9E2A2B' },
+      { label: 'Wall St Low',px: an.target_low || base * 0.85, w: 46, col: '#B5456D' },
+      { label: 'Base DCF',   px: base, w: 94, col: '#C74B8B' },
+      { label: 'Wall St Mean', px: an.target_mean || base * 1.06, w: 88, col: '#C74B8B' },
+      { label: 'Bull DCF',   px: base * 1.24, w: 58, col: '#B5456D' },
+      { label: 'Wall St High', px: an.target_high || base * 1.35, w: 32, col: '#8E3A63' },
     ].sort((a, b) => a.px - b.px);
     const lo = Math.min(...buckets.map((b) => b.px)), hi = Math.max(...buckets.map((b) => b.px));
     return `
@@ -1373,7 +1366,7 @@
             return `
               <div class="fv-hist-col" title="${esc(b.label)}: ${fmtPx(b.px)}">
                 <div class="mono muted" style="font-size:10px; margin-bottom:4px;">${esc(b.label)}</div>
-                <div class="fv-hist-bar" style="height:${b.w}%; background:${isNear ? 'var(--ob-amber)' : b.col};"></div>
+                <div class="fv-hist-bar" style="height:${b.w}%; background:${isNear ? 'var(--tl-blue)' : b.col};"></div>
               </div>
             `;
           }).join('')}
@@ -1382,7 +1375,7 @@
           ${buckets.map((b) => `<span style="flex:1; text-align:center;">${fmtPx(b.px)}</span>`).join('')}
         </div>
         <div class="mono muted" style="font-size:11px; margin-top:8px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
-          <span><strong style="color:var(--ob-amber);">┃ Last Share Price: ${fmtPx(d.price)}</strong></span>
+          <span><strong style="color:var(--tl-text);">┃ Last Share Price: ${fmtPx(d.price)}</strong></span>
           <span>Valuation Range: <strong style="color:var(--tl-text);">${fmtPx(lo)} – ${fmtPx(hi)}</strong></span>
         </div>
       </div>
@@ -1487,7 +1480,7 @@
         <div class="card-sm"><div class="section-kicker">배당률 · 베타</div><div class="mono" style="font-size:15px; font-weight:600; margin-top:4px;">${(an.dividend_yield_pct || 0).toFixed(2)}% <span class="muted">/ β ${fmtNum(prof.beta, 2)}</span></div></div>
       </div>
 
-      <!-- Stock Report Blocks: RISK ANALYSIS & REWARDS + LAST EARNINGS CALL + FAIR VALUE DISTRIBUTION -->
+      <!-- Simply Wall St Stock Report Blocks: RISK ANALYSIS & REWARDS + LAST EARNINGS CALL + FAIR VALUE DISTRIBUTION -->
       <div class="grid-2" style="margin-bottom:16px;">
         <div class="card">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
@@ -1592,7 +1585,6 @@
     }
 
     // Optional ±1σ / GEX overlays
-    const tc = themeColors();
     if (STATE.summaryShowBands) {
       const drawH = (v, lbl, col) => {
         if (v == null || v < minP || v > maxP) return;
@@ -1602,15 +1594,15 @@
         ctx.fillStyle = col; ctx.font = '10px JetBrains Mono'; ctx.fillText(`${lbl} ${fmtPx(v)}`, pad.l + 4, y - 4);
         ctx.restore();
       };
-      drawH(sg.upper_1s, '+1σ', tc.violet);
-      drawH(sg.lower_1s, '-1σ', tc.violet);
-      drawH(sg.gex_s1, 'GEX S1', tc.up);
-      drawH(sg.gex_r1, 'GEX R1', tc.down);
+      drawH(sg.upper_1s, '+1σ', '#9B8CF2');
+      drawH(sg.lower_1s, '-1σ', '#9B8CF2');
+      drawH(sg.gex_s1, 'GEX S1', '#34A87F');
+      drawH(sg.gex_r1, 'GEX R1', '#D14D4E');
     }
 
     // Area + Price Line
     const isUp = bars[bars.length - 1].c >= bars[0].c;
-    const lineCol = isUp ? tc.up : tc.down;
+    const lineCol = isUp ? getCssVar('--tl-pos') : getCssVar('--tl-neg');
     ctx.beginPath();
     bars.forEach((b, i) => { const x = xOf(i), y = yOf(b.c); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
     ctx.strokeStyle = lineCol; ctx.lineWidth = 2; ctx.stroke();
@@ -1626,8 +1618,8 @@
         }
         ctx.strokeStyle = col; ctx.lineWidth = 1.2; ctx.stroke();
       };
-      drawMa(20, tc.blue);
-      if (bars.length >= 50) drawMa(50, tc.amber);
+      drawMa(20, '#5CA9CE');
+      if (bars.length >= 50) drawMa(50, '#D9A043');
     }
   }
 
@@ -1649,6 +1641,7 @@
     const savedThesis = localStorage.getItem('tl_thesis_' + d.ticker) || f.custom_thesis || '';
     const savedInval = localStorage.getItem('tl_inval_' + d.ticker) || (f.custom_invalidators || []).join('\n');
 
+    // Right side detail panel content for Timeline Narrative
     let sidePanelHtml = '';
     if (STATE.activeNarrativePhase === 'future') {
       sidePanelHtml = `
@@ -1701,34 +1694,14 @@
           </div>
         </div>
       `;
-    } else {
-      sidePanelHtml = `<div class="muted" style="font-size:12.5px;">${esc(nar.verdict_summary || '시계열 내러티브 데이터를 불러오는 중입니다.')}</div>`;
     }
 
-    const svgWrap2 = (str, maxPerLine) => {
-      const s = String(str || '').trim();
-      if (s.length <= maxPerLine) return [s];
-      const target = Math.min(maxPerLine, Math.ceil(s.length / 2) + 2);
-      let split = s.lastIndexOf(' · ', target);
-      if (split > 4) return [s.slice(0, split).trim(), s.slice(split + 3).trim().slice(0, maxPerLine + 5)];
-      split = s.lastIndexOf(' ', target);
-      if (split > 4) return [s.slice(0, split).trim(), s.slice(split + 1).trim().slice(0, maxPerLine + 5)];
-      return [s.slice(0, maxPerLine), s.slice(maxPerLine, maxPerLine * 2 + 4)];
-    };
-    const svgMultiline = (lines, x, yStart, dy, fill, size, weight = '600') =>
-      `<text x="${x}" y="${lines.length === 1 ? yStart + 7 : yStart}" text-anchor="middle" fill="${fill}" font-size="${size}" font-weight="${weight}">${lines.map((ln, i) => `<tspan x="${x}" dy="${i === 0 ? 0 : dy}">${esc(ln)}</tspan>`).join('')}</text>`;
-
-    const tc = themeColors();
+    // Causal Watchpoints Accordion + SVG Branching Flowchart (image_047a48)
     const watchpointsHtml = wps.map((wp, idx) => {
       const isOpen = STATE.openWatchpointIdx === idx;
       const n0 = wp.nodes[0] || { date: '', label: '' };
       const n1 = wp.nodes[1] || { date: '', label: '' };
       const n2 = wp.nodes[2] || { date: '', label: '' };
-      const l0 = svgWrap2(n0.label, 15);
-      const l1 = svgWrap2(n1.label, 16);
-      const l2 = svgWrap2(n2.label, 18);
-      const lBull = svgWrap2(wp.bull_branch.title, 20);
-      const lBear = svgWrap2(wp.bear_branch.title, 20);
       return `
         <div class="wp-card">
           <button class="wp-head" type="button" onclick="window.TL.toggleWatchpoint(${idx})">
@@ -1738,43 +1711,43 @@
           ${isOpen ? `
             <div class="wp-body">
               <div class="wp-flow-box">
-                <svg viewBox="0 0 960 206" style="width:100%; min-width:720px; height:auto; display:block;">
+                <svg viewBox="0 0 920 186" style="width:100%; min-width:680px; height:auto; display:block;">
                   <defs>
-                    <marker id="arrG_${idx}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="${tc.muted}"/></marker>
-                    <marker id="arrB_${idx}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="${tc.blue}"/></marker>
-                    <marker id="arrPos_${idx}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="${tc.up}"/></marker>
-                    <marker id="arrNeg_${idx}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="${tc.down}"/></marker>
+                    <marker id="arrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#7D8CA3"/></marker>
+                    <marker id="arrB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#2294FF"/></marker>
+                    <marker id="arrPos" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#3BD693"/></marker>
+                    <marker id="arrNeg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#F06567"/></marker>
                   </defs>
                   <!-- Node 1 -->
-                  <rect x="8" y="58" width="182" height="88" rx="0" fill="${tc.surface}" stroke="${tc.border}" stroke-width="1.2"/>
-                  <text x="99" y="82" text-anchor="middle" fill="${tc.muted}" font-size="10.5" font-family="JetBrains Mono">${esc(n0.date)}</text>
-                  ${svgMultiline(l0, 99, 104, 16, tc.text, '11.2')}
-                  <line x1="190" y1="102" x2="226" y2="102" stroke="${tc.muted}" stroke-width="1.4" marker-end="url(#arrG_${idx})"/>
+                  <rect x="8" y="56" width="180" height="72" rx="10" fill="var(--tl-surface)" stroke="var(--tl-border)" stroke-width="1.2"/>
+                  <text x="98" y="82" text-anchor="middle" fill="var(--tl-muted)" font-size="11" font-family="JetBrains Mono">${esc(n0.date)}</text>
+                  <text x="98" y="106" text-anchor="middle" fill="var(--tl-text)" font-size="12" font-weight="600">${esc(n0.label.slice(0, 17))}</text>
+                  <line x1="188" y1="92" x2="226" y2="92" stroke="#7D8CA3" stroke-width="1.4" marker-end="url(#arrG)"/>
 
                   <!-- Node 2 -->
-                  <rect x="232" y="58" width="192" height="88" rx="0" fill="${tc.surface}" stroke="${tc.border}" stroke-width="1.2"/>
-                  <text x="328" y="82" text-anchor="middle" fill="${tc.muted}" font-size="10.5" font-family="JetBrains Mono">${esc(n1.date)}</text>
-                  ${svgMultiline(l1, 328, 104, 16, tc.text, '11.2')}
-                  <line x1="424" y1="102" x2="460" y2="102" stroke="${tc.blue}" stroke-width="1.6" marker-end="url(#arrB_${idx})"/>
+                  <rect x="232" y="56" width="180" height="72" rx="10" fill="var(--tl-surface)" stroke="var(--tl-border)" stroke-width="1.2"/>
+                  <text x="322" y="82" text-anchor="middle" fill="var(--tl-muted)" font-size="11" font-family="JetBrains Mono">${esc(n1.date)}</text>
+                  <text x="322" y="106" text-anchor="middle" fill="var(--tl-text)" font-size="12" font-weight="600">${esc(n1.label.slice(0, 17))}</text>
+                  <line x1="412" y1="92" x2="450" y2="92" stroke="#2294FF" stroke-width="1.6" marker-end="url(#arrB)"/>
 
                   <!-- Node 3 (Active Verification Node) -->
-                  <rect x="466" y="54" width="206" height="96" rx="0" fill="${hexToRgba(tc.blue, 0.11)}" stroke="${tc.blue}" stroke-width="1.6"/>
-                  <text x="569" y="80" text-anchor="middle" fill="${tc.blue}" font-size="11" font-weight="600" font-family="JetBrains Mono">● ${esc(n2.date)}</text>
-                  ${svgMultiline(l2, 569, 104, 16, tc.text, '11.2')}
+                  <rect x="456" y="52" width="194" height="80" rx="10" fill="rgba(103,194,232,0.10)" stroke="#2294FF" stroke-width="1.6"/>
+                  <text x="553" y="80" text-anchor="middle" fill="#2294FF" font-size="11.5" font-weight="600" font-family="JetBrains Mono">● ${esc(n2.date)}</text>
+                  <text x="553" y="106" text-anchor="middle" fill="var(--tl-text)" font-size="12" font-weight="600">${esc(n2.label.slice(0, 21))}</text>
 
                   <!-- Branching Dashed Arrows to Bull & Bear -->
-                  <path d="M 672 95 C 702 95, 702 52, 728 52" fill="none" stroke="${tc.up}" stroke-width="1.6" stroke-dasharray="4,3" marker-end="url(#arrPos_${idx})"/>
-                  <path d="M 672 109 C 702 109, 702 154, 728 154" fill="none" stroke="${tc.down}" stroke-width="1.6" stroke-dasharray="4,3" marker-end="url(#arrNeg_${idx})"/>
+                  <path d="M 650 86 C 682 86, 682 44, 712 44" fill="none" stroke="#3BD693" stroke-width="1.6" stroke-dasharray="4,3" marker-end="url(#arrPos)"/>
+                  <path d="M 650 98 C 682 98, 682 142, 712 142" fill="none" stroke="#F06567" stroke-width="1.6" stroke-dasharray="4,3" marker-end="url(#arrNeg)"/>
 
                   <!-- Bull Scenario Box -->
-                  <rect x="734" y="10" width="218" height="84" rx="0" fill="${hexToRgba(tc.up, 0.11)}" stroke="${tc.up}" stroke-width="1.3" stroke-dasharray="4,3"/>
-                  <text x="843" y="33" text-anchor="middle" fill="${tc.up}" font-size="10.5" font-weight="700" font-family="JetBrains Mono">${esc(wp.bull_branch.tag)}</text>
-                  ${svgMultiline(lBull, 843, 55, 16, tc.text, '10.8', '500')}
+                  <rect x="718" y="10" width="194" height="68" rx="10" fill="rgba(59,214,147,0.10)" stroke="#3BD693" stroke-width="1.3" stroke-dasharray="4,3"/>
+                  <text x="815" y="34" text-anchor="middle" fill="#3BD693" font-size="11" font-weight="700" font-family="JetBrains Mono">${esc(wp.bull_branch.tag)}</text>
+                  <text x="815" y="56" text-anchor="middle" fill="var(--tl-text)" font-size="11.5">${esc(wp.bull_branch.title.slice(0, 22))}</text>
 
                   <!-- Bear Scenario Box -->
-                  <rect x="734" y="112" width="218" height="84" rx="0" fill="${hexToRgba(tc.down, 0.11)}" stroke="${tc.down}" stroke-width="1.3" stroke-dasharray="4,3"/>
-                  <text x="843" y="135" text-anchor="middle" fill="${tc.down}" font-size="10.5" font-weight="700" font-family="JetBrains Mono">${esc(wp.bear_branch.tag)}</text>
-                  ${svgMultiline(lBear, 843, 157, 16, tc.text, '10.8', '500')}
+                  <rect x="718" y="108" width="194" height="68" rx="10" fill="rgba(240,101,103,0.10)" stroke="#F06567" stroke-width="1.3" stroke-dasharray="4,3"/>
+                  <text x="815" y="132" text-anchor="middle" fill="#F06567" font-size="11" font-weight="700" font-family="JetBrains Mono">${esc(wp.bear_branch.tag)}</text>
+                  <text x="815" y="154" text-anchor="middle" fill="var(--tl-text)" font-size="11.5">${esc(wp.bear_branch.title.slice(0, 22))}</text>
                 </svg>
               </div>
               <div class="wp-checklist">
@@ -1788,7 +1761,7 @@
     }).join('');
 
     $('quoteWorkspaceBody').innerHTML = `
-      <!-- 1. Interactive Timeline Narrative Graph -->
+      <!-- 1. Interactive Timeline Narrative Graph (image_047742) -->
       <div class="card" style="margin-bottom:16px;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
           <div>
@@ -1804,14 +1777,14 @@
             const up = p.return_pct >= 0;
             return `
               <button class="tn-phase-card ${act ? 'active' : ''}" type="button" onclick="window.TL.selectNarPhase(${p.id})">
-                <span class="tn-phase-num" style="background:${up ? 'var(--ob-up-bg)' : 'var(--ob-down-bg)'}; color:${up ? 'var(--ob-up)' : 'var(--ob-down)'};">${p.id}</span>
+                <span class="tn-phase-num" style="background:${up ? 'rgba(59,214,147,0.18)' : 'rgba(240,101,103,0.18)'}; color:${up ? '#3BD693' : '#F06567'};">${p.id}</span>
                 <div class="tn-phase-title">${esc(p.title)}</div>
                 <div class="tn-phase-ret ${up ? 'pos' : 'neg'}">${fmtPct(p.return_pct)}</div>
               </button>
             `;
           }).join('')}
           <button class="tn-phase-card ${STATE.activeNarrativePhase === 'future' ? 'active' : ''}" type="button" onclick="window.TL.selectNarPhase('future')">
-            <span class="tn-phase-num" style="background:var(--ob-accent-blue-bg); color:var(--ob-accent-blue);">→</span>
+            <span class="tn-phase-num" style="background:rgba(103,194,232,0.18); color:#2294FF;">→</span>
             <div class="tn-phase-title">전문가 · DCF 기반<br/>미래 시나리오</div>
             <div class="tn-phase-ret cyan">${fut.bull_upside_pct != null ? fmtPct(fut.bull_upside_pct) : '12M Fan'}</div>
           </button>
@@ -1823,7 +1796,7 @@
         </div>
       </div>
 
-      <!-- 2. Causal Key Watchpoints Flowchart -->
+      <!-- 2. Causal Key Watchpoints Flowchart (image_047a48) -->
       <div style="margin-bottom:16px;">
         <div class="section-kicker" style="margin-bottom:8px;">주요 관전 포인트 · 인과 시나리오 트리</div>
         ${watchpointsHtml}
@@ -1890,7 +1863,7 @@
 
     const pad = { t: 28, r: 64, b: 28, l: 16 };
     const cw = w - pad.l - pad.r, ch = h - pad.t - pad.b;
-    const histW = cw * 0.80;
+    const histW = cw * 0.80; // Left 80% historical, right 20% Future Scenario Fan!
     const fanStartX = pad.l + histW;
     const fanEndX = pad.l + cw;
 
@@ -1911,7 +1884,6 @@
     }
 
     // Highlight selected phase shaded band
-    const tc = themeColors();
     const findIdxByDate = (dt) => {
       let best = 0;
       for (let i = 0; i < series.length; i++) { if (series[i].d <= dt) best = i; }
@@ -1922,47 +1894,45 @@
       const x0 = xOfIdx(i0), x1 = xOfIdx(i1);
       if (STATE.activeNarrativePhase === p.id) {
         const up = p.return_pct >= 0;
-        ctx.fillStyle = hexToRgba(up ? tc.up : tc.down, 0.14);
+        ctx.fillStyle = up ? 'rgba(59, 214, 147, 0.14)' : 'rgba(240, 101, 103, 0.14)';
         ctx.fillRect(x0, pad.t, Math.max(8, x1 - x0), ch);
-        ctx.strokeStyle = up ? tc.up : tc.down;
+        ctx.strokeStyle = up ? '#3BD693' : '#F06567';
         ctx.lineWidth = 1;
         ctx.beginPath(); ctx.moveTo(x0, pad.t); ctx.lineTo(x0, pad.t + ch); ctx.moveTo(x1, pad.t); ctx.lineTo(x1, pad.t + ch); ctx.stroke();
       }
       // Numbered Trend Arrow above phase
       const p0y = Math.max(pad.t + 16, yOf(p.start_px) - 24);
       const p1y = Math.max(pad.t + 16, yOf(p.end_px) - 24);
-      const col = p.return_pct >= 0 ? tc.up : tc.down;
+      const col = p.return_pct >= 0 ? '#3BD693' : '#F06567';
       ctx.strokeStyle = col; ctx.lineWidth = 1.4;
       ctx.beginPath(); ctx.moveTo(x0 + 6, p0y); ctx.lineTo(x1 - 6, p1y); ctx.stroke();
-      // Badge square with phase number (0px Orderblock)
+      // Badge circle with phase number
       const mx = (x0 + x1) / 2, my = (p0y + p1y) / 2 - 11;
-      ctx.fillStyle = tc.surface; ctx.strokeStyle = col; ctx.lineWidth = 1.2;
-      ctx.fillRect(mx - 8, my - 8, 16, 16); ctx.strokeRect(mx - 8, my - 8, 16, 16);
+      ctx.fillStyle = getCssVar('--tl-surface'); ctx.strokeStyle = col; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.arc(mx, my, 8.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       ctx.fillStyle = col; ctx.font = 'bold 9.5px JetBrains Mono'; ctx.textAlign = 'center';
       ctx.fillText(String(p.id), mx, my + 3.5);
       ctx.textAlign = 'left';
     });
 
-    // Future Scenario Fan (Bull cone + Bear cone) on right 20%
+    // Future Scenario Fan (Bull green cone + Bear crimson cone) on right 20%
     const lastPx = series[series.length - 1].c;
     const yNow = yOf(lastPx);
     if (fut.bull_target && fut.bear_target) {
       const yBull = yOf(fut.bull_target), yBase = yOf(fut.base_target || lastPx), yBear = yOf(fut.bear_target);
-      ctx.fillStyle = hexToRgba(tc.up, STATE.activeNarrativePhase === 'future' ? 0.28 : 0.14);
+      ctx.fillStyle = STATE.activeNarrativePhase === 'future' ? 'rgba(59, 214, 147, 0.28)' : 'rgba(59, 214, 147, 0.14)';
       ctx.beginPath(); ctx.moveTo(fanStartX, yNow); ctx.lineTo(fanEndX, yBull); ctx.lineTo(fanEndX, yBase); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = hexToRgba(tc.down, STATE.activeNarrativePhase === 'future' ? 0.28 : 0.14);
+      ctx.fillStyle = STATE.activeNarrativePhase === 'future' ? 'rgba(240, 101, 103, 0.28)' : 'rgba(240, 101, 103, 0.14)';
       ctx.beginPath(); ctx.moveTo(fanStartX, yNow); ctx.lineTo(fanEndX, yBase); ctx.lineTo(fanEndX, yBear); ctx.closePath(); ctx.fill();
-      ctx.strokeStyle = tc.blue; ctx.setLineDash([4, 3]); ctx.lineWidth = 1.4;
+      ctx.strokeStyle = '#2294FF'; ctx.setLineDash([4, 3]); ctx.lineWidth = 1.4;
       ctx.beginPath(); ctx.moveTo(fanStartX, yNow); ctx.lineTo(fanEndX, yBase); ctx.stroke();
       ctx.setLineDash([]);
-      ctx.fillStyle = tc.muted; ctx.font = '9.5px JetBrains Mono';
-      ctx.textAlign = 'right';
-      ctx.fillText('12M 후', fanEndX, h - 8);
-      ctx.textAlign = 'left';
+      ctx.fillStyle = getCssVar('--tl-muted'); ctx.font = '9.5px JetBrains Mono';
+      ctx.fillText('12M 후', fanEndX - 30, h - 8);
     }
 
-    // Beta-Adjusted Benchmark Line (dashed blue)
-    ctx.strokeStyle = tc.blue; ctx.lineWidth = 1.3; ctx.setLineDash([3, 3]);
+    // Beta-Adjusted Benchmark Line (dashed cyan)
+    ctx.strokeStyle = '#2294FF'; ctx.lineWidth = 1.3; ctx.setLineDash([3, 3]);
     ctx.beginPath();
     let bStarted = false;
     series.forEach((s, i) => {
@@ -1973,7 +1943,7 @@
     ctx.stroke(); ctx.setLineDash([]);
 
     // Actual Stock Price Line (solid high-contrast)
-    ctx.strokeStyle = tc.text; ctx.lineWidth = 2.0;
+    ctx.strokeStyle = getCssVar('--tl-text'); ctx.lineWidth = 2.0;
     ctx.beginPath();
     series.forEach((s, i) => {
       const x = xOfIdx(i), y = yOf(s.c);
@@ -1981,17 +1951,15 @@
     });
     ctx.stroke();
 
-    // Bottom Date Labels
-    [0, Math.floor(series.length * 0.33), Math.floor(series.length * 0.66), series.length - 1].forEach((idx, pos) => {
-      ctx.fillStyle = tc.muted; ctx.font = '9.5px JetBrains Mono';
-      ctx.textAlign = pos === 0 ? 'left' : (pos === 3 ? 'right' : 'center');
-      ctx.fillText((series[idx].d || '').slice(2, 7), xOfIdx(idx), h - 8);
+    // Bottom Date Labels & Event Dots
+    [0, Math.floor(series.length * 0.33), Math.floor(series.length * 0.66), series.length - 1].forEach((idx) => {
+      ctx.fillStyle = getCssVar('--tl-muted'); ctx.font = '9.5px JetBrains Mono';
+      ctx.fillText((series[idx].d || '').slice(2, 7), xOfIdx(idx) - 10, h - 8);
     });
-    ctx.textAlign = 'left';
     // Legend top-left
-    ctx.fillStyle = tc.text; ctx.font = '10px JetBrains Mono';
+    ctx.fillStyle = getCssVar('--tl-text'); ctx.font = '10px JetBrains Mono';
     ctx.fillText('━ 주가', pad.l + 4, 15);
-    ctx.fillStyle = tc.blue;
+    ctx.fillStyle = '#2294FF';
     ctx.fillText('┄ 베타 조정 지수(SPY)', pad.l + 56, 15);
   }
 
@@ -2002,7 +1970,7 @@
     const wacc = inp.wacc_pct / 100, tg = inp.terminal_growth_pct / 100, tax = inp.tax_rate_pct / 100, tRoic = Math.max(wacc, inp.terminal_roic_pct / 100);
     if (sh <= 0 || rev0 <= 0 || wacc <= tg + 0.004) return null;
 
-    const curM = Math.max(-0.2, Math.min(0.78, ebit0 / rev0));
+    const curM = Math.max(-0.2, Math.min(0.7, ebit0 / rev0));
     let prevR = rev0, pv1 = 0;
     const proj = [];
     for (let yr = 1; yr <= 5; yr++) {
@@ -2082,15 +2050,16 @@
           </div>
         </div>
 
-        <div style="display:flex; flex-direction:column; gap:16px; min-width:0;">
+        <div style="display:flex; flex-direction:column; gap:16px;">
           <div id="qValSummary" class="grid-4"></div>
+          <div id="qTruthlineBreakdown" class="tl-target-card"></div>
           <div class="card">
             <div class="section-kicker" style="margin-bottom:8px;">VALUATION FOOTBALL FIELD (현재가 기준선 vs DCF · 월가 · 52주)</div>
             <div id="qValFootball"></div>
           </div>
-          <div class="grid-val-sub">
+          <div class="grid-2">
             <div class="card"><div class="section-kicker" style="margin-bottom:8px;">5-YEAR REVENUE &amp; FCFF PROJECTION</div><div id="qValProj"></div></div>
-            <div class="card"><div class="section-kicker" style="margin-bottom:8px;">WACC × TERMINAL GROWTH MATRIX</div><div id="qValSens" style="overflow-x:auto;"></div></div>
+            <div class="card"><div class="section-kicker" style="margin-bottom:8px;">WACC × TERMINAL GROWTH MATRIX</div><div id="qValSens"></div></div>
           </div>
           <div class="card">
             <div class="section-kicker" style="margin-bottom:8px;">RELATIVE MULTIPLES vs INDUSTRY MEDIAN</div>
@@ -2108,9 +2077,60 @@
     function recalc() {
       const res = computeDcfJS(d.price, liveInp);
       if (!res) return;
+
+      // Live TRUTHLINE Convergence Target recalculation synced with DCF slider!
+      const tBase = d.truthline_target;
+      let liveTlPx = null, liveTlUp = null, liveBaseEns = null;
+      if (tBase && tBase.models && tBase.weights && tBase.multipliers) {
+        const clipDcf = Math.max(d.price * 0.40, Math.min(d.price * 1.80, res.intrinsic_value));
+        const liveModels = { ...tBase.models, dcf: Number(clipDcf.toFixed(2)) };
+        let sumV = 0, sumW = 0;
+        ['dcf', 'rel', 'street', 'fcf'].forEach((k) => {
+          const w = Number(tBase.weights[k] || 0);
+          if (w > 0 && liveModels[k] != null) { sumV += liveModels[k] * w; sumW += w; }
+        });
+        liveBaseEns = sumW > 0 ? sumV / sumW : clipDcf;
+        liveTlPx = Number((liveBaseEns * tBase.multipliers.combined).toFixed(2));
+        liveTlUp = Number((((liveTlPx / d.price) - 1) * 100).toFixed(1));
+
+        const tbEl = $('qTruthlineBreakdown');
+        if (tbEl) {
+          const m = tBase.multipliers;
+          tbEl.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px;">
+              <div>
+                <div class="section-kicker" style="color:var(--tl-blue);">TRUTHLINE 12M CONVERGENCE TARGET · ${esc(tBase.profile_label_ko)}</div>
+                <div class="mono" style="margin-top:6px; display:flex; align-items:baseline; gap:10px; flex-wrap:wrap;">
+                  <strong style="font-size:24px;">${fmtPx(liveTlPx)}</strong>
+                  <span class="${liveTlUp >= 15 ? 'pos' : (liveTlUp <= -15 ? 'neg' : '')}" style="font-size:14px; font-weight:700;">${fmtPct(liveTlUp)}</span>
+                  <span class="grade-chip ${esc(tBase.confidence_grade)}" title="모델 분산 ${tBase.model_dispersion_pct}%">신뢰 ${esc(tBase.confidence_grade)}</span>
+                  ${tacticalBadgeHtml(tBase.tactical_signal)}
+                </div>
+              </div>
+              <div class="mono muted" style="font-size:11px; text-align:right;">
+                신뢰구간: <strong style="color:var(--tl-text);">${fmtPx(tBase.bear_target)} – ${fmtPx(tBase.bull_target)}</strong><br/>
+                모델 분산도: ${tBase.model_dispersion_pct}% (낮을수록 합의 강함)
+              </div>
+            </div>
+            <div class="tl-model-grid">
+              <div class="tl-model-cell"><div class="mono muted" style="font-size:10px;">① 다모다란 DCF (${tBase.weights.dcf}%)</div><div class="mono" style="font-size:15px; font-weight:700; margin-top:3px; color:var(--tl-blue);">${fmtPx(liveModels.dcf)}</div></div>
+              <div class="tl-model-cell"><div class="mono muted" style="font-size:10px;">② 상대 멀티플 (${tBase.weights.rel}%)</div><div class="mono" style="font-size:15px; font-weight:700; margin-top:3px;">${fmtPx(liveModels.rel)}</div></div>
+              <div class="tl-model-cell"><div class="mono muted" style="font-size:10px;">③ 월가 보정×0.95 (${tBase.weights.street}%)</div><div class="mono" style="font-size:15px; font-weight:700; margin-top:3px;">${fmtPx(liveModels.street)}</div></div>
+              <div class="tl-model-cell"><div class="mono muted" style="font-size:10px;">④ FCF 수익률 역산 (${tBase.weights.fcf}%)</div><div class="mono" style="font-size:15px; font-weight:700; margin-top:3px;">${fmtPx(liveModels.fcf)}</div></div>
+            </div>
+            <div class="tl-mult-strip">
+              <span>1단계 앙상블 기초가 <strong>${fmtPx(liveBaseEns)}</strong></span>
+              <span>× 거시(<strong>${m.macro.toFixed(2)}</strong>) × 퀄리티(<strong>${m.quality.toFixed(2)}</strong>) × 기각보정(<strong class="${m.falsif < 1 ? 'neg' : 'pos'}">${m.falsif.toFixed(2)}</strong>) = <strong style="color:var(--tl-blue);">${fmtPx(liveTlPx)}</strong></span>
+            </div>
+          `;
+        }
+      }
+
       STATE.valOverrides[d.ticker] = {
         intrinsic_value: Number(res.intrinsic_value.toFixed(2)),
         margin_of_safety_pct: Number(res.margin_of_safety_pct.toFixed(1)),
+        truthline_target: liveTlPx,
+        truthline_upside_pct: liveTlUp,
       };
       renderScreener();
 
@@ -2127,9 +2147,10 @@
 
       // Football Field Range Chart
       const ranges = [
+        ...(tBase ? [{ label: 'TRUTHLINE 수렴구간', lo: tBase.bear_target, hi: tBase.bull_target, col: 'var(--tl-green)' }] : []),
         { label: '다모다란 DCF (Bear~Bull)', lo: bear ? bear.intrinsic_value : res.intrinsic_value * 0.85, hi: bull ? bull.intrinsic_value : res.intrinsic_value * 1.2, col: 'var(--tl-cyan)' },
         ...(an.target_low && an.target_high ? [{ label: '월가 목표가 (Low~High)', lo: an.target_low, hi: an.target_high, col: 'var(--tl-pos)' }] : []),
-        { label: '52주 주가 레인지', lo: prof.year_low || (d.fast_info && d.fast_info.year_low) || d.price * 0.75, hi: prof.year_high || (d.fast_info && d.fast_info.year_high) || d.price * 1.15, col: 'var(--tl-muted)' },
+        { label: '52주 주가 레인지', lo: prof.year_low || d.price * 0.75, hi: prof.year_high || d.price * 1.15, col: 'var(--tl-muted)' },
       ];
       const allV = ranges.flatMap((r) => [r.lo, r.hi]).concat([d.price]);
       const gMin = Math.min(...allV) * 0.92, gMax = Math.max(...allV) * 1.06, span = gMax - gMin || 1;
@@ -2193,7 +2214,7 @@
         recalc();
       });
     });
-    const applyPreset = (mode) => {
+        const applyPreset = (mode) => {
       if (mode === 'bear') {
         liveInp.rev_growth_5y_pct = Math.max(2, Number((baseInp.rev_growth_5y_pct * 0.72).toFixed(1)));
         liveInp.target_op_margin_pct = Math.max(8, Number((baseInp.target_op_margin_pct * 0.85).toFixed(1)));
@@ -2456,7 +2477,6 @@
           </div>
         </div>
         <div class="chart-canvas-wrap" style="height:330px;"><canvas id="optionsIntradayCanvas" class="tl-canvas"></canvas></div>
-        <div id="optHoverReadout" class="mono muted" style="font-size:11px; margin-top:7px;">차트 위에 마우스를 올리면 30분봉 OHLCV가 표시됩니다.</div>
       </div>
 
       <div class="grid-3">
@@ -2478,7 +2498,7 @@
           <div class="mono" style="display:flex; flex-direction:column; gap:8px; font-size:12px;">
             <div style="display:flex; justify-content:space-between;"><span class="muted">ATM 내재변동성 (IV)</span><strong>${sg.atm_iv_pct != null ? sg.atm_iv_pct + '%' : '—'}</strong></div>
             <div style="display:flex; justify-content:space-between;"><span class="muted">주간 예상 변동폭 (±1σ)</span><strong>±${sg.band_width_pct}% (${fmtPx(sg.expected_move_usd)})</strong></div>
-            <div style="display:flex; justify-content:space-between;"><span class="muted">순감마 (Net GEX)</span><strong>${sg.net_gex_m != null ? sg.net_gex_m + 'M' : '—'} (${esc(String(sg.gamma_regime || 'N/A').replace('_', ' '))})</strong></div>
+            <div style="display:flex; justify-content:space-between;"><span class="muted">순감마 (Net GEX)</span><strong>${sg.net_gex_m != null ? sg.net_gex_m + 'M' : '—'} (${sg.gamma_regime})</strong></div>
             <div style="display:flex; justify-content:space-between;"><span class="muted">Zero Gamma (Flip)</span><strong>${fmtPx(sg.zero_gamma)}</strong></div>
             <div style="display:flex; justify-content:space-between;"><span class="muted">최강 지지 S1 비중</span><strong>${sg.support_gex_share_pct || 0}%</strong></div>
             <div style="display:flex; justify-content:space-between; border-top:1px solid var(--tl-border); padding-top:8px;"><span class="muted">차트 점수 / RSI(14)</span><strong>${tech.chart_score ?? '—'}/100 · RSI ${tech.rsi14 ?? '—'}</strong></div>
@@ -2493,7 +2513,7 @@
     }, 20);
   }
 
-  function drawOptionsCanvas(d, hoverIdx = -1) {
+  function drawOptionsCanvas(d) {
     const canvas = $('optionsIntradayCanvas');
     if (!canvas) return;
     const rect = canvas.parentElement.getBoundingClientRect();
@@ -2531,11 +2551,10 @@
       ctx.fillStyle = col; ctx.font = '10px JetBrains Mono'; ctx.fillText(`${lbl} ${fmtPx(val)}`, pad.l + 4, y - 4);
       ctx.restore();
     };
-    const tc = themeColors();
-    if (STATE.optOverlays.sigma) { drawH(sg.upper_1s, '+1σ', tc.violet); drawH(sg.lower_1s, '-1σ', tc.violet); drawH(sg.anchor_price, 'ANCHOR', tc.muted); }
-    if (STATE.optOverlays.gex1) { drawH(sg.gex_r1, 'GEX R1', tc.down, false); drawH(sg.gex_s1, 'GEX S1', tc.up, false); }
-    if (STATE.optOverlays.zg) drawH(sg.zero_gamma, 'Zero Gamma', tc.amber);
-    if (STATE.optOverlays.gex2) { drawH(sg.gex_r2, 'R2', tc.crimson); drawH(sg.gex_s2, 'S2', tc.blue); }
+    if (STATE.optOverlays.sigma) { drawH(sg.upper_1s, 'TL 100 (상단)', '#A586FF'); drawH(sg.lower_1s, 'TL 0 (하단)', '#A586FF'); drawH(sg.opex_anchor_price || sg.anchor_price, 'TL 50 (OpEx)', getCssVar('--tl-muted')); if (sg.earnings_anchor_price) drawH(sg.earnings_anchor_price, '실적 기준선', '#F5B027'); }
+    if (STATE.optOverlays.gex1) { drawH(sg.gex_r1, 'GEX R1', '#D14D4E', false); drawH(sg.gex_s1, 'GEX S1', '#34A87F', false); }
+    if (STATE.optOverlays.zg) drawH(sg.zero_gamma, 'Zero Gamma', '#D9A043');
+    if (STATE.optOverlays.gex2) { drawH(sg.gex_r2, 'R2', '#9E2A2B'); drawH(sg.gex_s2, 'S2', '#216C91'); }
 
     const stepX = cw / Math.max(1, bars.length);
     if (STATE.optChartMode === 'line') {
@@ -2550,39 +2569,6 @@
         ctx.beginPath(); ctx.moveTo(x, yOf(b.h)); ctx.lineTo(x, yOf(b.l)); ctx.stroke();
         const yT = yOf(Math.max(b.o, b.c)), yB = yOf(Math.min(b.o, b.c));
         ctx.fillRect(x - bw / 2, yT, bw, Math.max(1.5, yB - yT));
-      });
-    }
-
-    if (hoverIdx >= 0 && hoverIdx < bars.length) {
-      const hb = bars[hoverIdx];
-      const hx = pad.l + (hoverIdx + 0.5) * stepX;
-      const hy = yOf(hb.c);
-      ctx.save();
-      ctx.strokeStyle = getCssVar('--tl-stroke');
-      ctx.lineWidth = 0.9;
-      ctx.setLineDash([3, 3]);
-      ctx.beginPath(); ctx.moveTo(hx, pad.t); ctx.lineTo(hx, h - pad.b); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(pad.l, hy); ctx.lineTo(w - pad.r, hy); ctx.stroke();
-      ctx.restore();
-      const ro = $('optHoverReadout');
-      if (ro) {
-        ro.innerHTML = `<strong style="color:var(--tl-text);">${esc(hb.t)}</strong> · O ${fmtPx(hb.o)} · H ${fmtPx(hb.h)} · L ${fmtPx(hb.l)} · <strong class="${hb.c >= hb.o ? 'pos' : 'neg'}">C ${fmtPx(hb.c)}</strong> · Vol ${Number(hb.v || 0).toLocaleString()}`;
-      }
-    }
-
-    if (!canvas.dataset.hoverBound) {
-      canvas.dataset.hoverBound = '1';
-      canvas.addEventListener('mousemove', (ev) => {
-        const bRect = canvas.getBoundingClientRect();
-        const mx = ev.clientX - bRect.left;
-        const innerW = bRect.width - pad.l - pad.r;
-        const idx = Math.floor(((mx - pad.l) / Math.max(1, innerW)) * bars.length);
-        if (idx >= 0 && idx < bars.length) drawOptionsCanvas(d, idx);
-      });
-      canvas.addEventListener('mouseleave', () => {
-        drawOptionsCanvas(d, -1);
-        const ro = $('optHoverReadout');
-        if (ro) ro.textContent = '차트 위에 마우스를 올리면 30분봉 OHLCV가 표시됩니다.';
       });
     }
   }
@@ -2660,16 +2646,13 @@
     const ind = m.indicators || {}, prox = m.market_proxies || {};
     $('macroSpreadStats').innerHTML = `
       <div class="mono muted" style="display:flex; justify-content:space-between; font-size:11.5px; flex-wrap:wrap; gap:8px;">
-        <span>Fed Funds: <strong style="color:var(--tl-text);">${ind.FEDFUNDS ? ind.FEDFUNDS.latest + '%' : '—'}</strong></span>
         <span>10Y-2Y: <strong style="color:var(--tl-text);">${ind.T10Y2Y ? ind.T10Y2Y.latest + '%' : '—'}</strong></span>
         <span>HY OAS: <strong style="color:var(--tl-text);">${ind.BAMLH0A0HYM2 ? ind.BAMLH0A0HYM2.latest + '%' : '—'}</strong></span>
         <span>VIX: <strong style="color:var(--tl-text);">${prox.vix ? prox.vix.latest : '—'}</strong> · DXY: <strong style="color:var(--tl-text);">${prox.dxy ? prox.dxy.latest : '—'}</strong></span>
       </div>
     `;
-    const coreKeys = ['CPIAUCSL', 'PCEPILFE', 'UNRATE', 'PAYEMS', 'FEDFUNDS', 'M2SL'].filter((k) => ind[k]);
-    const fallbackKeys = coreKeys.length ? coreKeys : Object.keys(ind).slice(0, 6);
     const cardList = [
-      ...fallbackKeys.map((k) => { const v = ind[k]; return { title: v.name, main: v.yoy_pct != null ? `${v.yoy_pct > 0 ? '+' : ''}${v.yoy_pct}% YoY` : `${v.latest}${v.unit}`, sub: `기준일 ${v.as_of}`, spark: v.sparkline }; }),
+      ...Object.entries(ind).slice(0, 6).map(([k, v]) => ({ title: v.name, main: v.yoy_pct != null ? `${v.yoy_pct > 0 ? '+' : ''}${v.yoy_pct}% YoY` : `${v.latest}${v.unit}`, sub: `기준일 ${v.as_of}`, spark: v.sparkline })),
       ...(prox.vix ? [{ title: 'CBOE VIX', main: String(prox.vix.latest), sub: `전일 ${prox.vix.prev}`, spark: prox.vix.sparkline }] : []),
       ...(prox.dxy ? [{ title: 'US Dollar (DXY)', main: String(prox.dxy.latest), sub: `전일 ${prox.dxy.prev}`, spark: prox.dxy.sparkline }] : []),
     ];
@@ -2712,33 +2695,23 @@
   }
 
   // =========================================================================
-  // 5. TAB 04: PORTFOLIO SIDEBAR WORKSPACE (v8)
+  // 5. TAB 04: FAITHFUL SIMPLY WALL ST PORTFOLIO DASHBOARD (v7)
   // =========================================================================
-  function computeWeeklyReturnMap(arr) {
-    const out = new Map();
-    if (!Array.isArray(arr) || arr.length < 2) return out;
-    for (let i = 1; i < arr.length; i++) {
-      if (arr[i - 1].c > 0 && arr[i].d) out.set(arr[i].d, (arr[i].c - arr[i - 1].c) / arr[i - 1].c);
-    }
+  function computeWeeklyReturns(arr) {
+    const out = [];
+    for (let i = 1; i < arr.length; i++) out.push(arr[i - 1].c > 0 ? (arr[i].c - arr[i - 1].c) / arr[i - 1].c : 0);
     return out;
   }
   function pearsonCorr(a, b) {
-    let xaArr = [], xbArr = [];
-    if (a instanceof Map && b instanceof Map) {
-      a.forEach((va, dt) => { if (b.has(dt)) { xaArr.push(va); xbArr.push(b.get(dt)); } });
-    } else {
-      const n0 = Math.min(a.length, b.length);
-      xaArr = a.slice(0, n0); xbArr = b.slice(0, n0);
-    }
-    const n = xaArr.length;
+    const n = Math.min(a.length, b.length);
     if (n < 4) return 0;
-    let ma = 0, mb = 0; for (let i = 0; i < n; i++) { ma += xaArr[i]; mb += xbArr[i]; } ma /= n; mb /= n;
+    let ma = 0, mb = 0; for (let i = 0; i < n; i++) { ma += a[i]; mb += b[i]; } ma /= n; mb /= n;
     let num = 0, da = 0, db = 0;
-    for (let i = 0; i < n; i++) { const xa = xaArr[i] - ma, xb = xbArr[i] - mb; num += xa * xb; da += xa * xa; db += xb * xb; }
+    for (let i = 0; i < n; i++) { const xa = a[i] - ma, xb = b[i] - mb; num += xa * xb; da += xa * xa; db += xb * xb; }
     const den = Math.sqrt(da * db); return den > 1e-12 ? num / den : 0;
   }
 
-  // Smooth Organic Curved Snowflake Blob SVG (Catmull-Rom -> Cubic Bezier)
+  // Smooth Organic Curved Snowflake Blob SVG (Catmull-Rom -> Cubic Bezier, exact SWS visual)
   function buildSnowflakeSvg(sf, size = 210, showLabels = true) {
     const axes = [
       { key: 'value', label: 'VALUE', rot: 0 },
@@ -2754,8 +2727,8 @@
       return { x: cx + maxR * frac * Math.cos(ang), y: cy + maxR * frac * Math.sin(ang) };
     };
     const total = Number(sf.total || 0);
-    const tc = themeColors();
-    const fillCol = total >= 22 ? tc.up : (total >= 15 ? tc.amber : (total >= 10 ? tc.blue : tc.down));
+    // Warm SWS palette: Chartreuse Green (>=22), Golden Olive (15..21), Amber (10..14), Crimson (<10)
+    const fillCol = total >= 22 ? '#8CC63F' : (total >= 15 ? '#C9AD34' : (total >= 10 ? '#D98A32' : '#C74446'));
 
     // Dark concentric rings matching image_a7cebb & image_a7d242
     const rings = [1.0, 0.72, 0.44].map((fr, idx) =>
@@ -2801,8 +2774,7 @@
   }
 
   function buildDonutSvg(items, centerTitle, centerVal) {
-    const tc = themeColors();
-    const palette = [tc.blue, tc.up, tc.amber, tc.violet, tc.crimsonBright, tc.down, tc.muted, tc.textSub];
+    const palette = ['#3B82F6', '#36C282', '#D9A043', '#A855F7', '#EC4899', '#14B8A6', '#F97316', '#64748B'];
     const total = items.reduce((a, b) => a + b.value, 0) || 1;
     const r = 64, circ = 2 * Math.PI * r;
     let offset = 0;
@@ -2873,53 +2845,32 @@
     Object.keys(portSf).forEach((k) => { portSf[k] = Number(portSf[k].toFixed(1)); });
     portSf.total = Number((portSf.value + portSf.future + portSf.past + portSf.health + portSf.dividend).toFixed(1));
 
-    // Build 52-week date-aligned stacked dollar value history per holding
+    // Build 52-week stacked dollar value history per holding
     const spySeries = seriesMap['SPY'] || [], qqqSeries = seriesMap['QQQ'] || [];
     const nPts = Math.max(2, spySeries.length || 52);
     const dates = spySeries.length ? spySeries.map((x) => x.d) : Array.from({ length: nPts }, (_, i) => `W${i + 1}`);
     const holdingValueSeries = enriched.map((e) => {
       const sArr = seriesMap[e.ticker];
-      if (sArr && sArr.length >= 2) {
-        const byDate = new Map(sArr.map((p) => [p.d, p.c]));
-        let lastKnown = sArr[0].c;
-        let matched = 0;
-        const aligned = dates.map((dt) => {
-          if (byDate.has(dt)) { lastKnown = byDate.get(dt); matched += 1; }
-          return lastKnown * e.qty;
-        });
-        if (matched >= 2) return aligned;
-      }
+      if (sArr && sArr.length === nPts) return sArr.map((p) => p.c * e.qty);
       return Array.from({ length: nPts }, (_, i) => e.cost + (e.val - e.cost) * (i / Math.max(1, nPts - 1)));
     });
     const totalValSeries = Array.from({ length: nPts }, (_, i) => holdingValueSeries.reduce((acc, arr) => acc + arr[i], 0));
 
-    // Date-aligned Weekly returns & Risk metrics
-    const spyRetMap = computeWeeklyReturnMap(spySeries);
-    const spyDates = Array.from(spyRetMap.keys());
-    const nW = spyDates.length;
+    // Weekly returns & Risk metrics
+    const spyRets = computeWeeklyReturns(spySeries), nW = spyRets.length;
     const retLookup = {};
-    enriched.forEach((e) => {
-      const m = computeWeeklyReturnMap(seriesMap[e.ticker]);
-      if (m.size >= 4) retLookup[e.ticker] = m;
-    });
-    const portRets = [], spyRets = [];
+    enriched.forEach((e) => { if (seriesMap[e.ticker] && seriesMap[e.ticker].length >= 10) retLookup[e.ticker] = computeWeeklyReturns(seriesMap[e.ticker]); });
+    const portRets = [];
     for (let i = 0; i < nW; i++) {
-      const dt = spyDates[i];
       let rSum = 0, wSum = 0;
-      enriched.forEach((e) => {
-        const m = retLookup[e.ticker];
-        if (m && m.has(dt)) { rSum += e.weight * m.get(dt); wSum += e.weight; }
-      });
+      enriched.forEach((e) => { const arr = retLookup[e.ticker]; if (arr && i < arr.length) { rSum += e.weight * arr[i]; wSum += e.weight; } });
       portRets.push(wSum > 0 ? rSum / wSum : 0);
-      spyRets.push(spyRetMap.get(dt) || 0);
     }
     let eq = [100], peak = 100, mdd = 0;
     portRets.forEach((r) => { const nxt = eq[eq.length - 1] * (1 + r); eq.push(nxt); if (nxt > peak) peak = nxt; const dd = (nxt / peak - 1) * 100; if (dd < mdd) mdd = dd; });
     const meanW = portRets.reduce((a, b) => a + b, 0) / Math.max(1, portRets.length);
     const varW = portRets.reduce((a, b) => a + Math.pow(b - meanW, 2), 0) / Math.max(1, portRets.length - 1);
-    const annVol = Math.sqrt(varW) * Math.sqrt(52) * 100;
-    const rawTotalFactor = eq[eq.length - 1] / 100;
-    const annRet = nW > 0 ? (Math.pow(Math.max(0.01, rawTotalFactor), 52 / nW) - 1) * 100 : 0;
+    const annVol = Math.sqrt(varW) * Math.sqrt(52) * 100, annRet = (eq[eq.length - 1] / 100 - 1) * 100;
     const sharpe = annVol > 0 ? (annRet / 100 - rfAnnual) / (annVol / 100) : 0;
     let cov = 0, varSpy = 0; const meanSpy = spyRets.reduce((a, b) => a + b, 0) / Math.max(1, spyRets.length);
     for (let i = 0; i < nW; i++) { cov += (portRets[i] - meanW) * (spyRets[i] - meanSpy); varSpy += Math.pow(spyRets[i] - meanSpy, 2); }
@@ -2928,7 +2879,7 @@
     const eqWithMos = enriched.filter((e) => e.mos != null);
     const wMos = eqWithMos.length ? eqWithMos.reduce((a, b) => a + b.mos * b.weight, 0) / eqWithMos.reduce((a, b) => a + b.weight, 0) : null;
 
-    // One-line Portfolio Snowflake Summary
+    // One-line SWS Snowflake Summary
     let sfSentence = '균형 잡힌 포트폴리오 구조입니다.';
     if (portSf.past >= 4.2 && portSf.value >= 3.8) sfSentence = '견조한 과거 실적과 저평가 안전마진을 겸비한 포트폴리오입니다.';
     else if (portSf.future >= 4.2) sfSentence = '높은 성장 기대와 AI·테크 모멘텀 중심의 성장형 포트폴리오입니다.';
@@ -2952,7 +2903,6 @@
     const W = 680, H = 195, padL = 54, padR = 12, padT = 12, padB = 22;
     const cw = W - padL - padR, ch = H - padT - padB;
 
-    const tc = themeColors();
     if (STATE.portChartTab === 'perf') {
       const norm = (arr) => (!arr.length ? [] : arr.map((v) => (v / arr[0]) * 100));
       const pEq = norm(pm.totalValSeries.slice(startIdx));
@@ -2965,16 +2915,16 @@
       const mkL = (arr) => arr.map((v, i) => `${xOf(i, arr.length).toFixed(1)},${yOf(v).toFixed(1)}`).join(' ');
       return `
         <svg viewBox="0 0 ${W} ${H}" style="width:100%; height:auto; display:block;">
-          ${[0, 0.5, 1].map((f) => { const v = maxV - (maxV - minV) * f, y = yOf(v); return `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="${tc.border}" stroke-width="0.7"/><text x="${padL - 6}" y="${y + 3}" text-anchor="end" fill="${tc.muted}" font-size="9.5" font-family="JetBrains Mono">${(v - 100 >= 0 ? '+' : '') + (v - 100).toFixed(0)}%</text>`; }).join('')}
-          ${sEq.length ? `<polyline fill="none" stroke="${tc.muted}" stroke-width="1.3" stroke-dasharray="4,3" points="${mkL(sEq)}" />` : ''}
-          ${qEq.length ? `<polyline fill="none" stroke="${tc.blue}" stroke-width="1.6" points="${mkL(qEq)}" />` : ''}
-          <polyline fill="none" stroke="${tc.up}" stroke-width="2.2" points="${mkL(pEq)}" />
+          ${[0, 0.5, 1].map((f) => { const v = maxV - (maxV - minV) * f, y = yOf(v); return `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--tl-border)" stroke-width="0.7"/><text x="${padL - 6}" y="${y + 3}" text-anchor="end" fill="var(--tl-muted)" font-size="9.5" font-family="JetBrains Mono">${(v - 100 >= 0 ? '+' : '') + (v - 100).toFixed(0)}%</text>`; }).join('')}
+          ${sEq.length ? `<polyline fill="none" stroke="var(--tl-muted)" stroke-width="1.3" stroke-dasharray="4,3" points="${mkL(sEq)}" />` : ''}
+          ${qEq.length ? `<polyline fill="none" stroke="var(--tl-blue)" stroke-width="1.5" points="${mkL(qEq)}" />` : ''}
+          <polyline fill="none" stroke="var(--tl-green)" stroke-width="2.2" points="${mkL(pEq)}" />
         </svg>
       `;
     }
 
-    // Value Over Time: Stacked Area Chart or Combined Area (Dynamic --ob-* Tokens)
-    const stackColors = [tc.violet, tc.blue, tc.up, tc.amber, tc.crimson, tc.muted];
+    // Value Over Time: Stacked Area Chart (matching image_a7cebb) or Combined Area
+    const stackColors = ['#5B4B9E', '#A8558A', '#D97B43', '#499874', '#3B82C4', '#64748B'];
     const sliceTot = pm.totalValSeries.slice(startIdx);
     const maxY = Math.max(...sliceTot, pm.totalCost) * 1.08 || 1;
     const xOf = (i) => padL + (i / Math.max(1, sliceTot.length - 1)) * cw;
@@ -2982,24 +2932,19 @@
 
     let areasSvg = '';
     if (STATE.portStackMode === 'stacked' && pm.holdingValueSeries.length) {
-      const layers = pm.holdingValueSeries.slice(0, 5);
-      if (pm.holdingValueSeries.length > 5) {
-        const rest = pm.holdingValueSeries.slice(5);
-        layers.push(Array.from({ length: pm.totalValSeries.length }, (_, i) => rest.reduce((acc, a) => acc + (a[i] || 0), 0)));
-      }
       const cum = new Array(sliceTot.length).fill(0);
-      layers.forEach((arr, sIdx) => {
+      pm.holdingValueSeries.slice(0, 6).forEach((arr, sIdx) => {
         const sl = arr.slice(startIdx);
         const top = sl.map((v, i) => cum[i] + v);
         const topPts = top.map((v, i) => `${xOf(i).toFixed(1)},${yOf(v).toFixed(1)}`).join(' ');
         const botPts = cum.map((v, i) => `${xOf(i).toFixed(1)},${yOf(v).toFixed(1)}`).reverse().join(' ');
-        areasSvg += `<polygon points="${topPts} ${botPts}" fill="${stackColors[sIdx % stackColors.length]}" fill-opacity="0.72" />`;
+        areasSvg += `<polygon points="${topPts} ${botPts}" fill="${stackColors[sIdx % stackColors.length]}" fill-opacity="0.78" />`;
         for (let i = 0; i < cum.length; i++) cum[i] = top[i];
       });
     } else {
       const topPts = sliceTot.map((v, i) => `${xOf(i).toFixed(1)},${yOf(v).toFixed(1)}`).join(' ');
       const botPts = `${xOf(sliceTot.length - 1).toFixed(1)},${(padT + ch).toFixed(1)} ${xOf(0).toFixed(1)},${(padT + ch).toFixed(1)}`;
-      areasSvg = `<polygon points="${topPts} ${botPts}" fill="${tc.up}" fill-opacity="0.22" /><polyline fill="none" stroke="${tc.up}" stroke-width="2" points="${topPts}" />`;
+      areasSvg = `<polygon points="${topPts} ${botPts}" fill="#36C282" fill-opacity="0.22" /><polyline fill="none" stroke="var(--tl-green)" stroke-width="2" points="${topPts}" />`;
     }
     const costY = yOf(pm.totalCost);
     const dSlice = pm.dates.slice(startIdx);
@@ -3007,20 +2952,18 @@
 
     return `
       <svg viewBox="0 0 ${W} ${H}" style="width:100%; height:auto; display:block;">
-        ${[0, 0.33, 0.66, 1].map((f) => { const v = maxY * (1 - f), y = yOf(v); return `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="${tc.border}" stroke-width="0.7"/><text x="${padL - 6}" y="${y + 3}" text-anchor="end" fill="${tc.muted}" font-size="9.5" font-family="JetBrains Mono">${fmtMoneyCompact(v)}</text>`; }).join('')}
+        ${[0, 0.33, 0.66, 1].map((f) => { const v = maxY * (1 - f), y = yOf(v); return `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--tl-border)" stroke-width="0.7"/><text x="${padL - 6}" y="${y + 3}" text-anchor="end" fill="var(--tl-muted)" font-size="9.5" font-family="JetBrains Mono">${fmtMoneyCompact(v)}</text>`; }).join('')}
         ${areasSvg}
-        <line x1="${padL}" y1="${costY.toFixed(1)}" x2="${W - padR}" y2="${costY.toFixed(1)}" stroke="${tc.text}" stroke-width="1.3" stroke-dasharray="4,3" opacity="0.85" />
-        ${tickIdxs.map((idx, tPos) => `<text x="${xOf(idx).toFixed(1)}" y="${H - 5}" text-anchor="${tPos === 0 ? 'start' : (tPos === tickIdxs.length - 1 ? 'end' : 'middle')}" fill="${tc.muted}" font-size="9.5" font-family="JetBrains Mono">${esc((dSlice[idx] || '').slice(0, 7))}</text>`).join('')}
+        <line x1="${padL}" y1="${costY.toFixed(1)}" x2="${W - padR}" y2="${costY.toFixed(1)}" stroke="#E6EAF0" stroke-width="1.3" opacity="0.85" />
+        ${tickIdxs.map((idx) => `<text x="${xOf(idx).toFixed(1)}" y="${H - 5}" text-anchor="middle" fill="var(--tl-muted)" font-size="9.5" font-family="JetBrains Mono">${esc((dSlice[idx] || '').slice(0, 7))}</text>`).join('')}
       </svg>
     `;
   }
 
   function renderPortfolioTab() {
     const pm = computePortfolioModel();
-    if (STATE.selectedHoldingTicker === undefined && pm.enriched.length) {
+    if (!STATE.selectedHoldingTicker && pm.enriched.length) {
       STATE.selectedHoldingTicker = pm.enriched[0].ticker;
-    } else if (STATE.selectedHoldingTicker !== null && STATE.selectedHoldingTicker !== undefined && !pm.enriched.some((e) => e.ticker === STATE.selectedHoldingTicker)) {
-      STATE.selectedHoldingTicker = pm.enriched.length ? pm.enriched[0].ticker : null;
     }
 
     // Count Updates (Falsification triggers + GEX proximity + Confluences)
@@ -3203,7 +3146,7 @@
           </div>
           ${!STATE.portChartCollapsed ? `
             <div class="mono muted" style="display:flex; justify-content:space-between; font-size:11.5px; margin-bottom:8px; flex-wrap:wrap; gap:8px;">
-              <span><strong style="color:var(--ob-up);">━ Portfolio ${fmtMoneyCompact(pm.totalVal)}</strong> · <strong style="color:var(--tl-text);">━ Cost ${fmtMoneyCompact(pm.totalCost)}</strong></span>
+              <span><strong style="color:var(--tl-green);">━ Portfolio ${fmtMoneyCompact(pm.totalVal)}</strong> · <strong style="color:var(--tl-text);">━ Cost ${fmtMoneyCompact(pm.totalCost)}</strong></span>
               <span>1Y ${fmtPct(pm.annRet)} · Sharpe ${pm.sharpe.toFixed(2)} · β ${pm.beta.toFixed(2)}</span>
             </div>
             ${buildStackedValueSvg(pm)}
@@ -3235,7 +3178,7 @@
                   <div style="display:flex; align-items:center; gap:10px; min-width:0;">
                     <div style="flex-shrink:0;">${buildSnowflakeSvg(e.sf, 40, false)}</div>
                     <div style="min-width:0;">
-                      <strong class="mono" style="color:var(--ob-text); font-size:13.5px;">${esc(e.ticker)}</strong>
+                      <strong class="mono" style="color:var(--tl-text); font-size:13.5px;">${esc(e.ticker)}</strong>
                       <div class="muted" style="font-size:11.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(e.name)}</div>
                     </div>
                   </div>
@@ -3274,11 +3217,11 @@
       const bySector = Object.entries(secMap).map(([label, value]) => ({ label, value })).sort((a, b) => b.value - a.value);
       const validHoldings = pm.enriched.filter((e) => pm.retLookup[e.ticker]).slice(0, 8);
       const sfRows = [
-        { k: 'value', label: 'VALUE (가치)', col: 'var(--ob-up)' },
-        { k: 'future', label: 'FUTURE (성장)', col: 'var(--ob-blue)' },
-        { k: 'past', label: 'PAST (실적)', col: 'var(--ob-violet)' },
-        { k: 'health', label: 'HEALTH (건전)', col: 'var(--ob-amber)' },
-        { k: 'dividend', label: 'DIVIDEND (배당)', col: 'var(--ob-text-sub)' },
+        { k: 'value', label: 'VALUE (가치)', col: '#8CC63F' },
+        { k: 'future', label: 'FUTURE (성장)', col: '#5CA9CE' },
+        { k: 'past', label: 'PAST (실적)', col: '#9B8CF2' },
+        { k: 'health', label: 'HEALTH (건전)', col: '#D9A043' },
+        { k: 'dividend', label: 'DIVIDEND (배당)', col: '#E6EAF0' },
       ];
       body.innerHTML = `
         <div class="grid-2" style="margin-bottom:16px;">
@@ -3293,7 +3236,7 @@
           <div class="card">
             <div class="section-kicker" style="margin-bottom:10px;">HOLDINGS CORRELATION MATRIX (52W RETURNS)</div>
             <div style="overflow-x:auto;">
-              ${validHoldings.length >= 2 ? `<table class="tl-table"><thead><tr><th></th>${validHoldings.map((h) => `<th class="num" style="text-align:center;">${esc(h.ticker)}</th>`).join('')}</tr></thead><tbody>${validHoldings.map((rH) => `<tr><td class="mono"><strong>${esc(rH.ticker)}</strong></td>${validHoldings.map((cH) => { const c = rH.ticker === cH.ticker ? 1.0 : pearsonCorr(pm.retLookup[rH.ticker], pm.retLookup[cH.ticker]); const bg = c >= 0.75 ? 'var(--ob-crimson-soft)' : (c >= 0.45 ? 'var(--ob-amber-soft)' : (c <= 0.15 ? 'var(--ob-up-soft)' : 'transparent')); return `<td class="corr-cell" style="background:${bg};">${c.toFixed(2)}</td>`; }).join('')}</tr>`).join('')}</tbody></table>` : '<div class="muted">2종목 이상 필요</div>'}
+              ${validHoldings.length >= 2 ? `<table class="tl-table"><thead><tr><th></th>${validHoldings.map((h) => `<th class="num" style="text-align:center;">${esc(h.ticker)}</th>`).join('')}</tr></thead><tbody>${validHoldings.map((rH) => `<tr><td class="mono"><strong>${esc(rH.ticker)}</strong></td>${validHoldings.map((cH) => { const c = rH.ticker === cH.ticker ? 1.0 : pearsonCorr(pm.retLookup[rH.ticker], pm.retLookup[cH.ticker]); const bg = c >= 0.75 ? 'rgba(158,42,43,0.28)' : (c >= 0.45 ? 'rgba(217,160,67,0.18)' : (c <= 0.15 ? 'rgba(52,168,127,0.18)' : 'transparent')); return `<td class="corr-cell" style="background:${bg};">${c.toFixed(2)}</td>`; }).join('')}</tr>`).join('')}</tbody></table>` : '<div class="muted">2종목 이상 필요</div>'}
             </div>
           </div>
         </div>
@@ -3316,7 +3259,7 @@
           <div class="section-kicker" style="margin-bottom:12px;">HOLDINGS FAIR VALUE vs CURRENT PRICE (클릭 시 DCF 수정)</div>
           ${eqRows.map((e) => {
             const iv = e.iv || e.px, maxV = Math.max(e.px, iv) * 1.15;
-            return `<div style="padding:10px 0; border-bottom:1px solid var(--tl-border); cursor:pointer;" onclick="window.TL.openQuote('${esc(e.ticker)}','valuation')"><div style="display:flex; justify-content:space-between; font-size:12.5px; margin-bottom:6px;"><span><strong class="mono">${esc(e.ticker)}</strong> <span class="muted">현재 ${fmtPx(e.px)} vs 적정가 ${fmtPx(iv)}</span></span><strong class="mono ${(e.mos || 0) >= 0 ? 'pos' : 'neg'}">${e.mos != null ? fmtPct(e.mos) : '—'}</strong></div><div style="display:flex; flex-direction:column; gap:4px;"><div style="height:7px; background:var(--tl-bg);"><div style="width:${((e.px / maxV) * 100).toFixed(1)}%; height:100%; background:var(--tl-muted);"></div></div><div style="height:7px; background:var(--tl-bg);"><div style="width:${((iv / maxV) * 100).toFixed(1)}%; height:100%; background:${(e.mos || 0) >= 0 ? 'var(--ob-up)' : 'var(--ob-down)'};"></div></div></div></div>`;
+            return `<div style="padding:10px 0; border-bottom:1px solid var(--tl-border); cursor:pointer;" onclick="window.TL.openQuote('${esc(e.ticker)}','valuation')"><div style="display:flex; justify-content:space-between; font-size:12.5px; margin-bottom:6px;"><span><strong class="mono">${esc(e.ticker)}</strong> <span class="muted">현재 ${fmtPx(e.px)} vs 적정가 ${fmtPx(iv)}</span></span><strong class="mono ${(e.mos || 0) >= 0 ? 'pos' : 'neg'}">${e.mos != null ? fmtPct(e.mos) : '—'}</strong></div><div style="display:flex; flex-direction:column; gap:4px;"><div style="height:7px; background:var(--tl-bg); border-radius:3px;"><div style="width:${((e.px / maxV) * 100).toFixed(1)}%; height:100%; background:var(--tl-muted); border-radius:3px;"></div></div><div style="height:7px; background:var(--tl-bg); border-radius:3px;"><div style="width:${((iv / maxV) * 100).toFixed(1)}%; height:100%; background:${(e.mos || 0) >= 0 ? '#36C282' : '#D85758'}; border-radius:3px;"></div></div></div></div>`;
           }).join('') || '<div class="muted">개별주 없음</div>'}
         </div>
       `;
@@ -3338,7 +3281,7 @@
         <div class="card" style="margin-bottom:16px;">
           <div class="section-kicker" style="margin-bottom:10px;">ESTIMATED 12-MONTH DIVIDEND INCOME CALENDAR</div>
           <div style="display:flex; align-items:flex-end; justify-content:space-between; height:145px; padding-top:12px; border-bottom:1px solid var(--tl-border); gap:6px;">
-            ${monthly.map((v, i) => `<div style="flex:1; text-align:center;"><div class="mono muted" style="font-size:9.5px; margin-bottom:4px;">${v > 0 ? '$' + Math.round(v) : ''}</div><div style="height:${Math.max(4, (v / maxM) * 100)}px; background:var(--ob-up); opacity:0.85; margin:0 auto; max-width:26px;"></div><div class="mono muted" style="font-size:10px; margin-top:5px;">${months[i]}</div></div>`).join('')}
+            ${monthly.map((v, i) => `<div style="flex:1; text-align:center;"><div class="mono muted" style="font-size:9.5px; margin-bottom:4px;">${v > 0 ? '$' + Math.round(v) : ''}</div><div style="height:${Math.max(4, (v / maxM) * 100)}px; background:#36C282; opacity:0.8; border-radius:3px 3px 0 0; margin:0 auto; max-width:26px;"></div><div class="mono muted" style="font-size:10px; margin-top:5px;">${months[i]}</div></div>`).join('')}
           </div>
         </div>
         <div class="table-wrap"><table class="tl-table"><thead><tr><th>티커</th><th class="num">평가액</th><th class="num">배당률</th><th class="num">예상 연 배당금</th></tr></thead><tbody>${pm.enriched.map((e) => `<tr><td class="mono"><strong>${esc(e.ticker)}</strong></td><td class="num mono">${fmtMoneyCompact(e.val)}</td><td class="num mono">${e.divY.toFixed(2)}%</td><td class="num mono pos">${fmtMoneyCompact(e.divUsd)}</td></tr>`).join('')}</tbody></table></div>
@@ -3370,7 +3313,7 @@
         <div class="card">
           <div class="section-kicker" style="margin-bottom:10px;">ADD / EDIT TRANSACTIONS (LOCALSTORAGE 저장)</div>
           <div class="muted" style="font-size:11.5px; margin-bottom:6px;">단건 추가 (티커 · 수량 · 평단가)</div>
-          <div class="port-add-grid">
+          <div style="display:grid; grid-template-columns:1fr 1fr 1fr auto; gap:6px; margin-bottom:12px;">
             <input id="portAddTicker" class="tl-input mono" placeholder="예: AAPL" />
             <input id="portAddQty" class="tl-input mono" type="number" step="any" placeholder="수량" />
             <input id="portAddAvg" class="tl-input mono" type="number" step="any" placeholder="평단가" />
@@ -3380,7 +3323,7 @@
           <textarea id="portBulkInput" class="tl-input mono" rows="6" style="width:100%; resize:vertical;">${esc(STATE.portfolio.map((h) => `${h.ticker} ${h.qty} ${h.avg}`).join('\n'))}</textarea>
           <div style="margin-top:8px;"><button id="portBulkApplyBtn" class="tl-btn primary" type="button">목록 반영</button></div>
         </div>
-        <div style="display:flex; flex-direction:column; gap:16px; min-width:0;">
+        <div style="display:flex; flex-direction:column; gap:16px;">
           <div class="card">
             <div class="section-kicker" style="margin-bottom:10px;">LEVERAGE &amp; INVERSE HEDGE CALCULATOR</div>
             <div class="grid-2" style="gap:10px; margin-bottom:10px;">
@@ -3390,14 +3333,14 @@
             <div id="levCalcResult"></div>
           </div>
           <div class="card">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
               <div class="section-kicker">SIGMA OS // OBSIDIAN VAULT BRIDGE</div>
               <div class="chip-row">
                 <select id="obsTickerSelect" class="tl-select">${sortedAll.map((t) => `<option value="${esc(t.ticker)}">${esc(t.ticker)}</option>`).join('')}</select>
                 <button id="obsCopyBtn" class="tl-btn crimson-btn" type="button">마크다운 복사</button>
               </div>
             </div>
-            <pre id="obsPreview" class="mono" style="margin:0; padding:12px; background:var(--tl-bg); border:1px solid var(--tl-border); border-radius:8px; font-size:11px; overflow-x:auto; max-width:100%; max-height:200px; color:var(--tl-muted);"></pre>
+            <pre id="obsPreview" class="mono" style="margin:0; padding:12px; background:var(--tl-bg); border:1px solid var(--tl-border); border-radius:8px; font-size:11px; overflow-x:auto; max-height:200px; color:var(--tl-muted);"></pre>
           </div>
         </div>
       </div>
@@ -3440,7 +3383,7 @@
     const sg = d.sigma_gex || {}, val = d.valuation || {}, f = d.falsification || {}, an = d.analyst || {}, sf = d.snowflake || {};
     const dt = (STATE.snapshot.generated_at || '').slice(0, 10) || new Date().toISOString().slice(0, 10);
     const customTh = localStorage.getItem('tl_thesis_' + sym) || f.custom_thesis || '';
-    return ['---', `ticker: ${d.ticker}`, `name: "${d.name}"`, `date: ${dt}`, `price: ${d.price}`, `z_score: ${sg.z_score ?? 'null'}`, `gamma_regime: ${sg.gamma_regime || 'N/A'}`, `snowflake_total: ${sf.total ?? 'null'}`, `intrinsic_value: ${val.intrinsic_value ?? 'null'}`, `margin_of_safety_pct: ${val.margin_of_safety_pct ?? 'null'}`, `falsification_status: ${f.status || 'INTACT'}`, 'tags: [truthline, equity-research, sigma-os]', '---', '', `# ${d.ticker} — TRUTHLINE Snapshot (${dt})`, '> Set the Line. — by JM', '', '## 1. 옵션 · 수급 기준선', `- 현재가: ${fmtPx(d.price)} (${fmtPct(d.change_pct)}) | Z-Score: ${fmtZ(sg.z_score)}`, `- 주간 ±1σ: ${fmtPx(sg.lower_1s)} ~ ${fmtPx(sg.upper_1s)} | GEX S1: ${fmtPx(sg.gex_s1)} / R1: ${fmtPx(sg.gex_r1)} (${sg.gamma_regime})`, '', '## 2. 가치평가 & 스노우플레이크', `- 다모다란 내재가치: ${fmtPx(val.intrinsic_value)} (안전마진 ${val.margin_of_safety_pct != null ? fmtPct(val.margin_of_safety_pct) : 'N/A'})`, `- 월가 평균 목표가: ${fmtPx(an.target_mean)} (${an.consensus_rating || 'N/A'}) | Snowflake: ${sf.total ?? '—'}/30`, '', '## 3. FALSIFICATION · 가설 기각 조건', customTh ? `- 투자 가설: ${customTh}` : '', `- 현재 판정: **${f.status || 'INTACT'}** — ${f.line_summary || ''}`, ...(f.conditions || []).map((c) => `- [${c.state}] ${c.label}: ${c.current} (기준: ${c.threshold})`)].filter(Boolean).join('\n');
+    return ['---', `ticker: ${d.ticker}`, `name: "${d.name}"`, `date: ${dt}`, `price: ${d.price}`, `tl_symbol: "${(d.tl_state_info && d.tl_state_info.symbol) || '◎'}"`, `tl_range: ${tlRangeOf(sg)}`, `opex_anchor: ${sg.opex_anchor_price ?? sg.anchor_price ?? 'null'}`, `earnings_drift_pct: ${sg.earnings_drift_pct ?? 'null'}`, `gamma_regime: ${sg.gamma_regime || 'N/A'}`, `snowflake_total: ${sf.total ?? 'null'}`, `truthline_target: ${(d.truthline_target && d.truthline_target.target_price) ?? 'null'}`, `truthline_confidence: ${(d.truthline_target && d.truthline_target.confidence_grade) || 'N/A'}`, `intrinsic_value: ${val.intrinsic_value ?? 'null'}`, `margin_of_safety_pct: ${val.margin_of_safety_pct ?? 'null'}`, `falsification_status: ${f.status || 'INTACT'}`, 'tags: [truthline, equity-research, sigma-os]', '---', '', `# ${d.ticker} — TRUTHLINE Snapshot (${dt})`, '> Set the Line. — by JM', '', '## 1. 옵션 · 수급 기준선', `- 현재가: ${fmtPx(d.price)} (${fmtPct(d.change_pct)}) | Z-Score: ${fmtZ(sg.z_score)}`, `- 주간 ±1σ: ${fmtPx(sg.lower_1s)} ~ ${fmtPx(sg.upper_1s)} | GEX S1: ${fmtPx(sg.gex_s1)} / R1: ${fmtPx(sg.gex_r1)} (${sg.gamma_regime})`, '', '## 2. 가치평가 & 스노우플레이크', `- 다모다란 내재가치: ${fmtPx(val.intrinsic_value)} (안전마진 ${val.margin_of_safety_pct != null ? fmtPct(val.margin_of_safety_pct) : 'N/A'})`, `- 월가 평균 목표가: ${fmtPx(an.target_mean)} (${an.consensus_rating || 'N/A'}) | Snowflake: ${sf.total ?? '—'}/30`, '', '## 3. FALSIFICATION · 가설 기각 조건', customTh ? `- 투자 가설: ${customTh}` : '', `- 현재 판정: **${f.status || 'INTACT'}** — ${f.line_summary || ''}`, ...(f.conditions || []).map((c) => `- [${c.state}] ${c.label}: ${c.current} (기준: ${c.threshold})`)].filter(Boolean).join('\n');
   }
 
   async function updateObsidianPreview() {
@@ -3449,121 +3392,443 @@
   }
 
   // =========================================================================
-  // 6. TAB 05: TRUTHLINE GUIDE
+  // 6. TAB 05: TRUTHLINE GUIDE — "초보자도 5분 만에 읽는 TRUTHLINE 해설서" + Pro Reference
   // =========================================================================
   function renderGuideTab() {
     const el = $('guideContainer');
     if (!el) return;
-    el.innerHTML = `
-      <div class="guide-hero">
-        <div class="mono crimson" style="font-size:11px; letter-spacing:0.18em; font-weight:600;">TRUTHLINE USER GUIDE · SET THE LINE.</div>
-        <h1 style="margin:8px 0 12px; font-size:26px; font-weight:600;">가격이 진실과 만나는 기준선을 읽는 법</h1>
-        <p class="muted" style="font-size:14px; line-height:1.75; max-width:860px; margin:0 0 18px;">
-          TRUTHLINE은 단순 주가 시세판이 아닙니다. <strong>옵션 내재변동성(1σ·감마)</strong>으로 단기 가격 범위를 재고,
-          <strong>다모다란 2단계 FCFF</strong>로 기업의 본질가치를 계산하며,
-          <strong>FALSIFICATION(가설 기각 조건)</strong>으로 "내가 틀렸음을 인정할 기준선"을 사전에 고정하는 1인 퀀트 리서치 터미널입니다.
+    const isBeg = STATE.guideMode !== 'pro';
+
+    const beginnerHtml = `
+      <!-- 1장: TRUTHLINE 듀얼 앵커 + TL-Range (0~100) + ◉◎○✕ 고유 기호 -->
+      <article id="g-ch1" class="guide-chapter">
+        <div class="guide-ch-head">
+          <div>
+            <span class="mono cyan" style="font-size:11px; font-weight:600;">CHAPTER 01 · TRUTHLINE 고유 듀얼 앵커 &amp; 고도계</span>
+            <h2 style="margin:3px 0 0; font-size:18px; font-weight:600;">월간 OpEx · 실적 듀얼 앵커, TL-Range(0~100), 그리고 ◉ ◎ ○ ✕</h2>
+          </div>
+          <span class="badge">TRUTHLINE v12 오리지널 체계</span>
+        </div>
+        <div class="guide-ch-body">
+          <div class="guide-term-grid">
+            <div class="guide-term-box">
+              <h4><span class="badge cyan">①</span> 듀얼 앵커 (Anchor 1: 월간 OpEx + Anchor 2: 실적 기준선)</h4>
+              <p>매주 바뀌는 주간 노이즈 대신, TRUTHLINE은 기관 자금이 진짜로 움직이는 <strong>두 개의 닻(Dual Anchor)</strong>을 바닥에 박습니다.</p>
+              <ul>
+                <li><strong>앵커 1 · 월간 OpEx (매월 셋째 주 금요일 종가):</strong> 미국 기관 딜러들의 거대한 옵션 만기가 리셋되는 날입니다. 한 달 동안의 수급 기준선(<code>TL 50</code>)이 됩니다.</li>
+                <li><strong>앵커 2 · 직전 실적 기준선:</strong> 회사가 직전 분기 성적표를 발표한 직후 종가를 기준선으로 잡아, 실적 발표 이후 시장이 이 회사를 좋게 보고 사 모으는지(<code>+</code>) 팔아치우는지(<code>-</code>) 한눈에 보여줍니다.</li>
+              </ul>
+            </div>
+            <div class="guide-term-box">
+              <h4><span class="badge pos">②</span> TL-Range (0 ~ 100 직관적 온도계·고도계)</h4>
+              <p>어려운 소수점 통계 기호(<code>-1.2σ</code>) 대신, 옵션 시장이 예상한 이번 달 주가 범위를 <strong>0부터 100까지 눈금</strong>으로 바꿨습니다.</p>
+              <ul>
+                <li><strong>TL 50:</strong> 월간 OpEx 기준선 딱 한가운데</li>
+                <li><strong>TL 0 이하 (예: -12):</strong> 이번 달 예상 하단 울타리를 뚫고 내려온 강한 눌림/과매도!</li>
+                <li><strong>TL 20 ~ 80:</strong> 정상 범위 안에서 편안하게 순항 중</li>
+                <li><strong>TL 100 초과 (예: 118):</strong> 이번 달 예상 상단 울타리를 뚫고 올라간 단기 과열!</li>
+              </ul>
+            </div>
+            <div class="guide-term-box">
+              <h4><span class="badge lock">③</span> 4대 고유 상태 기호 (◉ · ◎ · ○ · ✕)</h4>
+              <p>TRUTHLINE 로고의 3개 노드를 그대로 전광판 신호로 만들었습니다. 글자를 다 읽지 않아도 기호 하나로 상태를 판별합니다.</p>
+              <ul>
+                <li><strong class="pos">◉ LINE LOCK (기준선 락온):</strong> 수렴주가 저평가(+15%↑) + 하단 눌림(TL ≤20 또는 GEX 지지) + 기각 없음! 3중 공명 최상위 시그널.</li>
+                <li><strong class="cyan">◎ ON LINE (기준선 순항):</strong> TL 0~100 정상 범위 안에서 탈 없이 순항 중.</li>
+                <li><strong class="amber">○ DRIFT (이탈·과열):</strong> 상단 과열(TL &gt;100), 단순 하단 이탈(&lt;0), 또는 고평가 구간.</li>
+                <li><strong class="crimson">✕ FALSIFIED (기각 발동):</strong> 가설 기각 경보 발동! 매수 가설을 즉시 멈추고 재검토.</li>
+              </ul>
+            </div>
+            <div class="guide-term-box">
+              <h4><span class="badge violet">④</span> GEX · 롱감마 · 숏감마 — 보이지 않는 시소 균형</h4>
+              <p>옵션(보험표)을 팔아주는 거대 증권사·은행(딜러)은 도박을 하지 않고 시소 균형을 0으로 맞추려고 주가가 움직일 때마다 기계적으로 주식을 사고팝니다.</p>
+              <ul>
+                <li><strong class="pos">LONG GAMMA (자동 브레이크):</strong> 주가가 떨어지면 딜러가 사서 받쳐주고, 오르면 팔아서 눌러줍니다.</li>
+                <li><strong class="neg">SHORT GAMMA (가속 페달):</strong> 주가가 떨어지면 딜러도 같이 팔아 하락폭이 커지는 미끄럼틀 장세입니다.</li>
+                <li><strong>GEX S1 / R1:</strong> 딜러 자금이 가장 두껍게 쌓인 1차 지지선(S1)과 저항선(R1)입니다.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="guide-callout">
+            <strong class="pos">★ 왜 시그마레인지와 다른가요?</strong><br/>
+            단기 옵션만 보는 주간 1σ 대신, TRUTHLINE은 <strong>월간 OpEx 수급 + 직전 실적 드리프트 + 4대 모델 수렴주가 + FALSIFICATION 기각선</strong>을 모두 통과한 종목에만 <strong>◉ LINE LOCK</strong>을 점등합니다. 싸지도 않은 잡주가 단기 과매도라고 떴다가 지하실로 떨어지는 함정을 구조적으로 걸러냅니다.
+          </div>
+        </div>
+      </article>
+
+      <!-- 2장: 비상벨 FALSIFICATION -->
+      <article id="g-ch2" class="guide-chapter">
+        <div class="guide-ch-head">
+          <div>
+            <span class="mono crimson" style="font-size:11px; font-weight:600;">CHAPTER 02 · TRUTHLINE 고유 비상벨</span>
+            <h2 style="margin:3px 0 0; font-size:18px; font-weight:600;">FALSIFICATION · 가설 기각 조건 ("Set the Line.")</h2>
+          </div>
+          <span class="badge crimson">TRUTHLINE 독자 설계</span>
+        </div>
+        <div class="guide-ch-body">
+          <p style="margin:0;">
+            놀이공원에 가기 전에 프로 탐험가는 미리 종이에 적어둡니다. <strong>"① 비가 5분 넘게 오거나 ② 줄이 2시간을 넘으면 미련 없이 집에 간다!"</strong>
+            주식에 내 돈을 넣고 나면 주가가 반토막 나도 스스로를 속이며 버티기 쉽습니다. 그래서 TRUTHLINE은 <strong>"매수할 이유"보다 "이 선이 깨지면 내 생각이 틀린 거다!"라는 포기 규칙(FALSIFICATION)</strong>을 먼저 세우고 매일 자동 감시합니다.
+          </p>
+          <div class="grid-3">
+            <div class="card-sm"><span class="badge pos">유효 (INTACT)</span><p class="muted" style="font-size:12.5px; margin:8px 0 0;">미리 정해둔 5대 기각 기준선이 모두 멀쩡하게 지켜지고 있는 상태입니다.</p></div>
+            <div class="card-sm"><span class="badge amber">주의 (WARNING)</span><p class="muted" style="font-size:12.5px; margin:8px 0 0;">1~2개 조건에 금이 가고 있습니다. 핵심 지지선 방어 여부를 집중 추적할 때입니다.</p></div>
+            <div class="card-sm"><span class="badge crimson">기각 발동 (TRIGGERED)</span><p class="muted" style="font-size:12.5px; margin:8px 0 0;">위험선을 넘었습니다! 관성적 보유를 멈추고 투자 가설을 원점에서 재검토하라는 비상벨입니다.</p></div>
+          </div>
+          <div class="guide-callout crimson">
+            <strong>매일 자동으로 검사하는 5대 기각 트리거:</strong>
+            (1) 딜러가 <strong>숏감마(미끄럼틀)</strong> 상태인데 <strong>GEX S1</strong> 지지선까지 붕괴 ·
+            (2) <strong>20일 이동평균선 2거래일 연속 이탈</strong> &amp; 차트 점수 40점 이하 ·
+            (3) 다모다란 <strong>안전마진 -25% 이하 고평가</strong> + 단기 +1σ 이상 과열 ·
+            (4) 연간 <strong>매출 역성장</strong> &amp; 수익성 훼손 ·
+            (5) 90일 내부자 <strong>매수 0건 + 대규모 순매도</strong> ($50M 초과)
+          </div>
+        </div>
+      </article>
+
+      <!-- 3장: 보물섬의 진짜 몸값 재기 -->
+      <article id="g-ch3" class="guide-chapter">
+        <div class="guide-ch-head">
+          <div>
+            <span class="mono pos" style="font-size:11px; font-weight:600;">CHAPTER 03 · 본질가치 저울</span>
+            <h2 style="margin:3px 0 0; font-size:18px; font-weight:600;">다모다란 2단계 DCF, WACC, 안전마진, 그리고 스노우플레이크</h2>
+          </div>
+          <span class="badge pos">떡볶이 가게 인수로 이해하기</span>
+        </div>
+        <div class="guide-ch-body">
+          <p style="margin:0;">친구가 운영하는 대박 떡볶이 가게를 1,000만 원에 사라고 할 때, 이 가격이 싼지 비싼지 계산하는 방법이 뉴욕대 다모다란 교수의 <strong>2단계 FCFF(DCF, 현금흐름할인법)</strong>입니다.</p>
+          <div class="guide-term-grid">
+            <div class="guide-term-box">
+              <h4><span class="badge pos">①</span> FCFF (잉여현금흐름) — 진짜 주머니에 남는 현금</h4>
+              <ol>
+                <li>매출에서 재료비·월세·알바비를 뺍니다 → <strong>영업이익(EBIT)</strong></li>
+                <li>세금을 뺍니다 → <strong>세후 영업이익(NOPAT)</strong></li>
+                <li>내년 장사를 위해 낡은 냉장고·냄비를 바꾸는 <strong>재투자 비용</strong>을 뺍니다.</li>
+                <li>쓸 돈 다 쓰고 <strong>주인 주머니에 남는 순수한 현금</strong>이 <strong>FCFF</strong>입니다.</li>
+              </ol>
+            </div>
+            <div class="guide-term-box">
+              <h4><span class="badge pos">②</span> WACC (자본비용 / 할인율) — 미래 돈을 오늘 돈으로 깎기</h4>
+              <p>오늘 받는 100만 원이 1년 뒤에 받는 100만 원보다 귀합니다. 안전한 국채 이자도 있고 떼일 위험도 있기 때문입니다.</p>
+              <p style="margin-top:6px;">WACC가 10%라면 1년 뒤 110만 원은 <code>110 ÷ 1.10 = 오늘의 100만 원</code>이 됩니다. <strong>금리가 오르거나 회사가 위험해져 WACC가 커지면 적정가치는 내려갑니다.</strong></p>
+            </div>
+            <div class="guide-term-box">
+              <h4><span class="badge pos">③</span> 2단계 계산 &amp; 안전마진(MoS)</h4>
+              <p><strong>1단계(앞으로 5년)</strong>는 고성장 현금흐름을 계산하고, <strong>2단계(6년 차~영원히)</strong>는 경제 성장률(2~3.5%)로 천천히 자란다고 합산합니다. 여기에 회사 금고의 <strong>현금(+)</strong>을 더하고 <strong>빚(-)</strong>을 빼 주식 수로 나누면 <strong>1주당 내재가치</strong>가 나옵니다.</p>
+              <p style="margin-top:6px;">내재가치가 $100인데 현재 주가가 $80이라면 <strong>안전마진(MoS) +25%(저평가)</strong>입니다. (10톤 트럭 다리를 13톤 버티게 짓는 여유 공간!)</p>
+            </div>
+            <div class="guide-term-box">
+              <h4><span class="badge pos">④</span> ROIC · Sales-to-Capital · 스노우플레이크</h4>
+              <ul>
+                <li><strong>ROIC:</strong> 가게에 100만 원 투자해 1년에 몇 % 이익을 뽑아내는지 재는 장사 실력(20%↑ 초일류).</li>
+                <li><strong>Sales-to-Capital:</strong> 1원을 재투자해 매출이 몇 원 늘었는지 보는 효율 점수.</li>
+                <li><strong>스노우플레이크 (30점):</strong> <strong>가치·미래성장·과거실적·재무건전성·배당</strong> 5과목(각 6점) 눈송이 성적표. (성장주는 배당 축이 낮은 게 정상!)</li>
+              </ul>
+            </div>
+          </div>
+          <div class="guide-callout green">
+            <strong class="pos">★ TRUTHLINE 수렴주가 (12M Convergence Target)란?</strong><br/>
+            단일 모델의 오차를 줄이기 위해 <strong>① 다모다란 DCF · ② 업종 상대멀티플 · ③ 월가 목표가(×0.95 보정) · ④ FCF 수익률 역산</strong> 4가지 독립 가격을 기업 유형별로 가중 결합한 뒤, <strong>거시환경 × 기업 퀄리티 × FALSIFICATION 기각 할인(기각 시 -20%)</strong> 승수를 곱해 산출하는 TRUTHLINE 고유 목표주가입니다. 모델 합의도가 높을수록 <strong>신뢰도 A</strong>가 부여되며, 수렴주가 대비 +15% 이상 저평가이면서 주간 <code>-1σ</code> 또는 <code>GEX S1</code> 지지에 닿으면 <strong>STRONG LINE LOCK</strong> 시그널이 점등됩니다.
+          </div>
+        </div>
+      </article>
+
+      <!-- 4장: 오늘 바다의 날씨 (정예 4대 인디케이터) -->
+      <article id="g-ch4" class="guide-chapter">
+        <div class="guide-ch-head">
+          <div>
+            <span class="mono amber" style="font-size:11px; font-weight:600;">CHAPTER 04 · 바다 전체의 기상청</span>
+            <h2 style="margin:3px 0 0; font-size:18px; font-weight:600;">정예 4대 시장 인디케이터 읽는 법</h2>
+          </div>
+          <span class="badge amber">0~100점 통합 기상판</span>
+        </div>
+        <div class="guide-ch-body">
+          <div class="guide-term-grid">
+            <div class="guide-term-box">
+              <h4><span class="badge pos">1</span> BUY &amp; SELL Indicator (VIX 공포 온도계)</h4>
+              <p><strong>VIX</strong>는 S&amp;P 500 옵션에서 뽑은 공포 지수입니다(평온 ≤15, 공포 ≥20). 남들이 무서워서 주식을 헐값에 던질 때(VIX ≥ 20) 오히려 역발상 매수 점수가 높아집니다.</p>
+              <p style="margin-top:6px;"><strong>기간구조(VIX÷VIX3M ≥ 1.0):</strong> 3달 뒤보다 당장 오늘 공포가 더 큰 패닉 역전 현상! 여기에 <strong>VIX 옵션 풋/콜</strong>까지 겹치면 <code>확인 2/2</code> 신호가 뜹니다.</p>
+            </div>
+            <div class="guide-term-box">
+              <h4><span class="badge amber">2</span> FEAR &amp; GREED INDEX (공포와 탐욕)</h4>
+              <p>시장 사람들의 기분을 <strong>0점(극단적 공포) ~ 100점(극단적 탐욕)</strong>으로 나타냅니다. SPY 125일선 이격도, VIX, 하이일드 스프레드, 주식 vs 국채 20일 수익률 4가지를 합성합니다. <strong>30점 이하</strong>는 분할 매수 우위, <strong>75점 이상</strong>은 추격 매수 경계 구간입니다.</p>
+            </div>
+            <div class="guide-term-box">
+              <h4><span class="badge cyan">3</span> CREDIT &amp; LIQUIDITY (경제의 혈액순환)</h4>
+              <ul>
+                <li><strong>하이일드 스프레드(HY OAS):</strong> 신용이 약한 기업이 미국 정부보다 이자를 몇 % 더 내는지 보여줍니다(3.5% 미만 건강, 5.0%↑ 신용 경색 경고).</li>
+                <li><strong>10Y-2Y 금리차:</strong> 플러스(+)가 정상, 마이너스(-) 역전은 침체 경고.</li>
+                <li><strong>M2 통화량 YoY:</strong> 시중에 풀린 돈이 늘어나고(+) 있는지 체크합니다.</li>
+              </ul>
+            </div>
+            <div class="guide-term-box">
+              <h4><span class="badge violet">4</span> SOXX × US 10Y Yield (반도체와 금리의 눈치 게임)</h4>
+              <p>반도체(<code>SOXX</code>)와 미국 10년 국채금리의 20거래일 <strong>상관계수(corr)</strong>를 봅니다.</p>
+              <ul>
+                <li><strong>양수(+, 동행 / Risk-Off):</strong> 금리와 반도체가 같이 움직임 → 경기 걱정으로 동조 조정 중.</li>
+                <li><strong>음수(-, 역행 / Rate-Led):</strong> 금리가 올라서(WACC 상승) 반도체 주가를 짓누르는 금리 압박 장세.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 5장: 심층 리서치 & 내 계좌 안전장치 -->
+      <article id="g-ch5" class="guide-chapter">
+        <div class="guide-ch-head">
+          <div>
+            <span class="mono violet" style="font-size:11px; font-weight:600;">CHAPTER 05 · 심층 리서치 &amp; 계좌 안전장치</span>
+            <h2 style="margin:3px 0 0; font-size:18px; font-weight:600;">시계열 내러티브(α/β), Form 4 · 13F, 히트맵, 포트폴리오 리스크</h2>
+          </div>
+          <span class="badge violet">고급 기능을 쉽게 해석하기</span>
+        </div>
+        <div class="guide-ch-body">
+          <div class="guide-term-grid">
+            <div class="guide-term-box">
+              <h4><span class="badge cyan">①</span> 시계열 내러티브 — 시장 요인(β) vs 기업 실력(α)</h4>
+              <p>바다 위 모터보트(내 주식)가 오늘 <strong>+10%</strong> 나아갔는데, 알고 보니 밀물(시장 지수)이 모든 배를 <strong>+7%</strong> 밀어주었다면?</p>
+              <ul>
+                <li>밀물이 밀어준 +7% = <strong>시장 요인(β, 베타)</strong></li>
+                <li>보트 엔진 실력으로 더 간 +3% = <strong>시장 외 요인(α, 알파)</strong></li>
+              </ul>
+              <p style="margin-top:6px;">내러티브 그래프의 실선(주가)과 점선(베타 조정 지수)의 차이로 진짜 회사 실력을 가려냅니다.</p>
+            </div>
+            <div class="guide-term-box">
+              <h4><span class="badge pos">②</span> Form 4 (내부자) &amp; Form 13F-HR (15대 거장)</h4>
+              <ul>
+                <li><strong>Form 4:</strong> 회사 CEO·임원이 자기 주식을 사고팔면 미국 정부(SEC)에 신고하는 서류. 임원 여러 명이 자기 돈으로 함께 사는 <strong>클러스터 매수</strong>는 강력한 저평가 힌트입니다.</li>
+                <li><strong>Form 13F-HR:</strong> 버핏·드러켄밀러 같은 전설적 거장들이 분기마다 공개하는 보유 종목 성적표(<code>NEW·ADDED·REDUCED·SOLD OUT</code>).</li>
+              </ul>
+            </div>
+            <div class="guide-term-box">
+              <h4><span class="badge">③</span> Squarified 히트맵 (시가총액 지도)</h4>
+              <p>시가총액 크기에 비례해 종목을 네모 타일로 채운 지도입니다. <code>Squarified</code> 배치법으로 작은 종목도 찌그러지지 않게 정렬하며, <strong>섹터 헤더 클릭 시 100% 확대(Zoom)</strong>되고 <strong>1일 등락률 / Z-Score / 안전마진</strong> 3가지 색상으로 바꿔 볼 수 있습니다.</p>
+            </div>
+            <div class="guide-term-box">
+              <h4><span class="badge crimson">④</span> My Truthline 포트폴리오 리스크 4총사</h4>
+              <ul>
+                <li><strong>MDD(최대낙폭):</strong> 지난 1년간 최고점에서 최저점까지 가장 아팠던 하락 폭.</li>
+                <li><strong>연환산 변동성:</strong> 계좌가 1년간 얼마나 세게 출렁였는지 재는 수치.</li>
+                <li><strong>샤프 비율:</strong> 변동성 고생 대비 국채 이자보다 얼마나 잘 벌었는지(가성비, 1.0↑ 우수).</li>
+                <li><strong>상관계수 히트맵:</strong> +1.0(빨강)이면 폭락할 때 같이 빠지는 쌍둥이, 0(초록)에 가까울수록 안전한 분산입니다.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </article>
+    `;
+
+    const proHtml = `
+      <!-- Worked Example -->
+      <div class="card" style="margin-bottom:16px;">
+        <div class="section-kicker" style="margin-bottom:8px;">WORKED EXAMPLE · 주간 ±1σ &amp; GEX 계산 예시</div>
+        <p style="margin:0; font-size:13px; line-height:1.75;">
+          금요일 정규장 종가가 <strong>$200</strong>이고 차주 ATM 옵션 IV가 <strong>±5% (±$10)</strong>를 반영한다면,
+          <strong>Anchor = $200 · -1σ = $190 · +1σ = $210</strong>이 됩니다.
+          수요일 주가가 $205면 <code>+0.50σ (NORMAL)</code>, $210 돌파 시 <code>+1.00σ (+1σ)</code>, $185 하락 시 <code>-1.50σ (OVERSOLD)</code>입니다.
+          이때 GEX S1 주요 지지선이 $190 부근에 함께 쌓여 있다면 두 독립 변수가 같은 가격을 지목한 <strong>반응 구간(Reaction Zone)</strong>이 됩니다.
         </p>
-        <div class="chip-row">
-          <span class="badge pos">100% 무료 공식 API (SEC·FRED·Yahoo·Cboe)</span>
-          <span class="badge cyan">커버리지 139종목 (나스닥100 + 고거래량)</span>
-          <span class="badge violet">매일 장 마감 자동 갱신</span>
-        </div>
       </div>
 
-      <!-- Section 1: 1-Sigma & GEX Mechanics (Worked Example) -->
-      <div class="section-head"><div class="section-title"><span class="section-kicker">01 · MECHANICS</span><span>주간 ±1σ 밴드 · GEX 지지 중첩 원리</span></div></div>
-      <div class="grid-3" style="margin-bottom:16px;">
-        <div class="card">
-          <div class="mono cyan" style="font-size:11px; margin-bottom:6px;">STEP 01 · THE ANCHOR</div>
-          <strong style="font-size:15px;">금요일 정규장 종가 고정</strong>
-          <p class="muted" style="font-size:12.5px; line-height:1.65; margin:8px 0 0;">매주 금요일 종가가 차주 전체의 기준점(Anchor)으로 고정됩니다. 월~금 중에는 기준점이 이동하지 않으므로 주중 누적 이탈 강도를 동일 선상에서 비교할 수 있습니다.</p>
-        </div>
-        <div class="card">
-          <div class="mono violet" style="font-size:11px; margin-bottom:6px;">STEP 02 · THE 1σ WIDTH</div>
-          <strong style="font-size:15px;">옵션 내재변동성(IV) 기반 폭</strong>
-          <p class="muted" style="font-size:12.5px; line-height:1.65; margin:8px 0 0;">과거 수익률이 아니라 차주 만기 등가격(ATM) 옵션 IV에서 <code>Anchor × IV × √(5/252)</code>를 계산합니다. 실적 발표 주간에는 옵션 시장이 스스로 밴드를 넓혀 반영합니다.</p>
-        </div>
-        <div class="card">
-          <div class="mono pos" style="font-size:11px; margin-bottom:6px;">STEP 03 · Z-SCORE &amp; GEX 중첩</div>
-          <strong style="font-size:15px;">독립 지표의 교차 검증</strong>
-          <p class="muted" style="font-size:12.5px; line-height:1.65; margin:8px 0 0;"><code>Z = (현재가 - 앵커) ÷ 1σ폭</code>으로 $10 종목과 $1,000 종목을 같은 눈금에 놓습니다. IV에서 나온 <strong>-1σ 하단</strong>과 미결제약정(OI)에서 나온 <strong>GEX S1 지지</strong>가 2.5% 이내로 겹치면 보라색 중첩 시그널이 점등됩니다.</p>
-        </div>
-      </div>
-
-      <div class="card" style="margin-bottom:18px;">
-        <div class="section-kicker" style="margin-bottom:8px;">WORKED EXAMPLE · 계산 예시</div>
-        <p style="margin:0; font-size:13px; line-height:1.7;">
-          어떤 주식이 금요일 <strong>$200</strong>에 마감했고 차주 옵션 내재변동성이 <strong>±5% (±$10)</strong>를 반영하고 있다면,
-          <strong>Anchor = $200 · 하단 -1σ = $190 · 상단 +1σ = $210</strong>이 됩니다.
-          수요일 주가가 $205라면 <code>+0.50σ (NORMAL)</code>, $210 돌파 시 <code>+1.00σ (+1σ)</code>, $185까지 밀리면 <code>-1.50σ (OVERSOLD)</code>로 분류됩니다.
-          이때 GEX S1 주요 지지선이 $190 부근에 함께 쌓여 있다면, 두 독립적인 옵션 변수가 같은 가격을 지목한 <strong>반응 구간(Reaction Zone)</strong>이 됩니다.
-        </p>
-      </div>
-
-      <!-- Section 2: Market Indicators & Valuation & Falsification -->
-      <div class="section-head"><div class="section-title"><span class="section-kicker">02 · CORE ENGINES</span><span>정예 4종 시장 인디케이터 · 다모다란 DCF · FALSIFICATION 해석법</span></div></div>
-      <div class="grid-3" style="margin-bottom:18px;">
-        <div class="card">
-          <strong style="font-size:14.5px;">정예 4종 시장 인디케이터</strong>
-          <p class="muted" style="font-size:12.5px; line-height:1.65; margin:8px 0 0;">
-            <strong>BUY &amp; SELL Indicator (VIX):</strong> VIX ≥ 20 구간·기간구조 역전(<code>VIX÷VIX3M ≥ 1.0</code>)·풋/콜 과열 시 역발상 매수 점수가 상승합니다.<br/>
-            <strong>FEAR &amp; GREED · CREDIT &amp; LIQUIDITY:</strong> 4팩터 심리 합성과 FRED HY OAS·10Y-2Y·M2 유동성으로 거시 체력을 계측합니다.<br/>
-            <strong>SOXX × US 10Y:</strong> 20D 상관계수(<code>corr</code>)가 양수면 경기 동행(Risk-off), 음수면 국채금리 압박(Rate-led) 레짐으로 판독합니다.
-          </p>
-        </div>
-        <div class="card">
-          <strong style="font-size:14.5px;">다모다란 2단계 FCFF &amp; 프리셋</strong>
-          <p class="muted" style="font-size:12.5px; line-height:1.65; margin:8px 0 0;">
-            SEC EDGAR 10년 재무제표와 FRED 미국 10년물 국채금리, 합성 신용등급을 결합해 자동 WACC와 5년 FCFF를 계산합니다.
-            초우량 고마진 기업(예: NVDA)은 슬라이더 상한이 자동 확장되며, <strong>보수(정통) · 기본(혼합) · 강세(현유지)</strong> 3단 프리셋으로 즉석 비교가 가능합니다.
-          </p>
-        </div>
-        <div class="card">
-          <strong style="font-size:14.5px;">FALSIFICATION · 가설 기각 조건</strong>
-          <p class="muted" style="font-size:12.5px; line-height:1.65; margin:8px 0 0;">
-            매수 이유보다 <strong>틀릴 조건 5가지</strong>(숏감마 S1 이탈, 20일선 2일 이탈·차트 붕괴, 안전마진 과열, 매출 역성장, 내부자 대량 매도)를 매일 자동 감시합니다.
-            <code>TRIGGERED</code>가 점등되면 관성적 보유를 멈추고 투자 가설을 원점에서 재검토합니다.
-          </p>
-        </div>
-      </div>
-
-      <!-- Section 3: What It Does NOT Say (Limits) -->
+      <!-- What It Does NOT Say (Limits) -->
       <div class="falsification-box" style="margin-bottom:18px;">
         <div class="falsification-kicker"><span>LIMITS · 숫자가 말해주지 않는 것 (오해 금지)</span><span>DO NOT MISREAD</span></div>
         <div class="grid-2" style="margin-top:10px; gap:12px; font-size:12.5px;">
-          <div><strong>• "-1σ = 무조건 매수"가 아닙니다:</strong> 이번 주 옵션이 예상한 것보다 더 크게 빠졌다는 뜻이며, 악재가 내일도 이어지면 -2σ, -3σ로 확장될 수 있습니다.</div>
+          <div><strong>• "-1σ = 무조건 매수"가 아닙니다:</strong> 이번 주 옵션이 예상한 것보다 더 크게 빠졌다는 뜻이며, 악재가 이어지면 -2σ, -3σ로 확장될 수 있습니다.</div>
           <div><strong>• "+1σ = 무조건 매도"가 아닙니다:</strong> 강한 추세장은 수 주 연속 상단 밖에서 움직입니다. 추세 종료가 아니라 '이례적 확장'을 알릴 뿐입니다.</div>
           <div><strong>• "넓은 밴드 = 강세"가 아닙니다:</strong> ±12% 밴드는 방향이 아니라 시장이 양방향 큰 변동(실적·숏감마)에 대비하고 있다는 의미입니다.</div>
           <div><strong>• GEX 지지선은 영구 벽이 아닙니다:</strong> 감마는 딜러의 포지션이며 거래·만기에 따라 목요일쯤 사라질 수 있는 동적 반응 구간입니다.</div>
         </div>
       </div>
 
-      <!-- Section 4: 6-Step Top-Down Workflow -->
-      <div class="section-head"><div class="section-title"><span class="section-kicker">03 · WORKFLOW</span><span>TRUTHLINE v10 6단계 탑다운 리서치 순서</span></div></div>
+      <!-- 6-Step Top-Down Workflow -->
+      <div class="section-head"><div class="section-title"><span class="section-kicker">WORKFLOW</span><span>TRUTHLINE 6단계 탑다운 리서치 순서</span></div></div>
       <div class="guide-step-grid" style="margin-bottom:18px;">
-        <div class="guide-step-card"><div class="mono crimson" style="font-size:11px;">01</div><strong>정예 4종 시장 인디케이터 점검</strong><div class="muted" style="font-size:12px; margin-top:4px;">VIX 매수·매도, 공포·탐욕, 신용·유동성, SOXX×10Y 레짐과 1년 음영 차트 모달로 공격/방어 비중을 결정합니다.</div></div>
-        <div class="guide-step-card"><div class="mono crimson" style="font-size:11px;">02</div><strong>히어로 4-박스 벤치마크 확인</strong><div class="muted" style="font-size:12px; margin-top:4px;">히어로 우측 4-박스에서 SPY·QQQ·SOXX·BTC-USD(±1σ·감마)와 4대 인디케이터 요약을 원클릭 전환합니다.</div></div>
-        <div class="guide-step-card"><div class="mono crimson" style="font-size:11px;">03</div><strong>Squarified 히트맵 &amp; 섹터 줌인</strong><div class="muted" style="font-size:12px; margin-top:4px;">Bruls Squarified Zero-Overflow 히트맵에서 등락률·Z-Score·안전마진을 스캔하고, 섹터 헤더 클릭 시 100% 단독 줌인합니다.</div></div>
-        <div class="guide-step-card"><div class="mono crimson" style="font-size:11px;">04</div><strong>교차 시그널 스크리닝</strong><div class="muted" style="font-size:12px; margin-top:4px;">'1σ+GEX 중첩'과 '다모다란 저평가+과매도' 필터 및 <code>/</code> 빠른 검색으로 후보군을 압축합니다.</div></div>
-        <div class="guide-step-card"><div class="mono crimson" style="font-size:11px;">05</div><strong>AI 리서치 7-탭 심층 분석</strong><div class="muted" style="font-size:12px; margin-top:4px;">시계열 내러티브 알파 분해, 관전 포인트 트리, 10년 재무, 확장 레인지 DCF, Form 4/13F를 검증합니다.</div></div>
-        <div class="guide-step-card"><div class="mono crimson" style="font-size:11px;">06</div><strong>기준선 설정 &amp; 듀얼 테마 추적</strong><div class="muted" style="font-size:12px; margin-top:4px;">OBSIDIAN/PAPER · US/KR 컬러를 자유 전환하며 My Truthline 기각 경보와 Obsidian YAML을 자동 추적합니다.</div></div>
+        <div class="guide-step-card"><div class="mono crimson" style="font-size:11px;">01</div><strong>정예 4대 인디케이터 점검</strong><div class="muted" style="font-size:12px; margin-top:4px;">VIX 매수·매도, 공포·탐욕, 신용·유동성, SOXX×10Y로 시장 기상 상태를 확인합니다.</div></div>
+        <div class="guide-step-card"><div class="mono crimson" style="font-size:11px;">02</div><strong>4대 벤치마크 위치 확인</strong><div class="muted" style="font-size:12px; margin-top:4px;">SPY·QQQ·SOXX·BTC-USD가 ±1σ 내부인지, LONG/SHORT GAMMA인지 점검합니다.</div></div>
+        <div class="guide-step-card"><div class="mono crimson" style="font-size:11px;">03</div><strong>Squarified 히트맵 스캔</strong><div class="muted" style="font-size:12px; margin-top:4px;">등락률·Z-Score·안전마진 3모드로 자금이 쏠린 섹터를 5초 안에 파악합니다.</div></div>
+        <div class="guide-step-card"><div class="mono crimson" style="font-size:11px;">04</div><strong>교차 시그널 스크리닝</strong><div class="muted" style="font-size:12px; margin-top:4px;">'1σ+GEX 중첩'과 '다모다란 저평가+과매도' 필터로 후보군을 3~5개로 압축합니다.</div></div>
+        <div class="guide-step-card"><div class="mono crimson" style="font-size:11px;">05</div><strong>AI 리서치 7-탭 심층 분석</strong><div class="muted" style="font-size:12px; margin-top:4px;">시계열 내러티브 알파 분해, 관전 포인트 트리, 10년 재무, DCF, Form 4/13F를 검증합니다.</div></div>
+        <div class="guide-step-card"><div class="mono crimson" style="font-size:11px;">06</div><strong>기준선 고정 &amp; 계좌 추적</strong><div class="muted" style="font-size:12px; margin-top:4px;">My Truthline에서 스노우플레이크·상관계수·기각 경보를 추적하고 Obsidian에 기록합니다.</div></div>
       </div>
 
-      <!-- Section 5: FAQ Accordion -->
-      <div class="section-head"><div class="section-title"><span class="section-kicker">04 · FAQ</span><span>자주 묻는 질문 및 데이터 기준</span></div></div>
+      <!-- FAQ Accordion -->
+      <div class="section-head"><div class="section-title"><span class="section-kicker">FAQ</span><span>자주 묻는 질문 및 데이터 출처</span></div></div>
       <details class="guide-faq-item" open>
-        <summary><span>Q. 비트코인(BTC-USD)의 1σ와 감마(GEX)는 어떻게 계산되나요?</span><span class="mono muted">+</span></summary>
-        <div class="guide-faq-body">현물 BTC-USD에는 미국 거래소 표준 옵션체인이 없으므로, 거래량이 가장 풍부한 현물 ETF <strong>IBIT</strong> 옵션체인(<code>PROXY:IBIT</code>)에서 ATM IV와 행사가별 OI를 가져와 BTC 현물 가격 비율로 환산합니다. 이때 OI를 역비율로 정규화하여 실제 달러 GEX 규모가 왜곡되지 않도록 보존합니다.</div>
+        <summary><span>Q. 주간 ±1σ와 GEX는 특정 사이트만의 지표인가요?</span><span class="mono muted">+</span></summary>
+        <div class="guide-faq-body">아닙니다. 옵션 내재변동성 기반 <strong>Expected Move(±1σ)</strong>와 딜러 <strong>GEX(Gamma Exposure)</strong>는 미국 기관 트레이더와 옵션 데스크(SpotGamma, SqueezeMetrics, MenthorQ 등)에서 오래전부터 널리 쓰이는 표준 시장 미시구조(Market Microstructure) 지표입니다.</div>
       </details>
       <details class="guide-faq-item">
         <summary><span>Q. 다모다란 DCF 기본값이 월가 목표가보다 낮게 나오는 경우가 있는데 오류인가요?</span><span class="mono muted">+</span></summary>
-        <div class="guide-faq-body">오류가 아닙니다. 다모다란 모델은 초고성장·초고마진 기업도 장기적으로는 자본비용(WACC)과 업종 평균 쪽으로 일정 부분 수렴한다고 가정하기 때문입니다. TRUTHLINE v10에서는 컨센서스 성장률을 50% 혼합하고, 상단의 <strong>보수 / 기본 / 강세</strong> 프리셋과 확장된 슬라이더로 본인의 가정을 즉시 시뮬레이션할 수 있습니다.</div>
+        <div class="guide-faq-body">오류가 아닙니다. 다모다란 모델은 초고성장·초고마진 기업도 장기적으로는 자본비용(WACC)과 업종 평균 쪽으로 일정 부분 수렴한다고 가정하기 때문입니다. TRUTHLINE에서는 컨센서스 성장률을 50% 혼합하고, <strong>보수 / 기본 / 강세</strong> 프리셋과 확장된 동적 슬라이더로 본인의 가정을 즉시 시뮬레이션할 수 있습니다.</div>
       </details>
       <details class="guide-faq-item">
         <summary><span>Q. 데이터 갱신 시점과 무료 API 출처는 어떻게 되나요?</span><span class="mono muted">+</span></summary>
-        <div class="guide-faq-body">GitHub Actions가 화~토 오전 07:05 KST(미국 정규장 마감 직후)에 시세·1σ·GEX·거시·인디케이터를, 토요일 오전 08:30 KST에 주간 앵커·SEC EDGAR(10-K/10-Q/Form 4/13F-HR)·다모다란 DCF·내러티브를 자동 갱신합니다. 출처는 SEC EDGAR, 세인트루이스 연은(FRED), Yahoo Finance, Cboe 지연 옵션 데이터입니다. 본 사이트의 모든 정보는 정량 연구 목적이며 투자 권유가 아닙니다.</div>
+        <div class="guide-faq-body">GitHub Actions가 화~토 오전 07:05 KST(미국 정규장 마감 직후)에 시세·1σ·GEX·거시·인디케이터를, 토요일 오전 08:30 KST에 주간 앵커·SEC EDGAR(10-K/10-Q/Form 4/13F-HR)·다모다란 DCF·내러티브를 자동 갱신합니다. 출처는 SEC EDGAR, 세인트루이스 연은(FRED), Yahoo Finance, Cboe 지연 옵션 데이터이며 투자 권유가 아닙니다.</div>
       </details>
     `;
+
+    el.innerHTML = `
+      <div class="guide-hero">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:14px;">
+          <div>
+            <div class="mono crimson" style="font-size:11px; letter-spacing:0.18em; font-weight:600;">TRUTHLINE USER GUIDE · SET THE LINE.</div>
+            <h1 style="margin:8px 0 10px; font-size:25px; font-weight:700;">초보자도 5분 만에 읽는 TRUTHLINE 해설서</h1>
+            <p class="muted" style="font-size:13.5px; line-height:1.75; max-width:820px; margin:0;">
+              주식 투자를 <strong>‘보물섬을 찾아가는 배의 항해’</strong>라고 상상해 보세요. TRUTHLINE은 파도의 세기(<strong>1σ · GEX</strong>), 암초 비상벨(<strong>FALSIFICATION</strong>), 보물의 진짜 무게(<strong>다모다란 DCF · 스노우플레이크</strong>), 바다 날씨(<strong>4대 인디케이터</strong>)를 한눈에 보여주는 항해 조종실입니다.
+            </p>
+          </div>
+          <div class="tl-seg" role="group" aria-label="Guide Reading Mode">
+            <button type="button" class="${isBeg ? 'active' : ''}" onclick="window.TL.setGuideMode('beginner')">5분 초보자 해설서</button>
+            <button type="button" class="${!isBeg ? 'active' : ''}" onclick="window.TL.setGuideMode('pro')">실전 워크플로우 · FAQ</button>
+          </div>
+        </div>
+        ${isBeg ? `
+          <div class="guide-toc">
+            <a href="#g-ch1">01 · 듀얼 앵커 · TL-Range · ◉◎○✕</a>
+            <a href="#g-ch2">02 · FALSIFICATION (기각)</a>
+            <a href="#g-ch3">03 · 다모다란 DCF · 스노우플레이크</a>
+            <a href="#g-ch4">04 · 정예 4대 인디케이터</a>
+            <a href="#g-ch5">05 · 내러티브 · Form 4 · 포트폴리오</a>
+          </div>
+        ` : ''}
+      </div>
+      ${isBeg ? beginnerHtml : proHtml}
+    `;
+  }
+
+  // =========================================================================
+  // PRO UX: 1-CLICK QUICK INSPECTOR DRAWER (↑↓ NAV) & CTRL+K COMMAND PALETTE
+  // =========================================================================
+  async function openQuickDrawer(sym) {
+    const d = await getTickerDetail(sym);
+    if (!d) return;
+    STATE.quickDrawerTicker = sym;
+    renderScreener();
+
+    const sg = d.sigma_gex || {};
+    const tl = d.truthline_target;
+    const f = d.falsification || { status: 'INTACT', line_summary: '' };
+    const st = d.tl_state_info || { symbol: '◎', state: 'ON_LINE', label_ko: '기준선 순항' };
+    const sf = d.snowflake || { value: 3, future: 3, past: 3, health: 4, dividend: 1, total: 14 };
+    const tlRange = tlRangeOf(sg);
+
+    $('quickDrawerBody').innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; border-bottom:1px solid var(--tl-border); padding-bottom:12px;">
+        <div>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <strong class="mono" style="font-size:20px;">${esc(d.ticker)}</strong>
+            ${tlSymbolBadgeHtml(st.symbol, st.state, st.label_ko)}
+          </div>
+          <div class="muted" style="font-size:12px; margin-top:3px;">${esc(d.name)} · ${esc(d.sector)}</div>
+        </div>
+        <div style="text-align:right;">
+          <div class="mono" style="font-size:20px; font-weight:700;">${fmtPx(d.price)}</div>
+          <div class="mono ${d.change_pct >= 0 ? 'pos' : 'neg'}" style="font-size:12px; font-weight:600;">${fmtPct(d.change_pct)}</div>
+        </div>
+      </div>
+
+      <!-- Dual Anchor & TL-Range -->
+      <div class="card-sm">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <span class="section-kicker">DUAL ANCHOR · TL-RANGE (0~100)</span>
+          ${buildTlMicroHtml(tlRange)}
+        </div>
+        <div class="mono" style="display:flex; flex-direction:column; gap:5px; font-size:11.5px;">
+          <div style="display:flex; justify-content:space-between;"><span class="muted">월간 OpEx (${esc(sg.opex_anchor_date || '3rd Fri')})</span><strong>${fmtPx(sg.opex_anchor_price || sg.anchor_price)}</strong></div>
+          <div style="display:flex; justify-content:space-between;"><span class="muted">${esc(sg.earnings_anchor_label || '직전 실적 기준선')}</span><strong class="${(sg.earnings_drift_pct || 0) >= 0 ? 'pos' : 'neg'}">${fmtPx(sg.earnings_anchor_price)} (${sg.earnings_drift_pct != null ? fmtPct(sg.earnings_drift_pct) : '—'})</strong></div>
+          <div style="display:flex; justify-content:space-between;"><span class="muted">딜러 감마 · GEX S1 / R1</span><span><span class="badge ${sg.gamma_regime === 'LONG_GAMMA' ? 'pos' : 'neg'}">${sg.gamma_regime === 'LONG_GAMMA' ? 'LONG' : 'SHORT'}</span> ${fmtPx(sg.gex_s1)} / ${fmtPx(sg.gex_r1)}</span></div>
+        </div>
+      </div>
+
+      <!-- TRUTHLINE Convergence Target + Snowflake -->
+      <div style="display:grid; grid-template-columns:1fr 142px; gap:12px; align-items:center;" class="card-sm">
+        <div>
+          <div class="section-kicker">TRUTHLINE 수렴주가</div>
+          ${tl ? `
+            <div class="mono" style="font-size:22px; font-weight:700; margin-top:4px; color:var(--tl-blue);">${fmtPx(tl.target_price)}</div>
+            <div class="mono ${tl.upside_pct >= 15 ? 'pos' : (tl.upside_pct <= -15 ? 'neg' : 'muted')}" style="font-size:12px; font-weight:600;">${fmtPct(tl.upside_pct)} · 신뢰 ${esc(tl.confidence_grade)}</div>
+            <div class="mono muted" style="font-size:10.5px; margin-top:6px;">구간 ${fmtPx(tl.bear_target)} – ${fmtPx(tl.bull_target)}</div>
+          ` : '<div class="muted" style="font-size:12px; margin-top:6px;">ETF/크립토 (수급 전용)</div>'}
+        </div>
+        <div>${buildSnowflakeSvg(sf, 134, true)}</div>
+      </div>
+
+      <!-- FALSIFICATION Summary -->
+      <div class="falsification-box">
+        <div class="falsification-kicker"><span>FALSIFICATION</span>${falsifBadgeHtml(f.status, f.triggered_count)}</div>
+        <div class="muted" style="font-size:12px; margin-top:6px; line-height:1.55;">${esc(f.line_summary || '')}</div>
+      </div>
+    `;
+
+    $('quickDrawerFoot').innerHTML = `
+      <div class="chip-row">
+        <button class="tl-btn" type="button" onclick="window.TL.stepQuickDrawer(-1)">↑ 이전</button>
+        <button class="tl-btn" type="button" onclick="window.TL.stepQuickDrawer(1)">↓ 다음</button>
+      </div>
+      <button class="tl-btn crimson-btn" type="button" onclick="window.TL.closeQuickDrawer(); window.TL.openQuote('${esc(d.ticker)}','summary')">AI 7-탭 풀 리서치 열기 ↗</button>
+    `;
+
+    $('quickDrawerBackdrop').classList.add('open');
+    $('quickDrawer').classList.add('open');
+  }
+
+  function closeQuickDrawer() {
+    STATE.quickDrawerTicker = null;
+    $('quickDrawerBackdrop').classList.remove('open');
+    $('quickDrawer').classList.remove('open');
+    if (STATE.activeTab === 'market') renderScreener();
+  }
+
+  function stepQuickDrawer(delta) {
+    if (!STATE.quickDrawerTicker) return;
+    const rows = getFilteredTickers();
+    const idx = rows.findIndex((r) => r.ticker === STATE.quickDrawerTicker);
+    if (idx < 0 || !rows.length) return;
+    const nxt = rows[(idx + delta + rows.length) % rows.length];
+    if (nxt) openQuickDrawer(nxt.ticker);
+  }
+
+  function openCmdPalette() {
+    $('cmdPaletteModal').classList.add('open');
+    const inp = $('cmdPaletteInput');
+    inp.value = '';
+    renderCmdPaletteList('');
+    setTimeout(() => inp.focus(), 20);
+  }
+
+  function closeCmdPalette() {
+    $('cmdPaletteModal').classList.remove('open');
+  }
+
+  function renderCmdPaletteList(query) {
+    const q = (query || '').trim().toLowerCase();
+    const actions = [
+      { kind: 'CMD', title: '◉ LINE LOCK 종목만 필터링', sub: '3중 공명 최상위 시그널', run: "window.TL.closeCmdPalette(); window.TL.switchTab('market'); window.TL.setGroup('LINE_LOCK'); document.getElementById('screenerSection').scrollIntoView({behavior:'smooth'});" },
+      { kind: 'CMD', title: '✕ FALSIFIED 기각 경보 필터링', sub: '가설 기각 발동 종목', run: "window.TL.closeCmdPalette(); window.TL.switchTab('market'); window.TL.setGroup('FALSIF'); document.getElementById('screenerSection').scrollIntoView({behavior:'smooth'});" },
+      { kind: 'CMD', title: '테마 전환: OBSIDIAN ↔ PAPER', sub: '다크 / 라이트 전환', run: "window.TL.closeCmdPalette(); window.TL.toggleTheme();" },
+      { kind: 'CMD', title: '05 · 5분 초보자 가이드 열기', sub: '듀얼 앵커 · TL-Range · 수렴주가 해설', run: "window.TL.closeCmdPalette(); window.TL.switchTab('guide');" },
+      { kind: 'CMD', title: '04 · My Truthline 포트폴리오', sub: '스노우플레이크 · 상관계수 · MDD', run: "window.TL.closeCmdPalette(); window.TL.switchTab('portfolio');" },
+    ];
+    const tickers = (STATE.snapshot && STATE.snapshot.tickers) || [];
+    const matchedT = tickers.filter((t) => !q || t.ticker.toLowerCase().includes(q) || (t.name || '').toLowerCase().includes(q)).slice(0, 10);
+    const matchedA = actions.filter((a) => !q || a.title.toLowerCase().includes(q) || a.sub.toLowerCase().includes(q));
+
+    $('cmdPaletteList').innerHTML = [
+      ...matchedT.map((m) => `
+        <div class="cmd-item" data-first-cmd="1" onclick="window.TL.closeCmdPalette(); window.TL.openQuote('${esc(m.ticker)}','summary')">
+          <span>${tlSymbolBadgeHtml(m.tl_symbol, m.tl_state, m.tl_state_label)} <strong class="mono" style="margin-left:6px;">${esc(m.ticker)}</strong> <span class="muted" style="margin-left:5px;">${esc(m.name)}</span></span>
+          <span class="mono">${fmtPx(m.price)} <span class="${m.change_pct >= 0 ? 'pos' : 'neg'}">${fmtPct(m.change_pct)}</span> · TL ${tlRangeOf(m)}</span>
+        </div>
+      `),
+      ...matchedA.map((a) => `
+        <div class="cmd-item" onclick="${a.run}">
+          <span><span class="badge cyan" style="margin-right:6px;">CMD</span><strong>${esc(a.title)}</strong></span>
+          <span class="mono muted" style="font-size:11px;">${esc(a.sub)}</span>
+        </div>
+      `),
+    ].join('') || '<div class="muted" style="padding:16px; font-size:12px;">일치하는 티커나 명령어가 없습니다.</div>';
   }
 
   // ---------- Navigation, Hash Routing & Event Binding ----------
@@ -3571,10 +3836,6 @@
     STATE.activeTab = tabId;
     document.querySelectorAll('.nav-tab').forEach((t) => t.classList.toggle('active', t.dataset.tab === tabId));
     document.querySelectorAll('.tab-panel').forEach((p) => p.classList.toggle('active', p.id === 'tab-' + tabId));
-    syncHeroAnimation();
-    if (tabId === 'market') {
-      setTimeout(() => renderMarketTreemap(), 20);
-    }
     if (tabId === 'quote') {
       renderQuoteWorkspace();
       if (updateHash) history.replaceState(null, '', `#quote/${encodeURIComponent(STATE.activeQuoteTicker)}/${STATE.activeQuoteSubtab}`);
@@ -3589,7 +3850,7 @@
     if (h.startsWith('quote/')) {
       const parts = h.split('/');
       const sym = decodeURIComponent(parts[1] || 'NVDA').toUpperCase();
-      const sub = normalizeQuoteSubtab(parts[2] || 'summary');
+      const sub = parts[2] || 'summary';
       openQuote(sym, sub, false);
     } else if (['market', 'macro', 'portfolio', 'guide'].includes(h)) {
       switchTab(h, false);
@@ -3598,13 +3859,13 @@
 
   function bindEvents() {
     document.querySelectorAll('.nav-tab').forEach((btn) => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
-    document.querySelectorAll('[data-theme-set]').forEach((btn) => btn.addEventListener('click', () => applyTheme(btn.dataset.themeSet)));
-    document.querySelectorAll('[data-market-set]').forEach((btn) => btn.addEventListener('click', () => applyMarket(btn.dataset.marketSet)));
-    document.querySelectorAll('[data-hero-mode]').forEach((btn) => btn.addEventListener('click', () => setHeroMode(btn.dataset.heroMode)));
+    $('themeObsBtn').addEventListener('click', () => applyTheme('dark'));
+    $('themePapBtn').addEventListener('click', () => applyTheme('light'));
+    $('colorUsBtn').addEventListener('click', () => applyMarketColor('us'));
+    $('colorKrBtn').addEventListener('click', () => applyMarketColor('kr'));
+    window.addEventListener('resize', () => { if (STATE.activeTab === 'market' && STATE.snapshot) renderFinvizTreemap(); });
 
-    $('tzKstBtn').addEventListener('click', () => { STATE.tz = 'KST'; $('tzKstBtn').classList.add('active'); $('tzEtBtn').classList.remove('active'); renderCalendar(); });
-    $('tzEtBtn').addEventListener('click', () => { STATE.tz = 'ET'; $('tzEtBtn').classList.add('active'); $('tzKstBtn').classList.remove('active'); renderCalendar(); });
-    $('tmColorSelect').addEventListener('change', (e) => { STATE.tmColor = e.target.value; renderMarketTreemap(); });
+    $('tmColorSelect').addEventListener('change', (e) => { STATE.tmColor = e.target.value; renderFinvizTreemap(); });
     $('sectorFilter').addEventListener('change', (e) => { STATE.sectorFilter = e.target.value; renderScreener(); });
     $('sortSelect').addEventListener('change', (e) => { STATE.sortBy = e.target.value; renderScreener(); });
     $('viewListBtn').addEventListener('click', () => { STATE.viewMode = 'list'; $('viewListBtn').classList.add('active'); $('viewCardBtn').classList.remove('active'); renderScreener(); });
@@ -3612,7 +3873,7 @@
 
     // Quote Workspace Controls
     $('quoteTickerSelect').addEventListener('change', (e) => openQuote(e.target.value, STATE.activeQuoteSubtab));
-    document.querySelectorAll('#quoteTabBar .quote-side-item').forEach((b) => {
+    document.querySelectorAll('#valleyTabBar .quote-side-item').forEach((b) => {
       b.addEventListener('click', () => {
         STATE.activeQuoteSubtab = b.dataset.qtab;
         history.replaceState(null, '', `#quote/${encodeURIComponent(STATE.activeQuoteTicker)}/${STATE.activeQuoteSubtab}`);
@@ -3653,104 +3914,111 @@
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'truthline-portfolio.json'; a.click();
     });
 
-    // Hero Controls
-    $('heroCollapseBtn').addEventListener('click', () => { STATE.heroCollapsed = !STATE.heroCollapsed; localStorage.setItem('tl_hero_collapsed_v8', STATE.heroCollapsed ? '1' : '0'); renderHomeHero(); syncHeroAnimation(); });
+    // Indicator Customizer Controls
+    $('heroCollapseBtn').addEventListener('click', () => { STATE.heroCollapsed = !STATE.heroCollapsed; localStorage.setItem('tl_hero_collapsed_v8', STATE.heroCollapsed ? '1' : '0'); renderHomeHero(); });
+    $('indCustomizeBtn').addEventListener('click', openIndicatorCustomizer);
+    $('indCustomClose').addEventListener('click', () => $('indCustomModal').classList.remove('open'));
+    $('indCustomModal').addEventListener('click', (e) => { if (e.target.id === 'indCustomModal') $('indCustomModal').classList.remove('open'); });
+    $('indShowAllBtn').addEventListener('click', () => {
+      STATE.hiddenIndicators = [];
+      localStorage.setItem('tl_hidden_inds_v6', '[]');
+      renderMarketIndicators();
+      openIndicatorCustomizer();
+    });
+    $('indCopyCfgBtn').addEventListener('click', () => {
+      const cfg = {
+        indicators: (STATE.snapshot.market_indicators || []).map((x, i) => ({
+          id: x.id, category: x.category || 'general', enabled: !STATE.hiddenIndicators.includes(x.id), order: i + 1,
+        })),
+      };
+      navigator.clipboard && navigator.clipboard.writeText(JSON.stringify(cfg, null, 2));
+      $('indCopyCfgBtn').textContent = '복사 완료!';
+      setTimeout(() => { $('indCopyCfgBtn').textContent = 'config/indicators.json 복사'; }, 1400);
+    });
 
-    // Indicator Rationale Modal & Global Keyboard Shortcuts
+    // Indicator Rationale Modal
     $('indModalClose').addEventListener('click', () => $('indicatorModal').classList.remove('open'));
     $('indicatorModal').addEventListener('click', (e) => { if (e.target.id === 'indicatorModal') $('indicatorModal').classList.remove('open'); });
-    let slashShortcutPending = false;
+
+    // Band B Right Rail Tabs
+    document.querySelectorAll('.rail-tab').forEach((btn) => {
+      btn.addEventListener('click', () => { STATE.railTab = btn.dataset.rail; renderRightRail(); });
+    });
+
+    // Right Quick Inspector Drawer
+    $('quickDrawerClose').addEventListener('click', closeQuickDrawer);
+    $('quickDrawerBackdrop').addEventListener('click', closeQuickDrawer);
+
+    // Ctrl+K Command Palette
+    $('cmdTriggerBtn').addEventListener('click', openCmdPalette);
+    $('cmdPaletteModal').addEventListener('click', (e) => { if (e.target.id === 'cmdPaletteModal') closeCmdPalette(); });
+    $('cmdPaletteInput').addEventListener('input', (e) => renderCmdPaletteList(e.target.value));
+    $('cmdPaletteInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        const first = $('cmdPaletteList').querySelector('.cmd-item');
+        if (first) first.click();
+      }
+    });
+
+    // Global Keyboard Shortcuts: Ctrl+K / '/', ESC, ArrowUp/ArrowDown in Quick Drawer
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        $('indicatorModal').classList.remove('open');
-        $('searchResults').classList.remove('open');
-        hideHmTooltip();
+      const tag = (document.activeElement && document.activeElement.tagName) || '';
+      const inInput = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        openCmdPalette();
         return;
       }
-      if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey) {
-        const tag = (document.activeElement && document.activeElement.tagName) || '';
-        if (!['INPUT', 'TEXTAREA', 'SELECT'].includes(tag)) {
-          e.preventDefault();
-          slashShortcutPending = true;
-          const inp = $('globalSearch');
-          if (inp) { inp.focus(); inp.select(); }
-          setTimeout(() => { slashShortcutPending = false; }, 120);
-        }
+      if (e.key === '/' && !inInput) {
+        e.preventDefault();
+        openCmdPalette();
+        return;
       }
-    }, true);
-
-    // Global Search
-    const searchInput = $('globalSearch'), searchRes = $('searchResults');
-    searchInput.addEventListener('input', () => {
-      if (slashShortcutPending && searchInput.value === '/') {
-        searchInput.value = '';
-        slashShortcutPending = false;
+      if (e.key === 'Escape') {
+        closeCmdPalette();
+        closeQuickDrawer();
+        $('indicatorModal').classList.remove('open');
+        $('indCustomModal').classList.remove('open');
+        return;
       }
-      const q = searchInput.value.trim().toLowerCase();
-      if (!q) { searchRes.classList.remove('open'); return; }
-      const matches = (STATE.snapshot.tickers || []).filter((t) => t.ticker.toLowerCase().includes(q) || t.name.toLowerCase().includes(q)).slice(0, 8);
-      if (!matches.length) { searchRes.classList.remove('open'); return; }
-      searchRes.innerHTML = matches.map((m) => `
-        <div class="search-item" onclick="window.TL.openQuote('${esc(m.ticker)}','summary'); document.getElementById('searchResults').classList.remove('open'); document.getElementById('globalSearch').value='';">
-          <span><strong class="mono">${esc(m.ticker)}</strong> <span class="muted">${esc(m.name)}</span></span>
-          <span class="mono">${fmtPx(m.price)} (${fmtZ(m.z_score)})</span>
-        </div>
-      `).join('');
-      searchRes.classList.add('open');
+      if (STATE.quickDrawerTicker && !inInput) {
+        if (e.key === 'ArrowDown') { e.preventDefault(); stepQuickDrawer(1); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); stepQuickDrawer(-1); }
+      }
     });
-    document.addEventListener('click', (e) => { if (!e.target.closest('.search-wrap')) searchRes.classList.remove('open'); });
+
     window.addEventListener('hashchange', handleHashRoute);
-
-    // Responsive ResizeObserver for Bruls Squarified Treemap
-    const tmEl = $('marketTreemap');
-    let tmResizeTimer = null;
-    if (tmEl && typeof ResizeObserver !== 'undefined') {
-      const ro = new ResizeObserver(() => {
-        if (STATE.activeTab !== 'market' || !STATE.snapshot) return;
-        clearTimeout(tmResizeTimer);
-        tmResizeTimer = setTimeout(() => renderMarketTreemap(), 60);
-      });
-      ro.observe(tmEl);
-    }
-
-    let resizeTimer = null;
-    window.addEventListener('resize', () => {
-      clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(() => {
-        if (STATE.activeTab === 'market' && STATE.snapshot) {
-          renderMarketTreemap();
-        } else if (STATE.activeTab === 'quote') {
-          const d = STATE.detailCache[STATE.activeQuoteTicker];
-          if (d) {
-            if (STATE.activeQuoteSubtab === 'summary') drawSummaryChart(d);
-            else if (STATE.activeQuoteSubtab === 'options') drawOptionsCanvas(d);
-            else if (STATE.activeQuoteSubtab === 'narrative') drawTimelineNarrativeCanvas(d);
-          }
-        }
-      }, 80);
-    });
   }
 
   window.TL = {
     switchTab,
     openQuote,
     openIndicatorModal,
-    setTheme: applyTheme,
-    setMarket: applyMarket,
-    setHeroMode,
-    isHeroRunning: () => HERO_RAF !== null,
-    getHeroFrames: () => HERO_FRAME_COUNT,
     togglePortChart: () => { STATE.portChartCollapsed = !STATE.portChartCollapsed; renderPortfolioTab(); },
     setPortChart: (kind, val) => { if (kind === 'tab') STATE.portChartTab = val; if (kind === 'tf') STATE.portTf = val; if (kind === 'stack') STATE.portStackMode = val; renderPortfolioTab(); },
     selectHolding: (tk) => { STATE.selectedHoldingTicker = tk; STATE.drawerTab = 'overview'; renderPortfolioTab(); },
     setDrawerTab: (t) => { STATE.drawerTab = t; renderPortfolioTab(); },
     saveDrawerNote: (tk) => { const el = $('drawerNoteInput'); if (el) localStorage.setItem('tl_holding_note_' + tk, el.value); const b = $('drawerSaveNoteBtn'); if (b) { b.textContent = '저장됨!'; setTimeout(() => { b.textContent = '메모 저장'; }, 1200); } },
-    setMapOpt: (kind, val) => { if (kind === 'uni') { STATE.tmUni = val; STATE.tmZoomSector = null; } if (kind === 'size') STATE.tmSize = val; renderMarketTreemap(); },
-    zoomSector: (sec) => { STATE.tmZoomSector = (STATE.tmZoomSector === sec ? null : sec); renderMarketTreemap(); },
-    resetMapZoom: () => { STATE.tmZoomSector = null; renderMarketTreemap(); },
-    showHmTip: showHmTooltip,
-    moveHmTip: moveHmTooltip,
-    hideHmTip: hideHmTooltip,
+    setIndCategory: (c) => { STATE.indCategory = c; renderMarketIndicators(); },
+    toggleIndicatorVis: (id) => {
+      if (STATE.hiddenIndicators.includes(id)) STATE.hiddenIndicators = STATE.hiddenIndicators.filter((x) => x !== id);
+      else STATE.hiddenIndicators.push(id);
+      localStorage.setItem('tl_hidden_inds_v6', JSON.stringify(STATE.hiddenIndicators));
+      renderMarketIndicators();
+    },
+    setMapOpt: (kind, val) => { if (kind === 'uni') { STATE.tmUni = val; STATE.tmZoomSector = null; } if (kind === 'size') STATE.tmSize = val; renderFinvizTreemap(); },
+    setGuideMode: (m) => { STATE.guideMode = m; renderGuideTab(); },
+    setTz: (tz) => { STATE.tz = tz; renderRightRail(); },
+    toggleTheme: () => applyTheme(STATE.theme === 'dark' ? 'light' : 'dark'),
+    openQuickDrawer,
+    closeQuickDrawer,
+    stepQuickDrawer,
+    openCmdPalette,
+    closeCmdPalette,
+    zoomSector: (sec) => { STATE.tmZoomSector = sec; hideTreemapTip(); renderFinvizTreemap(); },
+    showTmTip: showTreemapTip,
+    moveTmTip: moveTreemapTip,
+    hideTmTip: hideTreemapTip,
     selectNarPhase: async (p) => { STATE.activeNarrativePhase = p; const d = await getTickerDetail(STATE.activeQuoteTicker); if (d) renderQuoteNarrative(d); },
     toggleWatchpoint: async (idx) => { STATE.openWatchpointIdx = (STATE.openWatchpointIdx === idx ? -1 : idx); const d = await getTickerDetail(STATE.activeQuoteTicker); if (d) renderQuoteNarrative(d); },
     setGroup: (g) => { STATE.groupFilter = g; renderGroupChips(); renderScreener(); },
@@ -3784,11 +4052,9 @@
     },
   };
 
-  document.documentElement.setAttribute('data-theme', STATE.theme);
-  document.documentElement.setAttribute('data-market', STATE.market);
-  const initFav = $('faviconLink');
-  if (initFav) initFav.href = `./assets/png/truthline-favicon-64x64-${STATE.theme === 'paper' ? 'white' : 'dark'}.png`;
-  syncHeaderToggles();
+  applyTheme(STATE.theme);
+  document.documentElement.setAttribute('data-market-color', STATE.marketColor);
+  const _ub = $('colorUsBtn'), _kb = $('colorKrBtn'); if (_ub) _ub.classList.toggle('active', STATE.marketColor === 'us'); if (_kb) _kb.classList.toggle('active', STATE.marketColor === 'kr');
   bindEvents();
   initData();
 })();
