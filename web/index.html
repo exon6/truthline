@@ -1,21 +1,21 @@
 <!DOCTYPE html>
-<html lang="ko" data-theme="dark">
+<html lang="ko" data-theme="obsidian" data-market="us">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TRUTHLINE — Set the Line. | MACRO · FUNDAMENTALS · VALUATION</title>
   <link id="faviconLink" rel="icon" type="image/png" href="./assets/png/truthline-favicon-64x64-dark.png" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./truthline-tokens.css?v=9.0" />
-  <link rel="stylesheet" href="./styles.css?v=9.0" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./truthline-tokens.css?v=10.0" />
+  <link rel="stylesheet" href="./styles.css?v=10.0" />
 </head>
 <body>
   <header class="tl-header">
     <div class="wrap">
       <div class="tl-header-inner">
         <a class="brand-link" href="#market" onclick="window.TL && window.TL.switchTab('market'); return false;">
-          <svg width="13" height="48" viewBox="48 13 24 94" fill="none" aria-label="TRUTHLINE Symbol">
+          <svg width="13" height="44" viewBox="48 13 24 94" fill="none" aria-label="TRUTHLINE Symbol">
             <line x1="60" y1="15" x2="60" y2="26.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="butt" />
             <line x1="60" y1="33.5" x2="60" y2="49.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="butt" />
             <line x1="60" y1="63.5" x2="60" y2="79.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="butt" />
@@ -25,7 +25,7 @@
             <circle cx="60" cy="56.5" r="7" fill="none" stroke="currentColor" stroke-width="1.2" />
             <circle cx="60" cy="56.5" r="3.5" fill="none" stroke="currentColor" stroke-width="1.2" />
             <circle cx="60" cy="86.5" r="7" fill="none" stroke="currentColor" stroke-width="1.2" />
-            <circle cx="60" cy="86.5" r="3.5" fill="#9E2A2B" stroke="currentColor" stroke-width="1.2" />
+            <circle cx="60" cy="86.5" r="3.5" fill="var(--ob-crimson)" stroke="currentColor" stroke-width="1.2" />
           </svg>
           <div>
             <div class="wordmark">TRUTHLINE <span class="brand-tagline">Set the Line. · by JM</span></div>
@@ -35,11 +35,22 @@
 
         <div class="header-controls">
           <div class="search-wrap">
-            <input id="globalSearch" class="tl-input" type="text" placeholder="종목 검색 → 리서치 페이지 (NVDA, AAPL, BTC)..." autocomplete="off" style="min-width:250px;" />
+            <input id="globalSearch" class="tl-input" type="text" placeholder="종목 검색 (/) · NVDA, AAPL, BTC..." autocomplete="off" style="min-width:210px;" />
             <div id="searchResults" class="search-results"></div>
           </div>
+          <div class="ob-seg" role="group" aria-label="Theme Switch">
+            <button id="themeObsidianBtn" class="active" type="button" data-theme-set="obsidian">OBSIDIAN</button>
+            <button id="themePaperBtn" type="button" data-theme-set="paper">PAPER</button>
+          </div>
+          <div class="ob-seg" role="group" aria-label="Market Color Palette">
+            <button id="mktUsBtn" class="active" type="button" data-market-set="us">US / INST</button>
+            <button id="mktKrBtn" type="button" data-market-set="kr">KR</button>
+          </div>
+          <div class="ob-seg" role="group" aria-label="Hero 4-Box Mode">
+            <button id="hdrHeroBmBtn" class="active" type="button" data-hero-mode="benchmarks">HERO: 벤치마크</button>
+            <button id="hdrHeroIndBtn" type="button" data-hero-mode="indicators">인디케이터</button>
+          </div>
           <span id="dataModeBadge" class="status-pill"><span class="dot amber"></span>LOADING</span>
-          <button id="themeToggle" class="tl-btn" type="button">DARK / WHITE</button>
         </div>
       </div>
 
@@ -56,10 +67,9 @@
   <main class="wrap">
     <!-- ==================== TAB 01: MARKET INDICATORS & 1σ MONITOR ==================== -->
     <section id="tab-market" class="tab-panel active">
-      <!-- ==================== KINETIC ANIMATED HOME HERO STAGE ==================== -->
+      <!-- ==================== KINETIC ORDERBLOCK HOME HERO STAGE ==================== -->
       <div id="tlHeroStage" class="tl-hero-stage">
         <canvas id="tlHeroCanvas" aria-hidden="true"></canvas>
-        <div class="hero-scanline" aria-hidden="true"></div>
         <div class="hero-content">
           <div class="hero-main-grid">
             <div>
@@ -69,7 +79,7 @@
               </div>
               <div class="hero-emblem-wrap">
                 <div class="hero-emblem-ring">
-                  <svg width="16" height="40" viewBox="48 13 24 94" fill="none" style="color:var(--tl-text);">
+                  <svg width="15" height="36" viewBox="48 13 24 94" fill="none" style="color:var(--ob-text);">
                     <line x1="60" y1="15" x2="60" y2="26.5" stroke="currentColor" stroke-width="1.6" />
                     <line x1="60" y1="33.5" x2="60" y2="49.5" stroke="currentColor" stroke-width="1.6" />
                     <line x1="60" y1="63.5" x2="60" y2="79.5" stroke="currentColor" stroke-width="1.6" />
@@ -79,12 +89,12 @@
                     <circle cx="60" cy="56.5" r="7" fill="none" stroke="currentColor" stroke-width="1.6" />
                     <circle cx="60" cy="56.5" r="3.5" fill="none" stroke="currentColor" stroke-width="1.6" />
                     <circle cx="60" cy="86.5" r="7" fill="none" stroke="currentColor" stroke-width="1.6" />
-                    <circle cx="60" cy="86.5" r="3.5" fill="#E13B3D" stroke="currentColor" stroke-width="1.5" />
+                    <circle cx="60" cy="86.5" r="3.5" fill="var(--ob-crimson)" stroke="currentColor" stroke-width="1.5" />
                   </svg>
                 </div>
                 <div>
                   <div class="hero-title-shimmer">TRUTHLINE</div>
-                  <div class="mono muted" style="font-size:10.5px; letter-spacing:0.2em; margin-top:4px;">MACRO · FUNDAMENTALS · VALUATION</div>
+                  <div class="mono muted" style="font-size:10px; letter-spacing:0.2em; margin-top:3px;">ORDERBLOCK TERMINAL · v10</div>
                 </div>
               </div>
               <div class="hero-headline">Set the Line. — <span class="muted" style="font-weight:400;">가격이 진실과 만나는 기준선</span></div>
@@ -98,7 +108,17 @@
               </div>
             </div>
 
-            <div id="heroStatGrid" class="hero-stat-grid"></div>
+            <!-- Right 4-Box Switcher (4대 벤치마크 ↔ 4대 인디케이터 요약) -->
+            <div class="hero-4box-shell">
+              <div class="hero-4box-head">
+                <span id="hero4BoxLabel" class="section-kicker">4대 핵심 벤치마크 · SPY · QQQ · SOXX · BTC-USD</span>
+                <div class="ob-seg" role="group" aria-label="Hero Panel Mode">
+                  <button id="heroModeBmBtn" class="active" type="button" data-hero-mode="benchmarks">4대 벤치마크</button>
+                  <button id="heroModeIndBtn" type="button" data-hero-mode="indicators">4대 인디케이터</button>
+                </div>
+              </div>
+              <div id="heroStatGrid" class="ob-grid-2x2"></div>
+            </div>
           </div>
 
           <!-- Infinite Kinetic Ticker Tape -->
@@ -112,44 +132,35 @@
         </div>
       </div>
 
-      <!-- Top 4 Main Benchmarks Mini-Area Charts (SPY · QQQ · SOXX · BTC) -->
+      <!-- Curated 4 Market Indicators (Strict 4-Column 1px Shared Hairline Grid) -->
       <div class="section-head">
-        <div class="section-title"><span class="section-kicker">MAIN BENCHMARKS</span><span>4대 핵심 지수 · 주간 ±1σ · 감마 레짐</span></div>
-        <div id="asOfLabel" class="mono muted" style="font-size:11.5px;"></div>
+        <div class="section-title"><span class="section-kicker">MARKET INDICATORS (4)</span><span>핵심 시장 타이밍 · VIX · 공포·탐욕 · 신용·유동성 · SOXX × 10Y</span></div>
+        <div id="asOfLabel" class="mono muted" style="font-size:11px;"></div>
       </div>
-      <div id="benchmarksGrid" class="grid-4" style="margin-bottom:10px;"></div>
+      <div id="indicatorsGrid" class="ob-grid-4" style="margin-bottom:14px;"></div>
 
-      <!-- Curated 6 High-Value Market Indicators -->
+      <!-- Bruls Squarified Zero-Overflow Market Map -->
       <div class="section-head">
-        <div class="section-title"><span class="section-kicker">MARKET INDICATORS (6)</span><span>핵심 시장 타이밍 · VIX · SOXX×10Y · 공포·탐욕 · 신용 · 감마</span></div>
+        <div class="section-title"><span class="section-kicker">MARKET MAP (SQUARIFIED)</span><span>나스닥 100 · 전체 139종목 섹터 히트맵 (섹터 헤더 클릭 시 100% 줌인)</span></div>
         <div class="chip-row">
-          <button id="indModeToggleBtn" class="tl-btn" type="button">핵심 3종만 보기</button>
-          <button id="indCustomizeBtn" class="tl-btn" type="button">⚙ 표시 설정</button>
-        </div>
-      </div>
-      <div id="indCategoryRow" class="chip-row" style="margin-bottom:12px;"></div>
-      <div id="indicatorsGrid" class="grid-3" style="margin-bottom:10px;"></div>
-
-      <!-- Interactive Market Map (Nasdaq-100 & Full 139 Coverage Treemap) -->
-      <div class="section-head">
-        <div class="section-title"><span class="section-kicker">MARKET MAP (TREEMAP)</span><span>나스닥 100 · 전체 커버리지 섹터 히트맵 (클릭 시 종목 리서치)</span></div>
-        <div class="chip-row">
-          <div class="sws-pill-switch">
+          <button id="hmZoomResetBtn" class="tl-btn crimson-btn" type="button" style="display:none;" onclick="window.TL.resetMapZoom()">전체 리셋 ←</button>
+          <div class="ob-seg">
             <button id="tmUniNdx" class="active" type="button" onclick="window.TL.setMapOpt('uni','NDX')">나스닥 100</button>
             <button id="tmUniAll" type="button" onclick="window.TL.setMapOpt('uni','ALL')">전체 139</button>
           </div>
-          <div class="sws-pill-switch">
+          <div class="ob-seg">
             <button id="tmSizeMcap" class="active" type="button" onclick="window.TL.setMapOpt('size','mcap')">시총 비례</button>
             <button id="tmSizeEq" type="button" onclick="window.TL.setMapOpt('size','equal')">균등 크기</button>
           </div>
           <select id="tmColorSelect" class="tl-select">
-            <option value="change">색상: 1일 등락률 (-3%~+3%)</option>
+            <option value="change">색상: 1일 등락률</option>
             <option value="zscore">색상: 주간 옵션 Z-Score (±2σ)</option>
             <option value="mos">색상: 다모다란 안전마진 (MoS)</option>
           </select>
         </div>
       </div>
-      <div id="marketTreemap" class="treemap-stage"></div>
+      <div id="marketTreemap" class="hm-stage"></div>
+      <div id="hmTooltip" class="hm-tooltip"></div>
       <div style="display:flex; justify-content:space-between; align-items:center; margin:8px 0 14px; flex-wrap:wrap; gap:8px;">
         <span id="tmMetaLabel" class="mono muted" style="font-size:11px;"></span>
         <div id="tmLegendBar" class="tm-legend"></div>
@@ -160,7 +171,7 @@
         <div class="section-title"><span class="section-kicker">DAILY BRIEFING</span><span>장 마감 정량 요약 · 오늘의 시그널 보드</span></div>
         <span id="briefingEngineBadge" class="badge">ENGINE</span>
       </div>
-      <div class="grid-2" style="margin-bottom:14px;">
+      <div class="ob-grid-2" style="margin-bottom:14px;">
         <div id="briefingCard" class="card"></div>
         <div id="signalsBoard" class="card"></div>
       </div>
@@ -168,12 +179,12 @@
       <!-- Weekly Calendar -->
       <div class="section-head">
         <div class="section-title"><span class="section-kicker">CALENDAR</span><span>주간 주요 거시지표 · 커버리지 실적 일정</span></div>
-        <div class="chip-row">
-          <button id="tzKstBtn" class="chip active" type="button">KST (한국시간)</button>
-          <button id="tzEtBtn" class="chip" type="button">ET (미국동부)</button>
+        <div class="ob-seg">
+          <button id="tzKstBtn" class="active" type="button">KST (한국시간)</button>
+          <button id="tzEtBtn" type="button">ET (미국동부)</button>
         </div>
       </div>
-      <div id="calendarGrid" class="grid-2"></div>
+      <div id="calendarGrid" class="ob-grid-2"></div>
 
       <!-- 139-Ticker Unified Screener -->
       <div id="screenerSection" class="section-head">
@@ -188,11 +199,13 @@
             <option value="chart">정렬: 차트점수 순</option>
             <option value="change">정렬: 등락률 순</option>
           </select>
-          <button id="viewListBtn" class="tl-btn active" type="button">LIST</button>
-          <button id="viewCardBtn" class="tl-btn" type="button">CARD</button>
+          <div class="ob-seg">
+            <button id="viewListBtn" class="active" type="button">LIST</button>
+            <button id="viewCardBtn" type="button">CARD</button>
+          </div>
         </div>
       </div>
-      <div id="groupFilterRow" class="chip-row" style="margin-bottom:12px;"></div>
+      <div id="groupFilterRow" class="chip-row" style="margin-bottom:10px;"></div>
       <div id="screenerContainer"></div>
     </section>
 
@@ -211,7 +224,6 @@
       </div>
 
       <div class="quote-shell">
-        <!-- Sticky Left Sidebar -->
         <aside class="quote-sidebar">
           <div id="quoteSidebarTop"></div>
           <nav class="quote-side-nav" id="quoteTabBar" role="tablist">
@@ -225,7 +237,6 @@
           </nav>
         </aside>
 
-        <!-- Main Stock Report Column -->
         <div style="min-width:0;">
           <div id="quoteMasthead" class="quote-masthead"></div>
           <div id="quoteWorkspaceBody"></div>
@@ -240,7 +251,7 @@
         <span id="macroRegimeBadge" class="badge cyan">REGIME</span>
       </div>
 
-      <div class="grid-2" style="margin-bottom:16px;">
+      <div class="ob-grid-2" style="margin-bottom:14px;">
         <div class="card">
           <div class="section-kicker" style="margin-bottom:10px;">4-QUADRANT REGIME TRAJECTORY (4M)</div>
           <div id="macroQuadrantSvg"></div>
@@ -256,7 +267,7 @@
       <div class="section-head">
         <div class="section-title"><span class="section-kicker">FRED &amp; MARKET PROXIES</span><span>핵심 거시경제 지표 스파크라인</span></div>
       </div>
-      <div id="macroIndicatorsGrid" class="grid-4"></div>
+      <div id="macroIndicatorsGrid" class="ob-grid-4"></div>
 
       <div class="section-head">
         <div class="section-title"><span class="section-kicker">SEC FORM 13F-HR</span><span>15대 슈퍼인베스터 분기 매매 추적</span></div>
@@ -265,10 +276,9 @@
       <div id="guruBoard"></div>
     </section>
 
-    <!-- ==================== TAB 04: MY TRUTHLINE PORTFOLIO (SIDEBAR + FULL-HEIGHT STAGE) ==================== -->
+    <!-- ==================== TAB 04: MY TRUTHLINE PORTFOLIO (278px SIDEBAR + STAGE) ==================== -->
     <section id="tab-portfolio" class="tab-panel">
       <div class="port-shell">
-        <!-- Left Sticky Compact Portfolio Rail (Total Value + Mini Snowflake + Vertical Menu) -->
         <aside class="port-sidebar">
           <div id="portSidebarSummary"></div>
 
@@ -289,7 +299,6 @@
           </div>
         </aside>
 
-        <!-- Right Main Stage: Always Starts Immediately at Top! -->
         <div class="port-main-stage">
           <div id="swsPortfolioBody"></div>
         </div>
@@ -302,46 +311,25 @@
     </section>
   </main>
 
-  <!-- Indicator Rationale Modal -->
+  <!-- Indicator Rationale & 1Y Shaded Chart Modal -->
   <div id="indicatorModal" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal-dialog" style="max-width:780px;">
       <div class="modal-head">
         <div>
-          <div id="indModalTitle" style="font-size:17px; font-weight:600;"></div>
+          <div id="indModalTitle" style="font-family:var(--tl-font-display); font-size:17px; font-weight:700;"></div>
           <div id="indModalSub" class="mono muted" style="font-size:11.5px; margin-top:4px;"></div>
         </div>
         <button id="indModalClose" class="tl-btn" type="button">닫기</button>
       </div>
-      <div id="indModalBody" style="margin-top:16px;"></div>
-    </div>
-  </div>
-
-  <!-- Indicator Show/Hide Customizer Modal -->
-  <div id="indCustomModal" class="modal-backdrop" role="dialog" aria-modal="true">
-    <div class="modal-dialog" style="max-width:580px;">
-      <div class="modal-head">
-        <div>
-          <div style="font-size:17px; font-weight:600;">핵심 시장 인디케이터 표시 설정 (6종)</div>
-          <div class="mono muted" style="font-size:11.5px; margin-top:4px;">필요 없는 인디케이터를 체크 해제하면 브라우저에 즉시 저장됩니다.</div>
-        </div>
-        <button id="indCustomClose" class="tl-btn" type="button">닫기</button>
-      </div>
-      <div id="indCustomList" style="margin-top:14px; border:1px solid var(--tl-border); border-radius:10px; overflow:hidden; background:var(--tl-surface);"></div>
-      <div style="margin-top:14px; display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;">
-        <div class="chip-row">
-          <button id="indShowAllBtn" class="tl-btn" type="button">전체 선택 (6)</button>
-          <button id="indTop4Btn" class="tl-btn" type="button">핵심 3종만 보기</button>
-        </div>
-        <button id="indCopyCfgBtn" class="tl-btn crimson-btn" type="button">config/indicators.json 복사</button>
-      </div>
+      <div id="indModalBody" style="margin-top:14px;"></div>
     </div>
   </div>
 
   <footer class="tl-footer">
     <div class="wrap footer-inner">
       <div class="footer-sig">
-        <span style="color:var(--tl-stroke); display:inline-flex;">
-          <svg width="38" height="38" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+        <span style="color:var(--ob-text); display:inline-flex;">
+          <svg width="36" height="36" viewBox="0 0 120 120" fill="none" aria-hidden="true">
             <line x1="60" y1="15" x2="60" y2="26.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="butt" />
             <line x1="60" y1="33.5" x2="60" y2="49.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="butt" />
             <line x1="60" y1="63.5" x2="60" y2="79.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="butt" />
@@ -351,19 +339,19 @@
             <circle cx="60" cy="56.5" r="7" fill="none" stroke="currentColor" stroke-width="1.2" />
             <circle cx="60" cy="56.5" r="3.5" fill="none" stroke="currentColor" stroke-width="1.2" />
             <circle cx="60" cy="86.5" r="7" fill="none" stroke="currentColor" stroke-width="1.2" />
-            <circle cx="60" cy="86.5" r="3.5" fill="#9E2A2B" stroke="currentColor" stroke-width="1.2" />
+            <circle cx="60" cy="86.5" r="3.5" fill="var(--ob-crimson)" stroke="currentColor" stroke-width="1.2" />
           </svg>
         </span>
         <div>
-          <strong style="color:var(--tl-text); letter-spacing:0.22em;">TRUTHLINE</strong> · Set the Line. — by JM<br />
+          <strong style="color:var(--ob-text); letter-spacing:0.22em;">TRUTHLINE</strong> · Set the Line. — by JM<br />
           <span style="font-size:10.5px;">EOD Free-API Quantitative Terminal (SEC EDGAR · FRED · CBOE/Yahoo) · 투자 권유 아님</span>
         </div>
       </div>
-      <div class="mono muted" style="font-size:11px;"><code>./data/market_snapshot.json</code> 자동 연동 · v9</div>
+      <div class="mono muted" style="font-size:11px;"><code>./data/market_snapshot.json</code> 자동 연동 · v10 ORDERBLOCK</div>
     </div>
   </footer>
 
-  <script src="./demo_data.js?v=9.0"></script>
-  <script src="./app.js?v=9.0"></script>
+  <script src="./demo_data.js?v=10.0"></script>
+  <script src="./app.js?v=10.0"></script>
 </body>
 </html>

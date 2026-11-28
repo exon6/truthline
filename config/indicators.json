@@ -1,5 +1,5 @@
 {
-  "description": "TRUTHLINE 정예 6종 시장 인디케이터 (VIX·SOXX×10Y 2종 + 글로벌 표준 2종 + TRUTHLINE 고유 2종)",
+  "description": "TRUTHLINE v10 정예 4종 시장 인디케이터 (VIX · FEAR & GREED · CREDIT & LIQUIDITY · SOXX × US 10Y)",
   "indicators": [
     {
       "id": "vix_buy_sell",
@@ -8,34 +8,22 @@
       "order": 1
     },
     {
-      "id": "soxx_us10y",
-      "category": "rates_semi",
-      "enabled": true,
-      "order": 2
-    },
-    {
-      "id": "fear_greed_composite",
+      "id": "fear_greed",
       "category": "sentiment",
       "enabled": true,
-      "order": 3
+      "order": 2
     },
     {
       "id": "credit_liquidity",
       "category": "macro",
       "enabled": true,
+      "order": 3
+    },
+    {
+      "id": "soxx_us10y",
+      "category": "rates_semi",
+      "enabled": true,
       "order": 4
-    },
-    {
-      "id": "market_breadth_sigma",
-      "category": "internals",
-      "enabled": true,
-      "order": 5
-    },
-    {
-      "id": "gamma_line_integrity",
-      "category": "internals",
-      "enabled": true,
-      "order": 6
     }
   ]
 }

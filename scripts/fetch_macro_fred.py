@@ -559,7 +559,7 @@ def compute_extended_market_indicators(
     sb_st = "BUY" if stock_vs_bond <= -3.0 else ("SELL" if stock_vs_bond >= 6.0 else "NEUTRAL")
     fg_conf = int(m_st == fg_sig) + int(sb_st == fg_sig)
     out.append({
-        "id": "fear_greed_composite",
+        "id": "fear_greed",
         "category": "sentiment",
         "title": "FEAR & GREED INDEX",
         "subtitle": "4팩터 공포·탐욕 자체 합성 · 0(공포)~100(탐욕)",
@@ -900,9 +900,9 @@ def run_macro_fred(limit: int | None = None, quick_sample: bool = False) -> tupl
         "market_proxies": market_proxies,
         "market_indicators": [
             vix_indicator,
-            compute_soxx_us10y_indicator(soxx_1y, series_map.get("DGS10", pd.Series(dtype=float))),
             ext_indicators[0],
             credit_indicator,
+            compute_soxx_us10y_indicator(soxx_1y, series_map.get("DGS10", pd.Series(dtype=float))),
         ],
     }
     save_json(MACRO_OUT_FILE, macro_payload)

@@ -178,7 +178,13 @@ def run_tests() -> None:
     wps = build_watchpoints({"ticker": "NVDA", "name": "NVIDIA", "sigma_gex": {"anchor_price": 150, "band_width_pct": 6.0, "gamma_regime": "LONG_GAMMA", "z_score": -1.1, "gex_s1": 140, "gex_r1": 160, "lower_1s": 141, "zero_gamma": 145}, "valuation": {"intrinsic_value": 195, "margin_of_safety_pct": 25.0}, "financials": {"annual": [{"revenue_yoy_pct": 58.0, "op_margin_pct": 62.0}]}})
     assert len(wps) == 2 and len(wps[0]["nodes"]) == 3 and len(wps[0]["checklist"]) >= 2
 
-    print("ALL 12 OFFLINE VERIFICATION TESTS PASSED!")
+    # 13. v10 Curated 4 Indicators Config & Schema Integrity
+    ind_cfg = json.loads((Path(__file__).resolve().parents[1] / "config" / "indicators.json").read_text(encoding="utf-8"))
+    enabled_ids = [it["id"] for it in sorted(ind_cfg.get("indicators", []), key=lambda x: x.get("order", 99)) if it.get("enabled", True)]
+    assert enabled_ids == ["vix_buy_sell", "fear_greed", "credit_liquidity", "soxx_us10y"], f"Unexpected v10 4 indicators: {enabled_ids}"
+    assert ext6[0]["id"] == "fear_greed", f"Expected fear_greed id, got {ext6[0]['id']}"
+
+    print("ALL 13 OFFLINE VERIFICATION TESTS PASSED!")
 
 
 if __name__ == "__main__":

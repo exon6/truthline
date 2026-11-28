@@ -328,86 +328,26 @@ def assemble_frontend_contract(limit: int | None = None, refresh_narratives: boo
         for sec_name, zs in sorted(sector_map.items())
     ]
 
-    # Build 4 Market Indicators (2 from Macro/VIX + 2 from Universe Breadth/Gamma)
-    base_indicators = list(macro.get("market_indicators") or [])
-    n_tot = max(1, len(summary_rows))
-    avg_z = sum((r["z_score"] or 0.0) for r in summary_rows) / n_tot
-    above_ma20_cnt = sum(1 for r in summary_rows if (r.get("chart_score") or 0) >= 50)
-    above_ma20_pct = round(above_ma20_cnt / n_tot * 100.0, 1)
-    inside_1s_pct = round(sum(1 for r in summary_rows if abs(r.get("z_score") or 0.0) <= 1.0) / n_tot * 100.0, 1)
-    # Contrarian breadth score: oversold & low breadth -> higher buy score; overheated -> lower
-    breadth_score = int(round(max(5.0, min(96.0, 52.0 - avg_z * 26.0 + (50.0 - above_ma20_pct) * 0.45))))
-    b_sig = "BUY" if breadth_score >= 65 else ("SELL" if breadth_score <= 35 else "NEUTRAL")
-    z_sig = "BUY" if avg_z <= -0.5 else ("SELL" if avg_z >= 0.8 else "NEUTRAL")
-    ma_sig = "BUY" if above_ma20_pct <= 40.0 else ("SELL" if above_ma20_pct >= 80.0 else "NEUTRAL")
-    b_conf = int(z_sig == b_sig) + int(ma_sig == b_sig)
+    # v10 Curated 4 Market Indicators (VIX, Fear & Greed, Credit & Liquidity, SOXX x US10Y)
+    base_indicators = []
+    for ind_item in (macro.get("market_indicators") or []):
+        item_copy = dict(ind_item)
+        if item_copy.get("id") == "fear_greed_composite":
+            item_copy["id"] = "fear_greed"
+        base_indicators.append(item_copy)
 
-    breadth_indicator = {
-        "id": "market_breadth_sigma",
-        "category": "internals",
-        "title": "BREADTH & 1σ REGIME",
-        "subtitle": f"커버리지 {len(summary_rows)}종목 자체 집계 · 0~100점",
-        "score": breadth_score,
-        "signal": b_sig,
-        "confirm_text": f"확인 {b_conf}/2",
-        "left_label": "OVERHEATED",
-        "right_label": "OVERSOLD",
-        "zones": {"low_mark": "+0.8σ", "high_mark": "-0.5σ"},
-        "metric_text": f"평균 {avg_z:+.2f}σ",
-        "metric_delta_pct": None,
-        "rows": [
-            {"label": "추세 강세(점수≥50) 비중", "value": f"{above_ma20_pct:.1f}%", "status": ma_sig},
-            {"label": "주간 ±1σ 내부 안착률", "value": f"{inside_1s_pct:.1f}%", "status": z_sig},
-        ],
-        "stat_note": f"커버리지 평균 -0.5σ 이하·추세 비중 40% 미만 동시 진입 시 단기 기술적 반등 확률 상승",
-        "rationale": [
-            f"전체 {len(summary_rows)}종목의 평균 주간 Z-Score는 {avg_z:+.2f}σ이며 ±1σ 내부 비중은 {inside_1s_pct:.1f}%입니다.",
-            f"차트 추세 강세 종목 비율은 {above_ma20_pct:.1f}%({above_ma20_cnt}/{len(summary_rows)}개)입니다.",
-        ],
-    }
-
-    # #6 GAMMA & LINE INTEGRITY (Combined TRUTHLINE Signature Indicator)
-    intact_pct = round(sum(1 for r in summary_rows if r.get("falsification_status") == "INTACT") / n_tot * 100.0, 1)
-    trig_pct = round(len(falsification_alerts) / n_tot * 100.0, 1)
-    long_g_bm = sum(1 for b in benchmarks if b.get("gamma_regime") == "LONG_GAMMA")
-    g_sig = "BUY" if long_g_bm >= 3 else ("SELL" if long_g_bm <= 1 else "NEUTRAL")
-    i_sig = "BUY" if intact_pct >= 70.0 else ("SELL" if trig_pct >= 30.0 else "NEUTRAL")
-    gl_score = int(round(max(8.0, min(96.0, intact_pct * 0.65 + long_g_bm * 8.5 - trig_pct * 0.4))))
-    gl_sig = "BUY" if gl_score >= 65 else ("SELL" if gl_score <= 38 else "NEUTRAL")
-    gl_conf = int(g_sig == "BUY") + int(i_sig == "BUY")
-
-    gamma_line_indicator = {
-        "id": "gamma_line_integrity",
-        "category": "internals",
-        "title": "GAMMA & LINE INTEGRITY",
-        "subtitle": "4대 벤치마크 감마 레짐 × 가설 유효율",
-        "score": gl_score,
-        "signal": gl_sig,
-        "confirm_text": f"확인 {gl_conf}/2",
-        "left_label": "FRAGILE",
-        "right_label": "SOLID",
-        "zones": {"low_mark": "SHORT / 기각↑", "high_mark": "LONG / 유효≥70%"},
-        "metric_text": f"롱감마 {long_g_bm}/4 · 유효 {intact_pct:.0f}%",
-        "metric_delta_pct": None,
-        "rows": [
-            {"label": "4대 벤치마크 감마 레짐", "value": f"{long_g_bm}/4 LONG", "status": g_sig},
-            {"label": "FALSIFICATION 유효율", "value": f"{intact_pct:.1f}% (기각 {trig_pct:.0f}%)", "status": i_sig},
-        ],
-        "stat_note": "4대 벤치마크 3개 이상 롱감마 + 기준선 유효율 70% 이상 시 추세 추종 및 분할 매수 우위",
-        "rationale": [
-            f"4대 벤치마크(SPY·QQQ·SOXX·BTC-USD) 중 {long_g_bm}개가 딜러 롱감마(변동성 억제) 구간입니다.",
-            f"커버리지 전체 FALSIFICATION 기준선 유효율은 {intact_pct:.1f}%, 기각 경보 발동은 {trig_pct:.1f}%입니다.",
-        ],
-    }
-
-    all_market_indicators = base_indicators + [breadth_indicator, gamma_line_indicator]
     ind_cfg = load_json(CONFIG_DIR / "indicators.json", {}).get("indicators", [])
     if ind_cfg:
-        order_map = {it["id"]: int(it.get("order", idx + 1)) for idx, it in enumerate(ind_cfg) if "id" in it}
-        enabled_map = {it["id"]: bool(it.get("enabled", True)) for it in ind_cfg if "id" in it}
-        all_market_indicators.sort(key=lambda x: order_map.get(x.get("id", ""), 999))
-        for ind_item in all_market_indicators:
-            ind_item["enabled"] = enabled_map.get(ind_item.get("id", ""), True)
+        enabled_ids = [it["id"] for it in sorted(ind_cfg, key=lambda x: int(x.get("order", 999))) if it.get("enabled", True) and "id" in it]
+        by_id = {x.get("id"): x for x in base_indicators if x.get("id")}
+        all_market_indicators = []
+        for iid in enabled_ids:
+            if iid in by_id:
+                rec = dict(by_id[iid])
+                rec["enabled"] = True
+                all_market_indicators.append(rec)
+    else:
+        all_market_indicators = base_indicators[:4]
 
     snapshot = {
         "brand": {
@@ -440,7 +380,7 @@ def assemble_frontend_contract(limit: int | None = None, refresh_narratives: boo
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="TRUTHLINE Free-API Data Pipeline v9")
+    parser = argparse.ArgumentParser(description="TRUTHLINE Free-API Data Pipeline v10")
     parser.add_argument("--mode", choices=["daily", "weekly", "quick", "assemble-only"], default="daily")
     parser.add_argument("--limit", type=int, default=None, help="Limit universe size for fast local test")
     args = parser.parse_args()
@@ -460,7 +400,7 @@ def main() -> None:
 
     run_valuation_engine(limit=limit, quick_sample=quick_sample)
     assemble_frontend_contract(limit=limit, refresh_narratives=(args.mode in ("weekly", "quick")), quick_sample=quick_sample)
-    print("[TRUTHLINE] v9 Pipeline completed successfully.")
+    print("[TRUTHLINE] v10 Pipeline completed successfully.")
 
 
 if __name__ == "__main__":

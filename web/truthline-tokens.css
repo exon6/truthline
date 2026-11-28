@@ -1,26 +1,149 @@
-/* =========================================================
-   TRUTHLINE — Finalized Brand Design Tokens
-   MACRO · FUNDAMENTALS · VALUATION | Set the Line. — by JM
-========================================================= */
+/* =========================================================================
+   TRUTHLINE v10 // ORDERBLOCK TERMINAL — VIVID SIGNAL PALETTE
+   Dual Theme: [data-theme="obsidian"] (Default) | [data-theme="paper"]
+   Dual Market: [data-market="us"] (Default) | [data-market="kr"]
+========================================================================= */
 
-:root {
-  --tl-bg: #0B0D10;
-  --tl-surface: #13171D;
-  --tl-border: #232A34;
-  --tl-text: #E6EAF0;
-  --tl-muted: #8A94A3;
-  --tl-stroke: #B8C2CC;
-  --tl-crimson: #9E2A2B;
-  --tl-font-sans: 'Pretendard', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+:root,
+html[data-theme="obsidian"] {
+  /* Obsidian Carbon Surfaces */
+  --ob-bg: #080A0D;
+  --ob-surface: #0F1319;
+  --ob-surface-alt: #131820;
+  --ob-hover: #18202B;
+  --ob-border: #252E3D;
+  --ob-border-strong: #3E4D64;
+
+  /* High-Contrast Neutral Typography */
+  --ob-text: #F4F7FC;
+  --ob-text-sub: #CDD7E6;
+  --ob-muted: #8E9DB3;
+  --ob-inv-bg: #F4F7FC;
+  --ob-inv-text: #080A0D;
+  --ob-zebra: rgba(255, 255, 255, 0.02);
+
+  /* TRUTHLINE Surgical Crimson (Deeper & Sharper) */
+  --ob-crimson: #B52325;
+  --ob-crimson-bright: #E8383B;
+  --ob-crimson-bg: rgba(181, 35, 37, 0.17);
+
+  /* Vivid Deep Financial Signals — US / INST Default */
+  --ob-green: #00D67D;
+  --ob-green-bg: rgba(0, 214, 125, 0.16);
+  --ob-green-border: rgba(0, 214, 125, 0.45);
+
+  --ob-red: #F03E42;
+  --ob-red-bg: rgba(240, 62, 66, 0.16);
+  --ob-red-border: rgba(240, 62, 66, 0.45);
+
+  --ob-blue: #2589FF;
+  --ob-blue-bg: rgba(37, 137, 255, 0.16);
+  --ob-blue-border: rgba(37, 137, 255, 0.45);
+
+  --ob-violet: #8F7AFF;
+  --ob-violet-bg: rgba(143, 122, 255, 0.17);
+
+  --ob-amber: #F5A623;
+  --ob-amber-bg: rgba(245, 166, 35, 0.16);
+
+  /* Semantic Mapping (US / INST) */
+  --ob-up: var(--ob-green);
+  --ob-up-bg: var(--ob-green-bg);
+  --ob-up-border: var(--ob-green-border);
+  --ob-down: var(--ob-red);
+  --ob-down-bg: var(--ob-red-bg);
+  --ob-down-border: var(--ob-red-border);
+  --ob-accent-blue: var(--ob-blue);
+  --ob-accent-blue-bg: var(--ob-blue-bg);
+
+  /* Orderblock Typography Hierarchy */
+  --tl-font-display: 'Space Grotesk', 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+  --tl-font-sans: 'Pretendard', 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
   --tl-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Unified Component Aliases */
+  --tl-bg: var(--ob-bg);
+  --tl-surface: var(--ob-surface);
+  --tl-surface-hover: var(--ob-hover);
+  --tl-surface-subtle: var(--ob-surface-alt);
+  --tl-border: var(--ob-border);
+  --tl-text: var(--ob-text);
+  --tl-muted: var(--ob-muted);
+  --tl-stroke: var(--ob-text-sub);
+  --tl-crimson: var(--ob-crimson);
+  --tl-crimson-bg: var(--ob-crimson-bg);
+  --tl-pos: var(--ob-up);
+  --tl-pos-bg: var(--ob-up-bg);
+  --tl-neg: var(--ob-down);
+  --tl-neg-bg: var(--ob-down-bg);
+  --tl-cyan: var(--ob-accent-blue);
+  --tl-cyan-bg: var(--ob-accent-blue-bg);
+  --tl-violet: var(--ob-violet);
+  --tl-violet-bg: var(--ob-violet-bg);
+  --tl-amber: var(--ob-amber);
+  --tl-amber-bg: var(--ob-amber-bg);
+  --tl-radius-card: 0px;
+  --tl-radius-sm: 0px;
 }
 
-[data-theme="light"] {
-  --tl-bg: #FAF9F6;
-  --tl-surface: #F2F0EB;
-  --tl-border: #DDD9D0;
-  --tl-text: #14171A;
-  --tl-muted: #5C6470;
-  --tl-stroke: #181C22;
-  --tl-crimson: #9E2A2B;
+html[data-theme="paper"] {
+  /* Paper Ledger Surfaces */
+  --ob-bg: #F4F3EE;
+  --ob-surface: #FFFFFF;
+  --ob-surface-alt: #F9F8F4;
+  --ob-hover: #EBE8DF;
+  --ob-border: #CAC5BA;
+  --ob-border-strong: #12161D;
+
+  /* Crisp Print Typography */
+  --ob-text: #0F1319;
+  --ob-text-sub: #27303C;
+  --ob-muted: #535F70;
+  --ob-inv-bg: #0F1319;
+  --ob-inv-text: #FFFFFF;
+  --ob-zebra: rgba(15, 19, 25, 0.028);
+
+  /* TRUTHLINE Surgical Crimson (Print Grade) */
+  --ob-crimson: #9E1F21;
+  --ob-crimson-bright: #B81D20;
+  --ob-crimson-bg: rgba(158, 31, 33, 0.09);
+
+  /* Vivid Deep Financial Signals — Paper Light (WCAG AAA) */
+  --ob-green: #047847;
+  --ob-green-bg: rgba(4, 120, 71, 0.12);
+  --ob-green-border: rgba(4, 120, 71, 0.42);
+
+  --ob-red: #C81E22;
+  --ob-red-bg: rgba(200, 30, 34, 0.11);
+  --ob-red-border: rgba(200, 30, 34, 0.42);
+
+  --ob-blue: #0B5ED7;
+  --ob-blue-bg: rgba(11, 94, 215, 0.11);
+  --ob-blue-border: rgba(11, 94, 215, 0.42);
+
+  --ob-violet: #4F36C4;
+  --ob-violet-bg: rgba(79, 54, 196, 0.11);
+
+  --ob-amber: #B4690E;
+  --ob-amber-bg: rgba(180, 105, 14, 0.11);
+
+  /* Semantic Mapping (US / INST) */
+  --ob-up: var(--ob-green);
+  --ob-up-bg: var(--ob-green-bg);
+  --ob-up-border: var(--ob-green-border);
+  --ob-down: var(--ob-red);
+  --ob-down-bg: var(--ob-red-bg);
+  --ob-down-border: var(--ob-red-border);
+  --ob-accent-blue: var(--ob-blue);
+  --ob-accent-blue-bg: var(--ob-blue-bg);
+}
+
+/* KR Market Color Override (Vivid Red Up / Deep Cobalt Blue Down) */
+html[data-market="kr"] {
+  --ob-up: var(--ob-red);
+  --ob-up-bg: var(--ob-red-bg);
+  --ob-up-border: var(--ob-red-border);
+  --ob-down: var(--ob-blue);
+  --ob-down-bg: var(--ob-blue-bg);
+  --ob-down-border: var(--ob-blue-border);
 }
