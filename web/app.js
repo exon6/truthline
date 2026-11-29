@@ -116,6 +116,26 @@
     { ticker: 'BTC-USD', qty: 0.12, avg: 78500.0 },
   ];
 
+  const KO_TICKER_ALIASES = {"IWM": "러셀2000 러셀 중소형주", "TSLA": "테슬라 전기차 자율주행", "ZS": "지스케일러 제트스케일러 보안", "META": "메타 페이스북 인스타그램", "AXON": "액슨 액슨엔터프라이즈 테이저", "PLTR": "팔란티어 팔란티어테크놀로지스", "CHTR": "차터 차터커뮤니케이션", "NKE": "나이키", "CSGP": "코스타 코스타그룹", "SPY": "스파이 에스앤피500 S&P500", "NVDA": "엔비디아 지포스 블랙웰", "QCOM": "퀄컴 스냅드래곤", "PYPL": "페이팔", "MELI": "메르카도리브레 메르카도", "DIS": "디즈니 월트디즈니", "QQQ": "큐큐큐 나스닥100 나스닥", "V": "비자 비자카드", "AAPL": "애플 아이폰 맥북", "XLF": "금융섹터 금융ETF", "LIN": "린데 산업가스", "MA": "마스터카드 마스터", "AMGN": "암젠", "TQQQ": "티큐큐큐 나스닥3배 레버리지", "APP": "앱러빈 앱로빈", "SHOP": "쇼피파이", "FTNT": "포티넷 보안", "IONQ": "아이온큐 양자컴퓨터 양자", "CDW": "씨디더블유", "BABA": "알리바바", "PCAR": "파카 패카 트럭", "NFLX": "넷플릭스", "HON": "허니웰", "BA": "보잉 항공", "CTSH": "코그니전트", "REGN": "리제네론", "AZN": "아스트라제네카", "DASH": "도어대시", "SBUX": "스타벅스 스벅", "ADP": "에이디피 오토매틱데이터프로세싱", "TTWO": "테이크투 락스타 GTA", "GILD": "길리어드 길리어드사이언스", "SMH": "반도체ETF 반에크반도체", "ISRG": "인튜이티브서지컬 다빈치 로봇수술", "IDXX": "아이덱스 아이덱스랩스", "CSCO": "시스코 시스코시스템즈", "FAST": "패스널 패스트널", "TSM": "티에스엠씨 대만반도체 파운드리", "WMT": "월마트", "ADBE": "어도비 포토샵", "ROP": "로퍼 로퍼테크놀로지스", "CDNS": "케이던스 케이던스디자인", "JPM": "제이피모건 JP모건 제이피모간", "DXCM": "덱스콤", "MPWR": "모놀리식파워 모놀리식", "CSX": "씨에스엑스 철도", "BKR": "베이커휴즈", "GEHC": "지이헬스케어 GE헬스케어", "PDD": "핀둬둬 피디디 테무", "NXPI": "엔엑스피 NXP반도체", "CMCSA": "컴캐스트 콤캐스트", "ORLY": "오라일리 오라일리오토모티브", "CPRT": "코파트", "TTD": "트레이드데스크 더트레이드데스크", "BAC": "뱅크오브아메리카 보아", "INTC": "인텔", "RKLB": "로켓랩 우주", "MU": "마이크론 마이크론테크놀로지 HBM 메모리", "KLAC": "케이엘에이 클라 반도체장비", "ARM": "암 암홀딩스", "UBER": "우버", "SOFI": "소파이 소파이테크놀로지스", "TEAM": "아틀라시안 지라", "PAYX": "페이첵스", "KHC": "크래프트하인즈 하인즈", "ON": "온세미 온세미컨덕터", "HOOD": "로빈후드", "MRVL": "마벨 마블 마벨테크놀로지", "ROST": "로스스토어 로스", "CTAS": "신타스", "GE": "지에이에어로스페이스 GE에어로스페이스 제너럴일렉트릭", "GOOGL": "구글 알파벳 유튜브 제미나이", "TXN": "텍사스인스트루먼트 텍사스인스트루먼츠", "ABNB": "에어비앤비", "MAR": "메리어트 호텔", "ODFL": "올드도미니언 물류", "SOXX": "속스 반도체ETF 아이셰어즈반도체", "MCHP": "마이크로칩 마이크로칩테크놀로지", "XEL": "엑셀에너지 전력", "SMCI": "슈퍼마이크로 슈마컴", "NET": "클라우드플레어", "SNPS": "시놉시스", "LULU": "룰루레몬", "PEP": "펩시 펩시코", "BIIB": "바이오젠", "PANW": "팔로알토 팔로알토네트웍스 보안", "CRM": "세일즈포스", "FANG": "다이아몬드백 다이아몬드백에너지", "LLY": "일라이릴리 릴리 비만치료제", "GFS": "글로벌파운드리", "SPCX": "스페이스엑스 스페이스X 우주", "SOXL": "속슬 반도체3배 레버리지", "EXC": "엑셀론 전력", "UNH": "유나이티드헬스 유나이티드헬스그룹", "AMZN": "아마존 AWS", "AEP": "아메리칸일렉트릭파워 전력", "TMUS": "티모바일", "BKNG": "부킹홀딩스 부킹닷컴", "MDLZ": "몬델리즈 오레오", "VRTX": "버텍스 버텍스파마", "WDAY": "워크데이", "ASML": "에이에스엠엘 아스몰 노광장비", "CRWD": "크라우드스트라이크 크라우드 보안", "ORCL": "오라클", "AMAT": "어플라이드머티어리얼즈 어플라이드 반도체장비", "MNST": "몬스터 몬스터베버리지 에너지드링크", "DDOG": "데이터독", "COIN": "코인베이스", "SNOW": "스노우플레이크", "MSFT": "마이크로소프트 마소 윈도우 애저", "CCEP": "코카콜라유로퍼시픽 코카콜라", "LRCX": "램리서치 반도체장비", "XLE": "에너지섹터 에너지ETF", "ADSK": "오토데스크 오토캐드", "OKLO": "오클로 소형원전 SMR 원전", "AVGO": "브로드컴 아바고", "MSTR": "스트래티지 마이크로스트래티지 비트코인", "ANT": "앤트 앤트로픽 클로드", "KDP": "큐리그닥터페퍼 닥터페퍼", "HIMS": "힘스앤허스 힘스 원격의료", "VRSK": "베리스크 베리스크애널리틱스", "COST": "코스트코", "BTC-USD": "비트코인 비코 코인 크립토", "INTU": "인튜이트 터보택스", "CEG": "컨스텔레이션에너지 원전 원자력", "XOM": "엑슨모빌 엑손 정유", "AMD": "에이엠디 암드 라이젠", "ADI": "아날로그디바이스 아날로그디바이시스", "WBD": "워너브라더스 워너브라더스디스커버리", "EA": "일렉트로닉아츠 이에이 게임"};
+
+  function getKoPrimaryName(ticker) {
+    const raw = KO_TICKER_ALIASES[String(ticker || '').toUpperCase()];
+    return raw ? raw.split(' ')[0] : '';
+  }
+
+  function matchesTickerQuery(item, rawQuery) {
+    const q = String(rawQuery || '').trim().toLowerCase().replace(/\s+/g, '');
+    if (!q) return true;
+    const sym = String(item.ticker || '').toLowerCase();
+    const name = String(item.name || '').toLowerCase().replace(/\s+/g, '');
+    const sec = String(item.sector || '').toLowerCase().replace(/\s+/g, '');
+    const ko = String(KO_TICKER_ALIASES[String(item.ticker || '').toUpperCase()] || '').toLowerCase().replace(/\s+/g, '');
+    const m = v15SigMeta(v15SignalOf(item));
+    const sigStr = (m.label + m.full).toLowerCase().replace(/\s+/g, '');
+    return sym.includes(q) || name.includes(q) || sec.includes(q) || ko.includes(q) || sigStr.includes(q);
+  }
+
+
   // ---------- Utility Formatters ----------
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -493,7 +513,19 @@
       a1BandHtml = `<rect x="0" y="${yTop.toFixed(1)}" width="${W}" height="${(yBot - yTop).toFixed(1)}" fill="rgba(139, 92, 246, 0.11)" />`;
     }
 
-    // Anchor 2 Earnings Diamond Marker & Horizontal Reference Line
+    // Anchor 1 OpEx Vertical Date Dashed Line + Horizontal Reference Line + Dot
+    let a1LinesHtml = '';
+    if (opexY !== null) {
+      const normA1 = isRowObj ? (daysAgoNorm(row && row.opex_anchor_date, 90) ?? 0.85) : null;
+      const a1X = normA1 != null ? Math.max(14, Math.min(W - 10, 5 + normA1 * (W - 10))) : null;
+      a1LinesHtml = `
+        ${a1X != null ? `<line x1="${a1X.toFixed(1)}" y1="2" x2="${a1X.toFixed(1)}" y2="${H}" stroke="#A78BFA" stroke-opacity="0.44" stroke-dasharray="2.5 2.5" stroke-width="1"/>` : ''}
+        <line x1="${a1X != null ? a1X.toFixed(1) : '0'}" y1="${opexY.toFixed(1)}" x2="${W}" y2="${opexY.toFixed(1)}" stroke="#A78BFA" stroke-opacity="0.52" stroke-dasharray="3 3" stroke-width="1.05"/>
+        ${a1X != null ? `<circle cx="${a1X.toFixed(1)}" cy="${opexY.toFixed(1)}" r="2.8" fill="#A78BFA" stroke="rgba(10,12,22,0.85)" stroke-width="0.8"/>` : ''}
+      `;
+    }
+
+    // Anchor 2 Earnings Vertical Date Dashed Line + Horizontal Reference Line + Diamond
     let a2Html = '';
     if (earnY != null && earnY >= 2 && earnY <= H - 2) {
       const normA2 = daysAgoNorm(row && row.earnings_anchor_date, 90) ?? 0.35;
@@ -501,7 +533,8 @@
       const dSize = 3.6;
       const diamondPts = `${a2X.toFixed(1)},${(earnY - dSize).toFixed(1)} ${(a2X + dSize).toFixed(1)},${earnY.toFixed(1)} ${a2X.toFixed(1)},${(earnY + dSize).toFixed(1)} ${(a2X - dSize).toFixed(1)},${earnY.toFixed(1)}`;
       a2Html = `
-        <line x1="${a2X.toFixed(1)}" y1="${earnY.toFixed(1)}" x2="${W}" y2="${earnY.toFixed(1)}" stroke="#F59E0B" stroke-opacity="0.52" stroke-dasharray="2.5 2.5" stroke-width="1.05"/>
+        <line x1="${a2X.toFixed(1)}" y1="2" x2="${a2X.toFixed(1)}" y2="${H}" stroke="#F59E0B" stroke-opacity="0.42" stroke-dasharray="2.5 2.5" stroke-width="1"/>
+        <line x1="${a2X.toFixed(1)}" y1="${earnY.toFixed(1)}" x2="${W}" y2="${earnY.toFixed(1)}" stroke="#F59E0B" stroke-opacity="0.54" stroke-dasharray="2.5 2.5" stroke-width="1.05"/>
         <polygon points="${diamondPts}" fill="#F59E0B" stroke="rgba(10,12,22,0.85)" stroke-width="0.8"/>
       `;
     }
@@ -520,7 +553,7 @@
           </linearGradient>
         </defs>
         ${a1BandHtml}
-        ${opexY !== null ? `<line x1="0" y1="${opexY.toFixed(1)}" x2="${W}" y2="${opexY.toFixed(1)}" stroke="#A78BFA" stroke-opacity="0.46" stroke-dasharray="3 3" stroke-width="1.05"/>` : ''}
+        ${a1LinesHtml}
         ${a2Html}
         <path d="${areaPath}" fill="url(#${gid})"/>
         <path d="${linePath}" fill="none" stroke="${stroke}" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
@@ -1742,17 +1775,7 @@
     if (STATE.sectorFilter !== 'ALL') rows = rows.filter((r) => r.sector === STATE.sectorFilter);
 
     if (STATE.searchQuery && STATE.searchQuery.trim()) {
-      const q = STATE.searchQuery.trim().toLowerCase();
-      rows = rows.filter((r) => {
-        const m = v15SigMeta(v15SignalOf(r));
-        return (
-          r.ticker.toLowerCase().includes(q) ||
-          (r.name || '').toLowerCase().includes(q) ||
-          (r.sector || '').toLowerCase().includes(q) ||
-          m.label.includes(q) ||
-          m.full.includes(q)
-        );
-      });
+      rows = rows.filter((r) => matchesTickerQuery(r, STATE.searchQuery));
     }
 
     const dir = STATE.sortDir === 'asc' ? 1 : -1;
@@ -2308,16 +2331,52 @@
       ctx.fillText(fmtPx(maxP - ((maxP - minP) / 4) * i), w - pad.r + 6, y + 3);
     }
 
-    // Anchor 1: Monthly OpEx Expected Range Band + Center Reference Line
+    let a1TagBox = null;
+
+    // Anchor 1: Monthly OpEx Expected Range Band + Vertical Date Dashed Line + Center Reference Line
     if (STATE.summaryShowA1 && opexPx != null) {
       ctx.save();
+      const opexDate = String(sg.opex_anchor_date || d.opex_anchor_date || '').slice(0, 10);
+      let a1X = pad.l;
+      let hasA1Date = false;
+      if (opexDate && bars.length > 1) {
+        let bestIdx = -1;
+        for (let i = 0; i < bars.length; i++) {
+          const bd = String(bars[i].d || '').slice(0, 10);
+          if (bd && bd <= opexDate) bestIdx = i;
+        }
+        if (bestIdx >= 0) {
+          a1X = xOf(bestIdx);
+          hasA1Date = true;
+        }
+      }
       if (sg.upper_1s != null && sg.lower_1s != null) {
         const yTop = Math.max(pad.t, Math.min(pad.t + ch, yOf(Number(sg.upper_1s))));
         const yBot = Math.max(pad.t, Math.min(pad.t + ch, yOf(Number(sg.lower_1s))));
         if (yBot > yTop + 2) {
           ctx.fillStyle = 'rgba(139, 92, 246, 0.08)';
-          ctx.fillRect(pad.l, yTop, cw, yBot - yTop);
+          ctx.fillRect(hasA1Date ? a1X : pad.l, yTop, (w - pad.r) - (hasA1Date ? a1X : pad.l), yBot - yTop);
         }
+      }
+      if (hasA1Date) {
+        ctx.strokeStyle = 'rgba(167, 139, 250, 0.65)';
+        ctx.lineWidth = 1.15;
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        ctx.moveTo(a1X, pad.t);
+        ctx.lineTo(a1X, pad.t + ch);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        const tag1 = `A1 OpEx (${opexDate.slice(5)})`;
+        ctx.font = 'bold 9.5px JetBrains Mono';
+        const tag1W = ctx.measureText(tag1).width + 10;
+        const tag1X = Math.min(w - pad.r - tag1W - 2, Math.max(pad.l + 2, a1X - tag1W / 2));
+        ctx.fillStyle = 'rgba(88, 28, 135, 0.90)';
+        ctx.fillRect(tag1X, pad.t + 2, tag1W, 15);
+        ctx.fillStyle = '#EDE9FE';
+        ctx.fillText(tag1, tag1X + 5, pad.t + 12.5);
+        a1TagBox = { x1: tag1X, x2: tag1X + tag1W };
       }
       const yOpex = yOf(Number(opexPx));
       if (yOpex >= pad.t && yOpex <= pad.t + ch) {
@@ -2325,26 +2384,36 @@
         ctx.lineWidth = 1.25;
         ctx.setLineDash([5, 4]);
         ctx.beginPath();
-        ctx.moveTo(pad.l, yOpex);
+        ctx.moveTo(hasA1Date ? a1X : pad.l, yOpex);
         ctx.lineTo(w - pad.r, yOpex);
         ctx.stroke();
         ctx.setLineDash([]);
-        ctx.fillStyle = 'rgba(88, 28, 135, 0.85)';
+        if (hasA1Date) {
+          ctx.fillStyle = '#A78BFA';
+          ctx.beginPath();
+          ctx.arc(a1X, yOpex, 4, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#0F1222';
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+        }
+        ctx.font = 'bold 9.5px JetBrains Mono';
         const lblA1 = `A1 OpEx ${fmtPx(opexPx)}`;
         const tw1 = ctx.measureText(lblA1).width + 10;
-        ctx.fillRect(pad.l + 4, Math.max(pad.t + 2, yOpex - 16), tw1, 14);
+        ctx.fillStyle = 'rgba(88, 28, 135, 0.88)';
+        ctx.fillRect(pad.l + 4, Math.max(pad.t + 20, yOpex - 16), tw1, 14);
         ctx.fillStyle = '#EDE9FE';
-        ctx.font = 'bold 9.5px JetBrains Mono';
-        ctx.fillText(lblA1, pad.l + 9, Math.max(pad.t + 12, yOpex - 6));
+        ctx.fillText(lblA1, pad.l + 9, Math.max(pad.t + 30, yOpex - 6));
       }
       ctx.restore();
     }
 
-    // Anchor 2: Latest Earnings Date Vertical Marker + Post-Earnings Horizontal Line
+    // Anchor 2: Latest Earnings Date Vertical Marker + Post-Earnings Horizontal Line + Diamond
     if (STATE.summaryShowA2 && earnPx != null) {
       ctx.save();
       const earnDate = String(sg.earnings_anchor_date || d.earnings_anchor_date || '').slice(0, 10);
       let a2X = pad.l;
+      let hasA2Date = false;
       if (earnDate && bars.length > 1) {
         let bestIdx = -1;
         for (let i = 0; i < bars.length; i++) {
@@ -2353,23 +2422,26 @@
         }
         if (bestIdx >= 0) {
           a2X = xOf(bestIdx);
-          ctx.strokeStyle = 'rgba(245, 158, 11, 0.55)';
-          ctx.lineWidth = 1.1;
-          ctx.setLineDash([3, 3]);
+          hasA2Date = true;
+          ctx.strokeStyle = 'rgba(245, 158, 11, 0.65)';
+          ctx.lineWidth = 1.15;
+          ctx.setLineDash([4, 3]);
           ctx.beginPath();
           ctx.moveTo(a2X, pad.t);
           ctx.lineTo(a2X, pad.t + ch);
           ctx.stroke();
           ctx.setLineDash([]);
 
-          const tagTxt = `E 실적 (${earnDate.slice(5)})`;
+          const tagTxt = `A2 실적 (${earnDate.slice(5)})`;
           ctx.font = 'bold 9.5px JetBrains Mono';
           const tagW = ctx.measureText(tagTxt).width + 10;
           const tagX = Math.min(w - pad.r - tagW - 2, Math.max(pad.l + 2, a2X - tagW / 2));
+          const overlapsA1 = a1TagBox && !(tagX + tagW < a1TagBox.x1 - 4 || tagX > a1TagBox.x2 + 4);
+          const tagY = overlapsA1 ? pad.t + 19 : pad.t + 2;
           ctx.fillStyle = 'rgba(120, 53, 15, 0.90)';
-          ctx.fillRect(tagX, pad.t + 2, tagW, 15);
+          ctx.fillRect(tagX, tagY, tagW, 15);
           ctx.fillStyle = '#FDE68A';
-          ctx.fillText(tagTxt, tagX + 5, pad.t + 12.5);
+          ctx.fillText(tagTxt, tagX + 5, tagY + 10.5);
         }
       }
       const yEarn = yOf(Number(earnPx));
@@ -2378,17 +2450,31 @@
         ctx.lineWidth = 1.25;
         ctx.setLineDash([4, 3]);
         ctx.beginPath();
-        ctx.moveTo(a2X, yEarn);
+        ctx.moveTo(hasA2Date ? a2X : pad.l, yEarn);
         ctx.lineTo(w - pad.r, yEarn);
         ctx.stroke();
         ctx.setLineDash([]);
+
+        if (hasA2Date) {
+          ctx.fillStyle = '#F59E0B';
+          ctx.beginPath();
+          ctx.moveTo(a2X, yEarn - 4.5);
+          ctx.lineTo(a2X + 4.5, yEarn);
+          ctx.lineTo(a2X, yEarn + 4.5);
+          ctx.lineTo(a2X - 4.5, yEarn);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = '#0F1222';
+          ctx.lineWidth = 1.1;
+          ctx.stroke();
+        }
 
         const driftVal = sg.earnings_drift_pct ?? d.earnings_drift_pct;
         const lblA2 = `A2 실적 ${fmtPx(earnPx)}${driftVal != null ? ' (' + fmtPct(driftVal) + ')' : ''}`;
         ctx.font = 'bold 9.5px JetBrains Mono';
         const tw2 = ctx.measureText(lblA2).width + 10;
         const lx2 = Math.max(pad.l + 4, w - pad.r - tw2 - 4);
-        const ly2 = Math.min(pad.t + ch - 16, Math.max(pad.t + 18, yEarn + 3));
+        const ly2 = Math.min(pad.t + ch - 16, Math.max(pad.t + 20, yEarn + 3));
         ctx.fillStyle = 'rgba(120, 53, 15, 0.88)';
         ctx.fillRect(lx2, ly2, tw2, 14);
         ctx.fillStyle = '#FDE68A';
@@ -2984,14 +3070,14 @@
       }).join('') + `<div class="mono muted" style="font-size:10.5px; margin-top:6px;">┃ 크림슨 수직선 = 현재 주가 (${fmtPx(d.price)})</div>`;
 
       // 5Y Bars
-      const maxRev = Math.max(...res.proj.map((p) => p.revenue_m)) || 1;
+      const maxRev = Math.max(1, ...res.proj.flatMap((p) => [Math.abs(p.revenue_m || 0), Math.abs(p.fcff_m || 0)]));
       $('qValProj').innerHTML = `
-        <div style="display:flex; align-items:flex-end; justify-content:space-around; height:155px; padding-top:12px; border-bottom:1px solid var(--tl-border);">
+        <div style="display:flex; align-items:flex-end; justify-content:space-around; height:155px; padding-top:12px; border-bottom:1px solid var(--tl-border); overflow:hidden;">
           ${res.proj.map((p) => `
             <div style="text-align:center; width:17%;">
-              <div style="display:flex; align-items:flex-end; justify-content:center; gap:4px; height:125px;">
-                <div style="width:15px; height:${Math.max(6, (p.revenue_m / maxRev) * 120)}px; background:var(--tl-border); border-radius:2px 2px 0 0;"></div>
-                <div style="width:15px; height:${Math.max(4, (Math.max(0, p.fcff_m) / maxRev) * 120)}px; background:var(--tl-cyan); border-radius:2px 2px 0 0;"></div>
+              <div style="display:flex; align-items:flex-end; justify-content:center; gap:4px; height:122px; overflow:hidden;">
+                <div style="width:15px; height:${Math.min(118, Math.max(4, (Math.abs(p.revenue_m || 0) / maxRev) * 118)).toFixed(1)}px; background:rgba(148,163,184,0.72); border-radius:3px 3px 0 0;"></div>
+                <div style="width:15px; height:${Math.min(118, Math.max(4, (Math.max(0, p.fcff_m || 0) / maxRev) * 118)).toFixed(1)}px; background:var(--tl-cyan); border-radius:3px 3px 0 0;"></div>
               </div>
               <div class="mono muted" style="font-size:10.5px; margin-top:5px;">${p.year}</div>
             </div>
@@ -3096,7 +3182,30 @@
       ],
     };
     const fields = stmtDefs[STATE.finStatement] || stmtDefs.IS;
-    const maxRev = Math.max(...rows.map((r) => r.revenue_m || 0), 1);
+    const normFinM = (v) => {
+      if (v == null || isNaN(v)) return null;
+      const n = Number(v);
+      return Math.abs(n) > 1e8 ? n / 1e6 : n;
+    };
+    const chartRows = rows.map((r) => {
+      const rev = normFinM(r.revenue_m);
+      const gp = normFinM(r.gross_profit_m);
+      const ebit = normFinM(r.ebit_m);
+      return {
+        label: r[pKey],
+        rev: rev != null ? rev : gp,
+        revFallback: rev == null && gp != null,
+        ebit,
+      };
+    });
+    const maxFinVal = Math.max(
+      1,
+      ...chartRows.flatMap((c) => [c.rev, c.ebit].filter((v) => v != null && !isNaN(v)).map((v) => Math.abs(v)))
+    );
+    const barPx = (val) => {
+      if (val == null || isNaN(val)) return 0;
+      return Math.min(114, Math.max(3, (Math.abs(val) / maxFinVal) * 114));
+    };
 
     $('quoteWorkspaceBody').innerHTML = `
       <div class="chip-row" style="justify-content:space-between; margin-bottom:14px;">
@@ -3112,18 +3221,25 @@
       </div>
 
       ${rows.length ? `
-        <div class="card" style="margin-bottom:16px;">
-          <div class="section-kicker" style="margin-bottom:10px;">REVENUE &amp; OPERATING PROFIT TREND (${STATE.finPeriod.toUpperCase()})</div>
-          <div style="display:flex; align-items:flex-end; justify-content:space-around; height:150px; padding-top:10px; border-bottom:1px solid var(--tl-border);">
-            ${rows.map((r) => `
-              <div style="text-align:center; flex:1; max-width:90px;">
-                <div style="display:flex; align-items:flex-end; justify-content:center; gap:4px; height:120px;">
-                  <div style="width:16px; height:${Math.max(5, ((r.revenue_m || 0) / maxRev) * 115)}px; background:var(--tl-border); border-radius:2px 2px 0 0;" title="매출 ${fmtM(r.revenue_m)}"></div>
-                  <div style="width:16px; height:${Math.max(3, (Math.max(0, r.ebit_m || 0) / maxRev) * 115)}px; background:var(--tl-cyan); border-radius:2px 2px 0 0;" title="영업이익 ${fmtM(r.ebit_m)}"></div>
+        <div class="card" style="margin-bottom:16px; overflow:hidden;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px; flex-wrap:wrap;">
+            <span class="section-kicker">REVENUE &amp; OPERATING PROFIT TREND (${STATE.finPeriod.toUpperCase()})</span>
+            <span class="mono muted" style="font-size:10.5px;">■ ${chartRows.some((c) => c.revFallback) ? '매출/매출총이익' : '매출'} · <span style="color:var(--tl-cyan);">■ 영업이익 (EBIT)</span> · 최대 ${fmtM(maxFinVal)}</span>
+          </div>
+          <div style="display:flex; align-items:flex-end; justify-content:space-around; height:152px; padding-top:10px; border-bottom:1px solid var(--tl-border); overflow:hidden;">
+            ${chartRows.map((c) => {
+              const hRev = barPx(c.rev);
+              const hEbit = barPx(c.ebit);
+              const ebitNeg = c.ebit != null && c.ebit < 0;
+              return `
+              <div style="text-align:center; flex:1; max-width:90px; min-width:0;">
+                <div style="display:flex; align-items:flex-end; justify-content:center; gap:4px; height:118px; overflow:hidden;">
+                  <div style="width:15px; height:${hRev > 0 ? hRev.toFixed(1) + 'px' : '2px'}; background:${hRev > 0 ? 'rgba(148,163,184,0.72)' : 'transparent'}; ${hRev === 0 ? 'border-top:1.5px dashed rgba(148,163,184,0.4);' : ''} border-radius:3px 3px 0 0;" title="${c.revFallback ? '매출총이익' : '매출'} ${c.rev != null ? fmtM(c.rev) : '미공시'}"></div>
+                  <div style="width:15px; height:${hEbit > 0 ? hEbit.toFixed(1) + 'px' : '2px'}; background:${hEbit > 0 ? (ebitNeg ? 'var(--down)' : 'var(--tl-cyan)') : 'transparent'}; ${hEbit === 0 ? 'border-top:1.5px dashed rgba(148,163,184,0.4);' : ''} border-radius:3px 3px 0 0;" title="영업이익 ${c.ebit != null ? fmtM(c.ebit) : '미공시'}"></div>
                 </div>
-                <div class="mono muted" style="font-size:10px; margin-top:5px;">${esc(r[pKey])}</div>
-              </div>
-            `).join('')}
+                <div class="mono muted" style="font-size:10px; margin-top:5px;">${esc(c.label)}</div>
+              </div>`;
+            }).join('')}
           </div>
         </div>
         <div class="table-wrap">
@@ -3946,7 +4062,7 @@
         <!-- Direct Inline Search & Immediate Add Bar (Auto-syncs Watchlist) -->
         <div class="port-add-bar">
           <div class="port-search-wrap">
-            <input id="portSearchAddInput" class="tl-input" type="text" placeholder="티커 또는 기업명 검색해 바로 추가 (예: NVDA, 애플, 팔란티어)..." autocomplete="off"
+            <input id="portSearchAddInput" class="tl-input" type="text" placeholder="티커·한글 기업명 검색 (예: 브로드컴, 엔비디아, 애플, AVGO)..." autocomplete="off"
               oninput="window.TL.filterPortSearch(this.value)"
               onfocus="window.TL.filterPortSearch(this.value)"
               onkeydown="window.TL.onPortSearchKey(event)" />
@@ -4821,11 +4937,7 @@
       { kind: 'CMD', title: '04 · My Truthline 포트폴리오', sub: '스노우플레이크 · 상관계수 · MDD', run: "window.TL.closeCmdPalette(); window.TL.switchTab('portfolio');" },
     ];
     const tickers = (STATE.snapshot && STATE.snapshot.tickers) || [];
-    const matchedT = tickers.filter((t) => {
-      if (!q) return true;
-      const m = v15SigMeta(v15SignalOf(t));
-      return t.ticker.toLowerCase().includes(q) || (t.name || '').toLowerCase().includes(q) || m.label.includes(q);
-    }).slice(0, 10);
+    const matchedT = tickers.filter((t) => matchesTickerQuery(t, q)).slice(0, 10);
     const matchedA = actions.filter((a) => !q || a.title.toLowerCase().includes(q) || a.sub.toLowerCase().includes(q));
 
     $('cmdPaletteList').innerHTML = [
@@ -4835,7 +4947,7 @@
         const posObj = formatPosV15(posOf(item));
         return `
         <div class="cmd-item" data-first-cmd="1" data-pulse-color="${sm.pulse}" onclick="window.TL.closeCmdPalette(); window.TL.openQuickDrawer('${esc(item.ticker)}')">
-          <span style="display:inline-flex; align-items:center; gap:8px;">${brandLogoHtml(item.ticker, 'sm')} <strong class="mono">${esc(item.ticker)}</strong> <span class="muted">${esc(item.name)}</span> <span class="sig-badge ${sig}">${sm.icon} ${sm.label}</span></span>
+          <span style="display:inline-flex; align-items:center; gap:8px;">${brandLogoHtml(item.ticker, 'sm')} <strong class="mono">${esc(item.ticker)}</strong> <span class="muted">${esc(getKoPrimaryName(item.ticker) ? `${getKoPrimaryName(item.ticker)} · ${item.name}` : item.name)}</span> <span class="sig-badge ${sig}">${sm.icon} ${sm.label}</span></span>
           <span class="mono">${fmtPx(item.price)} <span class="${item.change_pct >= 0 ? 'up-txt' : 'down-txt'}">${fmtPct(item.change_pct)}</span> · <span class="${posObj.cls}">${posObj.text}</span></span>
         </div>`;
       }),
@@ -5200,13 +5312,10 @@
     filterPortSearch: (q) => {
       const dd = $('portSearchDropdown');
       if (!dd || !STATE.snapshot) return;
-      const term = (q || '').trim().toLowerCase();
       const tickers = STATE.snapshot.tickers || [];
-      const matches = tickers.filter((t) =>
-        !term || t.ticker.toLowerCase().includes(term) || (t.name || '').toLowerCase().includes(term) || (t.sector || '').toLowerCase().includes(term)
-      ).slice(0, 8);
+      const matches = tickers.filter((t) => matchesTickerQuery(t, q)).slice(0, 10);
       if (!matches.length) {
-        dd.innerHTML = '<div class="muted" style="padding:10px 12px; font-size:12px;">일치하는 종목이 없습니다 (직접 티커 입력 후 + 바로 추가 가능)</div>';
+        dd.innerHTML = '<div class="muted" style="padding:10px 12px; font-size:12px;">일치하는 종목이 없습니다 (예: 브로드컴, 엔비디아, AVGO)</div>';
         dd.classList.add('open');
         return;
       }
@@ -5214,17 +5323,19 @@
         const sig = v15SignalOf(t);
         const sm = v15SigMeta(sig);
         const held = (STATE.portfolio || []).some((p) => p.ticker === t.ticker);
+        const koName = getKoPrimaryName(t.ticker);
         return `
           <div class="port-search-item" onclick="window.TL.pickPortSearch('${esc(t.ticker)}', ${Number(t.price || 0)})">
-            <div style="display:flex; align-items:center; gap:8px;">
+            <div style="display:flex; align-items:center; gap:8px; min-width:0;">
               ${brandLogoHtml(t.ticker, 'sm')}
-              <div>
+              <div style="min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
                 <strong class="mono">${esc(t.ticker)}</strong>
-                <span class="muted" style="font-size:11.5px; margin-left:4px;">${esc(t.name)}</span>
-                ${held ? '<span class="held-mini-tag" style="margin-left:4px;">보유중</span>' : ''}
+                ${koName ? `<span style="font-size:12px; font-weight:700; color:var(--ink-1); margin-left:5px;">${esc(koName)}</span>` : ''}
+                <span class="muted" style="font-size:11px; margin-left:4px;">${esc(t.name)}</span>
+                ${held ? '<span class="held-mini-tag" style="margin-left:5px;">보유중</span>' : ''}
               </div>
             </div>
-            <div style="display:flex; align-items:center; gap:8px;">
+            <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
               <span class="sig-badge ${sig}" style="padding:2px 7px; font-size:10px;">${sm.icon} ${sm.label}</span>
               <span class="mono" style="font-size:12px; font-weight:700;">${fmtPx(t.price)}</span>
             </div>
@@ -5248,9 +5359,8 @@
       if (e.key === 'Enter') {
         e.preventDefault();
         const dd = $('portSearchDropdown');
-        const first = dd && dd.querySelector('.port-search-item');
-        const inp = $('portSearchAddInput');
-        if (first && inp && inp.value.trim().length <= 4) {
+        const first = dd && dd.classList.contains('open') && dd.querySelector('.port-search-item');
+        if (first) {
           first.click();
         } else {
           window.TL.submitInlinePortAdd();
@@ -5268,7 +5378,7 @@
       }
       const tickers = (STATE.snapshot && STATE.snapshot.tickers) || [];
       const exact = tickers.find((t) => t.ticker === rawInp)
-        || tickers.find((t) => t.ticker.startsWith(rawInp) || (t.name || '').toLowerCase().includes(rawInp.toLowerCase()));
+        || tickers.find((t) => matchesTickerQuery(t, rawInp));
       const sym = exact ? exact.ticker : rawInp.split(/\s+/)[0];
       const defaultPx = exact ? Number(exact.price) : 100;
       const qtyRaw = Number($('portInlineQty') && $('portInlineQty').value);
