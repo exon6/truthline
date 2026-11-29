@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TRUTHLINE v15.13 — Set the Line. | Equity Research Board</title>
+  <title>TRUTHLINE v15.14 — Set the Line. | Equity Research Board</title>
   <link id="faviconLink" rel="icon" type="image/png" href="./assets/png/truthline-favicon-64x64-dark.png" />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
@@ -191,7 +191,7 @@
           <div class="tl-sec-head">
             <div>
               <h3 class="tl-sec-title">종목별 직관 상태 보드</h3>
-              <p class="tl-sec-sub">티커 로고·티커명 클릭=7-탭 풀 리서치 직행 · 카드 본문 클릭=우측 퀵 인스펙터 &amp; DCF 시뮬레이터</p>
+              <p class="tl-sec-sub">로고·티커명 클릭=풀 리서치 직행 · 본문 클릭=퀵 인스펙터 · 배경 3M(65D): <span style="color:#A78BFA;font-weight:700;">▒ A1 OpEx 범위</span> · <span style="color:#F59E0B;font-weight:700;">◆ A2 실적 기준선</span></p>
             </div>
             <span class="mono" style="font-size:12px; color:var(--ink-3);" id="board-count">0종목</span>
           </div>
@@ -246,11 +246,14 @@
         <div class="quote-topbar">
           <div class="chip-row">
             <button class="tl-btn" type="button" onclick="window.TL.switchTab('market')">← 마켓 보드</button>
-            <select id="quoteTickerSelect" class="tl-select" style="min-width:250px;"></select>
+            <button class="tl-btn" type="button" onclick="window.TL.stepQuoteTicker(-1)" title="이전 종목">◀</button>
+            <select id="quoteTickerSelect" class="tl-select" style="min-width:240px;"></select>
+            <button class="tl-btn" type="button" onclick="window.TL.stepQuoteTicker(1)" title="다음 종목">▶</button>
           </div>
           <div class="chip-row">
             <button id="quoteAddPortBtn" class="tl-btn primary" type="button">+ 포트폴리오</button>
             <button id="quoteWatchBtn" class="tl-btn" type="button">☆ 관심종목</button>
+            <a id="quoteTruthOsLink" class="tl-btn" href="https://exon6.github.io/sigma-os/" target="_blank" rel="noopener" style="text-decoration:none;">TRUTH OS 노트 ↗</a>
             <button id="quoteObsBtn" class="tl-btn crimson-btn" type="button">Obsidian YAML</button>
           </div>
         </div>
@@ -322,10 +325,11 @@
               <button class="port-side-btn" data-ptab="updates" type="button"><span>06 · Updates · 기각경보</span><span id="portUpdatesBadge" class="badge cyan">0</span></button>
             </nav>
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-              <button id="portQuickAddBtn" class="tl-btn primary" type="button">+ 거래 추가</button>
               <button id="portQuickEditBtn" class="tl-btn" type="button">✎ 일괄 편집</button>
-              <button id="portExportBtn" class="tl-btn" type="button">JSON 저장</button>
-              <button id="portResetBtn" class="tl-btn" type="button">샘플 복원</button>
+              <button id="portExportBtn" class="tl-btn" type="button">JSON 백업</button>
+              <button id="portImportBtn" class="tl-btn" type="button">JSON 복원</button>
+              <button id="portResetBtn" class="tl-btn" type="button">샘플 초기화</button>
+              <input id="portImportFile" type="file" accept=".json,application/json" style="display:none;" />
             </div>
           </aside>
           <div class="port-main-stage">
@@ -344,7 +348,7 @@
           <div class="footer-sig">
             <span class="tl-brand-nodes"><span></span><span></span><span></span></span>
             <div>
-              <strong style="color:var(--ink-1); letter-spacing:0.14em;">TRUTHLINE v15.12</strong> · Set the Line. — Signed by JM<br />
+              <strong style="color:var(--ink-1); letter-spacing:0.14em;">TRUTHLINE v15.14</strong> · Set the Line. — Signed by JM<br />
               <span style="font-size:10.5px;">EOD Free-API Research Board (SEC EDGAR · FRED · CBOE/Yahoo) · 투자 권유 아님</span>
             </div>
           </div>
@@ -372,7 +376,7 @@
       <div id="cmdPaletteList" class="cmd-list"></div>
       <div style="padding:9px 16px; background:var(--glass-surface); border-top:1px solid var(--divider); display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:10.5px; color:var(--ink-3);">
         <span>ENTER: 즉시 열기 · ESC: 닫기</span>
-        <span>TRUTHLINE v15.12 COMMAND</span>
+        <span>TRUTHLINE v15.14 COMMAND</span>
       </div>
     </div>
   </div>
@@ -409,6 +413,7 @@
     </div>
   </div>
 
+    <div id="tl-toast" class="tl-toast" role="status" aria-live="polite"></div>
   <div id="hm-tooltip" class="tl-tooltip"></div>
 
   <script src="./assets/js/nebula-engine.js"></script>

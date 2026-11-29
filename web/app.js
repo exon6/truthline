@@ -67,6 +67,8 @@
     summaryRange: '1Y',
     summaryShowMa: true,
     summaryShowBands: true,
+    summaryShowA1: true,
+    summaryShowA2: true,
     finPeriod: 'annual',
     finStatement: 'IS',
     irFilter: 'ALL',
@@ -80,6 +82,12 @@
     portStackMode: 'stacked',
     portTf: '1Y',
     selectedHoldingTicker: null,
+    editingHoldingTicker: null,
+    portCurrency: localStorage.getItem('tl_port_currency') || 'USD',
+    usdKrw: Number(localStorage.getItem('tl_fx_usdkrw')) || 1337.9,
+    fxSource: localStorage.getItem('tl_fx_source') || '서울외환 마감기준',
+    fxUpdatedAt: localStorage.getItem('tl_fx_updated_at') || '2026-11-27',
+    fxManual: localStorage.getItem('tl_fx_manual') === '1',
     drawerTab: 'overview',
     heroCollapsed: false,
     indCompactMode: false,
@@ -141,6 +149,100 @@
     if (a >= 1e3) return sign + '$' + (a / 1e3).toFixed(1) + 'K';
     return sign + '$' + a.toFixed(0);
   };
+
+  let toastTimer = null;
+  function showToast(htmlMsg, durationMs = 3800) {
+    const el = $('tl-toast');
+    if (!el) return;
+    el.innerHTML = htmlMsg;
+    el.classList.add('visible');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      el.classList.remove('visible');
+    }, durationMs);
+  }
+
+  async function fetchLiveFxRate(force = false) {
+    if (STATE.fxManual && !force) return;
+    const lastTs = Number(localStorage.getItem('tl_fx_fetch_ts') || 0);
+    if (!force && Date.now() - lastTs < 30 * 60 * 1000 && localStorage.getItem('tl_fx_usdkrw')) {
+      return;
+    }
+    const endpoints = [
+      { url: 'https://open.er-api.com/v6/latest/USD', parse: (j) => j && j.rates && j.rates.KRW, label: '실시간 환율' },
+      { url: 'https://api.frankfurter.app/latest?from=USD&to=KRW', parse: (j) => j && j.rates && j.rates.KRW, label: 'ECB 기준환율' },
+    ];
+    for (const ep of endpoints) {
+      try {
+        const res = await fetch(ep.url, { cache: 'no-store' });
+        if (!res.ok) continue;
+        const json = await res.json();
+        const rate = Number(ep.parse(json));
+        if (!isNaN(rate) && rate > 800 && rate < 2500) {
+          STATE.usdKrw = Number(rate.toFixed(2));
+          STATE.fxSource = ep.label;
+          STATE.fxUpdatedAt = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', hour12: false });
+          STATE.fxManual = false;
+          localStorage.setItem('tl_fx_usdkrw', String(STATE.usdKrw));
+          localStorage.setItem('tl_fx_source', STATE.fxSource);
+          localStorage.setItem('tl_fx_updated_at', STATE.fxUpdatedAt);
+          localStorage.setItem('tl_fx_manual', '0');
+          localStorage.setItem('tl_fx_fetch_ts', String(Date.now()));
+          if (STATE.activeTab === 'portfolio') renderPortfolioTab();
+          if (force) showToast(`환율 갱신 완료: <strong>$1 = ₩${STATE.usdKrw.toLocaleString('ko-KR')}</strong> (${STATE.fxSource})`);
+          return;
+        }
+      } catch (_) {}
+    }
+    if (force) showToast(`오프라인 상태 — 저장된 기준환율 <strong>₩${STATE.usdKrw.toLocaleString('ko-KR')}</strong> 적용 중`);
+  }
+
+  function fmtKrwCompact(krw) {
+    if (krw == null || isNaN(krw)) return '—';
+    const sign = krw < 0 ? '-' : '';
+    const a = Math.abs(krw);
+    if (a >= 1e8) return sign + '₩' + (a / 1e8).toFixed(2) + '억';
+    if (a >= 1e4) return sign + '₩' + Math.round(a / 1e4).toLocaleString('ko-KR') + '만';
+    return sign + '₩' + Math.round(a).toLocaleString('ko-KR');
+  }
+
+  function fmtKrwExact(krw) {
+    if (krw == null || isNaN(krw)) return '—';
+    const sign = krw < 0 ? '-' : '';
+    return sign + '₩' + Math.round(Math.abs(krw)).toLocaleString('ko-KR');
+  }
+
+  function fmtPortPx(usd) {
+    if (usd == null || isNaN(usd)) return '—';
+    const fx = STATE.usdKrw || 1337.9;
+    if (STATE.portCurrency === 'KRW') return fmtKrwExact(usd * fx);
+    if (STATE.portCurrency === 'BOTH') return `${fmtPx(usd)} <span class="muted" style="font-size:10.5px;">(${fmtKrwExact(usd * fx)})</span>`;
+    return fmtPx(usd);
+  }
+
+  function fmtPortMoney(usd, signed = false) {
+    if (usd == null || isNaN(usd)) return '—';
+    const fx = STATE.usdKrw || 1337.9;
+    const pfx = signed && usd > 0 ? '+' : '';
+    if (STATE.portCurrency === 'KRW') return pfx + fmtKrwCompact(usd * fx);
+    if (STATE.portCurrency === 'BOTH') return `${pfx}${fmtMoneyCompact(usd)} <span class="muted" style="font-size:10.5px;">(${pfx}${fmtKrwCompact(usd * fx)})</span>`;
+    return pfx + fmtMoneyCompact(usd);
+  }
+
+  function syncPortfolioToWatchlist(saveStorage = true) {
+    if (!Array.isArray(STATE.portfolio)) return;
+    let changed = false;
+    STATE.portfolio.forEach((p) => {
+      if (p && p.ticker && !STATE.watchlist.includes(p.ticker)) {
+        STATE.watchlist.push(p.ticker);
+        changed = true;
+      }
+    });
+    if (changed && saveStorage) {
+      localStorage.setItem('tl_watchlist_v5', JSON.stringify(STATE.watchlist));
+    }
+  }
+
   const getCssVar = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
   function applyV15EngineState(rerender = false) {
@@ -288,50 +390,122 @@
     return (!isNaN(n) && n > 0) ? n : 0;
   }
 
+  function daysAgoNorm(dateStr, maxDays = 90) {
+    if (!dateStr) return null;
+    const refStr = (STATE.snapshot && STATE.snapshot.generated_at) || '2026-11-28';
+    const refMs = Date.parse(refStr.slice(0, 10));
+    const dtMs = Date.parse(String(dateStr).slice(0, 10));
+    if (isNaN(refMs) || isNaN(dtMs)) return null;
+    const diffDays = Math.max(0, (refMs - dtMs) / 86400000);
+    return Math.max(0.05, Math.min(0.95, 1 - diffDays / maxDays));
+  }
+
   function getSparklineFor(row) {
-    if (row && Array.isArray(row.sparkline) && row.sparkline.length >= 2) {
-      return row.sparkline.map(Number).filter((v) => !isNaN(v));
-    }
     const sym = row && row.ticker;
+    // 1) If full detail daily_1y is cached, use real 65 trading days (3M)
+    const det = sym && STATE.detailCache[sym];
+    if (det && Array.isArray(det.daily_1y) && det.daily_1y.length >= 25) {
+      const tail65 = det.daily_1y.slice(-65).map((b) => Number(b.c ?? b.close)).filter((v) => !isNaN(v));
+      if (tail65.length >= 10) return tail65;
+    }
+    // 2) If portfolio_series has weekly closes, take last 14 weeks (~3M / 65D) + live price
     const rawSeries = sym && STATE.portfolioSeries && STATE.portfolioSeries.series && STATE.portfolioSeries.series[sym];
-    if (Array.isArray(rawSeries) && rawSeries.length >= 2) {
-      const tail = rawSeries.slice(-20).map((p) => Number(typeof p === 'object' ? p.c : p)).filter((v) => !isNaN(v));
-      if (tail.length >= 2) {
-        if (row.price != null && Math.abs(tail[tail.length - 1] - Number(row.price)) > 0.001) {
-          tail.push(Number(row.price));
+    if (Array.isArray(rawSeries) && rawSeries.length >= 6) {
+      const tail3m = rawSeries.slice(-14).map((p) => Number(typeof p === 'object' ? p.c : p)).filter((v) => !isNaN(v));
+      if (tail3m.length >= 4) {
+        if (row.price != null && Math.abs(tail3m[tail3m.length - 1] - Number(row.price)) > 0.001) {
+          tail3m.push(Number(row.price));
         }
-        return tail;
+        return tail3m;
       }
     }
+    // 3) Synthesize a 3M (26-node representing 65D) trajectory anchored through A2(Earnings) -> A1(OpEx) -> Spot Price
     const px = Number((row && row.price) || 100);
     const opex = Number((row && (row.opex_anchor_price || row.anchor_price)) || px);
+    const earn = Number((row && row.earnings_anchor_price) || opex);
+    const a2Pos = daysAgoNorm(row && row.earnings_anchor_date, 90) ?? 0.35;
+    const a1Pos = daysAgoNorm(row && row.opex_anchor_date, 90) ?? 0.85;
+    const idxA2 = Math.max(2, Math.min(20, Math.round(a2Pos * 25)));
+    const idxA1 = Math.max(idxA2 + 2, Math.min(23, Math.round(a1Pos * 25)));
+
     let seed = 0;
     const key = String(sym || 'TL');
     for (let i = 0; i < key.length; i++) seed = (seed * 31 + key.charCodeAt(i)) % 997;
-    return Array.from({ length: 16 }, (_, i) => {
-      const t = i / 15;
-      const base = opex + (px - opex) * t;
-      const wave = Math.sin(t * Math.PI * 2.5 + seed) * Math.abs(px) * 0.014;
-      return i === 15 ? px : Math.max(0.01, base + wave);
+
+    const N = 26;
+    const startPx = earn * (1 + Math.sin(seed) * 0.025);
+    return Array.from({ length: N }, (_, i) => {
+      if (i === N - 1) return px;
+      if (i === idxA2) return earn;
+      if (i === idxA1) return opex;
+      let base;
+      if (i < idxA2) {
+        const t = i / idxA2;
+        base = startPx + (earn - startPx) * t;
+      } else if (i < idxA1) {
+        const t = (i - idxA2) / (idxA1 - idxA2);
+        base = earn + (opex - earn) * t;
+      } else {
+        const t = (i - idxA1) / (N - 1 - idxA1);
+        base = opex + (px - opex) * t;
+      }
+      const wave = Math.sin(i * 0.85 + seed) * Math.abs(px) * 0.012;
+      return Math.max(0.01, base + wave);
     });
   }
 
-  function buildAmbientSparklineSvg(history, opex, isPositive, uid) {
+  function buildAmbientSparklineSvg(history, opexOrRow, isPositive, uid) {
+    const isRowObj = opexOrRow && typeof opexOrRow === 'object';
+    const row = isRowObj ? opexOrRow : null;
     const pts = history && history.length > 1 ? history : [100, 102, 101, 104];
-    const refOpex = opex != null && !isNaN(opex) ? Number(opex) : null;
-    const allVals = refOpex != null ? [...pts, refOpex] : pts;
-    const min = Math.min(...allVals) * 0.992;
-    const max = Math.max(...allVals) * 1.008;
+    const refOpex = isRowObj
+      ? (row.opex_anchor_price ?? row.anchor_price ?? null)
+      : (opexOrRow != null && !isNaN(opexOrRow) ? Number(opexOrRow) : null);
+    const refEarn = isRowObj && row.earnings_anchor_price != null && !isNaN(row.earnings_anchor_price)
+      ? Number(row.earnings_anchor_price)
+      : null;
+    const lo1s = isRowObj && row.lower_1s != null && !isNaN(row.lower_1s) ? Number(row.lower_1s) : null;
+    const hi1s = isRowObj && row.upper_1s != null && !isNaN(row.upper_1s) ? Number(row.upper_1s) : null;
+
+    const allVals = [...pts];
+    if (refOpex != null) allVals.push(refOpex);
+    if (refEarn != null) allVals.push(refEarn);
+    const min = Math.min(...allVals) * 0.990;
+    const max = Math.max(...allVals) * 1.010;
     const range = Math.max(max - min, 0.0001);
-    const W = 240, H = 76;
+    const W = 240, H = 78;
+    const yOf = (v) => H - 8 - ((v - min) / range) * (H - 18);
+
     const coords = pts.map((v, i) => {
       const x = (i / (pts.length - 1)) * (W - 10) + 5;
-      const y = H - 8 - ((v - min) / range) * (H - 18);
-      return [x, y];
+      return [x, yOf(v)];
     });
     const linePath = coords.map((c, i) => (i === 0 ? `M${c[0].toFixed(1)},${c[1].toFixed(1)}` : `L${c[0].toFixed(1)},${c[1].toFixed(1)}`)).join(' ');
     const areaPath = `${linePath} L${coords[coords.length - 1][0].toFixed(1)},${H} L${coords[0][0].toFixed(1)},${H} Z`;
-    const opexY = refOpex != null ? (H - 8 - ((refOpex - min) / range) * (H - 18)) : null;
+    const opexY = refOpex != null ? yOf(refOpex) : null;
+    const earnY = refEarn != null ? yOf(refEarn) : null;
+
+    // Anchor 1 OpEx Expected Range shaded band (clamped within SVG viewport)
+    let a1BandHtml = '';
+    if (lo1s != null && hi1s != null && hi1s > lo1s) {
+      const yTop = Math.max(2, Math.min(H - 4, yOf(hi1s)));
+      const yBot = Math.max(yTop + 4, Math.min(H - 2, yOf(lo1s)));
+      a1BandHtml = `<rect x="0" y="${yTop.toFixed(1)}" width="${W}" height="${(yBot - yTop).toFixed(1)}" fill="rgba(139, 92, 246, 0.11)" />`;
+    }
+
+    // Anchor 2 Earnings Diamond Marker & Horizontal Reference Line
+    let a2Html = '';
+    if (earnY != null && earnY >= 2 && earnY <= H - 2) {
+      const normA2 = daysAgoNorm(row && row.earnings_anchor_date, 90) ?? 0.35;
+      const a2X = Math.max(12, Math.min(W - 18, 5 + normA2 * (W - 10)));
+      const dSize = 3.6;
+      const diamondPts = `${a2X.toFixed(1)},${(earnY - dSize).toFixed(1)} ${(a2X + dSize).toFixed(1)},${earnY.toFixed(1)} ${a2X.toFixed(1)},${(earnY + dSize).toFixed(1)} ${(a2X - dSize).toFixed(1)},${earnY.toFixed(1)}`;
+      a2Html = `
+        <line x1="${a2X.toFixed(1)}" y1="${earnY.toFixed(1)}" x2="${W}" y2="${earnY.toFixed(1)}" stroke="#F59E0B" stroke-opacity="0.52" stroke-dasharray="2.5 2.5" stroke-width="1.05"/>
+        <polygon points="${diamondPts}" fill="#F59E0B" stroke="rgba(10,12,22,0.85)" stroke-width="0.8"/>
+      `;
+    }
+
     const last = coords[coords.length - 1];
     const stroke = getMarketColorHex(isPositive);
     const safeId = String(uid || 'sp').replace(/[^a-zA-Z0-9_-]/g, '_');
@@ -341,15 +515,17 @@
       <svg class="card-ambient-chart ambient-chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
         <defs>
           <linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="${stroke}" stop-opacity="0.34"/>
+            <stop offset="0%" stop-color="${stroke}" stop-opacity="0.32"/>
             <stop offset="100%" stop-color="${stroke}" stop-opacity="0.0"/>
           </linearGradient>
         </defs>
-        ${opexY !== null ? `<line x1="0" y1="${opexY.toFixed(1)}" x2="${W}" y2="${opexY.toFixed(1)}" stroke="${stroke}" stroke-opacity="0.35" stroke-dasharray="3 3" stroke-width="1"/>` : ''}
+        ${a1BandHtml}
+        ${opexY !== null ? `<line x1="0" y1="${opexY.toFixed(1)}" x2="${W}" y2="${opexY.toFixed(1)}" stroke="#A78BFA" stroke-opacity="0.46" stroke-dasharray="3 3" stroke-width="1.05"/>` : ''}
+        ${a2Html}
         <path d="${areaPath}" fill="url(#${gid})"/>
-        <path d="${linePath}" fill="none" stroke="${stroke}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
-        <circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="3.4" fill="${stroke}"/>
-        <circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="7" fill="${stroke}" fill-opacity="0.28"/>
+        <path d="${linePath}" fill="none" stroke="${stroke}" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="3.2" fill="${stroke}"/>
+        <circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="6.5" fill="${stroke}" fill-opacity="0.26"/>
       </svg>
     `;
   }
@@ -657,6 +833,8 @@
     } catch (_) {
       STATE.watchlist = ['NVDA', 'AAPL', 'MSFT', 'TSM', 'BTC-USD'];
     }
+    syncPortfolioToWatchlist(true);
+    fetchLiveFxRate(false);
 
     populateSelectors();
     renderMarketTab();
@@ -1532,6 +1710,7 @@
       { id: 'ON_LINE', html: `◎ 순항 (${tickers.filter((t) => v15SignalOf(t) === 'cruise').length})`, pulse: 'cyan' },
       { id: 'DRIFT', html: `△ 주의 (${tickers.filter((t) => v15SignalOf(t) === 'watch').length})`, pulse: 'amber' },
       { id: 'FALSIF', html: `✕ 기각 (${tickers.filter((t) => v15SignalOf(t) === 'falsified').length})`, pulse: 'crimson' },
+      { id: 'PORTFOLIO', html: `💼 보유 (${(STATE.portfolio || []).length})`, pulse: 'violet' },
       { id: 'WATCHLIST', html: `★ 관심 (${STATE.watchlist.length})`, pulse: 'violet' },
       { id: 'ETF', html: `ETF·크립토 (${tickers.filter((t) => t.type !== 'Equity').length})`, pulse: 'violet' },
       { id: 'NASDAQ100', html: `나스닥100 (${tickers.filter((t) => t.index_group === 'NASDAQ100').length})`, pulse: 'violet' },
@@ -1547,7 +1726,10 @@
       const ov = STATE.valOverrides[r.ticker];
       return ov ? { ...r, intrinsic_value: ov.intrinsic_value, margin_of_safety_pct: ov.margin_of_safety_pct, truthline_target: ov.truthline_target ?? r.truthline_target, truthline_upside_pct: ov.truthline_upside_pct ?? r.truthline_upside_pct } : r;
     });
-    if (STATE.groupFilter === 'WATCHLIST') rows = rows.filter((r) => STATE.watchlist.includes(r.ticker));
+    if (STATE.groupFilter === 'PORTFOLIO') {
+      const heldSet = new Set((STATE.portfolio || []).map((p) => p.ticker));
+      rows = rows.filter((r) => heldSet.has(r.ticker));
+    } else if (STATE.groupFilter === 'WATCHLIST') rows = rows.filter((r) => STATE.watchlist.includes(r.ticker));
     else if (STATE.groupFilter === 'ETF') rows = rows.filter((r) => r.type !== 'Equity');
     else if (STATE.groupFilter === 'NASDAQ100') rows = rows.filter((r) => r.index_group === 'NASDAQ100');
     else if (STATE.groupFilter === 'NON_NDX_HIGHVOL') rows = rows.filter((r) => r.index_group === 'NON_NDX_HIGHVOL');
@@ -1641,12 +1823,12 @@
           <article class="stock-card ${sig === 'lock' ? 'is-lock' : ''} ${STATE.quickDrawerTicker === r.ticker ? 'row-focused' : ''}"
             data-pulse-color="${m.pulse}"
             onclick="window.TL.openQuickDrawer('${esc(r.ticker)}')">
-            ${buildAmbientSparklineSvg(getSparklineFor(r), opex, isUp, 's_' + r.ticker)}
+            ${buildAmbientSparklineSvg(getSparklineFor(r), r, isUp, 's_' + r.ticker)}
             <div class="card-content">
               <div class="card-tier-1">
                 <div class="ticker-direct-link" onclick="window.TL.openQuoteDirect(event,'${esc(r.ticker)}')" title="${esc(r.ticker)} 7-탭 풀 리서치 직행" data-pulse-color="${m.pulse}">
                   ${brandLogoHtml(r.ticker)}
-                  <span class="card-ticker">${STATE.watchlist.includes(r.ticker) ? '★ ' : ''}${esc(r.ticker)}</span>
+                  <span class="card-ticker">${STATE.watchlist.includes(r.ticker) ? '★ ' : ''}${esc(r.ticker)}</span>${(STATE.portfolio || []).some((p) => p.ticker === r.ticker) ? '<span class="held-mini-tag">보유</span>' : ''}
                   <span class="direct-arrow">↗</span>
                 </div>
                 <span class="sig-badge ${sig}">${m.full}</span>
@@ -1737,10 +1919,13 @@
     const d = await getTickerDetail(sym);
     if (!d) return;
 
-    // Update Watchlist button
-    const isWatched = STATE.watchlist.includes(sym);
-    $('quoteWatchBtn').textContent = isWatched ? '★ 관심종목 등록됨' : '☆ 관심종목 추가';
+    // Update Watchlist button & TRUTH OS note deep link
+    const isHeld = (STATE.portfolio || []).some((p) => p.ticker === sym);
+    const isWatched = STATE.watchlist.includes(sym) || isHeld;
+    $('quoteWatchBtn').textContent = isHeld ? '💼 보유 · 관심종목' : (isWatched ? '★ 관심종목 등록됨' : '☆ 관심종목 추가');
     $('quoteWatchBtn').classList.toggle('active', isWatched);
+    const tosLink = $('quoteTruthOsLink');
+    if (tosLink) tosLink.href = `https://exon6.github.io/sigma-os/?q=${encodeURIComponent(sym)}`;
 
     // Sync Valley 7-tab active state
     document.querySelectorAll('#valleyTabBar .quote-side-item').forEach((b) => {
@@ -1803,8 +1988,8 @@
       </div>
 
       <div class="quote-kpi-strip">
-        <div class="quote-kpi-item"><div class="k">TRUTHLINE 수렴주가</div><div class="v ${(d.truthline_target && d.truthline_target.upside_pct >= 15) ? 'pos' : ((d.truthline_target && d.truthline_target.upside_pct <= -15) ? 'neg' : 'cyan')}">${d.truthline_target ? `${fmtPx((ov && ov.truthline_target) || d.truthline_target.target_price)} <span style="font-size:11px;">(${fmtPct((ov && ov.truthline_upside_pct) ?? d.truthline_target.upside_pct)})</span> <span class="grade-chip ${esc(d.truthline_target.confidence_grade)}">${esc(d.truthline_target.confidence_grade)}</span>` : '—'}</div></div>
-        <div class="quote-kpi-item"><div class="k">다모다란 내재가치</div><div class="v ${mos >= 15 ? 'pos' : (mos <= -15 ? 'neg' : '')}">${iv ? fmtPx(iv) : '—'} <span style="font-size:11px;">(${mos != null ? fmtPct(mos) : '—'})</span></div></div>
+        <div class="quote-kpi-item"><div class="k">TRUTHLINE 수렴주가</div><div class="v ${(d.truthline_target && d.truthline_target.upside_pct >= 15) ? 'pos' : ((d.truthline_target && d.truthline_target.upside_pct <= -15) ? 'neg' : 'cyan')}">${d.truthline_target ? `${fmtPx((ov && ov.truthline_target) || d.truthline_target.target_price)} <span style="font-size:11px;">(${fmtPct((ov && ov.truthline_upside_pct) ?? d.truthline_target.upside_pct)})</span> <span class="grade-chip ${esc(d.truthline_target.confidence_grade)}">${esc(d.truthline_target.confidence_grade)}</span>` : '<span class="muted" title="ETF·크립토 또는 이번 주 XBRL 재무 미수집 종목은 DCF 산출 제외 (우측 월가 목표가 참고)">— (미산출)</span>'}</div></div>
+        <div class="quote-kpi-item"><div class="k">다모다란 내재가치</div><div class="v ${mos >= 15 ? 'pos' : (mos <= -15 ? 'neg' : '')}">${iv ? `${fmtPx(iv)} <span style="font-size:11px;">(${mos != null ? fmtPct(mos) : '—'})</span>` : '<span class="muted" title="ETF·크립토 또는 XBRL 현금흐름 미제공 종목">—</span>'}</div></div>
         <div class="quote-kpi-item"><div class="k">월가 목표가 · 시총</div><div class="v">${an.target_mean ? fmtPx(an.target_mean) : '—'} <span class="muted" style="font-size:11px;">/ ${mcap}</span></div></div>
         <div class="quote-kpi-item"><div class="k">TL-Range (0~100)</div><div class="v">TL ${tlRangeOf(sg)} <span class="muted" style="font-size:11px;">(${sg.gamma_regime === 'LONG_GAMMA' ? 'LONG GAMMA' : 'SHORT GAMMA'})</span></div></div>
         <div class="quote-kpi-item"><div class="k">GEX S1 / R1</div><div class="v">${fmtPx(sg.gex_s1)} <span class="muted">/</span> ${fmtPx(sg.gex_r1)}</div></div>
@@ -1988,8 +2173,10 @@
             ${['5D', '1M', '3M', '6M', '1Y'].map((r) => `<button class="chip ${STATE.summaryRange === r ? 'active' : ''}" type="button" onclick="window.TL.setSummaryRange('${r}')">${r === '5D' ? '5D (30분봉)' : r}</button>`).join('')}
           </div>
           <div class="chip-row">
+            <button class="tl-btn ${STATE.summaryShowA1 ? 'active' : ''}" type="button" onclick="window.TL.toggleSummaryOpt('a1')">A1 OpEx</button>
+            <button class="tl-btn ${STATE.summaryShowA2 ? 'active' : ''}" type="button" onclick="window.TL.toggleSummaryOpt('a2')">A2 실적</button>
             <button class="tl-btn ${STATE.summaryShowMa ? 'active' : ''}" type="button" onclick="window.TL.toggleSummaryOpt('ma')">MA 20/50</button>
-            <button class="tl-btn ${STATE.summaryShowBands ? 'active' : ''}" type="button" onclick="window.TL.toggleSummaryOpt('bands')">±1σ · GEX S1/R1</button>
+            <button class="tl-btn ${STATE.summaryShowBands ? 'active' : ''}" type="button" onclick="window.TL.toggleSummaryOpt('bands')">±1σ · GEX</button>
           </div>
         </div>
         <div class="chart-canvas-wrap" style="height:310px;"><canvas id="summaryPriceCanvas" class="tl-canvas"></canvas></div>
@@ -2102,8 +2289,12 @@
     }
 
     const sg = d.sigma_gex || {};
+    const opexPx = sg.opex_anchor_price || sg.anchor_price || d.opex_anchor_price || d.anchor_price;
+    const earnPx = sg.earnings_anchor_price || d.earnings_anchor_price;
     const prices = bars.flatMap((b) => [b.h, b.l]);
     if (STATE.summaryShowBands && range === '5D' && sg.upper_1s && sg.lower_1s) prices.push(sg.upper_1s, sg.lower_1s);
+    if (STATE.summaryShowA1 && opexPx != null) prices.push(Number(opexPx));
+    if (STATE.summaryShowA2 && earnPx != null) prices.push(Number(earnPx));
     const minP = Math.min(...prices) * 0.992, maxP = Math.max(...prices) * 1.008;
     const yOf = (p) => pad.t + ch - ((p - minP) / (maxP - minP || 1)) * ch;
     const xOf = (i) => pad.l + (i / Math.max(1, bars.length - 1)) * cw;
@@ -2115,6 +2306,95 @@
       ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
       ctx.fillStyle = getCssVar('--tl-muted'); ctx.font = '10px JetBrains Mono';
       ctx.fillText(fmtPx(maxP - ((maxP - minP) / 4) * i), w - pad.r + 6, y + 3);
+    }
+
+    // Anchor 1: Monthly OpEx Expected Range Band + Center Reference Line
+    if (STATE.summaryShowA1 && opexPx != null) {
+      ctx.save();
+      if (sg.upper_1s != null && sg.lower_1s != null) {
+        const yTop = Math.max(pad.t, Math.min(pad.t + ch, yOf(Number(sg.upper_1s))));
+        const yBot = Math.max(pad.t, Math.min(pad.t + ch, yOf(Number(sg.lower_1s))));
+        if (yBot > yTop + 2) {
+          ctx.fillStyle = 'rgba(139, 92, 246, 0.08)';
+          ctx.fillRect(pad.l, yTop, cw, yBot - yTop);
+        }
+      }
+      const yOpex = yOf(Number(opexPx));
+      if (yOpex >= pad.t && yOpex <= pad.t + ch) {
+        ctx.strokeStyle = '#A78BFA';
+        ctx.lineWidth = 1.25;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.moveTo(pad.l, yOpex);
+        ctx.lineTo(w - pad.r, yOpex);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = 'rgba(88, 28, 135, 0.85)';
+        const lblA1 = `A1 OpEx ${fmtPx(opexPx)}`;
+        const tw1 = ctx.measureText(lblA1).width + 10;
+        ctx.fillRect(pad.l + 4, Math.max(pad.t + 2, yOpex - 16), tw1, 14);
+        ctx.fillStyle = '#EDE9FE';
+        ctx.font = 'bold 9.5px JetBrains Mono';
+        ctx.fillText(lblA1, pad.l + 9, Math.max(pad.t + 12, yOpex - 6));
+      }
+      ctx.restore();
+    }
+
+    // Anchor 2: Latest Earnings Date Vertical Marker + Post-Earnings Horizontal Line
+    if (STATE.summaryShowA2 && earnPx != null) {
+      ctx.save();
+      const earnDate = String(sg.earnings_anchor_date || d.earnings_anchor_date || '').slice(0, 10);
+      let a2X = pad.l;
+      if (earnDate && bars.length > 1) {
+        let bestIdx = -1;
+        for (let i = 0; i < bars.length; i++) {
+          const bd = String(bars[i].d || '').slice(0, 10);
+          if (bd && bd <= earnDate) bestIdx = i;
+        }
+        if (bestIdx >= 0) {
+          a2X = xOf(bestIdx);
+          ctx.strokeStyle = 'rgba(245, 158, 11, 0.55)';
+          ctx.lineWidth = 1.1;
+          ctx.setLineDash([3, 3]);
+          ctx.beginPath();
+          ctx.moveTo(a2X, pad.t);
+          ctx.lineTo(a2X, pad.t + ch);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          const tagTxt = `E 실적 (${earnDate.slice(5)})`;
+          ctx.font = 'bold 9.5px JetBrains Mono';
+          const tagW = ctx.measureText(tagTxt).width + 10;
+          const tagX = Math.min(w - pad.r - tagW - 2, Math.max(pad.l + 2, a2X - tagW / 2));
+          ctx.fillStyle = 'rgba(120, 53, 15, 0.90)';
+          ctx.fillRect(tagX, pad.t + 2, tagW, 15);
+          ctx.fillStyle = '#FDE68A';
+          ctx.fillText(tagTxt, tagX + 5, pad.t + 12.5);
+        }
+      }
+      const yEarn = yOf(Number(earnPx));
+      if (yEarn >= pad.t && yEarn <= pad.t + ch) {
+        ctx.strokeStyle = '#F59E0B';
+        ctx.lineWidth = 1.25;
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        ctx.moveTo(a2X, yEarn);
+        ctx.lineTo(w - pad.r, yEarn);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        const driftVal = sg.earnings_drift_pct ?? d.earnings_drift_pct;
+        const lblA2 = `A2 실적 ${fmtPx(earnPx)}${driftVal != null ? ' (' + fmtPct(driftVal) + ')' : ''}`;
+        ctx.font = 'bold 9.5px JetBrains Mono';
+        const tw2 = ctx.measureText(lblA2).width + 10;
+        const lx2 = Math.max(pad.l + 4, w - pad.r - tw2 - 4);
+        const ly2 = Math.min(pad.t + ch - 16, Math.max(pad.t + 18, yEarn + 3));
+        ctx.fillStyle = 'rgba(120, 53, 15, 0.88)';
+        ctx.fillRect(lx2, ly2, tw2, 14);
+        ctx.fillStyle = '#FDE68A';
+        ctx.fillText(lblA2, lx2 + 5, ly2 + 10.5);
+      }
+      ctx.restore();
     }
 
     // Optional ±1σ / GEX overlays
@@ -3509,7 +3789,7 @@
     const updBadge = $('portUpdatesBadge');
     if (updBadge) updBadge.textContent = String(portUpdates.length);
 
-    // 1. Compact Sticky Left Sidebar (Total Value + Curved Snowflake + Risk/Reward) — NEVER blocks right stage!
+    // 1. Compact Sticky Left Sidebar (Total Value + USD/KRW Switcher + Curved Snowflake + Risk/Reward)
     const sbEl = $('portSidebarSummary');
     if (sbEl) {
       sbEl.innerHTML = `
@@ -3518,12 +3798,27 @@
             <span>MY TRUTHLINE</span>
             <span class="badge pos">${pm.enriched.length}종목</span>
           </div>
-          <div class="mono" style="font-size:24px; font-weight:700; margin-top:6px; line-height:1.1;">${fmtMoneyCompact(pm.totalVal)}</div>
+          <div class="mono" style="font-size:22px; font-weight:800; margin-top:6px; line-height:1.15;">${fmtPortMoney(pm.totalVal)}</div>
           <div class="mono" style="display:flex; justify-content:space-between; font-size:11.5px; margin-top:6px;">
             <span class="${pm.dayPnlUsd >= 0 ? 'pos' : 'neg'}">1D ${fmtPct(pm.dayPnlPct)}</span>
             <span class="${pm.totalPnlUsd >= 0 ? 'pos' : 'neg'}">총 ${fmtPct(pm.totalPnlPct)}</span>
           </div>
-          <div style="margin:10px 0 6px;">${buildSnowflakeSvg(pm.portSf, 168, true)}</div>
+
+          <div class="fx-control-box">
+            <div class="seg-group" style="width:100%; justify-content:space-between;" title="메리츠·국내증권 기준 원화/달러 환산 표시">
+              <button class="seg-btn ${STATE.portCurrency === 'USD' ? 'active' : ''}" type="button" style="flex:1;" onclick="window.TL.setPortCurrency('USD')">$ USD</button>
+              <button class="seg-btn ${STATE.portCurrency === 'KRW' ? 'active' : ''}" type="button" style="flex:1;" onclick="window.TL.setPortCurrency('KRW')">₩ KRW</button>
+              <button class="seg-btn ${STATE.portCurrency === 'BOTH' ? 'active' : ''}" type="button" style="flex:1;" onclick="window.TL.setPortCurrency('BOTH')">병기</button>
+            </div>
+            <div class="fx-rate-row">
+              <span class="mono muted" style="font-size:10.5px;">$1 = ₩</span>
+              <input id="fxRateInput" class="fx-rate-input" type="number" step="0.1" value="${STATE.usdKrw}" onchange="window.TL.setManualFx(this.value)" title="환율 직접 수정 가능" />
+              <button class="fx-refresh-btn" type="button" onclick="window.TL.refreshLiveFx()" title="실시간 환율 조회 (${esc(STATE.fxSource)} · ${esc(STATE.fxUpdatedAt)})">↻</button>
+            </div>
+            <div class="mono muted" style="font-size:9.5px; margin-top:3px; text-align:right;">${esc(STATE.fxSource)} (${esc(STATE.fxUpdatedAt)})</div>
+          </div>
+
+          <div style="margin:8px 0 6px;">${buildSnowflakeSvg(pm.portSf, 162, true)}</div>
           <div style="font-size:12px; color:var(--tl-muted); line-height:1.45; margin-bottom:10px;">${esc(pm.sfSentence)}</div>
           <div style="display:flex; justify-content:space-between; align-items:center;">
             <span class="mono muted" style="font-size:11px;">Snowflake <strong style="color:var(--tl-text);">${pm.portSf.total}/30</strong></span>
@@ -3541,9 +3836,12 @@
     const body = $('swsPortfolioBody');
     const sub = STATE.activePortSubtab;
 
-    // --- Subtab 1: HOLDINGS (5 Return Cards + Card-Row List + Sticky Right Inspector Drawer, image_a7d16c) ---
+    // --- Subtab 1: HOLDINGS (Signal Alert Strip + Inline Search Add + 5 Return Cards + Editable/Deletable Rows + Drawer) ---
     if (sub === 'holdings') {
       const selItem = pm.enriched.find((e) => e.ticker === STATE.selectedHoldingTicker) || null;
+      const heldAlerts = pm.enriched.map((e) => ({ item: e, sig: v15SignalOf(e.snap || { ticker: e.ticker }) }))
+        .filter((x) => x.sig === 'falsified' || x.sig === 'watch' || x.sig === 'lock');
+
       let drawerHtml = '';
       if (selItem) {
         const s = selItem.snap || {};
@@ -3589,12 +3887,16 @@
         } else if (dTab === 'holding') {
           dContent = `
             <div class="mono" style="display:flex; flex-direction:column; gap:8px; font-size:12.5px;">
-              <div style="display:flex; justify-content:space-between;"><span class="muted">보유 수량</span><strong>${selItem.qty}</strong></div>
-              <div style="display:flex; justify-content:space-between;"><span class="muted">평균 매입가</span><strong>${fmtPx(selItem.avg)}</strong></div>
-              <div style="display:flex; justify-content:space-between;"><span class="muted">현재 주가</span><strong>${fmtPx(selItem.px)}</strong></div>
-              <div style="display:flex; justify-content:space-between;"><span class="muted">평가 금액</span><strong>${fmtMoneyCompact(selItem.val)} (${(selItem.weight * 100).toFixed(1)}%)</strong></div>
-              <div style="display:flex; justify-content:space-between;"><span class="muted">평가 손익</span><strong class="${selItem.pnlUsd >= 0 ? 'pos' : 'neg'}">${selItem.pnlUsd >= 0 ? '+' : ''}${fmtMoneyCompact(selItem.pnlUsd)} (${fmtPct(selItem.pnlPct)})</strong></div>
-              <div style="display:flex; justify-content:space-between;"><span class="muted">예상 연 배당금</span><strong class="pos">${fmtMoneyCompact(selItem.divUsd)}</strong></div>
+              <div style="display:flex; justify-content:space-between;"><span class="muted">보유 수량</span><strong>${selItem.qty}주</strong></div>
+              <div style="display:flex; justify-content:space-between;"><span class="muted">평균 매입가</span><strong>${fmtPortPx(selItem.avg)}</strong></div>
+              <div style="display:flex; justify-content:space-between;"><span class="muted">현재 주가</span><strong>${fmtPortPx(selItem.px)}</strong></div>
+              <div style="display:flex; justify-content:space-between;"><span class="muted">평가 금액</span><strong>${fmtPortMoney(selItem.val)} (${(selItem.weight * 100).toFixed(1)}%)</strong></div>
+              <div style="display:flex; justify-content:space-between;"><span class="muted">평가 손익</span><strong class="${selItem.pnlUsd >= 0 ? 'pos' : 'neg'}">${fmtPortMoney(selItem.pnlUsd, true)} (${fmtPct(selItem.pnlPct)})</strong></div>
+              <div style="display:flex; justify-content:space-between;"><span class="muted">예상 연 배당금</span><strong class="pos">${fmtPortMoney(selItem.divUsd)}</strong></div>
+            </div>
+            <div style="margin-top:14px; display:flex; gap:8px;">
+              <button class="tl-btn" type="button" style="flex:1;" onclick="window.TL.startEditHolding('${esc(selItem.ticker)}')">✎ 수량·평단 수정</button>
+              <button class="tl-btn" type="button" style="color:var(--down); border-color:var(--sig-falsified-border);" onclick="window.TL.removeHolding('${esc(selItem.ticker)}')">✕ 종목 삭제</button>
             </div>
           `;
         } else {
@@ -3628,36 +3930,63 @@
       }
 
       body.innerHTML = `
-        <!-- 5 Return Breakdown Cards (image_a7d16c top row) -->
+        <!-- Held Portfolio Signal Alert Strip -->
+        ${heldAlerts.length ? `
+          <div class="port-alert-strip">
+            <span class="mono" style="font-size:11px; font-weight:800; color:var(--ink-2); flex-shrink:0;">보유종목 시그널</span>
+            <div class="chip-row" style="flex:1;">
+              ${heldAlerts.map(({ item, sig }) => {
+                const sm = v15SigMeta(sig);
+                return `<button class="sig-badge ${sig}" type="button" style="cursor:pointer;" onclick="window.TL.openQuickDrawer('${esc(item.ticker)}')">${sm.icon} ${esc(item.ticker)} · ${sm.label}</button>`;
+              }).join('')}
+            </div>
+          </div>
+        ` : ''}
+
+        <!-- Direct Inline Search & Immediate Add Bar (Auto-syncs Watchlist) -->
+        <div class="port-add-bar">
+          <div class="port-search-wrap">
+            <input id="portSearchAddInput" class="tl-input" type="text" placeholder="티커 또는 기업명 검색해 바로 추가 (예: NVDA, 애플, 팔란티어)..." autocomplete="off"
+              oninput="window.TL.filterPortSearch(this.value)"
+              onfocus="window.TL.filterPortSearch(this.value)"
+              onkeydown="window.TL.onPortSearchKey(event)" />
+            <div id="portSearchDropdown" class="port-search-dropdown"></div>
+          </div>
+          <input id="portInlineQty" class="tl-input mono" type="number" step="any" min="0.0001" placeholder="수량 (기본 1)" style="width:110px;" />
+          <input id="portInlineAvg" class="tl-input mono" type="number" step="any" min="0.0001" placeholder="평단$ (미입력=현재가)" style="width:155px;" />
+          <button class="btn-primary" type="button" style="padding:8px 16px; font-size:12.5px; white-space:nowrap;" onclick="window.TL.submitInlinePortAdd()">+ 바로 추가</button>
+        </div>
+
+        <!-- 5 Return Breakdown Cards -->
         <div class="sws-return-strip">
           <div class="sws-ret-card ${pm.totalPnlUsd >= 0 ? 'tint-pos' : 'tint-neg'}">
-            <div class="sws-ret-title"><span>Unrealized Returns</span><span>ⓘ</span></div>
-            <div class="sws-ret-val">${pm.totalPnlUsd >= 0 ? '+' : ''}${fmtMoneyCompact(pm.totalPnlUsd)}</div>
+            <div class="sws-ret-title"><span>평가 손익 (Unrealized)</span><span>ⓘ</span></div>
+            <div class="sws-ret-val">${fmtPortMoney(pm.totalPnlUsd, true)}</div>
             <div class="sws-ret-sub ${pm.totalPnlPct >= 0 ? 'pos' : 'neg'}">${fmtPct(pm.totalPnlPct)}</div>
           </div>
           <div class="sws-ret-card">
-            <div class="sws-ret-title"><span>Cost Basis</span><span>ⓘ</span></div>
-            <div class="sws-ret-val">${fmtMoneyCompact(pm.totalCost)}</div>
-            <div class="sws-ret-sub muted">${pm.enriched.length} active positions</div>
+            <div class="sws-ret-title"><span>총 매입원가 (Cost Basis)</span><span>ⓘ</span></div>
+            <div class="sws-ret-val">${fmtPortMoney(pm.totalCost)}</div>
+            <div class="sws-ret-sub muted">${pm.enriched.length}개 보유 · 관심 자동연동</div>
           </div>
           <div class="sws-ret-card tint-pos">
-            <div class="sws-ret-title"><span>Estimated Dividends</span><span>ⓘ</span></div>
-            <div class="sws-ret-val">${fmtMoneyCompact(pm.totalDivUsd)} <span class="muted" style="font-size:12px;">/yr</span></div>
+            <div class="sws-ret-title"><span>예상 연 배당금</span><span>ⓘ</span></div>
+            <div class="sws-ret-val">${fmtPortMoney(pm.totalDivUsd)} <span class="muted" style="font-size:12px;">/yr</span></div>
             <div class="sws-ret-sub pos">${pm.portDivYield.toFixed(2)}% Yield</div>
           </div>
           <div class="sws-ret-card ${pm.mdd <= -15 ? 'tint-neg' : ''}">
-            <div class="sws-ret-title"><span>Risk (MDD / Beta)</span><span>ⓘ</span></div>
+            <div class="sws-ret-title"><span>리스크 (MDD / Beta)</span><span>ⓘ</span></div>
             <div class="sws-ret-val neg">${pm.mdd.toFixed(1)}%</div>
             <div class="sws-ret-sub muted">β ${pm.beta.toFixed(2)} · Vol ${pm.annVol.toFixed(1)}%</div>
           </div>
           <div class="sws-ret-card ${pm.wMos >= 10 ? 'tint-pos' : (pm.wMos <= -10 ? 'tint-neg' : '')}">
-            <div class="sws-ret-title"><span>Weighted DCF MoS</span><span>ⓘ</span></div>
+            <div class="sws-ret-title"><span>가중 DCF 안전마진</span><span>ⓘ</span></div>
             <div class="sws-ret-val">${pm.wMos != null ? fmtPct(pm.wMos) : '—'}</div>
             <div class="sws-ret-sub muted">Damodaran Fair Value</div>
           </div>
         </div>
 
-        <!-- Value Over Time / Performance vs Market Chart (Only inside Holdings, Collapsible!) -->
+        <!-- Value Over Time / Performance vs Market Chart -->
         <div class="sws-chart-card" style="margin-bottom:16px; padding:16px 20px;">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:${STATE.portChartCollapsed ? '0' : '12px'};">
             <div class="chip-row">
@@ -3679,7 +4008,7 @@
           </div>
           ${!STATE.portChartCollapsed ? `
             <div class="mono muted" style="display:flex; justify-content:space-between; font-size:11.5px; margin-bottom:8px; flex-wrap:wrap; gap:8px;">
-              <span><strong style="color:var(--tl-green);">━ Portfolio ${fmtMoneyCompact(pm.totalVal)}</strong> · <strong style="color:var(--tl-text);">━ Cost ${fmtMoneyCompact(pm.totalCost)}</strong></span>
+              <span><strong style="color:var(--tl-green);">━ 평가액 ${fmtPortMoney(pm.totalVal)}</strong> · <strong style="color:var(--tl-text);">━ 원금 ${fmtPortMoney(pm.totalCost)}</strong></span>
               <span>1Y ${fmtPct(pm.annRet)} · Sharpe ${pm.sharpe.toFixed(2)} · β ${pm.beta.toFixed(2)}</span>
             </div>
             ${buildStackedValueSvg(pm)}
@@ -3687,54 +4016,71 @@
         </div>
 
         <!-- Holdings Card-Row Table + Sticky Right Inspector Drawer -->
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
           <div style="display:flex; align-items:center; gap:8px;">
-            <strong style="font-size:16px;">Holdings</strong>
+            <strong style="font-size:16px;">보유 종목 (Holdings)</strong>
             <span class="badge">${pm.enriched.length}</span>
           </div>
-          <span class="mono muted" style="font-size:11px;">행 클릭 → 우측 인스펙터 · 더블클릭 → 종목 풀페이지</span>
+          <span class="mono muted" style="font-size:11px;">수량·평단 클릭=인라인 수정 · ✕=삭제(실행취소 지원) · 더블클릭=풀 리서치</span>
         </div>
 
         <div class="sws-holdings-split ${selItem ? '' : 'no-drawer'}">
           <div>
-            <div class="sws-h-head">
-              <span>Symbol</span><span>Last Price</span><span>Fair Value</span><span>1D % Return</span><span>Total Return</span><span style="text-align:right;">Value / Cost</span>
+            <div class="sws-h-head sws-h-head-v14">
+              <span>종목 / 보유수량</span><span>현재가 / 평단</span><span>적정가</span><span>일간 등락</span><span>총 평가손익</span><span style="text-align:right;">평가액 / 원금</span><span></span>
             </div>
-            ${pm.enriched.map((e) => {
+            ${pm.enriched.length ? pm.enriched.map((e) => {
+              const isEditing = STATE.editingHoldingTicker === e.ticker;
               const valLabel = e.mos != null
-                ? `<div class="mono ${e.mos >= 0 ? 'pos' : 'neg'}" style="font-size:11px;">${Math.abs(e.mos).toFixed(1)}% ${e.mos >= 0 ? 'undervalued' : 'overvalued'}</div>`
-                : `<div class="mono muted" style="font-size:11px;">${fmtZ(e.snap && e.snap.z_score)}</div>`;
+                ? `<div class="mono ${e.mos >= 0 ? 'pos' : 'neg'}" style="font-size:10.5px;">${Math.abs(e.mos).toFixed(0)}% ${e.mos >= 0 ? '저평가' : '고평가'}</div>`
+                : `<div class="mono muted" style="font-size:10.5px;">평단 ${fmtPx(e.avg)}</div>`;
               return `
-                <div class="sws-h-row ${STATE.selectedHoldingTicker === e.ticker ? 'selected' : ''}"
+                <div class="sws-h-row sws-h-row-v14 ${STATE.selectedHoldingTicker === e.ticker ? 'selected' : ''}"
                      onclick="window.TL.selectHolding('${esc(e.ticker)}')"
                      ondblclick="window.TL.openQuote('${esc(e.ticker)}','summary')">
                   <div style="display:flex; align-items:center; gap:10px; min-width:0;">
-                    <div style="flex-shrink:0;">${buildSnowflakeSvg(e.sf, 40, false)}</div>
+                    <div style="flex-shrink:0;">${buildSnowflakeSvg(e.sf, 38, false)}</div>
                     <div style="min-width:0;">
-                      <strong class="mono" style="color:var(--tl-text); font-size:13.5px;">${esc(e.ticker)}</strong>
-                      <div class="muted" style="font-size:11.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(e.name)}</div>
+                      <div style="display:flex; align-items:center; gap:5px;">
+                        <strong class="mono" style="color:var(--tl-text); font-size:13.5px;">${esc(e.ticker)}</strong>
+                        <span class="held-mini-tag">관심연동</span>
+                      </div>
+                      ${isEditing ? `
+                        <div class="port-inline-edit" onclick="event.stopPropagation()">
+                          <input id="editQty_${esc(e.ticker)}" class="tl-input mono" type="number" step="any" value="${e.qty}" style="width:62px; padding:2px 5px; font-size:11px;" title="수량" />
+                          <input id="editAvg_${esc(e.ticker)}" class="tl-input mono" type="number" step="any" value="${e.avg}" style="width:74px; padding:2px 5px; font-size:11px;" title="평단가($)" />
+                          <button class="tl-btn primary" type="button" style="padding:2px 7px; font-size:10.5px;" onclick="window.TL.saveInlineEdit('${esc(e.ticker)}')">저장</button>
+                        </div>
+                      ` : `
+                        <div class="muted port-qty-trigger" style="font-size:11px;" onclick="event.stopPropagation(); window.TL.startEditHolding('${esc(e.ticker)}')" title="클릭하여 수량·평단 수정">
+                          ${e.qty}주 · 평단 ${fmtPx(e.avg)} ✎
+                        </div>
+                      `}
                     </div>
                   </div>
                   <div>
-                    <div class="mono" style="font-weight:600;">${fmtPx(e.px)}</div>
+                    <div class="mono" style="font-weight:700;">${fmtPortPx(e.px)}</div>
                     ${valLabel}
                   </div>
                   <div class="mono" style="font-weight:500;">${e.iv ? fmtPx(e.iv) : '—'}</div>
                   <div>
                     <div class="mono ${e.chg1dPct >= 0 ? 'pos' : 'neg'}">${fmtPct(e.chg1dPct)}</div>
-                    <div class="mono muted" style="font-size:11px;">${e.chg1dUsd >= 0 ? '+' : ''}${fmtMoneyCompact(e.chg1dUsd)}</div>
+                    <div class="mono muted" style="font-size:10.5px;">${fmtPortMoney(e.chg1dUsd, true)}</div>
                   </div>
                   <div>
-                    <div class="mono ${e.pnlPct >= 0 ? 'pos' : 'neg'}" style="font-weight:600;">${fmtPct(e.pnlPct)}</div>
-                    <div class="mono muted" style="font-size:11px;">${e.pnlUsd >= 0 ? '+' : ''}${fmtMoneyCompact(e.pnlUsd)}</div>
+                    <div class="mono ${e.pnlPct >= 0 ? 'pos' : 'neg'}" style="font-weight:700;">${fmtPct(e.pnlPct)}</div>
+                    <div class="mono muted" style="font-size:10.5px;">${fmtPortMoney(e.pnlUsd, true)}</div>
                   </div>
                   <div style="text-align:right;">
-                    <div class="mono" style="font-weight:600;">${fmtMoneyCompact(e.val)}</div>
-                    <div class="mono muted" style="font-size:11px;">${fmtMoneyCompact(e.cost)}</div>
+                    <div class="mono" style="font-weight:700;">${fmtPortMoney(e.val)}</div>
+                    <div class="mono muted" style="font-size:10.5px;">${fmtPortMoney(e.cost)}</div>
+                  </div>
+                  <div style="text-align:right;" onclick="event.stopPropagation()">
+                    <button class="port-del-btn" type="button" onclick="window.TL.removeHolding('${esc(e.ticker)}')" title="${esc(e.ticker)} 포트폴리오에서 삭제">✕</button>
                   </div>
                 </div>
               `;
-            }).join('')}
+            }).join('') : '<div class="card muted" style="text-align:center; padding:28px;">보유 종목이 없습니다. 위 검색창에서 티커를 검색해 바로 추가해 보세요!</div>'}
           </div>
           ${drawerHtml}
         </div>
@@ -3888,7 +4234,8 @@
         const idx = STATE.portfolio.findIndex((x) => x.ticker === tk);
         if (idx >= 0) STATE.portfolio[idx] = { ticker: tk, qty, avg }; else STATE.portfolio.push({ ticker: tk, qty, avg });
         localStorage.setItem('tl_portfolio_v5', JSON.stringify(STATE.portfolio));
-        STATE.activePortSubtab = 'holdings'; STATE.selectedHoldingTicker = tk; renderPortfolioTab();
+        syncPortfolioToWatchlist(true);
+        STATE.activePortSubtab = 'holdings'; STATE.selectedHoldingTicker = tk; renderPortfolioTab(); showToast(`<strong>${esc(tk)}</strong> 추가됨 (관심종목 자동 연동)`);
       }
     });
     $('portBulkApplyBtn').addEventListener('click', () => {
@@ -3897,7 +4244,7 @@
         const parts = l.split(/[\s,]+/);
         if (parts.length >= 3) { const tk = parts[0].toUpperCase(), qty = Number(parts[1]), avg = Number(parts[2]); if (tk && qty > 0 && avg > 0) parsed.push({ ticker: tk, qty, avg }); }
       });
-      if (parsed.length) { STATE.portfolio = parsed; localStorage.setItem('tl_portfolio_v5', JSON.stringify(parsed)); STATE.activePortSubtab = 'holdings'; renderPortfolioTab(); }
+      if (parsed.length) { STATE.portfolio = parsed; localStorage.setItem('tl_portfolio_v5', JSON.stringify(parsed)); syncPortfolioToWatchlist(true); STATE.activePortSubtab = 'holdings'; renderPortfolioTab(); showToast(`${parsed.length}개 종목 반영 완료`); }
     });
     updateLeverageCalc();
     updateObsidianPreview();
@@ -3940,7 +4287,7 @@
             <span class="mono cyan" style="font-size:11px; font-weight:600;">CHAPTER 01 · TRUTHLINE 고유 듀얼 앵커 &amp; 고도계</span>
             <h2 style="margin:3px 0 0; font-size:18px; font-weight:600;">월간 OpEx · 실적 듀얼 앵커, TL-Range(0~100), 그리고 ${renderSigIcon('lock', 15)} ◎ △ ✕</h2>
           </div>
-          <span class="badge">TRUTHLINE v12 오리지널 체계</span>
+          <span class="badge">TRUTHLINE v15.14 최신 체계</span>
         </div>
         <div class="guide-ch-body">
           <div class="guide-term-grid">
@@ -3954,7 +4301,7 @@
             </div>
             <div class="guide-term-box">
               <h4><span class="badge pos">②</span> TL-Range (0 ~ 100 직관적 온도계·고도계)</h4>
-              <p>어려운 소수점 통계 기호(<code>-1.2σ</code>) 대신, 옵션 시장이 예상한 이번 달 주가 범위를 <strong>0부터 100까지 눈금</strong>으로 바꿨습니다.</p>
+              <p>메인 보드 카드에서는 <strong>0 중심 단기 위치(<code>눌림 -68</code> · <code>중립 0</code> · <code>과열 +76</code>)</strong>로 직관화하고, 상세 리서치에서는 <strong>0~100 고도계(<code>TL 50</code> = OpEx 기준선)</strong>로 정밀 표시합니다.</p>
               <ul>
                 <li><strong>TL 50:</strong> 월간 OpEx 기준선 딱 한가운데</li>
                 <li><strong>TL 0 이하 (예: -12):</strong> 이번 달 예상 하단 울타리를 뚫고 내려온 강한 눌림/과매도!</li>
@@ -4617,6 +4964,11 @@
     });
     $('quoteWatchBtn').addEventListener('click', () => {
       const sym = STATE.activeQuoteTicker;
+      const isHeld = (STATE.portfolio || []).some((p) => p.ticker === sym);
+      if (isHeld) {
+        showToast(`<strong>${esc(sym)}</strong>은(는) 내 포트폴리오 보유 종목이라 관심목록에 자동 유지됩니다.`);
+        return;
+      }
       if (STATE.watchlist.includes(sym)) STATE.watchlist = STATE.watchlist.filter((x) => x !== sym);
       else STATE.watchlist.push(sym);
       localStorage.setItem('tl_watchlist_v5', JSON.stringify(STATE.watchlist));
@@ -4640,10 +4992,63 @@
         renderPortfolioTab();
       });
     });
-    $('portQuickAddBtn').addEventListener('click', () => { STATE.activePortSubtab = 'tools'; renderPortfolioTab(); });
-    $('portQuickEditBtn').addEventListener('click', () => { STATE.activePortSubtab = 'tools'; renderPortfolioTab(); });
-    $('quoteAddPortBtn').addEventListener('click', () => { const sym = STATE.activeQuoteTicker; const row = (STATE.snapshot.tickers || []).find((t) => t.ticker === sym); if (!STATE.portfolio.some((p) => p.ticker === sym)) { STATE.portfolio.push({ ticker: sym, qty: 10, avg: row ? row.price : 100 }); localStorage.setItem('tl_portfolio_v5', JSON.stringify(STATE.portfolio)); } STATE.activePortSubtab = 'holdings'; STATE.selectedHoldingTicker = sym; switchTab('portfolio'); renderPortfolioTab(); });
-    $('portResetBtn').addEventListener('click', () => { STATE.portfolio = DEFAULT_PORTFOLIO.slice(); localStorage.setItem('tl_portfolio_v5', JSON.stringify(STATE.portfolio)); renderPortfolioTab(); });
+    if ($('portQuickAddBtn')) $('portQuickAddBtn').addEventListener('click', () => { STATE.activePortSubtab = 'holdings'; renderPortfolioTab(); setTimeout(() => { const inp = $('portSearchAddInput'); if (inp) inp.focus(); }, 30); });
+    if ($('portQuickEditBtn')) $('portQuickEditBtn').addEventListener('click', () => { STATE.activePortSubtab = 'tools'; renderPortfolioTab(); });
+    $('quoteAddPortBtn').addEventListener('click', () => {
+      const sym = STATE.activeQuoteTicker;
+      const row = (STATE.snapshot.tickers || []).find((t) => t.ticker === sym);
+      if (!STATE.portfolio.some((p) => p.ticker === sym)) {
+        STATE.portfolio.push({ ticker: sym, qty: 1, avg: row ? row.price : 100 });
+        localStorage.setItem('tl_portfolio_v5', JSON.stringify(STATE.portfolio));
+        syncPortfolioToWatchlist(true);
+      }
+      STATE.activePortSubtab = 'holdings';
+      STATE.selectedHoldingTicker = sym;
+      switchTab('portfolio');
+      renderPortfolioTab();
+      showToast(`<strong>${esc(sym)}</strong> 포트폴리오 추가 및 관심종목 자동 등록 완료`);
+    });
+    $('portResetBtn').addEventListener('click', () => {
+      STATE.portfolio = DEFAULT_PORTFOLIO.slice();
+      localStorage.setItem('tl_portfolio_v5', JSON.stringify(STATE.portfolio));
+      syncPortfolioToWatchlist(true);
+      renderPortfolioTab();
+      showToast('기본 샘플 포트폴리오로 복원되었습니다.');
+    });
+    if ($('portImportBtn') && $('portImportFile')) {
+      $('portImportBtn').addEventListener('click', () => $('portImportFile').click());
+      $('portImportFile').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || '[]'));
+            if (!Array.isArray(parsed) || !parsed.length) throw new Error('invalid');
+            const clean = parsed
+              .map((x) => ({ ticker: String(x.ticker || '').trim().toUpperCase(), qty: Number(x.qty || 1), avg: Number(x.avg || 100) }))
+              .filter((x) => x.ticker && x.qty > 0 && x.avg > 0);
+            if (!clean.length) throw new Error('empty');
+            STATE.portfolio = clean;
+            localStorage.setItem('tl_portfolio_v5', JSON.stringify(clean));
+            syncPortfolioToWatchlist(true);
+            STATE.activePortSubtab = 'holdings';
+            renderPortfolioTab();
+            showToast(`JSON 복원 완료: <strong>${clean.length}개 종목</strong> 불러옴`);
+          } catch (_) {
+            showToast('유효한 포트폴리오 JSON 파일이 아닙니다.');
+          }
+          e.target.value = '';
+        };
+        reader.readAsText(file);
+      });
+    }
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest || !e.target.closest('.port-search-wrap')) {
+        const dd = $('portSearchDropdown');
+        if (dd) dd.classList.remove('open');
+      }
+    });
     $('portExportBtn').addEventListener('click', () => {
       const blob = new Blob([JSON.stringify(STATE.portfolio, null, 2)], { type: 'application/json' });
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'truthline-portfolio.json'; a.click();
@@ -4760,9 +5165,192 @@
     toggleWatchpoint: async (idx) => { STATE.openWatchpointIdx = (STATE.openWatchpointIdx === idx ? -1 : idx); const d = await getTickerDetail(STATE.activeQuoteTicker); if (d) renderQuoteNarrative(d); },
     setGroup: (g) => { STATE.groupFilter = g; renderHomeHero(); renderGroupChips(); renderScreener(); },
     setSummaryRange: async (r) => { STATE.summaryRange = r; const d = await getTickerDetail(STATE.activeQuoteTicker); if (d) renderQuoteSummary(d); },
+    stepQuoteTicker: (delta) => {
+      const rows = getFilteredTickers();
+      const pool = rows.length ? rows : (STATE.snapshot && STATE.snapshot.tickers) || [];
+      if (!pool.length) return;
+      const idx = pool.findIndex((r) => r.ticker === STATE.activeQuoteTicker);
+      const nxt = pool[(idx + delta + pool.length) % pool.length];
+      if (nxt) openQuote(nxt.ticker, STATE.activeQuoteSubtab);
+    },
+    setPortCurrency: (cur) => {
+      STATE.portCurrency = cur;
+      localStorage.setItem('tl_port_currency', cur);
+      renderPortfolioTab();
+    },
+    setManualFx: (val) => {
+      const r = Number(val);
+      if (!isNaN(r) && r > 500 && r < 3000) {
+        STATE.usdKrw = Number(r.toFixed(2));
+        STATE.fxSource = '사용자 지정';
+        STATE.fxUpdatedAt = '수동 입력';
+        STATE.fxManual = true;
+        localStorage.setItem('tl_fx_usdkrw', String(STATE.usdKrw));
+        localStorage.setItem('tl_fx_source', STATE.fxSource);
+        localStorage.setItem('tl_fx_updated_at', STATE.fxUpdatedAt);
+        localStorage.setItem('tl_fx_manual', '1');
+        renderPortfolioTab();
+      }
+    },
+    refreshLiveFx: () => {
+      STATE.fxManual = false;
+      localStorage.setItem('tl_fx_manual', '0');
+      fetchLiveFxRate(true);
+    },
+    filterPortSearch: (q) => {
+      const dd = $('portSearchDropdown');
+      if (!dd || !STATE.snapshot) return;
+      const term = (q || '').trim().toLowerCase();
+      const tickers = STATE.snapshot.tickers || [];
+      const matches = tickers.filter((t) =>
+        !term || t.ticker.toLowerCase().includes(term) || (t.name || '').toLowerCase().includes(term) || (t.sector || '').toLowerCase().includes(term)
+      ).slice(0, 8);
+      if (!matches.length) {
+        dd.innerHTML = '<div class="muted" style="padding:10px 12px; font-size:12px;">일치하는 종목이 없습니다 (직접 티커 입력 후 + 바로 추가 가능)</div>';
+        dd.classList.add('open');
+        return;
+      }
+      dd.innerHTML = matches.map((t) => {
+        const sig = v15SignalOf(t);
+        const sm = v15SigMeta(sig);
+        const held = (STATE.portfolio || []).some((p) => p.ticker === t.ticker);
+        return `
+          <div class="port-search-item" onclick="window.TL.pickPortSearch('${esc(t.ticker)}', ${Number(t.price || 0)})">
+            <div style="display:flex; align-items:center; gap:8px;">
+              ${brandLogoHtml(t.ticker, 'sm')}
+              <div>
+                <strong class="mono">${esc(t.ticker)}</strong>
+                <span class="muted" style="font-size:11.5px; margin-left:4px;">${esc(t.name)}</span>
+                ${held ? '<span class="held-mini-tag" style="margin-left:4px;">보유중</span>' : ''}
+              </div>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span class="sig-badge ${sig}" style="padding:2px 7px; font-size:10px;">${sm.icon} ${sm.label}</span>
+              <span class="mono" style="font-size:12px; font-weight:700;">${fmtPx(t.price)}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+      dd.classList.add('open');
+    },
+    pickPortSearch: (ticker, price) => {
+      const inp = $('portSearchAddInput');
+      const avgInp = $('portInlineAvg');
+      const qtyInp = $('portInlineQty');
+      const dd = $('portSearchDropdown');
+      if (inp) inp.value = ticker;
+      if (avgInp && price > 0) avgInp.value = Number(price).toFixed(2);
+      if (qtyInp && !qtyInp.value) qtyInp.value = '1';
+      if (dd) dd.classList.remove('open');
+      if (qtyInp) qtyInp.focus();
+    },
+    onPortSearchKey: (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        const dd = $('portSearchDropdown');
+        const first = dd && dd.querySelector('.port-search-item');
+        const inp = $('portSearchAddInput');
+        if (first && inp && inp.value.trim().length <= 4) {
+          first.click();
+        } else {
+          window.TL.submitInlinePortAdd();
+        }
+      } else if (e.key === 'Escape') {
+        const dd = $('portSearchDropdown');
+        if (dd) dd.classList.remove('open');
+      }
+    },
+    submitInlinePortAdd: () => {
+      const rawInp = ($('portSearchAddInput') && $('portSearchAddInput').value || '').trim().toUpperCase();
+      if (!rawInp) {
+        showToast('추가할 티커 또는 기업명을 먼저 입력해 주세요.');
+        return;
+      }
+      const tickers = (STATE.snapshot && STATE.snapshot.tickers) || [];
+      const exact = tickers.find((t) => t.ticker === rawInp)
+        || tickers.find((t) => t.ticker.startsWith(rawInp) || (t.name || '').toLowerCase().includes(rawInp.toLowerCase()));
+      const sym = exact ? exact.ticker : rawInp.split(/\s+/)[0];
+      const defaultPx = exact ? Number(exact.price) : 100;
+      const qtyRaw = Number($('portInlineQty') && $('portInlineQty').value);
+      const avgRaw = Number($('portInlineAvg') && $('portInlineAvg').value);
+      const qty = (!isNaN(qtyRaw) && qtyRaw > 0) ? qtyRaw : 1;
+      const avg = (!isNaN(avgRaw) && avgRaw > 0) ? avgRaw : defaultPx;
+
+      const idx = STATE.portfolio.findIndex((x) => x.ticker === sym);
+      if (idx >= 0) {
+        const old = STATE.portfolio[idx];
+        const newQty = old.qty + qty;
+        const newAvg = Number(((old.qty * old.avg + qty * avg) / newQty).toFixed(2));
+        STATE.portfolio[idx] = { ticker: sym, qty: newQty, avg: newAvg };
+      } else {
+        STATE.portfolio.push({ ticker: sym, qty, avg });
+      }
+      localStorage.setItem('tl_portfolio_v5', JSON.stringify(STATE.portfolio));
+      syncPortfolioToWatchlist(true);
+      STATE.selectedHoldingTicker = sym;
+      renderPortfolioTab();
+      renderGroupChips();
+      renderScreener();
+      showToast(`<strong>${esc(sym)}</strong> (${qty}주 · 평단 ${fmtPx(avg)}) 추가 및 관심종목 자동 등록 완료`);
+    },
+    startEditHolding: (sym) => {
+      STATE.editingHoldingTicker = sym;
+      STATE.selectedHoldingTicker = sym;
+      renderPortfolioTab();
+    },
+    saveInlineEdit: (sym) => {
+      const qEl = $('editQty_' + sym);
+      const aEl = $('editAvg_' + sym);
+      const qty = Number(qEl && qEl.value);
+      const avg = Number(aEl && aEl.value);
+      if (isNaN(qty) || qty <= 0 || isNaN(avg) || avg <= 0) {
+        showToast('수량과 평단가는 0보다 커야 합니다.');
+        return;
+      }
+      const idx = STATE.portfolio.findIndex((x) => x.ticker === sym);
+      if (idx >= 0) {
+        STATE.portfolio[idx] = { ticker: sym, qty, avg };
+        localStorage.setItem('tl_portfolio_v5', JSON.stringify(STATE.portfolio));
+      }
+      STATE.editingHoldingTicker = null;
+      renderPortfolioTab();
+      showToast(`<strong>${esc(sym)}</strong> 수정됨 (${qty}주 · 평단 ${fmtPx(avg)})`);
+    },
+    removeHolding: (sym) => {
+      const idx = STATE.portfolio.findIndex((x) => x.ticker === sym);
+      if (idx < 0) return;
+      const removed = STATE.portfolio[idx];
+      window._lastRemovedHolding = { item: removed, index: idx };
+      STATE.portfolio.splice(idx, 1);
+      if (STATE.selectedHoldingTicker === sym) {
+        STATE.selectedHoldingTicker = STATE.portfolio[0] ? STATE.portfolio[0].ticker : null;
+      }
+      localStorage.setItem('tl_portfolio_v5', JSON.stringify(STATE.portfolio));
+      renderPortfolioTab();
+      renderGroupChips();
+      renderScreener();
+      showToast(`<strong>${esc(sym)}</strong> 포트폴리오에서 삭제됨 <button class="toast-undo-btn" type="button" onclick="window.TL.undoRemoveHolding()">실행취소</button>`, 4500);
+    },
+    undoRemoveHolding: () => {
+      const rec = window._lastRemovedHolding;
+      if (!rec || !rec.item) return;
+      if (!STATE.portfolio.some((x) => x.ticker === rec.item.ticker)) {
+        STATE.portfolio.splice(Math.min(rec.index, STATE.portfolio.length), 0, rec.item);
+        localStorage.setItem('tl_portfolio_v5', JSON.stringify(STATE.portfolio));
+        syncPortfolioToWatchlist(true);
+      }
+      STATE.selectedHoldingTicker = rec.item.ticker;
+      window._lastRemovedHolding = null;
+      renderPortfolioTab();
+      renderGroupChips();
+      renderScreener();
+      showToast(`<strong>${esc(rec.item.ticker)}</strong> 복원 완료`);
+    },
     toggleSummaryOpt: async (k) => {
       if (k === 'ma') STATE.summaryShowMa = !STATE.summaryShowMa;
       if (k === 'bands') STATE.summaryShowBands = !STATE.summaryShowBands;
+      if (k === 'a1') STATE.summaryShowA1 = !STATE.summaryShowA1;
+      if (k === 'a2') STATE.summaryShowA2 = !STATE.summaryShowA2;
       const d = await getTickerDetail(STATE.activeQuoteTicker); if (d) renderQuoteSummary(d);
     },
     setFinState: async (kind, val) => {
