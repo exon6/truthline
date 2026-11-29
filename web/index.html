@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ko" data-theme="dark" data-glass="translucent" data-market-color="us">
+<html lang="ko" data-theme="dark" data-glass="standard" data-market-color="us">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TRUTHLINE v15.12 — Set the Line. | Equity Research Board</title>
+  <title>TRUTHLINE v15.13 — Set the Line. | Equity Research Board</title>
   <link id="faviconLink" rel="icon" type="image/png" href="./assets/png/truthline-favicon-64x64-dark.png" />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
@@ -13,6 +13,17 @@
   <link rel="stylesheet" href="./assets/css/truthline-v15.css" />
 </head>
 <body>
+  <svg style="position:absolute;width:0;height:0;overflow:hidden;pointer-events:none;" aria-hidden="true">
+    <defs>
+      <linearGradient id="tl-lock-prism" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#7C3AED" />
+        <stop offset="30%" stop-color="#8B5CF6" />
+        <stop offset="52%" stop-color="#D8B4FE" />
+        <stop offset="74%" stop-color="#F472B6" />
+        <stop offset="100%" stop-color="#38BDF8" />
+      </linearGradient>
+    </defs>
+  </svg>
   <canvas id="tl-gl-canvas" aria-hidden="true"></canvas>
   <canvas id="tl-white-canvas" aria-hidden="true"></canvas>
 
@@ -40,8 +51,8 @@
 
         <div class="tl-header-controls">
           <div class="seg-group" title="보드 유리 투명도 (투명 / 표준 / 불투명)">
-            <button class="seg-btn active" type="button" data-set-glass="translucent">투명</button>
-            <button class="seg-btn" type="button" data-set-glass="standard">표준</button>
+            <button class="seg-btn" type="button" data-set-glass="translucent">투명</button>
+            <button class="seg-btn active" type="button" data-set-glass="standard">표준</button>
             <button class="seg-btn" type="button" data-set-glass="opaque">불투명</button>
           </div>
 
@@ -82,7 +93,7 @@
               <span id="cmdTriggerBtn" class="kbd" title="커맨드 팔레트 열기 (Ctrl+K)">Ctrl+K</span>
             </div>
             <div class="tl-quick-pills">
-              <button class="chip-btn" id="btn-quick-lock" type="button" data-pulse-color="emerald">◉ 락온 종목 보기 →</button>
+              <button class="chip-btn" id="btn-quick-lock" type="button" data-pulse-color="prism"><svg class="sig-star-svg" width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2L14.9 9.1L22 12L14.9 14.9L12 22L9.1 14.9L2 12L9.1 9.1Z" fill="none" stroke="url(#tl-lock-prism)" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 6.6L13.5 10.5L17.4 12L13.5 13.5L12 17.4L10.5 13.5L6.6 12L10.5 10.5Z" fill="url(#tl-lock-prism)"/></svg> 락온 종목 보기 →</button>
               <button class="chip-btn" id="btn-quick-falsified" type="button" data-pulse-color="crimson">✕ 기각 경보 →</button>
               <button class="chip-btn" id="btn-jump-heatmap" type="button" data-pulse-color="violet">히트맵 보기 ↓</button>
             </div>
@@ -99,7 +110,7 @@
                 월간 OpEx 예상범위(0 중심 단기 위치)와 직전 실적 수급 기준선, 다모다란 4대 앙상블 수렴주가를 통과한 핵심 시그널을 선별합니다. 5대 조건 중 2개 이상 동시 이탈 시에만 기각이 점등됩니다.
               </p>
               <div class="tl-hero-actions">
-                <button class="btn-primary" id="btn-open-featured" type="button" data-pulse-color="emerald">AI 종목 리서치 열기 →</button>
+                <button class="btn-primary" id="btn-open-featured" type="button" data-pulse-color="prism">AI 종목 리서치 열기 →</button>
                 <button class="btn-ghost" id="btn-pulse-now" type="button" data-pulse-color="violet">⚡ 펄스 방출</button>
               </div>
             </div>
@@ -139,7 +150,7 @@
               </p>
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <button class="chip-btn" type="button" data-board-filter="lock" data-pulse-color="emerald">◉ 락온만 필터</button>
+              <button class="chip-btn" type="button" data-board-filter="lock" data-pulse-color="prism"><svg class="sig-star-svg" width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2L14.9 9.1L22 12L14.9 14.9L12 22L9.1 14.9L2 12L9.1 9.1Z" fill="none" stroke="url(#tl-lock-prism)" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 6.6L13.5 10.5L17.4 12L13.5 13.5L12 17.4L10.5 13.5L6.6 12L10.5 10.5Z" fill="url(#tl-lock-prism)"/></svg> 락온만 필터</button>
               <button class="chip-btn" type="button" data-board-filter="all" data-pulse-color="violet">전체 보기</button>
             </div>
           </div>
@@ -151,7 +162,7 @@
           <div class="tl-sec-head" style="margin-top:0;">
             <div>
               <h3 class="tl-sec-title">시장 섹터 히트맵</h3>
-              <p class="tl-sec-sub">일간 등락률을 최우선으로 표시하며, 각 타일 우측 상단에 시그널 기호(◉/◎/△/✕)를 함께 표기합니다.</p>
+              <p class="tl-sec-sub">일간 등락률을 최우선으로 표시하며, 각 타일 우측 상단에 시그널 기호(<svg class="sig-star-svg" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,1.6 15.1,8.1 22.2,9 17,14 18.3,21.1 12,17.7 5.7,21.1 7,14 1.8,9 8.9,8.1" fill="none" stroke="url(#tl-lock-prism)" stroke-width="1.8" stroke-linejoin="round"/><polygon points="12,6.2 13.7,9.8 17.6,10.3 14.8,13 15.5,16.9 12,15 8.5,16.9 9.2,13 6.4,10.3 10.3,9.8" fill="url(#tl-lock-prism)"/></svg>/◎/△/✕)를 함께 표기합니다.</p>
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
               <div class="seg-group" title="히트맵 커버리지">
@@ -212,7 +223,7 @@
           </div>
           <aside class="rail-panel">
             <div class="rail-tabs">
-              <button class="rail-tab active" data-rail="signals" type="button">◉ 오늘의 시그널</button>
+              <button class="rail-tab active" data-rail="signals" type="button" data-pulse-color="prism"><svg class="sig-star-svg" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,1.6 15.1,8.1 22.2,9 17,14 18.3,21.1 12,17.7 5.7,21.1 7,14 1.8,9 8.9,8.1" fill="none" stroke="url(#tl-lock-prism)" stroke-width="1.8" stroke-linejoin="round"/><polygon points="12,6.2 13.7,9.8 17.6,10.3 14.8,13 15.5,16.9 12,15 8.5,16.9 9.2,13 6.4,10.3 10.3,9.8" fill="url(#tl-lock-prism)"/></svg> 오늘의 시그널</button>
               <button class="rail-tab" data-rail="calendar" type="button">주간 일정</button>
               <button class="rail-tab" data-rail="briefing" type="button">마감 브리핑</button>
             </div>

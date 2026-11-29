@@ -19,8 +19,8 @@
   } catch (_) {}
 
   function resolveInitialGlass() {
-    const saved = localStorage.getItem('tl_glass') || localStorage.getItem('tl_glass_v15');
-    return VALID_GLASS_TIERS.includes(saved) ? saved : 'translucent';
+    const saved = localStorage.getItem('tl_glass_v16');
+    return VALID_GLASS_TIERS.includes(saved) ? saved : 'standard';
   }
 
   const STATE = {
@@ -131,7 +131,7 @@
   const getCssVar = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
   function applyV15EngineState(rerender = false) {
-    if (!VALID_GLASS_TIERS.includes(STATE.glass)) STATE.glass = 'translucent';
+    if (!VALID_GLASS_TIERS.includes(STATE.glass)) STATE.glass = 'standard';
     STATE.density = FIXED_DENSITY;
     STATE.motion = FIXED_MOTION;
 
@@ -141,6 +141,7 @@
     html.setAttribute('data-market-color', STATE.marketColor);
 
     localStorage.setItem('tl_theme_v15', STATE.theme);
+    localStorage.setItem('tl_glass_v16', STATE.glass);
     localStorage.setItem('tl_glass', STATE.glass);
     localStorage.setItem('tl_glass_v15', STATE.glass);
     localStorage.setItem('tl_mkt_color_v10', STATE.marketColor);
@@ -248,10 +249,19 @@
     return 'cruise';
   }
 
+  function renderSigIcon(sig, size = 13) {
+    if (sig === 'lock') {
+      return `<svg class="sig-star-svg" width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2L14.9 9.1L22 12L14.9 14.9L12 22L9.1 14.9L2 12L9.1 9.1Z" fill="none" stroke="url(#tl-lock-prism)" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 6.6L13.5 10.5L17.4 12L13.5 13.5L12 17.4L10.5 13.5L6.6 12L10.5 10.5Z" fill="url(#tl-lock-prism)"/></svg>`;
+    }
+    if (sig === 'cruise') return '◎';
+    if (sig === 'watch') return '△';
+    return '✕';
+  }
+
   function v15SigMeta(sig) {
     switch (sig) {
-      case 'lock': return { icon: '◉', label: '락온', full: '◉ 락온', pulse: 'emerald', order: 0 };
-      case 'cruise': return { icon: '◎', label: '순항', full: '◎ 정상 순항', pulse: 'violet', order: 1 };
+      case 'lock': return { icon: renderSigIcon('lock', 13), label: '락온', full: `${renderSigIcon('lock', 13)} 락온`, pulse: 'prism', order: 0 };
+      case 'cruise': return { icon: '◎', label: '순항', full: '◎ 정상 순항', pulse: 'cyan', order: 1 };
       case 'watch': return { icon: '△', label: '주의', full: '△ 주의 관찰', pulse: 'amber', order: 2 };
       default: return { icon: '✕', label: '기각', full: '✕ 가설 기각', pulse: 'crimson', order: 3 };
     }
@@ -393,10 +403,12 @@
   }
 
   function tlSymbolBadgeHtml(sym, st, lbl) {
-    const s = sym || (st === 'FALSIFIED' ? '✕' : (st === 'LINE_LOCK' ? '◉' : (st === 'DRIFT' ? '○' : '◎')));
     const stateKey = st || 'ON_LINE';
+    const iconHtml = stateKey === 'LINE_LOCK'
+      ? renderSigIcon('lock', 12)
+      : esc(sym || (stateKey === 'FALSIFIED' ? '✕' : (stateKey === 'DRIFT' ? '△' : '◎')));
     const text = lbl || (stateKey === 'LINE_LOCK' ? 'LOCK' : (stateKey === 'FALSIFIED' ? '기각' : (stateKey === 'DRIFT' ? 'DRIFT' : 'ON LINE')));
-    return `<span class="tl-sym-badge ${esc(stateKey)}">${esc(s)} ${esc(text)}</span>`;
+    return `<span class="tl-sym-badge ${esc(stateKey)}">${iconHtml} ${esc(text)}</span>`;
   }
 
   function buildTlThermoHtml(tlRange, showTicks = true) {
@@ -447,7 +459,7 @@
     const cnt = Number(triggers != null ? triggers : (status === 'TRIGGERED' ? 1 : 0));
     if (cnt >= 2) return `<span class="sig-badge falsified">✕ 가설 기각 (${cnt})</span>`;
     if (cnt === 1 || status === 'WARNING') return `<span class="sig-badge watch">△ 주의 관찰${cnt === 1 ? ' (1)' : ''}</span>`;
-    return `<span class="sig-badge lock">✓ 기준선 유효</span>`;
+    return `<span class="sig-badge valid">✓ 기준선 유효</span>`;
   }
 
   // ---------- Data Loading ----------
@@ -698,8 +710,8 @@
         : (STATE.groupFilter === 'DRIFT' ? 'watch'
         : (STATE.groupFilter === 'FALSIF' ? 'falsified' : null)));
       const kpiItems = [
-        { key: 'lock', grp: 'LINE_LOCK', icon: '◉', label: '락온', pulse: 'emerald' },
-        { key: 'cruise', grp: 'ON_LINE', icon: '◎', label: '순항', pulse: 'violet' },
+        { key: 'lock', grp: 'LINE_LOCK', icon: renderSigIcon('lock', 14), label: '락온', pulse: 'prism' },
+        { key: 'cruise', grp: 'ON_LINE', icon: '◎', label: '순항', pulse: 'cyan' },
         { key: 'watch', grp: 'DRIFT', icon: '△', label: '주의', pulse: 'amber' },
         { key: 'falsified', grp: 'FALSIF', icon: '✕', label: '기각', pulse: 'crimson' },
       ];
@@ -957,8 +969,8 @@
   function heatmapTileBgV15(row) {
     const sig = v15SignalOf(row);
     if (STATE.heatmapMode === 'signal') {
-      if (sig === 'lock') return 'linear-gradient(145deg, rgba(6,78,59,0.88), rgba(4,120,87,0.74))';
-      if (sig === 'cruise') return 'linear-gradient(145deg, rgba(59,7,100,0.86), rgba(91,33,182,0.72))';
+      if (sig === 'lock') return 'linear-gradient(135deg, rgba(109,40,217,0.90) 0%, rgba(139,92,246,0.84) 38%, rgba(236,72,153,0.72) 72%, rgba(56,189,248,0.78) 100%)';
+      if (sig === 'cruise') return 'linear-gradient(145deg, rgba(23,37,84,0.86), rgba(30,58,138,0.74))';
       if (sig === 'watch') return 'linear-gradient(145deg, rgba(113,63,18,0.88), rgba(161,98,7,0.74))';
       return 'linear-gradient(145deg, rgba(127,29,29,0.90), rgba(185,28,28,0.76))';
     }
@@ -1119,7 +1131,7 @@
       el.innerHTML = `
         <div style="display:flex; flex-direction:column; gap:13px;">
           <div>
-            <div class="mono" style="font-size:10.5px; font-weight:700; margin-bottom:6px; color:var(--tl-green);">◉ LINE LOCK · 3중 공명 매수 후보</div>
+            <div class="mono" style="font-size:10.5px; font-weight:700; margin-bottom:6px; color:#C084FC; display:flex; align-items:center; gap:5px;">${renderSigIcon('lock', 12)} LINE LOCK · 3중 공명 매수 후보</div>
             <div class="chip-row">${mkPills(cards.strong_line_locks, (x) => `${x.ticker} · ${fmtPx(x.target_price)} (+${x.upside_pct}%)`, 'lock')}</div>
           </div>
           <div style="border-top:1px solid var(--tl-border); padding-top:10px;">
@@ -1187,18 +1199,18 @@
   function renderGroupChips() {
     const tickers = STATE.snapshot.tickers || [];
     const groups = [
-      { id: 'ALL', label: `전체 (${tickers.length})`, pulse: 'violet' },
-      { id: 'LINE_LOCK', label: `◉ 락온 (${tickers.filter((t) => v15SignalOf(t) === 'lock').length})`, pulse: 'emerald' },
-      { id: 'ON_LINE', label: `◎ 순항 (${tickers.filter((t) => v15SignalOf(t) === 'cruise').length})`, pulse: 'violet' },
-      { id: 'DRIFT', label: `△ 주의 (${tickers.filter((t) => v15SignalOf(t) === 'watch').length})`, pulse: 'amber' },
-      { id: 'FALSIF', label: `✕ 기각 (${tickers.filter((t) => v15SignalOf(t) === 'falsified').length})`, pulse: 'crimson' },
-      { id: 'WATCHLIST', label: `★ 관심 (${STATE.watchlist.length})`, pulse: 'violet' },
-      { id: 'ETF', label: `ETF·크립토 (${tickers.filter((t) => t.type !== 'Equity').length})`, pulse: 'violet' },
-      { id: 'NASDAQ100', label: `나스닥100 (${tickers.filter((t) => t.index_group === 'NASDAQ100').length})`, pulse: 'violet' },
+      { id: 'ALL', html: `전체 (${tickers.length})`, pulse: 'violet' },
+      { id: 'LINE_LOCK', html: `${renderSigIcon('lock', 12)} 락온 (${tickers.filter((t) => v15SignalOf(t) === 'lock').length})`, pulse: 'prism' },
+      { id: 'ON_LINE', html: `◎ 순항 (${tickers.filter((t) => v15SignalOf(t) === 'cruise').length})`, pulse: 'cyan' },
+      { id: 'DRIFT', html: `△ 주의 (${tickers.filter((t) => v15SignalOf(t) === 'watch').length})`, pulse: 'amber' },
+      { id: 'FALSIF', html: `✕ 기각 (${tickers.filter((t) => v15SignalOf(t) === 'falsified').length})`, pulse: 'crimson' },
+      { id: 'WATCHLIST', html: `★ 관심 (${STATE.watchlist.length})`, pulse: 'violet' },
+      { id: 'ETF', html: `ETF·크립토 (${tickers.filter((t) => t.type !== 'Equity').length})`, pulse: 'violet' },
+      { id: 'NASDAQ100', html: `나스닥100 (${tickers.filter((t) => t.index_group === 'NASDAQ100').length})`, pulse: 'violet' },
     ];
     const row = $('groupFilterRow');
     if (row) {
-      row.innerHTML = groups.map((g) => `<button class="filter-pill ${STATE.groupFilter === g.id ? 'active' : ''}" type="button" data-pulse-color="${g.pulse}" onclick="window.TL.setGroup('${g.id}')">${esc(g.label)}</button>`).join('');
+      row.innerHTML = groups.map((g) => `<button class="filter-pill ${STATE.groupFilter === g.id ? 'active' : ''}" type="button" data-pulse-color="${g.pulse}" onclick="window.TL.setGroup('${g.id}')">${g.html}</button>`).join('');
     }
   }
 
@@ -1275,7 +1287,7 @@
         const opex = r.opex_anchor_price || r.anchor_price || r.price;
 
         return `
-          <article class="stock-card ${STATE.quickDrawerTicker === r.ticker ? 'row-focused' : ''}"
+          <article class="stock-card ${sig === 'lock' ? 'is-lock' : ''} ${STATE.quickDrawerTicker === r.ticker ? 'row-focused' : ''}"
             data-pulse-color="${m.pulse}"
             onclick="window.TL.openQuickDrawer('${esc(r.ticker)}')"
             ondblclick="window.TL.openQuote('${esc(r.ticker)}','summary')">
@@ -1314,7 +1326,7 @@
         <table class="tl-table">
           <thead>
             <tr>
-              <th>상태 (◉◎△✕)</th><th>티커 / 종목명</th><th class="num">현재가 / 등락</th><th>단기 위치 (0 중심)</th>
+              <th>상태 (${renderSigIcon('lock', 11)}◎△✕)</th><th>티커 / 종목명</th><th class="num">현재가 / 등락</th><th>단기 위치 (0 중심)</th>
               <th class="num">실적·분기 대비</th><th>감마 · GEX S1</th><th class="num">TRUTHLINE 수렴주가</th>
               <th class="num">DCF 안전마진</th><th class="num">ROIC</th>
             </tr>
@@ -4088,7 +4100,7 @@
   function renderCmdPaletteList(query) {
     const q = (query || '').trim().toLowerCase();
     const actions = [
-      { kind: 'CMD', title: '◉ 락온 종목만 필터링', sub: '2+ 이탈 규율 통과 최상위 시그널', run: "window.TL.closeCmdPalette(); window.TL.switchTab('market'); window.TL.setGroup('LINE_LOCK'); document.getElementById('screenerSection').scrollIntoView({behavior:'smooth'});" },
+      { kind: 'CMD', title: '★ 락온 종목만 필터링', sub: '2+ 이탈 규율 통과 최상위 보라 프리즘 시그널', run: "window.TL.closeCmdPalette(); window.TL.switchTab('market'); window.TL.setGroup('LINE_LOCK'); document.getElementById('screenerSection').scrollIntoView({behavior:'smooth'});" },
       { kind: 'CMD', title: '✕ 가설 기각 경보 필터링', sub: '5대 조건 2개 이상 동시 이탈 종목', run: "window.TL.closeCmdPalette(); window.TL.switchTab('market'); window.TL.setGroup('FALSIF'); document.getElementById('screenerSection').scrollIntoView({behavior:'smooth'});" },
       { kind: 'CMD', title: '테마 전환: 다크 100K ↔ 화이트 등고선', sub: '다크 / 화이트 배경 엔진 즉시 전환', run: "window.TL.closeCmdPalette(); window.TL.toggleTheme();" },
       { kind: 'CMD', title: '05 · 5분 초보자 가이드 열기', sub: '듀얼 앵커 · 0 중심 위치 · 수렴주가 해설', run: "window.TL.closeCmdPalette(); window.TL.switchTab('guide');" },

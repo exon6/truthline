@@ -9,6 +9,7 @@
 
   const DEFAULT_COLORS = {
     violet: [0.55, 0.36, 0.96],
+    prism: [0.76, 0.44, 0.99],
     emerald: [0.20, 0.83, 0.60],
     amber: [0.98, 0.75, 0.14],
     crimson: [0.97, 0.44, 0.44],
@@ -489,13 +490,15 @@
         if (DEFAULT_COLORS[colorSpec]) rgb = DEFAULT_COLORS[colorSpec];
         else if (colorSpec.startsWith('#')) rgb = hexToRgb01(colorSpec);
       }
+      const isPrism = colorSpec === 'prism';
       this.glPulse = {
         x: x / Math.max(window.innerWidth, 1),
         y: 1.0 - (y / Math.max(window.innerHeight, 1)),
         age: 0,
-        color: rgb
+        color: rgb,
+        prism: isPrism
       };
-      this.whitePulses.push({ x, y, age: 0, color: rgb });
+      this.whitePulses.push({ x, y, age: 0, color: rgb, prism: isPrism });
       if (this.whitePulses.length > 6) this.whitePulses.shift();
     }
 
@@ -718,7 +721,11 @@
         }
 
         // Ring 1 (Primary crisp shockwave)
-        ctx.strokeStyle = rgb01ToCss(p.color, fade * 0.62);
+        const c1 = p.prism ? [0.55, 0.36, 0.96] : p.color;
+        const c2 = p.prism ? [0.96, 0.45, 0.71] : p.color;
+        const c3 = p.prism ? [0.22, 0.74, 0.97] : p.color;
+
+        ctx.strokeStyle = rgb01ToCss(c1, fade * 0.64);
         ctx.lineWidth = 2.4 * fade + 0.6;
         ctx.beginPath();
         ctx.arc(p.x, p.y, r1, 0, Math.PI * 2);
@@ -726,8 +733,8 @@
 
         // Ring 2
         if (r2 > 1) {
-          ctx.strokeStyle = rgb01ToCss(p.color, fade * 0.40);
-          ctx.lineWidth = 1.5 * fade + 0.4;
+          ctx.strokeStyle = rgb01ToCss(c2, fade * 0.48);
+          ctx.lineWidth = 1.6 * fade + 0.4;
           ctx.beginPath();
           ctx.arc(p.x, p.y, r2, 0, Math.PI * 2);
           ctx.stroke();
@@ -737,8 +744,8 @@
         if (r3 > 1) {
           ctx.save();
           ctx.setLineDash([6, 6]);
-          ctx.strokeStyle = rgb01ToCss(p.color, fade * 0.28);
-          ctx.lineWidth = 1.1;
+          ctx.strokeStyle = rgb01ToCss(c3, fade * 0.38);
+          ctx.lineWidth = 1.2;
           ctx.beginPath();
           ctx.arc(p.x, p.y, r3, 0, Math.PI * 2);
           ctx.stroke();

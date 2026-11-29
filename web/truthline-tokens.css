@@ -1,12 +1,12 @@
 /* =========================================================================
-   TRUTHLINE v15.12 // TRANSLUCENT GLASS (3-TIER) · 100K NEBULA FLUX · DEEP JEWEL
-   Glass Tiers: translucent (투명) | standard (표준) | opaque (불투명)
+   TRUTHLINE v15.13 // VIOLET-DOMINANT PRISM LOCK-ON · 3-TIER GLASS (+1 CARD)
+   Glass Tiers: translucent (투명) | standard (표준, 기본값) | opaque (불투명)
    Default Theme: Dark 100K Nebula Flux (Active Motion Locked)
 ========================================================================= */
 
 :root,
 [data-theme="dark"] {
-  /* Core v15.12 Typography */
+  /* Core Typography */
   --font-sans: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
   --font-display: 'Plus Jakarta Sans', 'Space Grotesk', 'Pretendard Variable', 'Pretendard', -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -16,10 +16,14 @@
   --brand-soft: #8B5CF6;
   --brand-bright: #C4B5FD;
 
-  /* Dark Default — Tier 1: translucent (투명) */
+  /* Violet-Dominant Holographic Prism Border Gradient (55%+ Violet) */
+  --sig-lock-prism-border: linear-gradient(125deg, #6D28D9 0%, #8B5CF6 28%, #C084FC 44%, #F472B6 58%, #38BDF8 74%, #34D399 88%, #7C3AED 100%);
+
+  /* Dark — Tier 1: translucent (투명) */
   --bg-page: #060711;
   --glass-surface: rgba(11, 13, 24, 0.40);
   --glass-card: rgba(12, 14, 26, 0.44);
+  --glass-stock-card: rgba(11, 13, 24, 0.58);
   --glass-elevated: rgba(14, 16, 30, 0.72);
   --glass-hover: rgba(24, 26, 46, 0.62);
   --glass-blur: 14px;
@@ -32,14 +36,20 @@
   --ink-2: #CBD5E1;
   --ink-3: #94A3B8;
 
-  /* Deep Jewel High-Contrast Signals (Dark — zero thick left bar) */
-  --sig-lock-bg: rgba(6, 78, 59, 0.56);
-  --sig-lock-border: rgba(52, 211, 153, 0.52);
-  --sig-lock-text: #6EE7B7;
+  /* 4-Signal Hierarchy (Dark):
+     1. Lock-On  = Violet-Dominant Prism (distinct from green price gains)
+     2. Cruise   = Cool Deep Steel Blue
+     3. Watch    = Deep Amber
+     4. Falsified = Deep Crimson */
+  --sig-lock-bg: linear-gradient(135deg, #2B1250 0%, #371A70 48%, #471B58 76%, #172B52 100%);
+  --sig-lock-border: rgba(192, 132, 252, 0.62);
+  --sig-lock-text: #F5F3FF;
+  --sig-lock-glow: 0 0 10px rgba(192, 132, 252, 0.45);
+  --sig-lock-shadow: 0 0 16px rgba(139, 92, 246, 0.28), inset 0 0 12px rgba(192, 132, 252, 0.12);
 
-  --sig-cruise-bg: rgba(59, 7, 100, 0.56);
-  --sig-cruise-border: rgba(167, 139, 250, 0.50);
-  --sig-cruise-text: #DDD6FE;
+  --sig-cruise-bg: rgba(23, 37, 84, 0.56);
+  --sig-cruise-border: rgba(96, 165, 250, 0.38);
+  --sig-cruise-text: #BFDBFE;
 
   --sig-watch-bg: rgba(113, 63, 18, 0.56);
   --sig-watch-border: rgba(251, 191, 36, 0.50);
@@ -75,15 +85,15 @@
   --tl-shadow-lg: 0 24px 60px -14px rgba(0, 0, 0, 0.68);
 
   --tl-green: #34D399;
-  --tl-green-bg: var(--sig-lock-bg);
+  --tl-green-bg: rgba(6, 78, 59, 0.54);
   --tl-red: #F87171;
   --tl-red-bg: var(--sig-falsified-bg);
   --tl-blue: #60A5FA;
-  --tl-blue-bg: rgba(30, 58, 138, 0.46);
+  --tl-blue-bg: var(--sig-cruise-bg);
   --tl-amber: #FBBF24;
   --tl-amber-bg: var(--sig-watch-bg);
   --tl-violet: #A78BFA;
-  --tl-violet-bg: var(--sig-cruise-bg);
+  --tl-violet-bg: rgba(59, 7, 100, 0.54);
 
   --tl-crimson: #F87171;
   --tl-terracotta: #8B5CF6;
@@ -115,19 +125,21 @@
   --tl-font-mono: var(--font-mono);
 }
 
-/* Dark — Tier 2: standard (표준 — 신규 중간 단계) */
+/* Dark — Tier 2: standard (표준 — 기본값) */
 [data-theme="dark"][data-glass="standard"] {
   --glass-surface: rgba(11, 13, 24, 0.58);
   --glass-card: rgba(12, 14, 26, 0.62);
+  --glass-stock-card: rgba(11, 13, 24, 0.74);
   --glass-elevated: rgba(14, 16, 30, 0.84);
   --glass-blur: 16px;
   --tl-surface-subtle: rgba(11, 13, 24, 0.54);
 }
 
-/* Dark — Tier 3: opaque (불투명 — 최대 가독성) */
+/* Dark — Tier 3: opaque (불투명) */
 [data-theme="dark"][data-glass="opaque"] {
   --glass-surface: rgba(10, 12, 22, 0.80);
   --glass-card: rgba(12, 14, 26, 0.84);
+  --glass-stock-card: rgba(10, 12, 22, 0.90);
   --glass-elevated: rgba(14, 16, 30, 0.94);
   --glass-blur: 18px;
   --tl-surface-subtle: rgba(10, 12, 22, 0.76);
@@ -138,6 +150,7 @@
   --bg-page: #F7F8FC;
   --glass-surface: rgba(255, 255, 255, 0.46);
   --glass-card: rgba(255, 255, 255, 0.50);
+  --glass-stock-card: rgba(255, 255, 255, 0.64);
   --glass-elevated: rgba(255, 255, 255, 0.82);
   --glass-hover: rgba(255, 255, 255, 0.76);
   --glass-blur: 12px;
@@ -150,14 +163,16 @@
   --ink-2: #334155;
   --ink-3: #64748B;
 
-  /* Deep Jewel Signals (Light — rich dark jewel tones) */
-  --sig-lock-bg: rgba(6, 78, 59, 0.12);
-  --sig-lock-border: rgba(6, 95, 70, 0.36);
-  --sig-lock-text: #065F46;
+  /* 4-Signal Hierarchy (Light) */
+  --sig-lock-bg: linear-gradient(135deg, #F3EEFF 0%, #F7F2FF 48%, #FDF2FA 78%, #EFF8FF 100%);
+  --sig-lock-border: rgba(124, 58, 237, 0.46);
+  --sig-lock-text: #4C1D95;
+  --sig-lock-glow: none;
+  --sig-lock-shadow: 0 2px 12px rgba(124, 58, 237, 0.14);
 
-  --sig-cruise-bg: rgba(76, 29, 149, 0.11);
-  --sig-cruise-border: rgba(91, 33, 182, 0.34);
-  --sig-cruise-text: #4C1D95;
+  --sig-cruise-bg: rgba(30, 58, 138, 0.08);
+  --sig-cruise-border: rgba(30, 64, 175, 0.24);
+  --sig-cruise-text: #1E3A8A;
 
   --sig-watch-bg: rgba(120, 53, 15, 0.12);
   --sig-watch-border: rgba(146, 64, 14, 0.36);
@@ -190,34 +205,36 @@
   --tl-shadow-lg: 0 24px 56px -14px rgba(15, 23, 42, 0.18);
 
   --tl-green: #047857;
-  --tl-green-bg: var(--sig-lock-bg);
+  --tl-green-bg: rgba(6, 78, 59, 0.12);
   --tl-red: #B91C1C;
   --tl-red-bg: var(--sig-falsified-bg);
   --tl-blue: #1D4ED8;
-  --tl-blue-bg: rgba(29, 78, 216, 0.12);
+  --tl-blue-bg: var(--sig-cruise-bg);
   --tl-amber: #92400E;
   --tl-amber-bg: var(--sig-watch-bg);
   --tl-violet: #5B21B6;
-  --tl-violet-bg: var(--sig-cruise-bg);
+  --tl-violet-bg: rgba(76, 29, 149, 0.11);
 
   --tl-crimson: #991B1B;
   --tl-terracotta: #7C3AED;
   --tl-crimson-bg: var(--sig-falsified-bg);
 }
 
-/* White — Tier 2: standard (표준 — 신규 중간 단계) */
+/* White — Tier 2: standard (표준 — 기본값) */
 [data-theme="light"][data-glass="standard"] {
   --glass-surface: rgba(255, 255, 255, 0.64);
   --glass-card: rgba(255, 255, 255, 0.68);
+  --glass-stock-card: rgba(255, 255, 255, 0.80);
   --glass-elevated: rgba(255, 255, 255, 0.90);
   --glass-blur: 14px;
   --tl-surface-subtle: rgba(255, 255, 255, 0.60);
 }
 
-/* White — Tier 3: opaque (불투명 — 최대 가독성) */
+/* White — Tier 3: opaque (불투명) */
 [data-theme="light"][data-glass="opaque"] {
   --glass-surface: rgba(255, 255, 255, 0.86);
   --glass-card: rgba(255, 255, 255, 0.90);
+  --glass-stock-card: rgba(255, 255, 255, 0.94);
   --glass-elevated: rgba(255, 255, 255, 0.96);
   --glass-blur: 16px;
   --tl-surface-subtle: rgba(255, 255, 255, 0.82);

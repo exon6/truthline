@@ -471,7 +471,48 @@ html, body {
   font-size: 16px;
   font-weight: 800;
 }
-.kpi-pill.lock { background: var(--sig-lock-bg); border-color: var(--sig-lock-border); color: var(--sig-lock-text); }
+@keyframes prism-shift {
+  0% { background-position: 0% 50%, 0% 50%; }
+  50% { background-position: 100% 50%, 100% 50%; }
+  100% { background-position: 0% 50%, 0% 50%; }
+}
+
+.sig-star-svg {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: -2px;
+  flex-shrink: 0;
+  filter: drop-shadow(0 0 6px rgba(192, 132, 252, 0.55));
+}
+[data-theme="light"] .sig-star-svg {
+  filter: drop-shadow(0 0 3px rgba(124, 58, 237, 0.25));
+}
+
+.kpi-pill.lock {
+  border: 1px solid transparent;
+  background: var(--sig-lock-bg) padding-box, var(--sig-lock-prism-border) border-box;
+  background-size: 100% 100%, 240% 240%;
+  animation: prism-shift 7s ease-in-out infinite;
+  color: var(--sig-lock-text) !important;
+  font-weight: 800;
+  text-shadow: var(--sig-lock-glow);
+  box-shadow: var(--sig-lock-shadow);
+}
+.kpi-pill.lock .kpi-name,
+.kpi-pill.lock .kpi-val {
+  color: var(--sig-lock-text) !important;
+}
+.badge.lock {
+  border: 1px solid transparent !important;
+  background: var(--sig-lock-bg) padding-box, var(--sig-lock-prism-border) border-box !important;
+  background-size: 100% 100%, 240% 240% !important;
+  animation: prism-shift 7s ease-in-out infinite;
+  color: var(--sig-lock-text) !important;
+  font-weight: 800 !important;
+  text-shadow: var(--sig-lock-glow);
+  box-shadow: var(--sig-lock-shadow);
+}
 .kpi-pill.cruise { background: var(--sig-cruise-bg); border-color: var(--sig-cruise-border); color: var(--sig-cruise-text); }
 .kpi-pill.watch { background: var(--sig-watch-bg); border-color: var(--sig-watch-border); color: var(--sig-watch-text); }
 .kpi-pill.falsified { background: var(--sig-falsified-bg); border-color: var(--sig-falsified-border); color: var(--sig-falsified-text); }
@@ -724,7 +765,7 @@ html, body {
 .stock-card {
   position: relative;
   overflow: hidden;
-  background: var(--glass-card);
+  background: var(--glass-stock-card);
   backdrop-filter: blur(var(--glass-blur));
   -webkit-backdrop-filter: blur(var(--glass-blur));
   border: 1px solid var(--border);
@@ -732,6 +773,21 @@ html, body {
   padding: 15px 16px 13px;
   cursor: pointer;
   transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+.stock-card.is-lock {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(135deg, rgba(88, 28, 135, 0.24), rgba(12, 14, 26, 0.72) 55%, rgba(56, 189, 248, 0.14) 100%) padding-box,
+    var(--sig-lock-prism-border) border-box;
+  background-size: 100% 100%, 240% 240%;
+  animation: prism-shift 7s ease-in-out infinite;
+  box-shadow: var(--sig-lock-shadow);
+}
+[data-theme="light"] .stock-card.is-lock {
+  background:
+    linear-gradient(135deg, rgba(245, 243, 255, 0.88), rgba(255, 255, 255, 0.84) 55%, rgba(240, 249, 255, 0.86) 100%) padding-box,
+    var(--sig-lock-prism-border) border-box;
+  background-size: 100% 100%, 240% 240%;
 }
 .stock-card:hover {
   transform: translateY(-2px);
@@ -777,10 +833,29 @@ html, body {
   border: 1px solid transparent;
   white-space: nowrap;
 }
-.sig-badge.lock { background: var(--sig-lock-bg); border-color: var(--sig-lock-border); color: var(--sig-lock-text); }
+.sig-badge.lock {
+  border: 1px solid transparent;
+  background: var(--sig-lock-bg) padding-box, var(--sig-lock-prism-border) border-box;
+  background-size: 100% 100%, 240% 240%;
+  animation: prism-shift 7s ease-in-out infinite;
+  color: var(--sig-lock-text);
+  font-weight: 800;
+  text-shadow: var(--sig-lock-glow);
+  box-shadow: var(--sig-lock-shadow);
+}
 .sig-badge.cruise { background: var(--sig-cruise-bg); border-color: var(--sig-cruise-border); color: var(--sig-cruise-text); }
 .sig-badge.watch { background: var(--sig-watch-bg); border-color: var(--sig-watch-border); color: var(--sig-watch-text); }
 .sig-badge.falsified { background: var(--sig-falsified-bg); border-color: var(--sig-falsified-border); color: var(--sig-falsified-text); }
+.sig-badge.valid {
+  background: rgba(6, 78, 59, 0.50);
+  border-color: rgba(52, 211, 153, 0.48);
+  color: #6EE7B7;
+}
+[data-theme="light"] .sig-badge.valid {
+  background: rgba(6, 78, 59, 0.11);
+  border-color: rgba(6, 95, 70, 0.34);
+  color: #065F46;
+}
 
 .card-tier-2 {
   display: flex;
@@ -951,7 +1026,16 @@ html, body {
 .tl-sym-badge {
   border: 1px solid transparent;
 }
-.tl-sym-badge.LINE_LOCK { background: var(--sig-lock-bg); border-color: var(--sig-lock-border); color: var(--sig-lock-text); }
+.tl-sym-badge.LINE_LOCK {
+  border: 1px solid transparent;
+  background: var(--sig-lock-bg) padding-box, var(--sig-lock-prism-border) border-box;
+  background-size: 100% 100%, 240% 240%;
+  animation: prism-shift 7s ease-in-out infinite;
+  color: var(--sig-lock-text);
+  font-weight: 800;
+  text-shadow: var(--sig-lock-glow);
+  box-shadow: var(--sig-lock-shadow);
+}
 .tl-sym-badge.ON_LINE { background: var(--sig-cruise-bg); border-color: var(--sig-cruise-border); color: var(--sig-cruise-text); }
 .tl-sym-badge.DRIFT { background: var(--sig-watch-bg); border-color: var(--sig-watch-border); color: var(--sig-watch-text); }
 .tl-sym-badge.FALSIFIED { background: var(--sig-falsified-bg); border-color: var(--sig-falsified-border); color: var(--sig-falsified-text); }
