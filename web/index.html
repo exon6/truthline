@@ -17,10 +17,11 @@
     <defs>
       <linearGradient id="tl-lock-prism" x1="0%" y1="0%" x2="100%" y2="100%">
         <stop offset="0%" stop-color="#7C3AED" />
-        <stop offset="30%" stop-color="#8B5CF6" />
+        <stop offset="30%" stop-color="#A855F7" />
         <stop offset="52%" stop-color="#D8B4FE" />
-        <stop offset="74%" stop-color="#F472B6" />
-        <stop offset="100%" stop-color="#38BDF8" />
+        <stop offset="68%" stop-color="#F472B6" />
+        <stop offset="84%" stop-color="#38BDF8" />
+        <stop offset="100%" stop-color="#34D399" />
       </linearGradient>
     </defs>
   </svg>
@@ -93,7 +94,7 @@
               <span id="cmdTriggerBtn" class="kbd" title="커맨드 팔레트 열기 (Ctrl+K)">Ctrl+K</span>
             </div>
             <div class="tl-quick-pills">
-              <button class="chip-btn" id="btn-quick-lock" type="button" data-pulse-color="prism"><svg class="sig-star-svg" width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2L14.9 9.1L22 12L14.9 14.9L12 22L9.1 14.9L2 12L9.1 9.1Z" fill="none" stroke="url(#tl-lock-prism)" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 6.6L13.5 10.5L17.4 12L13.5 13.5L12 17.4L10.5 13.5L6.6 12L10.5 10.5Z" fill="url(#tl-lock-prism)"/></svg> 락온 종목 보기 →</button>
+              <button class="chip-btn" id="btn-quick-lock" type="button" data-pulse-color="prism"><svg class="sig-svg-lock" width="13" height="13" viewBox="0 0 24 24" aria-hidden="true" style="display:inline-block;vertical-align:-0.18em;flex-shrink:0;"><polygon points="12.0,1.4 14.7,8.3 22.1,8.7 16.4,13.4 18.2,20.6 12.0,16.6 5.8,20.6 7.6,13.4 1.9,8.7 9.3,8.3" fill="none" stroke="url(#tl-lock-prism)" stroke-width="1.4" stroke-linejoin="round"/><polygon points="12.0,6.9 13.3,10.2 16.9,10.4 14.1,12.7 15.0,16.1 12.0,14.2 9.0,16.1 9.9,12.7 7.1,10.4 10.7,10.2" fill="url(#tl-lock-prism)"/></svg> 락온 종목 보기 →</button>
               <button class="chip-btn" id="btn-quick-falsified" type="button" data-pulse-color="crimson">✕ 기각 경보 →</button>
               <button class="chip-btn" id="btn-jump-heatmap" type="button" data-pulse-color="violet">히트맵 보기 ↓</button>
             </div>
@@ -146,37 +147,43 @@
               <div class="tl-eyebrow">QUICK LAUNCHER · CORE 12</div>
               <h3 style="margin:6px 0 8px; font-size:20px; font-weight:800;">핵심 커버리지 퀵 런처</h3>
               <p style="margin:0; font-size:13px; line-height:1.55; color:var(--ink-2);">
-                주요 AI·빅테크·플랫폼 핵심 12개 종목의 실시간 등락률과 시그널 상태를 즉시 점검하고 우측 퀵 인스펙터(더블클릭=7-탭 풀 리서치)로 진입합니다.
+                주요 AI·빅테크·플랫폼 핵심 12개 종목의 실시간 등락률과 시그널 상태를 즉시 점검합니다. <strong>로고·티커명 클릭=풀 리서치 직행</strong> · 타일 클릭=우측 퀵 인스펙터.
               </p>
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <button class="chip-btn" type="button" data-board-filter="lock" data-pulse-color="prism"><svg class="sig-star-svg" width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2L14.9 9.1L22 12L14.9 14.9L12 22L9.1 14.9L2 12L9.1 9.1Z" fill="none" stroke="url(#tl-lock-prism)" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 6.6L13.5 10.5L17.4 12L13.5 13.5L12 17.4L10.5 13.5L6.6 12L10.5 10.5Z" fill="url(#tl-lock-prism)"/></svg> 락온만 필터</button>
+              <button class="chip-btn" type="button" data-board-filter="lock" data-pulse-color="prism"><svg class="sig-svg-lock" width="13" height="13" viewBox="0 0 24 24" aria-hidden="true" style="display:inline-block;vertical-align:-0.18em;flex-shrink:0;"><polygon points="12.0,1.4 14.7,8.3 22.1,8.7 16.4,13.4 18.2,20.6 12.0,16.6 5.8,20.6 7.6,13.4 1.9,8.7 9.3,8.3" fill="none" stroke="url(#tl-lock-prism)" stroke-width="1.4" stroke-linejoin="round"/><polygon points="12.0,6.9 13.3,10.2 16.9,10.4 14.1,12.7 15.0,16.1 12.0,14.2 9.0,16.1 9.9,12.7 7.1,10.4 10.7,10.2" fill="url(#tl-lock-prism)"/></svg> 락온만 필터</button>
               <button class="chip-btn" type="button" data-board-filter="all" data-pulse-color="violet">전체 보기</button>
             </div>
           </div>
           <div class="tl-launcher-grid" id="logoBentoGrid"></div>
         </section>
 
-        <!-- 5. Priority Sector Treemap Heatmap (Right Below Quick Launcher, Daily Change Default) -->
+        <!-- 5. Finviz-Style Squarified Sector Treemap Heatmap (1-Screen Fixed Viewport) -->
         <section class="tl-heatmap-panel" id="heatmap-section">
           <div class="tl-sec-head" style="margin-top:0;">
             <div>
-              <h3 class="tl-sec-title">시장 섹터 히트맵</h3>
-              <p class="tl-sec-sub">일간 등락률을 최우선으로 표시하며, 각 타일 우측 상단에 시그널 기호(<svg class="sig-star-svg" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,1.6 15.1,8.1 22.2,9 17,14 18.3,21.1 12,17.7 5.7,21.1 7,14 1.8,9 8.9,8.1" fill="none" stroke="url(#tl-lock-prism)" stroke-width="1.8" stroke-linejoin="round"/><polygon points="12,6.2 13.7,9.8 17.6,10.3 14.8,13 15.5,16.9 12,15 8.5,16.9 9.2,13 6.4,10.3 10.3,9.8" fill="url(#tl-lock-prism)"/></svg>/◎/△/✕)를 함께 표기합니다.</p>
+              <h3 class="tl-sec-title">시장 섹터 히트맵 · Finviz 트리맵</h3>
+              <p class="tl-sec-sub">1화면 고정 비율 스퀘어리파이드 트리맵 · 섹터 헤더 클릭=확대(Zoom-in) · 시그널 기호(<svg class="sig-svg-lock" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true" style="display:inline-block;vertical-align:-0.18em;"><polygon points="12.0,1.4 14.7,8.3 22.1,8.7 16.4,13.4 18.2,20.6 12.0,16.6 5.8,20.6 7.6,13.4 1.9,8.7 9.3,8.3" fill="none" stroke="url(#tl-lock-prism)" stroke-width="1.4" stroke-linejoin="round"/><polygon points="12.0,6.9 13.3,10.2 16.9,10.4 14.1,12.7 15.0,16.1 12.0,14.2 9.0,16.1 9.9,12.7 7.1,10.4 10.7,10.2" fill="url(#tl-lock-prism)"/></svg>/◎/△/✕)</p>
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
               <div class="seg-group" title="히트맵 커버리지">
-                <button id="tmUniNdx" class="seg-btn active" type="button" onclick="window.TL.setMapOpt('uni','NDX')">나스닥 100</button>
-                <button id="tmUniAll" class="seg-btn" type="button" onclick="window.TL.setMapOpt('uni','ALL')">전체 139</button>
+                <button id="tmUniAll" class="seg-btn active" type="button" onclick="window.TL.setMapOpt('uni','ALL')">전체 139</button>
+                <button id="tmUniNdx" class="seg-btn" type="button" onclick="window.TL.setMapOpt('uni','NDX')">나스닥 100</button>
               </div>
-              <div class="seg-group" title="히트맵 표시 모드">
+              <div class="seg-group" title="타일 면적 기준">
+                <button id="tmSizeMcap" class="seg-btn active" type="button" onclick="window.TL.setMapOpt('size','mcap')">시총 비례</button>
+                <button id="tmSizeEqual" class="seg-btn" type="button" onclick="window.TL.setMapOpt('size','equal')">균등 분할</button>
+              </div>
+              <div class="seg-group" title="히트맵 색상 모드">
                 <button class="seg-btn active" type="button" data-hm-mode="change">일간 등락률</button>
                 <button class="seg-btn" type="button" data-hm-mode="signal">시그널 상태</button>
                 <button class="seg-btn" type="button" data-hm-mode="upside">적정가 여력</button>
               </div>
             </div>
           </div>
-          <div class="tl-heatmap-grid" id="heatmap-grid"></div>
+          <div id="hm-breadcrumb" class="hm-breadcrumb" style="display:none;"></div>
+          <div class="finviz-treemap-wrap" id="heatmap-grid"></div>
+          <div class="hm-legend-bar" id="hm-legend-bar"></div>
         </section>
 
         <!-- 6. 4-Column Clean 3-Tier Stock Status Board -->
@@ -184,7 +191,7 @@
           <div class="tl-sec-head">
             <div>
               <h3 class="tl-sec-title">종목별 직관 상태 보드</h3>
-              <p class="tl-sec-sub">카드 뒤쪽 주가 곡선 + OpEx 기준 점선 · 1클릭=우측 퀵 인스펙터 &amp; DCF 시뮬레이터 · 더블클릭=7-탭 풀 리서치</p>
+              <p class="tl-sec-sub">티커 로고·티커명 클릭=7-탭 풀 리서치 직행 · 카드 본문 클릭=우측 퀵 인스펙터 &amp; DCF 시뮬레이터</p>
             </div>
             <span class="mono" style="font-size:12px; color:var(--ink-3);" id="board-count">0종목</span>
           </div>
@@ -193,15 +200,17 @@
             <div class="tl-filter-row" id="groupFilterRow"></div>
             <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
               <select id="sectorFilter" class="tl-select"></select>
-              <select id="sortSelect" class="tl-select">
-                <option value="signal">정렬: 시그널 우선</option>
-                <option value="change">정렬: 일간 등락률순</option>
-                <option value="tl_upside">정렬: 저평가 여력순</option>
-                <option value="tl_low">정렬: 단기 눌림순</option>
-                <option value="tl_high">정렬: 단기 과열순</option>
-                <option value="earn_drift">정렬: 실적 강세순</option>
-                <option value="roic">정렬: ROIC 높은순</option>
+              <select id="sortSelect" class="tl-select" aria-label="정렬 기준">
+                <option value="default">기본: 락온 우선 · 시총순</option>
+                <option value="mcap">시가총액순 (Market Cap)</option>
+                <option value="change">전일 종가 대비 등락률 (%)</option>
+                <option value="tl_pos">단기 위치 (TL-Range / OpEx)</option>
+                <option value="upside">밸류에이션 괴리율 (적정가 대비)</option>
+                <option value="earn_drift">실적 기준선 대비 등락률 (%)</option>
+                <option value="signal">시그널 등급순</option>
+                <option value="ticker">티커 알파벳순</option>
               </select>
+              <button id="sortDirBtn" class="chip-btn sort-dir-btn" type="button" title="정렬 방향 전환 (내림차순 / 오름차순)">↓ 내림차순</button>
               <div class="seg-group" aria-label="View Mode">
                 <button id="viewCardBtn" class="seg-btn active" type="button">⊞ 카드</button>
                 <button id="viewListBtn" class="seg-btn" type="button">≡ 테이블</button>
@@ -223,7 +232,7 @@
           </div>
           <aside class="rail-panel">
             <div class="rail-tabs">
-              <button class="rail-tab active" data-rail="signals" type="button" data-pulse-color="prism"><svg class="sig-star-svg" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,1.6 15.1,8.1 22.2,9 17,14 18.3,21.1 12,17.7 5.7,21.1 7,14 1.8,9 8.9,8.1" fill="none" stroke="url(#tl-lock-prism)" stroke-width="1.8" stroke-linejoin="round"/><polygon points="12,6.2 13.7,9.8 17.6,10.3 14.8,13 15.5,16.9 12,15 8.5,16.9 9.2,13 6.4,10.3 10.3,9.8" fill="url(#tl-lock-prism)"/></svg> 오늘의 시그널</button>
+              <button class="rail-tab active" data-rail="signals" type="button" data-pulse-color="prism"><svg class="sig-svg-lock" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true" style="display:inline-block;vertical-align:-0.18em;"><polygon points="12.0,1.4 14.7,8.3 22.1,8.7 16.4,13.4 18.2,20.6 12.0,16.6 5.8,20.6 7.6,13.4 1.9,8.7 9.3,8.3" fill="none" stroke="url(#tl-lock-prism)" stroke-width="1.4" stroke-linejoin="round"/><polygon points="12.0,6.9 13.3,10.2 16.9,10.4 14.1,12.7 15.0,16.1 12.0,14.2 9.0,16.1 9.9,12.7 7.1,10.4 10.7,10.2" fill="url(#tl-lock-prism)"/></svg> 오늘의 시그널</button>
               <button class="rail-tab" data-rail="calendar" type="button">주간 일정</button>
               <button class="rail-tab" data-rail="briefing" type="button">마감 브리핑</button>
             </div>

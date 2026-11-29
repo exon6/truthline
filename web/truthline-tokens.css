@@ -23,7 +23,7 @@
   --bg-page: #060711;
   --glass-surface: rgba(11, 13, 24, 0.40);
   --glass-card: rgba(12, 14, 26, 0.44);
-  --glass-stock-card: rgba(11, 13, 24, 0.58);
+  --glass-stock-card: rgba(11, 13, 24, 0.60);
   --glass-elevated: rgba(14, 16, 30, 0.72);
   --glass-hover: rgba(24, 26, 46, 0.62);
   --glass-blur: 14px;
@@ -129,7 +129,7 @@
 [data-theme="dark"][data-glass="standard"] {
   --glass-surface: rgba(11, 13, 24, 0.58);
   --glass-card: rgba(12, 14, 26, 0.62);
-  --glass-stock-card: rgba(11, 13, 24, 0.74);
+  --glass-stock-card: rgba(10, 12, 22, 0.80);
   --glass-elevated: rgba(14, 16, 30, 0.84);
   --glass-blur: 16px;
   --tl-surface-subtle: rgba(11, 13, 24, 0.54);
@@ -139,7 +139,7 @@
 [data-theme="dark"][data-glass="opaque"] {
   --glass-surface: rgba(10, 12, 22, 0.80);
   --glass-card: rgba(12, 14, 26, 0.84);
-  --glass-stock-card: rgba(10, 12, 22, 0.90);
+  --glass-stock-card: rgba(10, 12, 22, 0.92);
   --glass-elevated: rgba(14, 16, 30, 0.94);
   --glass-blur: 18px;
   --tl-surface-subtle: rgba(10, 12, 22, 0.76);
@@ -150,7 +150,7 @@
   --bg-page: #F7F8FC;
   --glass-surface: rgba(255, 255, 255, 0.46);
   --glass-card: rgba(255, 255, 255, 0.50);
-  --glass-stock-card: rgba(255, 255, 255, 0.64);
+  --glass-stock-card: rgba(255, 255, 255, 0.66);
   --glass-elevated: rgba(255, 255, 255, 0.82);
   --glass-hover: rgba(255, 255, 255, 0.76);
   --glass-blur: 12px;
@@ -224,7 +224,7 @@
 [data-theme="light"][data-glass="standard"] {
   --glass-surface: rgba(255, 255, 255, 0.64);
   --glass-card: rgba(255, 255, 255, 0.68);
-  --glass-stock-card: rgba(255, 255, 255, 0.80);
+  --glass-stock-card: rgba(255, 255, 255, 0.86);
   --glass-elevated: rgba(255, 255, 255, 0.90);
   --glass-blur: 14px;
   --tl-surface-subtle: rgba(255, 255, 255, 0.60);
@@ -234,7 +234,7 @@
 [data-theme="light"][data-glass="opaque"] {
   --glass-surface: rgba(255, 255, 255, 0.86);
   --glass-card: rgba(255, 255, 255, 0.90);
-  --glass-stock-card: rgba(255, 255, 255, 0.94);
+  --glass-stock-card: rgba(255, 255, 255, 0.96);
   --glass-elevated: rgba(255, 255, 255, 0.96);
   --glass-blur: 16px;
   --tl-surface-subtle: rgba(255, 255, 255, 0.82);

@@ -18,9 +18,21 @@
     localStorage.removeItem('tl_motion_v15');
   } catch (_) {}
 
+  const GLASS_MIGRATION_VER = '15.13';
+
   function resolveInitialGlass() {
-    const saved = localStorage.getItem('tl_glass_v16');
-    return VALID_GLASS_TIERS.includes(saved) ? saved : 'standard';
+    try {
+      if (localStorage.getItem('tl_glass_ver') !== GLASS_MIGRATION_VER) {
+        localStorage.setItem('tl_glass_ver', GLASS_MIGRATION_VER);
+        localStorage.setItem('tl_glass', 'standard');
+        localStorage.setItem('tl_glass_v16', 'standard');
+        return 'standard';
+      }
+      const saved = localStorage.getItem('tl_glass') || localStorage.getItem('tl_glass_v16');
+      return VALID_GLASS_TIERS.includes(saved) ? saved : 'standard';
+    } catch (_) {
+      return 'standard';
+    }
   }
 
   const STATE = {
@@ -34,7 +46,8 @@
     viewMode: 'card',
     groupFilter: 'ALL',
     sectorFilter: 'ALL',
-    sortBy: 'signal',
+    sortBy: 'default',
+    sortDir: 'desc',
     searchQuery: '',
     heatmapMode: 'change',
     snapshot: null,
@@ -71,7 +84,7 @@
     heroCollapsed: false,
     indCompactMode: false,
     portChartCollapsed: false,
-    tmUni: 'NDX',
+    tmUni: 'ALL',
     tmSize: 'mcap',
     tmColor: 'change',
     activeNarrativePhase: 5,
@@ -141,6 +154,7 @@
     html.setAttribute('data-market-color', STATE.marketColor);
 
     localStorage.setItem('tl_theme_v15', STATE.theme);
+    localStorage.setItem('tl_glass_ver', GLASS_MIGRATION_VER);
     localStorage.setItem('tl_glass_v16', STATE.glass);
     localStorage.setItem('tl_glass', STATE.glass);
     localStorage.setItem('tl_glass_v15', STATE.glass);
@@ -249,9 +263,9 @@
     return 'cruise';
   }
 
-  function renderSigIcon(sig, size = 13) {
+  function renderSigIcon(sig, size = 14) {
     if (sig === 'lock') {
-      return `<svg class="sig-star-svg" width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2L14.9 9.1L22 12L14.9 14.9L12 22L9.1 14.9L2 12L9.1 9.1Z" fill="none" stroke="url(#tl-lock-prism)" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 6.6L13.5 10.5L17.4 12L13.5 13.5L12 17.4L10.5 13.5L6.6 12L10.5 10.5Z" fill="url(#tl-lock-prism)"/></svg>`;
+      return `<svg class="sig-svg-lock" width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true" style="display:inline-block;vertical-align:-0.18em;flex-shrink:0;"><polygon points="12.0,1.4 14.7,8.3 22.1,8.7 16.4,13.4 18.2,20.6 12.0,16.6 5.8,20.6 7.6,13.4 1.9,8.7 9.3,8.3" fill="none" stroke="url(#tl-lock-prism)" stroke-width="1.4" stroke-linejoin="round"/><polygon points="12.0,6.9 13.3,10.2 16.9,10.4 14.1,12.7 15.0,16.1 12.0,14.2 9.0,16.1 9.9,12.7 7.1,10.4 10.7,10.2" fill="url(#tl-lock-prism)"/></svg>`;
     }
     if (sig === 'cruise') return '◎';
     if (sig === 'watch') return '△';
@@ -265,6 +279,13 @@
       case 'watch': return { icon: '△', label: '주의', full: '△ 주의 관찰', pulse: 'amber', order: 2 };
       default: return { icon: '✕', label: '기각', full: '✕ 가설 기각', pulse: 'crimson', order: 3 };
     }
+  }
+
+  function mcapOf(row) {
+    if (!row) return 0;
+    const raw = row.market_cap_m ?? row.market_cap ?? row.mcap ?? 0;
+    const n = Number(raw);
+    return (!isNaN(n) && n > 0) ? n : 0;
   }
 
   function getSparklineFor(row) {
@@ -333,6 +354,113 @@
     `;
   }
 
+  const DIAL_META_KO = {
+    vix_buy_sell: {
+      ko: '매수 낙관 지수',
+      en: 'BUY & SELL',
+      left: '매도',
+      right: '매수',
+      desc: '시장 전반의 매수세 vs 매도세 우위 강도 (50 이상 매수 우위)',
+    },
+    buy_sell: {
+      ko: '매수 낙관 지수',
+      en: 'BUY & SELL',
+      left: '매도',
+      right: '매수',
+      desc: '시장 전반의 매수세 vs 매도세 우위 강도 (50 이상 매수 우위)',
+    },
+    fear_greed_composite: {
+      ko: '공포·탐욕 지수',
+      en: 'FEAR & GREED',
+      left: '공포',
+      right: '탐욕',
+      desc: '시장 투자 심리 온도 (0 극단적 공포 ~ 100 극단적 탐욕)',
+    },
+    fear_greed: {
+      ko: '공포·탐욕 지수',
+      en: 'FEAR & GREED',
+      left: '공포',
+      right: '탐욕',
+      desc: '시장 투자 심리 온도 (0 극단적 공포 ~ 100 극단적 탐욕)',
+    },
+    credit_liquidity: {
+      ko: '신용·유동성 지수',
+      en: 'CREDIT & LIQ',
+      left: '긴축',
+      right: '확장',
+      desc: '회사채 스프레드·시중 유동성 환경 (높을수록 위험자산 우호)',
+    },
+    credit_liq: {
+      ko: '신용·유동성 지수',
+      en: 'CREDIT & LIQ',
+      left: '긴축',
+      right: '확장',
+      desc: '회사채 스프레드·시중 유동성 환경 (높을수록 위험자산 우호)',
+    },
+    soxx_us10y: {
+      ko: '반도체·금리 모멘텀',
+      en: 'SOXX × 10Y',
+      left: '약세',
+      right: '강세',
+      desc: '반도체 상대강도 × 미 국채 10년물 금리 조합 (AI 주도주 체력)',
+    },
+    soxx_10y: {
+      ko: '반도체·금리 모멘텀',
+      en: 'SOXX × 10Y',
+      left: '약세',
+      right: '강세',
+      desc: '반도체 상대강도 × 미 국채 10년물 금리 조합 (AI 주도주 체력)',
+    },
+  };
+
+  function getDialMetaKo(ind) {
+    const id = String((ind && ind.id) || '').toLowerCase();
+    if (DIAL_META_KO[id]) return DIAL_META_KO[id];
+    const t = String((ind && ind.title) || '').toUpperCase();
+    if (t.includes('BUY') && t.includes('SELL')) return DIAL_META_KO.buy_sell;
+    if (t.includes('FEAR') || t.includes('GREED')) return DIAL_META_KO.fear_greed;
+    if (t.includes('CREDIT') || t.includes('LIQ')) return DIAL_META_KO.credit_liq;
+    if (t.includes('SOXX') || t.includes('10Y')) return DIAL_META_KO.soxx_10y;
+    return {
+      ko: (ind && ind.title) || '시장 지표',
+      en: (ind && ind.title) || '',
+      left: '약세',
+      right: '강세',
+      desc: (ind && ind.subtitle) || '0~100 시장 정량 지표',
+    };
+  }
+
+  function getDialZoneKo(val, meta) {
+    if (val >= 75) return { label: `강한 ${meta.right} 구간`, cls: 'zone-pos' };
+    if (val >= 58) return { label: `${meta.right} 우위`, cls: 'zone-pos' };
+    if (val >= 42) return { label: '중립 균형', cls: 'zone-neutral' };
+    if (val >= 25) return { label: `${meta.left} 경계`, cls: 'zone-warn' };
+    return { label: `극단적 ${meta.left}`, cls: 'zone-neg' };
+  }
+
+  function showDialTip(e, id) {
+    const tip = $('hm-tooltip');
+    if (!tip || !STATE.snapshot) return;
+    const ind = (STATE.snapshot.market_indicators || []).find((x) => x.id === id);
+    if (!ind) return;
+    const val = Math.max(0, Math.min(100, Number(ind.score ?? ind.value ?? 50)));
+    const meta = getDialMetaKo(ind);
+    const zone = getDialZoneKo(val, meta);
+    tip.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:5px;">
+        <strong style="font-size:12.5px;">${esc(meta.ko)}</strong>
+        <span class="mono" style="font-size:10px; color:var(--brand-soft);">${esc(meta.en)}</span>
+      </div>
+      <div style="font-size:11.5px; line-height:1.5; color:var(--ink-2); margin-bottom:6px;">${esc(meta.desc)}</div>
+      <div class="mono" style="font-size:11px; padding-top:5px; border-top:1px solid var(--divider); display:flex; justify-content:space-between; gap:8px;">
+        <span>현재 점수: <strong>${val}/100</strong></span>
+        <span class="${zone.cls}" style="font-weight:700;">${esc(zone.label)}</span>
+      </div>
+    `;
+    tip.classList.add('visible');
+    moveTreemapTip(e);
+  }
+
   function buildAnalogDialHtml(ind) {
     const val = Math.max(0, Math.min(100, Number(ind.score ?? ind.value ?? 50)));
     const angleDeg = -90 + (val / 100) * 180;
@@ -352,15 +480,20 @@
       return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.1"/>`;
     }).join('');
     const [nx, ny] = polar(angleDeg, r - 6);
-    const shortTitle = ind.id === 'vix_buy_sell' ? 'BUY & SELL'
-      : (ind.id === 'fear_greed_composite' ? 'FEAR & GREED'
-      : (ind.id === 'credit_liquidity' ? 'CREDIT & LIQ'
-      : (ind.id === 'soxx_us10y' ? 'SOXX × 10Y' : (ind.title || '').slice(0, 14))));
-    const statusText = ind.metric_text || ind.signal || '';
+    const meta = getDialMetaKo(ind);
+    const zone = getDialZoneKo(val, meta);
 
     return `
-      <div class="dial-card" onclick="window.TL.openIndicatorModal('${esc(ind.id)}')" title="클릭하여 근거 및 음영 히스토리 차트 보기" data-pulse-color="violet">
-        <div class="dial-title">${esc(shortTitle)}</div>
+      <div class="dial-card"
+        onclick="window.TL.hideTmTip(); window.TL.openIndicatorModal('${esc(ind.id)}')"
+        onmouseenter="window.TL.showDialTip(event,'${esc(ind.id)}')"
+        onmousemove="window.TL.moveTmTip(event)"
+        onmouseleave="window.TL.hideTmTip()"
+        data-pulse-color="violet">
+        <div class="dial-title">
+          <span>${esc(meta.ko)}</span>
+          <span class="dial-help-dot" aria-label="지표 해설">?</span>
+        </div>
         <svg class="dial-svg" viewBox="0 0 120 66" aria-hidden="true">
           ${arc(-90, -45, '#DC2626')}
           ${arc(-43, -2, '#D97706')}
@@ -370,8 +503,9 @@
           <line x1="${cx}" y1="${cy}" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="var(--ink-1)" stroke-width="2.2" stroke-linecap="round"/>
           <circle cx="${cx}" cy="${cy}" r="4.5" fill="var(--brand-soft)" stroke="var(--ink-1)" stroke-width="1.3"/>
         </svg>
+        <div class="dial-poles"><span>${esc(meta.left)}</span><span>${esc(meta.right)}</span></div>
         <div class="dial-val">${val}</div>
-        <div class="dial-sub">${esc(statusText)}</div>
+        <div class="dial-sub ${zone.cls}">${esc(zone.label)}</div>
       </div>
     `;
   }
@@ -761,18 +895,18 @@
         const m = v15SigMeta(sig);
         const up = Number(t.change_pct || 0) >= 0;
         return `
-          <button class="launch-tile" type="button" data-pulse-color="${m.pulse}"
-            onclick="window.TL.openQuickDrawer('${esc(t.ticker)}')"
-            ondblclick="window.TL.openQuote('${esc(t.ticker)}','summary')">
+          <div class="launch-tile" role="button" tabindex="0" data-pulse-color="${m.pulse}"
+            onclick="window.TL.openQuickDrawer('${esc(t.ticker)}')">
             <div class="launch-left">
-              ${brandLogoHtml(t.ticker, 'sm')}
-              <div>
-                <div class="launch-sym">${esc(t.ticker)}</div>
-                <div style="font-size:10.5px; color:var(--ink-3);">${m.icon} ${m.label}</div>
-              </div>
+              <span class="ticker-direct-link" onclick="window.TL.openQuoteDirect(event,'${esc(t.ticker)}')" title="${esc(t.ticker)} 7-탭 풀 리서치 직행" data-pulse-color="${m.pulse}">
+                ${brandLogoHtml(t.ticker, 'sm')}
+                <span class="launch-sym">${esc(t.ticker)}</span>
+                <span class="direct-arrow">↗</span>
+              </span>
+              <span style="font-size:10.5px; color:var(--ink-3); white-space:nowrap;">${m.icon} ${m.label}</span>
             </div>
             <div class="launch-chg ${up ? 'up-txt' : 'down-txt'}">${fmtPct(t.change_pct)}</div>
-          </button>
+          </div>
         `;
       }).join('');
     }
@@ -964,35 +1098,198 @@
   }
 
   // =========================================================================
-  // PRIORITY SECTOR TREEMAP HEATMAP (DAILY CHANGE DEFAULT · SIGNAL · UPSIDE)
+  // FINVIZ-STYLE 2-STAGE SQUARIFIED TREEMAP (Bruls–Huizing–van Wijk)
   // =========================================================================
   function heatmapTileBgV15(row) {
     const sig = v15SignalOf(row);
     if (STATE.heatmapMode === 'signal') {
-      if (sig === 'lock') return 'linear-gradient(135deg, rgba(109,40,217,0.90) 0%, rgba(139,92,246,0.84) 38%, rgba(236,72,153,0.72) 72%, rgba(56,189,248,0.78) 100%)';
-      if (sig === 'cruise') return 'linear-gradient(145deg, rgba(23,37,84,0.86), rgba(30,58,138,0.74))';
-      if (sig === 'watch') return 'linear-gradient(145deg, rgba(113,63,18,0.88), rgba(161,98,7,0.74))';
-      return 'linear-gradient(145deg, rgba(127,29,29,0.90), rgba(185,28,28,0.76))';
+      if (sig === 'lock') return 'linear-gradient(125deg, #6D28D9 0%, #8B5CF6 34%, #C084FC 52%, #EC4899 74%, #38BDF8 100%)';
+      if (sig === 'cruise') return 'linear-gradient(145deg, rgba(23,37,84,0.92), rgba(30,58,138,0.82))';
+      if (sig === 'watch') return 'linear-gradient(145deg, rgba(113,63,18,0.92), rgba(161,98,7,0.80))';
+      return 'linear-gradient(145deg, rgba(127,29,29,0.94), rgba(185,28,28,0.82))';
     }
     const metric = STATE.heatmapMode === 'upside' ? upsideOf(row) : Number(row.change_pct || 0);
-    if (metric == null || isNaN(metric)) return 'rgba(30, 36, 56, 0.72)';
-    const scale = STATE.heatmapMode === 'upside' ? 30 : 3.5;
+    if (metric == null || isNaN(metric)) return '#2B3245';
+    const scale = STATE.heatmapMode === 'upside' ? 30 : 3.0;
     const t = Math.max(-1, Math.min(1, metric / scale));
+    if (Math.abs(t) < 0.08) return '#333B4D';
+    const mag = Math.abs(t);
     const isPos = t >= 0;
-    const intensity = 0.38 + Math.abs(t) * 0.54;
     if (STATE.marketColor === 'kr') {
-      return isPos
-        ? `rgba(153, 27, 27, ${intensity.toFixed(2)})`
-        : `rgba(30, 58, 138, ${intensity.toFixed(2)})`;
+      // KR: Up=Red, Down=Blue
+      if (isPos) {
+        if (mag > 0.68) return '#B91C1C';
+        if (mag > 0.34) return '#991B1B';
+        return '#6E262E';
+      }
+      if (mag > 0.68) return '#1D4ED8';
+      if (mag > 0.34) return '#1E40AF';
+      return '#263B6B';
     }
-    return isPos
-      ? `rgba(6, 95, 70, ${intensity.toFixed(2)})`
-      : `rgba(153, 27, 27, ${intensity.toFixed(2)})`;
+    // US: Up=Emerald/Green, Down=Red
+    if (isPos) {
+      if (mag > 0.68) return '#047857';
+      if (mag > 0.34) return '#065F46';
+      return '#1D4B43';
+    }
+    if (mag > 0.68) return '#B91C1C';
+    if (mag > 0.34) return '#991B1B';
+    return '#6E262E';
+  }
+
+  function squarifyLayout(items, x, y, w, h) {
+    if (!items || !items.length || w <= 0 || h <= 0) return [];
+    const totalVal = items.reduce((s, it) => s + Math.max(0.0001, it.val), 0);
+    if (totalVal <= 0) return [];
+    const totalArea = w * h;
+    const scaled = [...items]
+      .sort((a, b) => b.val - a.val)
+      .map((it) => ({ ...it, area: (Math.max(0.0001, it.val) / totalVal) * totalArea }));
+
+    const result = [];
+    let rx = x, ry = y, rw = w, rh = h;
+    let idx = 0;
+
+    function worstRatio(row, sideLen) {
+      if (!row.length || sideLen <= 0) return Infinity;
+      let sum = 0, maxA = 0, minA = Infinity;
+      for (const r of row) {
+        sum += r.area;
+        if (r.area > maxA) maxA = r.area;
+        if (r.area < minA) minA = r.area;
+      }
+      if (minA <= 0 || sum <= 0) return Infinity;
+      const s2 = sideLen * sideLen;
+      const sum2 = sum * sum;
+      return Math.max((s2 * maxA) / sum2, sum2 / (s2 * minA));
+    }
+
+    function commitRow(row) {
+      const sum = row.reduce((s, r) => s + r.area, 0);
+      if (rw >= rh) {
+        const colW = rh > 0 ? sum / rh : 0;
+        let cy = ry;
+        for (const r of row) {
+          const itemH = colW > 0 ? r.area / colW : 0;
+          result.push({ ...r, x: rx, y: cy, w: colW, h: itemH });
+          cy += itemH;
+        }
+        rx += colW;
+        rw = Math.max(0, rw - colW);
+      } else {
+        const rowH = rw > 0 ? sum / rw : 0;
+        let cx = rx;
+        for (const r of row) {
+          const itemW = rowH > 0 ? r.area / rowH : 0;
+          result.push({ ...r, x: cx, y: ry, w: itemW, h: rowH });
+          cx += itemW;
+        }
+        ry += rowH;
+        rh = Math.max(0, rh - rowH);
+      }
+    }
+
+    while (idx < scaled.length && rw > 0.1 && rh > 0.1) {
+      const side = Math.min(rw, rh);
+      const row = [scaled[idx++]];
+      while (idx < scaled.length) {
+        const candidate = scaled[idx];
+        const currWorst = worstRatio(row, side);
+        const nextWorst = worstRatio([...row, candidate], side);
+        if (nextWorst <= currWorst) {
+          row.push(candidate);
+          idx++;
+        } else {
+          break;
+        }
+      }
+      commitRow(row);
+    }
+    return result;
+  }
+
+  function renderHeatmapLegend() {
+    const leg = $('hm-legend-bar');
+    if (!leg) return;
+    if (STATE.heatmapMode === 'signal') {
+      leg.innerHTML = `
+        <span>시그널 범례</span>
+        <div class="hm-legend-steps">
+          <span class="hm-legend-step" style="background:linear-gradient(125deg,#6D28D9,#C084FC,#EC4899,#38BDF8);">★ 락온</span>
+          <span class="hm-legend-step" style="background:#1E3A8A;">◎ 순항</span>
+          <span class="hm-legend-step" style="background:#92400E;">△ 주의</span>
+          <span class="hm-legend-step" style="background:#991B1B;">✕ 기각</span>
+        </div>
+      `;
+      return;
+    }
+    const isKr = STATE.marketColor === 'kr';
+    const cols = isKr
+      ? ['#1D4ED8', '#1E40AF', '#263B6B', '#333B4D', '#6E262E', '#991B1B', '#B91C1C']
+      : ['#B91C1C', '#991B1B', '#6E262E', '#333B4D', '#1D4B43', '#065F46', '#047857'];
+    const labels = STATE.heatmapMode === 'upside'
+      ? ['-30%', '-20%', '-10%', '0%', '+10%', '+20%', '+30%']
+      : ['-3%', '-2%', '-1%', '0%', '+1%', '+2%', '+3%'];
+    leg.innerHTML = `
+      <span>${STATE.heatmapMode === 'upside' ? '적정가 괴리율' : (isKr ? 'KR 적/청 등락률' : 'US 녹/적 등락률')}</span>
+      <div class="hm-legend-steps">
+        ${labels.map((lb, i) => `<span class="hm-legend-step" style="background:${cols[i]};">${lb}</span>`).join('')}
+      </div>
+    `;
+  }
+
+  function renderTreemapTileHtml(rect) {
+    const s = rect.item;
+    const sig = v15SignalOf(s);
+    const m = v15SigMeta(sig);
+    const up = upsideOf(s);
+    const tw = rect.w;
+    const th = rect.h;
+    const mainVal = STATE.heatmapMode === 'change'
+      ? fmtPct(s.change_pct)
+      : (STATE.heatmapMode === 'upside' ? (up != null ? fmtPct(up) : '—') : m.label);
+
+    let innerHtml = '';
+    if (tw >= 115 && th >= 76) {
+      const symSize = Math.max(15, Math.min(24, Math.round(Math.min(tw * 0.17, th * 0.27))));
+      const chgSize = Math.max(11, Math.min(14, Math.round(symSize * 0.64)));
+      const sigIcon = sig === 'lock' ? renderSigIcon('lock', 11) : m.icon;
+      innerHtml = `
+        <span class="fv-tile-sig">${sigIcon}</span>
+        <div class="fv-tile-sym" style="font-size:${symSize}px;">${esc(s.ticker)}</div>
+        <div class="fv-tile-chg" style="font-size:${chgSize}px;">${mainVal}</div>
+      `;
+    } else if (tw >= 62 && th >= 42) {
+      const symSize = Math.max(11, Math.min(14, Math.round(Math.min(tw * 0.19, th * 0.29))));
+      const sigIcon = tw >= 78 ? (sig === 'lock' ? renderSigIcon('lock', 10) : m.icon) : '';
+      innerHtml = `
+        ${sigIcon ? `<span class="fv-tile-sig">${sigIcon}</span>` : ''}
+        <div class="fv-tile-sym" style="font-size:${symSize}px;">${esc(s.ticker)}</div>
+        <div class="fv-tile-chg" style="font-size:10px;">${mainVal}</div>
+      `;
+    } else if (tw >= 34 && th >= 22) {
+      const symSize = Math.max(9, Math.min(11, Math.round(tw * 0.22)));
+      innerHtml = `<div class="fv-tile-sym" style="font-size:${symSize}px;">${esc(s.ticker)}</div>`;
+    }
+
+    const isLockSig = STATE.heatmapMode === 'signal' && sig === 'lock';
+    return `
+      <div class="fv-tile ${isLockSig ? 'is-lock-signal' : ''}"
+        style="left:${rect.x.toFixed(2)}px; top:${rect.y.toFixed(2)}px; width:${Math.max(1, tw).toFixed(2)}px; height:${Math.max(1, th).toFixed(2)}px; background:${heatmapTileBgV15(s)};"
+        data-pulse-color="${m.pulse}"
+        onmouseenter="window.TL.showTmTip(event,'${esc(s.ticker)}')"
+        onmousemove="window.TL.moveTmTip(event)"
+        onmouseleave="window.TL.hideTmTip()"
+        onclick="window.TL.hideTmTip(); window.TL.openQuickDrawer('${esc(s.ticker)}')"
+        ondblclick="window.TL.hideTmTip(); window.TL.openQuote('${esc(s.ticker)}','summary')">
+        ${innerHtml}
+      </div>
+    `;
   }
 
   function showTreemapTip(e, ticker) {
     const tip = $('hm-tooltip');
-    if (!tip) return;
+    if (!tip || !STATE.snapshot) return;
     const t = (STATE.snapshot.tickers || []).find((x) => x.ticker === ticker);
     if (!t) return;
     const sig = v15SignalOf(t);
@@ -1000,13 +1297,14 @@
     const posObj = formatPosV15(posOf(t));
     const fv = fairValueOf(t);
     const up = upsideOf(t);
+    const mc = mcapOf(t);
     tip.innerHTML = `
       <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:6px;">
         <strong>${esc(t.ticker)} · ${esc(t.name)}</strong>
         <span class="sig-badge ${sig}">${m.icon} ${m.label}</span>
       </div>
       <div class="mono" style="font-size:11.5px; display:grid; gap:3px; color:var(--ink-2);">
-        <div>현재가: <strong>${fmtPx(t.price)}</strong> (<span class="${t.change_pct >= 0 ? 'up-txt' : 'down-txt'}">${fmtPct(t.change_pct)}</span>)</div>
+        <div>현재가: <strong>${fmtPx(t.price)}</strong> (<span class="${t.change_pct >= 0 ? 'up-txt' : 'down-txt'}">${fmtPct(t.change_pct)}</span>)${mc > 0 ? ` · 시총 <strong>${fmtM(mc)}</strong>` : ''}</div>
         <div>단기 위치: <strong class="${posObj.cls}">${posObj.text}</strong> · 실적 후 <strong>${t.earnings_drift_pct != null ? fmtPct(t.earnings_drift_pct) : '—'}</strong></div>
         <div>12M 적정가: <strong>${fv != null ? fmtPx(fv) : '—'}</strong> (${up != null ? fmtPct(up) : '—'})</div>
       </div>
@@ -1018,8 +1316,8 @@
   function moveTreemapTip(e) {
     const tip = $('hm-tooltip');
     if (!tip || !tip.classList.contains('visible')) return;
-    const left = Math.min(window.innerWidth - 260, e.clientX + 16);
-    const top = Math.min(window.innerHeight - 130, e.clientY + 16);
+    const left = Math.min(window.innerWidth - 270, e.clientX + 16);
+    const top = Math.min(window.innerHeight - 140, e.clientY + 16);
     tip.style.left = Math.max(8, left) + 'px';
     tip.style.top = Math.max(8, top) + 'px';
   }
@@ -1029,23 +1327,62 @@
     if (tip) tip.classList.remove('visible');
   }
 
+  let hmResizeObserver = null;
+  let hmResizeRaf = 0;
+
   function renderFinvizTreemap() {
     const container = $('heatmap-grid');
-    if (!container) return;
+    if (!container || !STATE.snapshot) return;
 
     const all = STATE.snapshot.tickers || [];
-    let rows = all.filter((t) => t.type === 'Equity');
+    let rows = all;
     if (STATE.tmUni === 'NDX') {
-      const ndxOnly = rows.filter((t) => t.index_group === 'NASDAQ100');
+      const ndxOnly = all.filter((t) => t.type === 'Equity' && t.index_group === 'NASDAQ100');
       if (ndxOnly.length >= 6) rows = ndxOnly;
-    } else {
-      rows = all;
     }
 
     const uniN = $('tmUniNdx'), uniA = $('tmUniAll');
     if (uniN) uniN.classList.toggle('active', STATE.tmUni === 'NDX');
     if (uniA) uniA.classList.toggle('active', STATE.tmUni === 'ALL');
+    const szM = $('tmSizeMcap'), szE = $('tmSizeEqual');
+    if (szM) szM.classList.toggle('active', STATE.tmSize === 'mcap');
+    if (szE) szE.classList.toggle('active', STATE.tmSize === 'equal');
     document.querySelectorAll('[data-hm-mode]').forEach((b) => b.classList.toggle('active', b.dataset.hmMode === STATE.heatmapMode));
+
+    const W = container.clientWidth || 1180;
+    const H = container.clientHeight || 560;
+    const bc = $('hm-breadcrumb');
+
+    const tileWeightOf = (r) => {
+      if (STATE.tmSize === 'equal') return 1;
+      const mc = mcapOf(r);
+      return mc > 0 ? mc : 45000;
+    };
+
+    if (STATE.tmZoomSector) {
+      const zoomed = rows.filter((r) => (r.sector || '기타') === STATE.tmZoomSector);
+      if (zoomed.length) {
+        if (bc) {
+          bc.style.display = 'flex';
+          bc.innerHTML = `
+            <div>
+              <span style="color:var(--ink-3); cursor:pointer;" onclick="window.TL.zoomSector(null)">전체 시장</span>
+              <span style="margin:0 6px; color:var(--ink-3);">›</span>
+              <span style="color:var(--brand-bright);">${esc(STATE.tmZoomSector.toUpperCase())}</span>
+              <span class="mono muted" style="font-size:11px; margin-left:6px;">(${zoomed.length}종목)</span>
+            </div>
+            <button type="button" onclick="window.TL.zoomSector(null)">← 전체 시장 복귀</button>
+          `;
+        }
+        const rects = squarifyLayout(zoomed.map((s) => ({ item: s, val: tileWeightOf(s) })), 0, 0, W, H);
+        container.innerHTML = rects.map(renderTreemapTileHtml).join('');
+        renderHeatmapLegend();
+        return;
+      }
+      STATE.tmZoomSector = null;
+    }
+
+    if (bc) bc.style.display = 'none';
 
     const bySector = {};
     rows.forEach((r) => {
@@ -1054,60 +1391,51 @@
       bySector[sec].push(r);
     });
 
-    // Sort sectors by aggregate weight/count so major sectors come first
-    const sectorEntries = Object.entries(bySector)
-      .map(([secName, list]) => {
-        const sortedList = [...list].sort((a, b) => (Number(b.market_cap_m || 40000)) - (Number(a.market_cap_m || 40000)));
-        const totalCap = sortedList.reduce((acc, x) => acc + Math.max(25000, Number(x.market_cap_m || 40000)), 0);
-        return { secName, list: sortedList, totalCap };
-      })
-      .sort((a, b) => b.totalCap - a.totalCap);
+    const sectorItems = Object.entries(bySector).map(([secName, list]) => {
+      const totalVal = list.reduce((acc, s) => acc + tileWeightOf(s), 0);
+      const avgChg = list.reduce((acc, s) => acc + Number(s.change_pct || 0), 0) / Math.max(1, list.length);
+      return { secName, list, val: totalVal, avgChg };
+    });
 
-    container.innerHTML = sectorEntries.map(({ secName, list }) => {
-      const avgChg = list.reduce((a, b) => a + Number(b.change_pct || 0), 0) / Math.max(1, list.length);
-      const cls = avgChg >= 0 ? 'up-txt' : 'down-txt';
-      const maxCap = Math.max(...list.map((x) => Math.max(25000, Number(x.market_cap_m || 40000))), 1);
-      // Cap tiles per sector in NDX/ALL view cleanly while keeping all major names crisp
-      const tilesHtml = list.map((s) => {
-        const sig = v15SignalOf(s);
-        const m = v15SigMeta(sig);
-        const up = upsideOf(s);
-        const relW = Math.max(1, Math.round(Math.pow(Math.max(25000, Number(s.market_cap_m || 40000)) / maxCap, 0.42) * 14));
-        const basis = Math.max(18, Math.min(34, 15 + relW * 1.2));
-        const mainVal = STATE.heatmapMode === 'change'
-          ? fmtPct(s.change_pct)
-          : (STATE.heatmapMode === 'upside' ? (up != null ? fmtPct(up) : '—') : m.label);
-        const subVal = STATE.heatmapMode === 'change'
-          ? `${fmtPx(s.price)} · 적정 ${up != null ? fmtPct(up) : '—'}`
-          : `${fmtPx(s.price)} · 일간 ${fmtPct(s.change_pct)}`;
-        return `
-          <div class="hm-tile" style="flex:${relW} 1 ${basis.toFixed(0)}%; background:${heatmapTileBgV15(s)};"
-            data-pulse-color="${m.pulse}"
-            onmouseenter="window.TL.showTmTip(event,'${esc(s.ticker)}')"
-            onmousemove="window.TL.moveTmTip(event)"
-            onmouseleave="window.TL.hideTmTip()"
-            onclick="window.TL.hideTmTip(); window.TL.openQuickDrawer('${esc(s.ticker)}')"
-            ondblclick="window.TL.hideTmTip(); window.TL.openQuote('${esc(s.ticker)}','summary')">
-            <div class="hm-tile-top">
-              <span>${esc(s.ticker)}</span>
-              <span class="hm-tile-sig">${m.icon}</span>
-            </div>
-            <div class="hm-tile-val">${mainVal}</div>
-            <div class="hm-tile-sub">${subVal}</div>
-          </div>
-        `;
-      }).join('');
+    const sectorRects = squarifyLayout(sectorItems, 0, 0, W, H);
+    const HEAD_H = 19;
 
+    container.innerHTML = sectorRects.map((sr) => {
+      const hasHead = sr.h >= 34 && sr.w >= 46;
+      const bodyY = hasHead ? HEAD_H : 0;
+      const bodyH = Math.max(1, sr.h - bodyY);
+      const stockRects = squarifyLayout(
+        sr.list.map((s) => ({ item: s, val: tileWeightOf(s) })),
+        0,
+        bodyY,
+        sr.w,
+        bodyH
+      );
+      const avgCls = sr.avgChg >= 0 ? 'up-txt' : 'down-txt';
       return `
-        <div class="hm-sector">
-          <div class="hm-sector-head">
-            <span>${esc(secName)} (${list.length})</span>
-            <span class="mono ${cls}">평균 ${fmtPct(avgChg)}</span>
-          </div>
-          <div class="hm-tiles">${tilesHtml}</div>
+        <div class="fv-sector" style="left:${sr.x.toFixed(2)}px; top:${sr.y.toFixed(2)}px; width:${Math.max(1, sr.w).toFixed(2)}px; height:${Math.max(1, sr.h).toFixed(2)}px;">
+          ${hasHead ? `
+            <div class="fv-sector-head" onclick="window.TL.zoomSector('${esc(sr.secName)}')" title="${esc(sr.secName)} (${sr.list.length}종목) 클릭하여 확대">
+              <span class="fv-sector-head-name">${esc(sr.secName)} (${sr.list.length})</span>
+              ${sr.w >= 135 ? `<span class="${avgCls}">${fmtPct(sr.avgChg)}</span>` : ''}
+            </div>
+          ` : ''}
+          ${stockRects.map(renderTreemapTileHtml).join('')}
         </div>
       `;
     }).join('');
+
+    renderHeatmapLegend();
+
+    if (!hmResizeObserver && typeof ResizeObserver !== 'undefined') {
+      hmResizeObserver = new ResizeObserver(() => {
+        if (hmResizeRaf) cancelAnimationFrame(hmResizeRaf);
+        hmResizeRaf = requestAnimationFrame(() => {
+          if (STATE.activeTab === 'market' && STATE.snapshot) renderFinvizTreemap();
+        });
+      });
+      hmResizeObserver.observe(container);
+    }
   }
 
   function formatEventTime(iso) {
@@ -1245,24 +1573,47 @@
       });
     }
 
-    const sorters = {
-      signal: (a, b) => (v15SigMeta(v15SignalOf(a)).order - v15SigMeta(v15SignalOf(b)).order) || ((upsideOf(b) ?? -999) - (upsideOf(a) ?? -999)),
-      tl_low: (a, b) => posOf(a) - posOf(b),
-      tl_high: (a, b) => posOf(b) - posOf(a),
-      earn_drift: (a, b) => (b.earnings_drift_pct ?? -999) - (a.earnings_drift_pct ?? -999),
-      abs_z: (a, b) => Math.abs(b.z_score || 0) - Math.abs(a.z_score || 0),
-      tl_upside: (a, b) => (upsideOf(b) ?? -999) - (upsideOf(a) ?? -999),
-      mos: (a, b) => (b.margin_of_safety_pct ?? -999) - (a.margin_of_safety_pct ?? -999),
-      upside: (a, b) => (b.analyst_upside_pct ?? -999) - (a.analyst_upside_pct ?? -999),
-      roic: (a, b) => (b.roic_pct ?? -999) - (a.roic_pct ?? -999),
-      chart: (a, b) => (b.chart_score ?? -1) - (a.chart_score ?? -1),
-      change: (a, b) => (b.change_pct ?? -999) - (a.change_pct ?? -999),
+    const dir = STATE.sortDir === 'asc' ? 1 : -1;
+    const cmpNullLast = (va, vb) => {
+      const aNull = va == null || isNaN(va);
+      const bNull = vb == null || isNaN(vb);
+      if (aNull && bNull) return 0;
+      if (aNull) return 1;
+      if (bNull) return -1;
+      return (va - vb) * dir;
     };
-    rows.sort(sorters[STATE.sortBy] || sorters.signal);
+
+    const sorters = {
+      default: (a, b) => {
+        const aLock = v15SignalOf(a) === 'lock' ? 0 : 1;
+        const bLock = v15SignalOf(b) === 'lock' ? 0 : 1;
+        if (aLock !== bLock) return aLock - bLock;
+        return (mcapOf(a) - mcapOf(b)) * dir || a.ticker.localeCompare(b.ticker);
+      },
+      mcap: (a, b) => (mcapOf(a) - mcapOf(b)) * dir || a.ticker.localeCompare(b.ticker),
+      change: (a, b) => cmpNullLast(a.change_pct != null ? Number(a.change_pct) : null, b.change_pct != null ? Number(b.change_pct) : null),
+      tl_pos: (a, b) => (posOf(a) - posOf(b)) * dir,
+      upside: (a, b) => cmpNullLast(upsideOf(a), upsideOf(b)),
+      earn_drift: (a, b) => cmpNullLast(a.earnings_drift_pct != null ? Number(a.earnings_drift_pct) : null, b.earnings_drift_pct != null ? Number(b.earnings_drift_pct) : null),
+      signal: (a, b) => {
+        const oa = v15SigMeta(v15SignalOf(a)).order;
+        const ob = v15SigMeta(v15SignalOf(b)).order;
+        // desc = Lock(0) -> Cruise(1) -> Watch(2) -> Falsified(3); asc = reverse
+        const ordCmp = STATE.sortDir === 'desc' ? (oa - ob) : (ob - oa);
+        return ordCmp || (mcapOf(b) - mcapOf(a));
+      },
+      ticker: (a, b) => (STATE.sortDir === 'asc' ? a.ticker.localeCompare(b.ticker) : b.ticker.localeCompare(a.ticker)),
+    };
+    rows.sort(sorters[STATE.sortBy] || sorters.default);
     return rows;
   }
 
   function renderScreener() {
+    const dirBtn = $('sortDirBtn');
+    if (dirBtn) dirBtn.textContent = STATE.sortDir === 'asc' ? '↑ 오름차순' : '↓ 내림차순';
+    const sortSel = $('sortSelect');
+    if (sortSel && sortSel.value !== STATE.sortBy) sortSel.value = STATE.sortBy;
+
     const rows = getFilteredTickers();
     const countEl = $('board-count');
     if (countEl) countEl.textContent = `${rows.length}종목 표시 중`;
@@ -1289,18 +1640,21 @@
         return `
           <article class="stock-card ${sig === 'lock' ? 'is-lock' : ''} ${STATE.quickDrawerTicker === r.ticker ? 'row-focused' : ''}"
             data-pulse-color="${m.pulse}"
-            onclick="window.TL.openQuickDrawer('${esc(r.ticker)}')"
-            ondblclick="window.TL.openQuote('${esc(r.ticker)}','summary')">
+            onclick="window.TL.openQuickDrawer('${esc(r.ticker)}')">
             ${buildAmbientSparklineSvg(getSparklineFor(r), opex, isUp, 's_' + r.ticker)}
             <div class="card-content">
               <div class="card-tier-1">
-                ${brandLogoHtml(r.ticker)}
+                <div class="ticker-direct-link" onclick="window.TL.openQuoteDirect(event,'${esc(r.ticker)}')" title="${esc(r.ticker)} 7-탭 풀 리서치 직행" data-pulse-color="${m.pulse}">
+                  ${brandLogoHtml(r.ticker)}
+                  <span class="card-ticker">${STATE.watchlist.includes(r.ticker) ? '★ ' : ''}${esc(r.ticker)}</span>
+                  <span class="direct-arrow">↗</span>
+                </div>
                 <span class="sig-badge ${sig}">${m.full}</span>
               </div>
               <div class="card-tier-2">
                 <div style="min-width:0;">
-                  <div class="card-ticker">${STATE.watchlist.includes(r.ticker) ? '★ ' : ''}${esc(r.ticker)}</div>
-                  <div class="card-name">${esc(r.name)}</div>
+                  <div class="card-name" title="${esc(r.name)}">${esc(r.name)}</div>
+                  <div class="mono muted" style="font-size:10.5px; margin-top:2px;">${mcapOf(r) > 0 ? fmtM(mcapOf(r)) : esc(r.sector || '')}</div>
                 </div>
                 <div class="card-price-col">
                   <div class="card-price">${fmtPx(r.price)}</div>
@@ -3584,7 +3938,7 @@
         <div class="guide-ch-head">
           <div>
             <span class="mono cyan" style="font-size:11px; font-weight:600;">CHAPTER 01 · TRUTHLINE 고유 듀얼 앵커 &amp; 고도계</span>
-            <h2 style="margin:3px 0 0; font-size:18px; font-weight:600;">월간 OpEx · 실적 듀얼 앵커, TL-Range(0~100), 그리고 ◉ ◎ ○ ✕</h2>
+            <h2 style="margin:3px 0 0; font-size:18px; font-weight:600;">월간 OpEx · 실적 듀얼 앵커, TL-Range(0~100), 그리고 ${renderSigIcon('lock', 15)} ◎ △ ✕</h2>
           </div>
           <span class="badge">TRUTHLINE v12 오리지널 체계</span>
         </div>
@@ -3609,13 +3963,13 @@
               </ul>
             </div>
             <div class="guide-term-box">
-              <h4><span class="badge lock">③</span> 4대 고유 상태 기호 (◉ · ◎ · ○ · ✕)</h4>
-              <p>TRUTHLINE 로고의 3개 노드를 그대로 전광판 신호로 만들었습니다. 글자를 다 읽지 않아도 기호 하나로 상태를 판별합니다.</p>
+              <h4><span class="badge lock">③</span> 4대 고유 상태 기호 (${renderSigIcon('lock', 12)} · ◎ · △ · ✕)</h4>
+              <p>TRUTHLINE의 4대 시그널 체계를 직관적 도형과 색상으로 분리했습니다. 글자를 다 읽지 않아도 기호 하나로 상태를 판별합니다.</p>
               <ul>
-                <li><strong class="pos">◉ LINE LOCK (기준선 락온):</strong> 수렴주가 저평가(+15%↑) + 하단 눌림(TL ≤20 또는 GEX 지지) + 기각 없음! 3중 공명 최상위 시그널.</li>
+                <li><strong style="color:#A855F7;">${renderSigIcon('lock', 12)} LINE LOCK (기준선 락온):</strong> 수렴주가 저평가(+15%↑) + 하단 눌림(TL ≤20 또는 GEX 지지) + 기각 없음! 3중 공명 최상위 보라빛 프리즘 시그널.</li>
                 <li><strong class="cyan">◎ ON LINE (기준선 순항):</strong> TL 0~100 정상 범위 안에서 탈 없이 순항 중.</li>
-                <li><strong class="amber">○ DRIFT (이탈·과열):</strong> 상단 과열(TL &gt;100), 단순 하단 이탈(&lt;0), 또는 고평가 구간.</li>
-                <li><strong class="crimson">✕ FALSIFIED (기각 발동):</strong> 가설 기각 경보 발동! 매수 가설을 즉시 멈추고 재검토.</li>
+                <li><strong class="amber">△ WATCH (주의 관찰):</strong> 5대 조건 중 1개 이탈, 또는 상단 과열·고평가 구간.</li>
+                <li><strong class="crimson">✕ FALSIFIED (기각 발동):</strong> 5대 조건 중 2개 이상 동시 이탈 시 가설 기각 경보 발동!</li>
               </ul>
             </div>
             <div class="guide-term-box">
@@ -3631,7 +3985,7 @@
 
           <div class="guide-callout">
             <strong class="pos">★ 왜 시그마레인지와 다른가요?</strong><br/>
-            단기 옵션만 보는 주간 1σ 대신, TRUTHLINE은 <strong>월간 OpEx 수급 + 직전 실적 드리프트 + 4대 모델 수렴주가 + FALSIFICATION 기각선</strong>을 모두 통과한 종목에만 <strong>◉ LINE LOCK</strong>을 점등합니다. 싸지도 않은 잡주가 단기 과매도라고 떴다가 지하실로 떨어지는 함정을 구조적으로 걸러냅니다.
+            단기 옵션만 보는 주간 1σ 대신, TRUTHLINE은 <strong>월간 OpEx 수급 + 직전 실적 드리프트 + 4대 모델 수렴주가 + FALSIFICATION 기각선</strong>을 모두 통과한 종목에만 <strong>${renderSigIcon('lock', 12)} LINE LOCK</strong>을 점등합니다. 싸지도 않은 잡주가 단기 과매도라고 떴다가 지하실로 떨어지는 함정을 구조적으로 걸러냅니다.
           </div>
         </div>
       </article>
@@ -3865,7 +4219,7 @@
         </div>
         ${isBeg ? `
           <div class="guide-toc">
-            <a href="#g-ch1">01 · 듀얼 앵커 · TL-Range · ◉◎○✕</a>
+            <a href="#g-ch1">01 · 듀얼 앵커 · TL-Range · ★◎△✕</a>
             <a href="#g-ch2">02 · FALSIFICATION (기각)</a>
             <a href="#g-ch3">03 · 다모다란 DCF · 스노우플레이크</a>
             <a href="#g-ch4">04 · 정예 4대 인디케이터</a>
@@ -3962,21 +4316,27 @@
 
     $('quickDrawerBody').innerHTML = `
       <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; border-bottom:1px solid var(--divider); padding-bottom:12px;">
-        <div style="display:flex; align-items:center; gap:12px;">
-          ${brandLogoHtml(d.ticker, 'lg')}
-          <div>
-            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-              <strong class="mono" style="font-size:20px;">${esc(d.ticker)}</strong>
-              <span class="sig-badge ${sig}">${m.full}</span>
+        <div style="min-width:0;">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <div class="ticker-direct-link" onclick="window.TL.openQuoteDirect(event,'${esc(d.ticker)}')" title="${esc(d.ticker)} 7-탭 풀 리서치 직행" data-pulse-color="${m.pulse}">
+              ${brandLogoHtml(d.ticker, 'lg')}
+              <strong class="mono insp-sym" style="font-size:20px;">${esc(d.ticker)}</strong>
+              <span class="direct-arrow" style="font-size:14px;">↗</span>
             </div>
-            <div class="muted" style="font-size:12px; margin-top:2px;">${esc(d.name)} · ${esc(d.sector || '')}</div>
+            <span class="sig-badge ${sig}">${m.full}</span>
           </div>
+          <div class="muted" style="font-size:12px; margin-top:4px;">${esc(d.name)} · ${esc(d.sector || '')}</div>
         </div>
         <div style="text-align:right; flex-shrink:0;">
           <div class="mono" style="font-size:20px; font-weight:800;">${fmtPx(d.price)}</div>
           <div class="mono ${isUp ? 'up-txt' : 'down-txt'}" style="font-size:12px; font-weight:700;">${fmtPct(d.change_pct)}</div>
         </div>
       </div>
+
+      <button class="inspector-cta-btn" type="button" data-pulse-color="${m.pulse}"
+        onclick="window.TL.openQuoteDirect(event,'${esc(d.ticker)}')">
+        ⚡ ${esc(d.ticker)} 풀 리서치 탭으로 이동 ↗
+      </button>
 
       <div class="drawer-card">
         <h4>DUAL ANCHOR · PRICE &amp; 12M CONVERGENCE TARGET</h4>
@@ -4069,11 +4429,18 @@
     $('quickDrawer').classList.add('open');
   }
 
-  function closeQuickDrawer() {
+  function closeQuickDrawer(rerender = true) {
     STATE.quickDrawerTicker = null;
     $('quickDrawerBackdrop').classList.remove('open');
     $('quickDrawer').classList.remove('open');
-    if (STATE.activeTab === 'market') renderScreener();
+    if (rerender && STATE.activeTab === 'market') renderScreener();
+  }
+
+  function openQuoteDirect(ev, sym) {
+    if (ev && typeof ev.stopPropagation === 'function') ev.stopPropagation();
+    hideTreemapTip();
+    if (STATE.quickDrawerTicker) closeQuickDrawer(false);
+    openQuote(sym, 'summary');
   }
 
   function stepQuickDrawer(delta) {
@@ -4226,7 +4593,16 @@
     });
 
     if ($('sectorFilter')) $('sectorFilter').addEventListener('change', (e) => { STATE.sectorFilter = e.target.value; renderScreener(); });
-    if ($('sortSelect')) $('sortSelect').addEventListener('change', (e) => { STATE.sortBy = e.target.value; renderScreener(); });
+    if ($('sortSelect')) $('sortSelect').addEventListener('change', (e) => {
+      STATE.sortBy = e.target.value;
+      if (STATE.sortBy === 'ticker') STATE.sortDir = 'asc';
+      else STATE.sortDir = 'desc';
+      renderScreener();
+    });
+    if ($('sortDirBtn')) $('sortDirBtn').addEventListener('click', () => {
+      STATE.sortDir = STATE.sortDir === 'desc' ? 'asc' : 'desc';
+      renderScreener();
+    });
     if ($('viewListBtn')) $('viewListBtn').addEventListener('click', () => { STATE.viewMode = 'list'; $('viewListBtn').classList.add('active'); $('viewCardBtn').classList.remove('active'); renderScreener(); });
     if ($('viewCardBtn')) $('viewCardBtn').addEventListener('click', () => { STATE.viewMode = 'card'; $('viewCardBtn').classList.add('active'); $('viewListBtn').classList.remove('active'); renderScreener(); });
 
@@ -4370,13 +4746,16 @@
     toggleTheme: () => applyTheme(STATE.theme === 'dark' ? 'light' : 'dark'),
     openQuickDrawer,
     closeQuickDrawer,
+    openQuoteDirect,
     stepQuickDrawer,
     openCmdPalette,
     closeCmdPalette,
     zoomSector: (sec) => { STATE.tmZoomSector = sec; hideTreemapTip(); renderFinvizTreemap(); },
+    showDialTip,
     showTmTip: showTreemapTip,
     moveTmTip: moveTreemapTip,
     hideTmTip: hideTreemapTip,
+    toggleSortDir: () => { STATE.sortDir = STATE.sortDir === 'desc' ? 'asc' : 'desc'; renderScreener(); },
     selectNarPhase: async (p) => { STATE.activeNarrativePhase = p; const d = await getTickerDetail(STATE.activeQuoteTicker); if (d) renderQuoteNarrative(d); },
     toggleWatchpoint: async (idx) => { STATE.openWatchpointIdx = (STATE.openWatchpointIdx === idx ? -1 : idx); const d = await getTickerDetail(STATE.activeQuoteTicker); if (d) renderQuoteNarrative(d); },
     setGroup: (g) => { STATE.groupFilter = g; renderHomeHero(); renderGroupChips(); renderScreener(); },
