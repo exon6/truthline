@@ -1,8 +1,7 @@
 /* =========================================================================
-   TRUTHLINE v15.12 // TRANSLUCENT GLASS · 100K NEBULA FLUX · DEEP JEWEL TOKENS
-   Shared across all 5 tabs (Market Board, Quote Research, Macro/13F, Portfolio, Guide)
-   Default Theme: Dark 100K Nebula Flux (Translucent Glass)
-   Optional Theme: White Zero-Particle Contour + Silk Aurora
+   TRUTHLINE v15.12 // TRANSLUCENT GLASS (3-TIER) · 100K NEBULA FLUX · DEEP JEWEL
+   Glass Tiers: translucent (투명) | standard (표준) | opaque (불투명)
+   Default Theme: Dark 100K Nebula Flux (Active Motion Locked)
 ========================================================================= */
 
 :root,
@@ -17,11 +16,11 @@
   --brand-soft: #8B5CF6;
   --brand-bright: #C4B5FD;
 
-  /* Dark Default (Translucent Smoked Glass) */
+  /* Dark Default — Tier 1: translucent (투명) */
   --bg-page: #060711;
-  --glass-surface: rgba(11, 13, 24, 0.42);
+  --glass-surface: rgba(11, 13, 24, 0.40);
   --glass-card: rgba(12, 14, 26, 0.44);
-  --glass-elevated: rgba(14, 16, 30, 0.76);
+  --glass-elevated: rgba(14, 16, 30, 0.72);
   --glass-hover: rgba(24, 26, 46, 0.62);
   --glass-blur: 14px;
 
@@ -33,7 +32,7 @@
   --ink-2: #CBD5E1;
   --ink-3: #94A3B8;
 
-  /* Deep Jewel High-Contrast Signals (Dark — zero washed-out pastel, zero left bar) */
+  /* Deep Jewel High-Contrast Signals (Dark — zero thick left bar) */
   --sig-lock-bg: rgba(6, 78, 59, 0.56);
   --sig-lock-border: rgba(52, 211, 153, 0.52);
   --sig-lock-text: #6EE7B7;
@@ -57,8 +56,8 @@
   --down-bg: rgba(153, 27, 27, 0.58);
   --flat: #94A3B8;
 
-  /* Legacy --tl-* Aliases for Tabs 02–05 (Quote, Macro, Portfolio, Guide) */
-  --tl-bg: transparent;
+  /* Legacy --tl-* Aliases for Tabs 02–05 */
+  --tl-bg: #0B0D18;
   --tl-surface: var(--glass-surface);
   --tl-surface-card: var(--glass-card);
   --tl-surface-subtle: rgba(11, 13, 24, 0.36);
@@ -116,21 +115,31 @@
   --tl-font-mono: var(--font-mono);
 }
 
-/* Dark Standard Glass Density */
+/* Dark — Tier 2: standard (표준 — 신규 중간 단계) */
 [data-theme="dark"][data-glass="standard"] {
-  --glass-surface: rgba(10, 12, 22, 0.76);
-  --glass-card: rgba(12, 14, 26, 0.80);
-  --glass-elevated: rgba(14, 16, 30, 0.92);
-  --tl-surface-subtle: rgba(10, 12, 22, 0.70);
+  --glass-surface: rgba(11, 13, 24, 0.58);
+  --glass-card: rgba(12, 14, 26, 0.62);
+  --glass-elevated: rgba(14, 16, 30, 0.84);
+  --glass-blur: 16px;
+  --tl-surface-subtle: rgba(11, 13, 24, 0.54);
 }
 
-/* White Mode (Translucent Frosted Paper + Contour/Silk Aurora visible underneath) */
+/* Dark — Tier 3: opaque (불투명 — 최대 가독성) */
+[data-theme="dark"][data-glass="opaque"] {
+  --glass-surface: rgba(10, 12, 22, 0.80);
+  --glass-card: rgba(12, 14, 26, 0.84);
+  --glass-elevated: rgba(14, 16, 30, 0.94);
+  --glass-blur: 18px;
+  --tl-surface-subtle: rgba(10, 12, 22, 0.76);
+}
+
+/* White Mode — Tier 1: translucent (투명) */
 [data-theme="light"] {
   --bg-page: #F7F8FC;
-  --glass-surface: rgba(255, 255, 255, 0.48);
-  --glass-card: rgba(255, 255, 255, 0.52);
-  --glass-elevated: rgba(255, 255, 255, 0.86);
-  --glass-hover: rgba(255, 255, 255, 0.78);
+  --glass-surface: rgba(255, 255, 255, 0.46);
+  --glass-card: rgba(255, 255, 255, 0.50);
+  --glass-elevated: rgba(255, 255, 255, 0.82);
+  --glass-hover: rgba(255, 255, 255, 0.76);
   --glass-blur: 12px;
 
   --border: rgba(76, 29, 149, 0.14);
@@ -141,7 +150,7 @@
   --ink-2: #334155;
   --ink-3: #64748B;
 
-  /* Deep Jewel Signals (Light — rich dark jewel tones, zero washed-out pastel) */
+  /* Deep Jewel Signals (Light — rich dark jewel tones) */
   --sig-lock-bg: rgba(6, 78, 59, 0.12);
   --sig-lock-border: rgba(6, 95, 70, 0.36);
   --sig-lock-text: #065F46;
@@ -164,7 +173,7 @@
   --down-bg: rgba(153, 27, 27, 0.16);
   --flat: #475569;
 
-  --tl-bg: transparent;
+  --tl-bg: #F7F8FC;
   --tl-surface: var(--glass-surface);
   --tl-surface-card: var(--glass-card);
   --tl-surface-subtle: rgba(255, 255, 255, 0.42);
@@ -196,12 +205,22 @@
   --tl-crimson-bg: var(--sig-falsified-bg);
 }
 
-/* Light Standard Glass Density */
+/* White — Tier 2: standard (표준 — 신규 중간 단계) */
 [data-theme="light"][data-glass="standard"] {
-  --glass-surface: rgba(255, 255, 255, 0.78);
-  --glass-card: rgba(255, 255, 255, 0.84);
-  --glass-elevated: rgba(255, 255, 255, 0.94);
-  --tl-surface-subtle: rgba(255, 255, 255, 0.74);
+  --glass-surface: rgba(255, 255, 255, 0.64);
+  --glass-card: rgba(255, 255, 255, 0.68);
+  --glass-elevated: rgba(255, 255, 255, 0.90);
+  --glass-blur: 14px;
+  --tl-surface-subtle: rgba(255, 255, 255, 0.60);
+}
+
+/* White — Tier 3: opaque (불투명 — 최대 가독성) */
+[data-theme="light"][data-glass="opaque"] {
+  --glass-surface: rgba(255, 255, 255, 0.86);
+  --glass-card: rgba(255, 255, 255, 0.90);
+  --glass-elevated: rgba(255, 255, 255, 0.96);
+  --glass-blur: 16px;
+  --tl-surface-subtle: rgba(255, 255, 255, 0.82);
 }
 
 /* Korean Market Color Toggle (Red = Up, Blue = Down) */

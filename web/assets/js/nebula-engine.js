@@ -42,13 +42,16 @@
     return `rgba(${r}, ${g}, ${b}, ${alpha})`;
   }
 
+  const FIXED_DENSITY = 100000;
+  const FIXED_MOTION = 'active';
+
   class TruthlineBgEngine {
     constructor(options = {}) {
       this.theme = options.theme || document.documentElement.getAttribute('data-theme') || 'dark';
       this.mode = options.mode || 'nebula'; // 'nebula' | 'wave' | 'orb'
-      this.density = options.density || 100000; // 45000 | 75000 | 100000
-      this.motion = options.motion || 'active'; // 'active' | 'calm' | 'off'
-      this.maxParticles = 100000;
+      this.density = FIXED_DENSITY; // Locked 100K
+      this.motion = FIXED_MOTION;   // Locked active
+      this.maxParticles = FIXED_DENSITY;
 
       this.mouse = { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5, active: 0 };
       this.scrollNorm = 0;
@@ -507,17 +510,12 @@
       }
     }
 
-    setDensity(count) {
-      const n = Number(count);
-      if (!Number.isNaN(n)) {
-        this.density = Math.max(10000, Math.min(this.maxParticles, n));
-      }
+    setDensity() {
+      this.density = FIXED_DENSITY;
     }
 
-    setMotion(motion) {
-      if (motion === 'active' || motion === 'calm' || motion === 'off') {
-        this.motion = motion;
-      }
+    setMotion() {
+      this.motion = FIXED_MOTION;
     }
 
     _applyThemeVisibility() {

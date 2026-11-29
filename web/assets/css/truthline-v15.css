@@ -973,6 +973,120 @@ html, body {
   color: #F8FAFC;
 }
 
+/* =========================================================================
+   Active & Inactive Button / Pill / Toggle Contrast Guarantee (Dark & Light)
+   Prevents background/text collision (zero blank white/black pills)
+========================================================================= */
+.tl-btn,
+.chip {
+  background: var(--glass-card);
+  color: var(--ink-2);
+  border: 1px solid var(--border);
+  font-family: inherit;
+}
+.tl-btn:hover,
+.chip:hover {
+  background: var(--glass-hover);
+  color: var(--ink-1);
+  border-color: var(--border-strong);
+}
+
+.tl-btn.active,
+.tl-btn.primary,
+.tl-btn[aria-pressed="true"],
+.tl-btn.selected,
+.chip.active,
+.chip[aria-pressed="true"],
+.chip.selected,
+.filter-pill.active,
+.seg-btn.active,
+.tl-seg button.active,
+.sws-pill-switch button.active,
+.rail-tab.active {
+  background: var(--brand, #7C3AED) !important;
+  color: #FFFFFF !important;
+  border-color: var(--brand-soft, #8B5CF6) !important;
+  font-weight: 700;
+}
+.tl-btn.active:hover,
+.tl-btn.primary:hover,
+.chip.active:hover {
+  background: var(--brand-soft, #8B5CF6) !important;
+  color: #FFFFFF !important;
+  opacity: 1;
+}
+.tl-btn.crimson-btn {
+  background: linear-gradient(135deg, #6D28D9, #7C3AED) !important;
+  color: #FFFFFF !important;
+  border-color: rgba(196, 181, 253, 0.42) !important;
+}
+.tl-btn.crimson-btn:hover {
+  background: var(--brand-soft, #8B5CF6) !important;
+  color: #FFFFFF !important;
+}
+
+.quote-side-item.active,
+.port-side-btn.active {
+  background: var(--sig-cruise-bg) !important;
+  color: var(--sig-cruise-text) !important;
+  border: 1px solid var(--sig-cruise-border);
+}
+
+/* 5-Year Financial Summary Bar Chart Physical Containment */
+.fin5-card {
+  overflow: hidden;
+}
+.fin5-plot {
+  height: 156px;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  padding-top: 12px;
+  border-bottom: 1px solid var(--divider);
+  gap: 6px;
+}
+.fin5-col {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+}
+.fin5-bars {
+  width: 100%;
+  height: 118px;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 4px;
+}
+.fin5-bar {
+  width: 13px;
+  border-radius: 3px 3px 0 0;
+  transition: height 0.2s ease, opacity 0.2s ease;
+}
+.fin5-bar.is-empty {
+  height: 2px !important;
+  background: transparent !important;
+  border-top: 1.5px dashed var(--ink-3);
+  opacity: 0.35;
+}
+.fin5-bar.is-neg {
+  background: var(--down) !important;
+  opacity: 0.82;
+}
+.fin5-yr {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--ink-3);
+  margin-top: 6px;
+  line-height: 1;
+}
+
 /* Responsive */
 @media (max-width: 1180px) {
   .tl-hero, .tl-launcher, .tl-heatmap-grid { grid-template-columns: 1fr; }

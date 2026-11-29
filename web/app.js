@@ -6,13 +6,30 @@
 (function () {
   'use strict';
 
+  const FIXED_DENSITY = 100000;
+  const FIXED_MOTION = 'active';
+  const VALID_GLASS_TIERS = ['translucent', 'standard', 'opaque'];
+
+  // Clear legacy density/motion overrides so engine always runs at 100K active
+  try {
+    localStorage.removeItem('tl_density');
+    localStorage.removeItem('tl_density_v15');
+    localStorage.removeItem('tl_motion');
+    localStorage.removeItem('tl_motion_v15');
+  } catch (_) {}
+
+  function resolveInitialGlass() {
+    const saved = localStorage.getItem('tl_glass') || localStorage.getItem('tl_glass_v15');
+    return VALID_GLASS_TIERS.includes(saved) ? saved : 'translucent';
+  }
+
   const STATE = {
     mode: 'DEMO',
     theme: localStorage.getItem('tl_theme_v15') || 'dark',
-    glass: localStorage.getItem('tl_glass_v15') || 'translucent',
+    glass: resolveInitialGlass(),
     shaderMode: localStorage.getItem('tl_shader_v15') || 'nebula',
-    density: Number(localStorage.getItem('tl_density_v15') || 100000),
-    motion: localStorage.getItem('tl_motion_v15') || 'active',
+    density: FIXED_DENSITY,
+    motion: FIXED_MOTION,
     tz: 'KST',
     viewMode: 'card',
     groupFilter: 'ALL',
@@ -114,27 +131,28 @@
   const getCssVar = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
   function applyV15EngineState(rerender = false) {
+    if (!VALID_GLASS_TIERS.includes(STATE.glass)) STATE.glass = 'translucent';
+    STATE.density = FIXED_DENSITY;
+    STATE.motion = FIXED_MOTION;
+
     const html = document.documentElement;
     html.setAttribute('data-theme', STATE.theme);
     html.setAttribute('data-glass', STATE.glass);
     html.setAttribute('data-market-color', STATE.marketColor);
 
     localStorage.setItem('tl_theme_v15', STATE.theme);
+    localStorage.setItem('tl_glass', STATE.glass);
     localStorage.setItem('tl_glass_v15', STATE.glass);
     localStorage.setItem('tl_mkt_color_v10', STATE.marketColor);
     localStorage.setItem('tl_shader_v15', STATE.shaderMode);
-    localStorage.setItem('tl_density_v15', String(STATE.density));
-    localStorage.setItem('tl_motion_v15', STATE.motion);
 
     if (bgEngine) {
       bgEngine.setTheme(STATE.theme);
       bgEngine.setMode(STATE.shaderMode);
-      bgEngine.setDensity(STATE.density);
-      bgEngine.setMotion(STATE.motion);
+      bgEngine.setDensity(FIXED_DENSITY);
+      bgEngine.setMotion(FIXED_MOTION);
     }
 
-    const densityWrap = $('density-group');
-    if (densityWrap) densityWrap.style.display = STATE.theme === 'dark' ? 'inline-flex' : 'none';
     const shaderBar = $('shader-mode-bar');
     if (shaderBar) shaderBar.style.opacity = STATE.theme === 'dark' ? '1' : '0.48';
 
@@ -142,8 +160,6 @@
     document.querySelectorAll('[data-set-glass]').forEach((b) => b.classList.toggle('active', b.dataset.setGlass === STATE.glass));
     document.querySelectorAll('[data-set-mkt]').forEach((b) => b.classList.toggle('active', b.dataset.setMkt === STATE.marketColor));
     document.querySelectorAll('[data-set-shader]').forEach((b) => b.classList.toggle('active', b.dataset.setShader === STATE.shaderMode));
-    document.querySelectorAll('[data-set-density]').forEach((b) => b.classList.toggle('active', Number(b.dataset.setDensity) === STATE.density));
-    document.querySelectorAll('[data-set-motion]').forEach((b) => b.classList.toggle('active', b.dataset.setMotion === STATE.motion));
 
     const fav = $('faviconLink');
     if (fav) fav.href = `./assets/png/truthline-favicon-64x64-${STATE.theme === 'light' ? 'white' : 'dark'}.png`;
@@ -428,9 +444,10 @@
   }
 
   function falsifBadgeHtml(status, triggers) {
-    if (status === 'TRIGGERED') return `<span class="badge crimson">기각 ${triggers || 1}</span>`;
-    if (status === 'WARNING') return `<span class="badge amber">주의</span>`;
-    return `<span class="badge pos">유효</span>`;
+    const cnt = Number(triggers != null ? triggers : (status === 'TRIGGERED' ? 1 : 0));
+    if (cnt >= 2) return `<span class="sig-badge falsified">✕ 가설 기각 (${cnt})</span>`;
+    if (cnt === 1 || status === 'WARNING') return `<span class="sig-badge watch">△ 주의 관찰${cnt === 1 ? ' (1)' : ''}</span>`;
+    return `<span class="sig-badge lock">✓ 기준선 유효</span>`;
   }
 
   // ---------- Data Loading ----------
@@ -1388,6 +1405,11 @@
       `;
     }
 
+    const snapRowForQuote = (STATE.snapshot && STATE.snapshot.tickers || []).find((x) => x.ticker === sym) || d;
+    const qSig = v15SignalOf({ ...snapRowForQuote, falsification: f, falsification_triggers: f.triggered_count });
+    const qSigM = v15SigMeta(qSig);
+    const qPosObj = formatPosV15(posOf(sg.tl_range != null ? sg : snapRowForQuote));
+
     // Persistent AI Stock Masthead
     $('quoteMasthead').innerHTML = `
       <div class="quote-masthead-top">
@@ -1402,8 +1424,8 @@
             ${falsifBadgeHtml(f.status, f.triggered_count)}
           </div>
           <div style="margin-top:6px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-            ${tlSymbolBadgeHtml(d.tl_state_info && d.tl_state_info.symbol, d.tl_state_info && d.tl_state_info.state, d.tl_state_info && d.tl_state_info.label_ko)}
-            <span class="mono muted" style="font-size:11.5px;">TL-Range <strong style="color:var(--tl-text);">${tlRangeOf(sg)}/100</strong> · 옵션 소스 ${esc(sg.option_source || d.ticker)} · 월간 예상범위 [${fmtPx(sg.lower_1s)} – ${fmtPx(sg.upper_1s)}]</span>
+            <span class="sig-badge ${qSig}">${qSigM.full}</span>
+            <span class="mono muted" style="font-size:11.5px;">단기 위치 <strong class="${qPosObj.cls}">${qPosObj.text}</strong> (TL ${tlRangeOf(sg)}/100) · 옵션 소스 ${esc(sg.option_source || d.ticker)} · 월간 예상범위 [${fmtPx(sg.lower_1s)} – ${fmtPx(sg.upper_1s)}]</span>
           </div>
         </div>
         <div style="text-align:right;">
@@ -1537,23 +1559,59 @@
       `;
     }
 
-    // 5Y Financial Snapshot Bars
+    // 5Y Financial Snapshot Bars (Unified Unit Normalization + Clamped 2~100% + Overflow Containment)
     const fin5 = ann.slice(-5);
-    const maxRev = Math.max(...fin5.map((x) => x.revenue_m || 0), 1);
-    const finChartHtml = fin5.length ? `
-      <div style="display:flex; align-items:flex-end; justify-content:space-around; height:150px; padding-top:12px; border-bottom:1px solid var(--tl-border);">
-        ${fin5.map((a) => `
-          <div style="text-align:center; width:18%;">
-            <div style="display:flex; align-items:flex-end; justify-content:center; gap:3px; height:120px;">
-              <div style="width:14px; height:${Math.max(6, (a.revenue_m / maxRev) * 115)}px; background:var(--tl-border); border-radius:2px 2px 0 0;" title="매출 ${fmtM(a.revenue_m)}"></div>
-              <div style="width:14px; height:${Math.max(4, (Math.max(0, a.net_income_m || 0) / maxRev) * 115)}px; background:var(--tl-pos); border-radius:2px 2px 0 0;" title="순이익 ${fmtM(a.net_income_m)}"></div>
-              <div style="width:14px; height:${Math.max(4, (Math.max(0, a.fcf_m || 0) / maxRev) * 115)}px; background:var(--tl-cyan); border-radius:2px 2px 0 0;" title="FCF ${fmtM(a.fcf_m)}"></div>
+    const normM = (v) => {
+      if (v == null || isNaN(v)) return null;
+      const n = Number(v);
+      return Math.abs(n) > 1e8 ? n / 1e6 : n; // Guard raw USD vs $M
+    };
+    const finRows = fin5.map((a) => {
+      const revRaw = normM(a.revenue_m);
+      const gpRaw = normM(a.gross_profit_m);
+      const niRaw = normM(a.net_income_m);
+      const fcfRaw = normM(a.fcf_m);
+      const ocfRaw = normM(a.ocf_m);
+      return {
+        year: a.year,
+        rev: revRaw != null ? revRaw : gpRaw,
+        revFallback: revRaw == null && gpRaw != null,
+        ni: niRaw,
+        fcf: fcfRaw != null ? fcfRaw : ocfRaw,
+        fcfFallback: fcfRaw == null && ocfRaw != null,
+      };
+    });
+    const allFinVals = finRows.flatMap((r) => [r.rev, r.ni, r.fcf].filter((v) => v != null && !isNaN(v)));
+    const maxVal = Math.max(1, ...allFinVals.map((v) => Math.abs(v)));
+    const hasRevFallback = finRows.some((r) => r.revFallback);
+    const hasFcfFallback = finRows.some((r) => r.fcfFallback);
+
+    const mkBar = (val, bgColor, label) => {
+      if (val == null || isNaN(val)) {
+        return `<div class="fin5-bar is-empty" title="${esc(label)}: 데이터 없음"></div>`;
+      }
+      const pct = Math.min(100, Math.max(2, (Math.abs(val) / maxVal) * 100));
+      const isNeg = val < 0;
+      return `<div class="fin5-bar ${isNeg ? 'is-neg' : ''}" style="height:${pct.toFixed(1)}%; background:${isNeg ? 'var(--down)' : bgColor};" title="${esc(label)} ${fmtM(val)}${isNeg ? ' (적자/유출)' : ''}"></div>`;
+    };
+
+    const finChartHtml = finRows.length ? `
+      <div class="fin5-plot">
+        ${finRows.map((r) => `
+          <div class="fin5-col">
+            <div class="fin5-bars">
+              ${mkBar(r.rev, 'rgba(148, 163, 184, 0.78)', r.revFallback ? '매출총이익(매출 미공시)' : '매출')}
+              ${mkBar(r.ni, 'var(--tl-green)', '순이익')}
+              ${mkBar(r.fcf, 'var(--tl-blue)', r.fcfFallback ? '영업현금흐름(FCF 미공시)' : 'FCF')}
             </div>
-            <div class="mono muted" style="font-size:10.5px; margin-top:5px;">${esc(a.year)}</div>
+            <div class="fin5-yr">${esc(r.year)}</div>
           </div>
         `).join('')}
       </div>
-      <div class="mono muted" style="font-size:10.5px; margin-top:8px;">■ 매출 (회색) · ■ 순이익 (에메랄드) · ■ FCF (시안)</div>
+      <div class="mono muted" style="font-size:10.5px; margin-top:8px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px;">
+        <span>■ ${hasRevFallback ? '매출/매출총이익' : '매출'} · <span style="color:var(--tl-green);">■ 순이익</span> · <span style="color:var(--tl-blue);">■ ${hasFcfFallback ? 'FCF/OCF' : 'FCF'}</span></span>
+        <span>최댓값 ${fmtM(maxVal)}</span>
+      </div>
     ` : '<div class="muted" style="font-size:12px;">재무 시계열 없음 (ETF/크립토)</div>';
 
     $('quoteWorkspaceBody').innerHTML = `
@@ -1634,7 +1692,7 @@
 
       <!-- Bottom 3 Cards: 5Y Financial Bars + Wall Street Consensus + Company Profile -->
       <div class="grid-3">
-        <div class="card"><div class="section-kicker" style="margin-bottom:8px;">5-YEAR FINANCIAL SUMMARY</div>${finChartHtml}</div>
+        <div class="card fin5-card"><div class="section-kicker" style="margin-bottom:8px;">5-YEAR FINANCIAL SUMMARY</div>${finChartHtml}</div>
         <div class="card"><div class="section-kicker" style="margin-bottom:10px;">WALL STREET CONSENSUS</div>${consensusHtml}</div>
         <div class="card">
           <div class="section-kicker" style="margin-bottom:8px;">COMPANY PROFILE</div>
@@ -4095,14 +4153,12 @@
 
     // Delegated v15.12 control & filter buttons
     document.addEventListener('click', (e) => {
-      const t = e.target.closest('[data-set-theme],[data-set-glass],[data-set-mkt],[data-set-shader],[data-set-density],[data-set-motion],[data-kpi-group],[data-board-filter],[data-hm-mode]');
+      const t = e.target.closest('[data-set-theme],[data-set-glass],[data-set-mkt],[data-set-shader],[data-kpi-group],[data-board-filter],[data-hm-mode]');
       if (!t) return;
       if (t.dataset.setTheme) { STATE.theme = t.dataset.setTheme; applyV15EngineState(true); return; }
       if (t.dataset.setGlass) { STATE.glass = t.dataset.setGlass; applyV15EngineState(false); return; }
       if (t.dataset.setMkt) { STATE.marketColor = t.dataset.setMkt; applyV15EngineState(true); return; }
       if (t.dataset.setShader) { STATE.shaderMode = t.dataset.setShader; applyV15EngineState(false); return; }
-      if (t.dataset.setDensity) { STATE.density = Number(t.dataset.setDensity); applyV15EngineState(false); return; }
-      if (t.dataset.setMotion) { STATE.motion = t.dataset.setMotion; applyV15EngineState(false); return; }
       if (t.dataset.kpiGroup) {
         STATE.groupFilter = STATE.groupFilter === t.dataset.kpiGroup ? 'ALL' : t.dataset.kpiGroup;
         renderHomeHero(); renderGroupChips(); renderScreener();
