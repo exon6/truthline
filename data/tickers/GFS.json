@@ -2088,32 +2088,32 @@
   "sigma_gex": {
     "option_source": "GFS",
     "anchor_price": 35.56,
-    "atm_iv_pct": 62.67,
+    "atm_iv_pct": 68.26,
     "front_expiration": "2026-12-18",
-    "front_dte": 20,
+    "front_dte": 19,
     "is_monthly_fallback": true,
-    "expected_move_usd": 6.43,
-    "band_width_pct": 18.09,
-    "upper_1s": 41.99,
-    "lower_1s": 29.13,
-    "upper_2s": 48.43,
-    "lower_2s": 22.69,
-    "z_score": 0.33,
-    "tl_range": 67,
+    "expected_move_usd": 7.01,
+    "band_width_pct": 19.71,
+    "upper_1s": 42.57,
+    "lower_1s": 28.55,
+    "upper_2s": 49.57,
+    "lower_2s": 21.55,
+    "z_score": 0.31,
+    "tl_range": 65,
     "tl_range_zone": "CRUISE",
     "anchor_cycle": "MONTHLY_OPEX",
     "band_status": "NORMAL",
-    "net_gex_m": -0.13,
+    "net_gex_m": -0.17,
     "gamma_regime": "SHORT_GAMMA",
     "zero_gamma": 37.71,
     "gex_s1": 35.0,
     "gex_s2": 30.0,
     "gex_r1": 45.0,
-    "gex_r2": 48.43,
-    "support_gex_share_pct": 64.3,
+    "gex_r2": 49.57,
+    "support_gex_share_pct": 56.7,
     "sigma_gex_confluence": false,
     "weekly_struct_overlap": true,
-    "pc_oi_ratio": 2.28,
+    "pc_oi_ratio": 2.47,
     "pc_vol_ratio": 0.66,
     "gex_profile": [
       {
@@ -2127,9 +2127,14 @@
         "weekly_gex_m": -0.164
       },
       {
+        "strike": 40.0,
+        "net_gex_m": -0.041,
+        "weekly_gex_m": -0.041
+      },
+      {
         "strike": 45.0,
-        "net_gex_m": 0.064,
-        "weekly_gex_m": 0.064
+        "net_gex_m": 0.058,
+        "weekly_gex_m": 0.058
       }
     ],
     "opex_anchor_price": 35.56,
@@ -3008,7 +3013,7 @@
       "industry_median_ev_ebitda": 22.0,
       "industry_median_ev_sales": 8.5
     },
-    "updated_at": "2026-11-28T13:13:59Z"
+    "updated_at": "2026-11-29T14:48:30Z"
   },
   "financials": {
     "annual": [
@@ -3369,7 +3374,7 @@
     "insider_cluster_buy": true,
     "rsi_divergence": "BULLISH_DIV"
   },
-  "updated_at": "2026-11-28T13:13:59Z",
+  "updated_at": "2026-11-29T14:48:30Z",
   "falsification": {
     "status": "TRIGGERED",
     "triggered_count": 1,
@@ -3394,7 +3399,7 @@
         "code": "VALUATION_STRETCH",
         "label": "안전마진 및 단기 변동성 기준선",
         "threshold": "안전마진 ≤-25% 또는 Z ≥+1.8σ",
-        "current": "안전마진 -31.5% · +0.33σ",
+        "current": "안전마진 -31.5% · +0.31σ",
         "state": "WARN"
       },
       {
@@ -3460,7 +3465,7 @@
   },
   "narrative": {
     "engine": "deterministic-rule-engine",
-    "verdict_summary": "GFS은(는) 옵션 +0.33σ(SHORT_GAMMA) · 기각상태 TRIGGERED이며, 펀더멘털 내재가치 대비 -31.5% 괴리(OVERVALUED) 상태입니다.",
+    "verdict_summary": "GFS은(는) 옵션 +0.31σ(SHORT_GAMMA) · 기각상태 TRIGGERED이며, 펀더멘털 내재가치 대비 -31.5% 괴리(OVERVALUED) 상태입니다.",
     "bull_case": [
       "월가 컨센서스 평균 목표가 $64.32 (상승여력 +70.6%, BUY).",
       "최근 90일 내부자 클러스터 매수 포착(순매수 $402,293).",
@@ -3471,7 +3476,7 @@
       "딜러 숏감마(Short Gamma) 구간 — 제로감마($37.71) 하회 시 변동성 증폭 주의.",
       "20일 이동평균선 2거래일 연속 하회로 단기 차트 모멘텀 약화."
     ],
-    "updated_at": "2026-11-28T13:13:59Z"
+    "updated_at": "2026-11-29T14:48:30Z"
   },
   "timeline_narrative": {
     "beta_used": 1.38,
@@ -4063,11 +4068,11 @@
         },
         {
           "date": "주간 옵션",
-          "label": "±1σ 폭 ±18.09% · SHORT_GAMMA"
+          "label": "±1σ 폭 ±19.71% · SHORT_GAMMA"
         },
         {
           "date": "현재 위치",
-          "label": "Z-Score +0.33σ · GEX S1 $35.0 테스트"
+          "label": "Z-Score +0.31σ · GEX S1 $35.0 테스트"
         }
       ],
       "bull_branch": {
@@ -4079,7 +4084,7 @@
         "title": "숏감마 전환 + Zero Gamma($37.71) 이탈 시 FALSIFICATION 기각 경보"
       },
       "checklist": [
-        "주간 -1σ 하단($29.13)과 GEX S1($35.0) 종가 방어 여부를 확인합니다.",
+        "주간 -1σ 하단($28.55)과 GEX S1($35.0) 종가 방어 여부를 확인합니다.",
         "20일 이동평균선 2거래일 연속 하회 여부를 매일 체크합니다."
       ]
     }

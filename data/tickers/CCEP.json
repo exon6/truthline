@@ -2088,18 +2088,18 @@
   "sigma_gex": {
     "option_source": "CCEP",
     "anchor_price": 115.53,
-    "atm_iv_pct": 35.51,
+    "atm_iv_pct": 36.39,
     "front_expiration": "2026-12-18",
-    "front_dte": 20,
+    "front_dte": 19,
     "is_monthly_fallback": true,
-    "expected_move_usd": 11.84,
-    "band_width_pct": 10.25,
-    "upper_1s": 127.37,
-    "lower_1s": 103.69,
-    "upper_2s": 139.22,
-    "lower_2s": 91.84,
+    "expected_move_usd": 12.14,
+    "band_width_pct": 10.5,
+    "upper_1s": 127.67,
+    "lower_1s": 103.39,
+    "upper_2s": 139.8,
+    "lower_2s": 91.26,
     "z_score": 0.21,
-    "tl_range": 61,
+    "tl_range": 60,
     "tl_range_zone": "CRUISE",
     "anchor_cycle": "MONTHLY_OPEX",
     "band_status": "NORMAL",
@@ -2145,6 +2145,11 @@
         "strike": 125.0,
         "net_gex_m": 0.006,
         "weekly_gex_m": 0.006
+      },
+      {
+        "strike": 130.0,
+        "net_gex_m": 0.003,
+        "weekly_gex_m": 0.003
       }
     ],
     "opex_anchor_price": 115.53,
@@ -3023,7 +3028,7 @@
       "industry_median_ev_ebitda": 16.0,
       "industry_median_ev_sales": 2.0
     },
-    "updated_at": "2026-11-28T13:13:59Z"
+    "updated_at": "2026-11-29T14:48:30Z"
   },
   "financials": {
     "annual": [
@@ -3465,7 +3470,7 @@
     "insider_cluster_buy": false,
     "rsi_divergence": "NONE"
   },
-  "updated_at": "2026-11-28T13:13:59Z",
+  "updated_at": "2026-11-29T14:48:30Z",
   "falsification": {
     "status": "WARNING",
     "triggered_count": 0,
@@ -3558,7 +3563,7 @@
     "bear_case": [
       "다모다란 DCF 내재가치($77.71) 대비 34.2% 고평가 구간으로 밸류에이션 부담 존재."
     ],
-    "updated_at": "2026-11-28T13:13:59Z"
+    "updated_at": "2026-11-29T14:48:30Z"
   },
   "timeline_narrative": {
     "beta_used": 0.85,
@@ -4150,7 +4155,7 @@
         },
         {
           "date": "주간 옵션",
-          "label": "±1σ 폭 ±10.25% · LONG_GAMMA"
+          "label": "±1σ 폭 ±10.5% · LONG_GAMMA"
         },
         {
           "date": "현재 위치",
@@ -4166,7 +4171,7 @@
         "title": "숏감마 전환 + Zero Gamma($112.5) 이탈 시 FALSIFICATION 기각 경보"
       },
       "checklist": [
-        "주간 -1σ 하단($103.69)과 GEX S1($110.0) 종가 방어 여부를 확인합니다.",
+        "주간 -1σ 하단($103.39)과 GEX S1($110.0) 종가 방어 여부를 확인합니다.",
         "20일 이동평균선 2거래일 연속 하회 여부를 매일 체크합니다."
       ]
     }

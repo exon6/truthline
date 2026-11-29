@@ -2088,33 +2088,33 @@
   "sigma_gex": {
     "option_source": "IONQ",
     "anchor_price": 20.72,
-    "atm_iv_pct": 94.73,
+    "atm_iv_pct": 102.15,
     "front_expiration": "2026-12-04",
-    "front_dte": 6,
+    "front_dte": 5,
     "is_monthly_fallback": false,
-    "expected_move_usd": 5.67,
-    "band_width_pct": 27.35,
-    "upper_1s": 26.39,
-    "lower_1s": 15.05,
-    "upper_2s": 32.05,
-    "lower_2s": 9.39,
-    "z_score": 0.75,
-    "tl_range": 88,
+    "expected_move_usd": 6.11,
+    "band_width_pct": 29.49,
+    "upper_1s": 26.83,
+    "lower_1s": 14.61,
+    "upper_2s": 32.94,
+    "lower_2s": 8.5,
+    "z_score": 0.7,
+    "tl_range": 85,
     "tl_range_zone": "CEILING_ZONE",
     "anchor_cycle": "MONTHLY_OPEX",
     "band_status": "NORMAL",
-    "net_gex_m": -0.12,
+    "net_gex_m": -0.4,
     "gamma_regime": "SHORT_GAMMA",
     "zero_gamma": 24.97,
     "gex_s1": 25.0,
     "gex_s2": 20.0,
-    "gex_r1": 30.0,
-    "gex_r2": 26.0,
-    "support_gex_share_pct": 27.5,
+    "gex_r1": 28.0,
+    "gex_r2": 25.5,
+    "support_gex_share_pct": 14.2,
     "sigma_gex_confluence": false,
-    "weekly_struct_overlap": false,
-    "pc_oi_ratio": 1.42,
-    "pc_vol_ratio": 0.38,
+    "weekly_struct_overlap": true,
+    "pc_oi_ratio": 1.81,
+    "pc_vol_ratio": 0.39,
     "gex_profile": [
       {
         "strike": 20.5,
@@ -2123,77 +2123,77 @@
       },
       {
         "strike": 21.0,
-        "net_gex_m": -0.003,
-        "weekly_gex_m": 0.0
+        "net_gex_m": -0.007,
+        "weekly_gex_m": -0.003
       },
       {
         "strike": 21.5,
-        "net_gex_m": 0.003,
+        "net_gex_m": 0.002,
         "weekly_gex_m": 0.002
       },
       {
         "strike": 22.0,
-        "net_gex_m": -0.038,
-        "weekly_gex_m": -0.03
+        "net_gex_m": -0.037,
+        "weekly_gex_m": -0.026
       },
       {
         "strike": 22.5,
-        "net_gex_m": -0.001,
+        "net_gex_m": -0.053,
         "weekly_gex_m": -0.001
       },
       {
         "strike": 23.0,
-        "net_gex_m": -0.022,
+        "net_gex_m": -0.02,
         "weekly_gex_m": -0.019
       },
       {
         "strike": 23.5,
-        "net_gex_m": 0.02,
-        "weekly_gex_m": 0.018
+        "net_gex_m": 0.018,
+        "weekly_gex_m": 0.016
       },
       {
         "strike": 24.0,
-        "net_gex_m": -0.008,
-        "weekly_gex_m": 0.0
+        "net_gex_m": 0.078,
+        "weekly_gex_m": 0.03
       },
       {
         "strike": 24.5,
-        "net_gex_m": -0.015,
-        "weekly_gex_m": 0.0
+        "net_gex_m": -0.001,
+        "weekly_gex_m": 0.01
       },
       {
         "strike": 25.0,
-        "net_gex_m": -0.199,
-        "weekly_gex_m": -0.015
+        "net_gex_m": -0.136,
+        "weekly_gex_m": 0.057
       },
       {
         "strike": 25.5,
-        "net_gex_m": 0.034,
-        "weekly_gex_m": 0.032
+        "net_gex_m": 0.032,
+        "weekly_gex_m": 0.03
       },
       {
         "strike": 26.0,
-        "net_gex_m": 0.039,
+        "net_gex_m": 0.028,
         "weekly_gex_m": 0.026
       },
       {
         "strike": 26.5,
-        "net_gex_m": -0.009,
-        "weekly_gex_m": -0.009
+        "net_gex_m": 0.007,
+        "weekly_gex_m": 0.002
       },
       {
         "strike": 27.0,
-        "net_gex_m": -0.001,
-        "weekly_gex_m": -0.006
+        "net_gex_m": 0.03,
+        "weekly_gex_m": 0.022
       },
       {
         "strike": 27.5,
-        "net_gex_m": 0.011,
+        "net_gex_m": 0.015,
         "weekly_gex_m": 0.011
       },
       {
         "strike": 28.0,
-        "net_gex_m": 0.03,
+        "net_gex_m": 0.033,
         "weekly_gex_m": 0.028
       },
       {
@@ -2203,8 +2203,8 @@
       },
       {
         "strike": 29.0,
-        "net_gex_m": -0.003,
-        "weekly_gex_m": -0.006
+        "net_gex_m": 0.02,
+        "weekly_gex_m": 0.012
       }
     ],
     "opex_anchor_price": 20.72,
@@ -3083,7 +3083,7 @@
       "industry_median_ev_ebitda": 22.0,
       "industry_median_ev_sales": 8.5
     },
-    "updated_at": "2026-11-28T13:13:59Z"
+    "updated_at": "2026-11-29T14:48:30Z"
   },
   "financials": {
     "annual": [
@@ -3103,7 +3103,7 @@
         "debt_m": 0.0,
         "net_debt_m": -36.1,
         "equity_m": 53.7,
-        "shares_m": null,
+        "shares_m": 118.15,
         "interest_expense_m": null,
         "eff_tax_rate": 0.21,
         "op_margin_pct": null,
@@ -3473,7 +3473,7 @@
     "insider_cluster_buy": false,
     "rsi_divergence": "NONE"
   },
-  "updated_at": "2026-11-28T13:13:59Z",
+  "updated_at": "2026-11-29T14:48:31Z",
   "falsification": {
     "status": "TRIGGERED",
     "triggered_count": 2,
@@ -3498,7 +3498,7 @@
         "code": "VALUATION_STRETCH",
         "label": "안전마진 및 단기 변동성 기준선",
         "threshold": "안전마진 ≤-25% 또는 Z ≥+1.8σ",
-        "current": "안전마진 -67.7% · +0.75σ",
+        "current": "안전마진 -67.7% · +0.70σ",
         "state": "WARN"
       },
       {
@@ -3564,7 +3564,7 @@
   },
   "narrative": {
     "engine": "deterministic-rule-engine",
-    "verdict_summary": "IONQ은(는) 옵션 +0.75σ(SHORT_GAMMA) · 기각상태 TRIGGERED이며, 펀더멘털 내재가치 대비 -67.7% 괴리(OVERVALUED) 상태입니다.",
+    "verdict_summary": "IONQ은(는) 옵션 +0.70σ(SHORT_GAMMA) · 기각상태 TRIGGERED이며, 펀더멘털 내재가치 대비 -67.7% 괴리(OVERVALUED) 상태입니다.",
     "bull_case": [
       "월가 컨센서스 평균 목표가 $54.27 (상승여력 +117.4%, BUY)."
     ],
@@ -3573,7 +3573,7 @@
       "딜러 숏감마(Short Gamma) 구간 — 제로감마($24.97) 하회 시 변동성 증폭 주의.",
       "20일 이동평균선 2거래일 연속 하회로 단기 차트 모멘텀 약화."
     ],
-    "updated_at": "2026-11-28T13:13:59Z"
+    "updated_at": "2026-11-29T14:48:31Z"
   },
   "timeline_narrative": {
     "beta_used": 1.38,
@@ -4193,23 +4193,23 @@
         },
         {
           "date": "주간 옵션",
-          "label": "±1σ 폭 ±27.35% · SHORT_GAMMA"
+          "label": "±1σ 폭 ±29.49% · SHORT_GAMMA"
         },
         {
           "date": "현재 위치",
-          "label": "Z-Score +0.75σ · GEX S1 $25.0 테스트"
+          "label": "Z-Score +0.70σ · GEX S1 $25.0 테스트"
         }
       ],
       "bull_branch": {
         "tag": "[강세] 지지 방어",
-        "title": "GEX S1($25.0) 지지 및 롱감마 안착 시 R1($30.0) 향한 반등"
+        "title": "GEX S1($25.0) 지지 및 롱감마 안착 시 R1($28.0) 향한 반등"
       },
       "bear_branch": {
         "tag": "[약세] 기준선 이탈",
         "title": "숏감마 전환 + Zero Gamma($24.97) 이탈 시 FALSIFICATION 기각 경보"
       },
       "checklist": [
-        "주간 -1σ 하단($15.05)과 GEX S1($25.0) 종가 방어 여부를 확인합니다.",
+        "주간 -1σ 하단($14.61)과 GEX S1($25.0) 종가 방어 여부를 확인합니다.",
         "20일 이동평균선 2거래일 연속 하회 여부를 매일 체크합니다."
       ]
     }

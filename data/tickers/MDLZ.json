@@ -2088,38 +2088,38 @@
   "sigma_gex": {
     "option_source": "MDLZ",
     "anchor_price": 66.28,
-    "atm_iv_pct": 26.17,
+    "atm_iv_pct": 28.44,
     "front_expiration": "2026-12-04",
-    "front_dte": 6,
+    "front_dte": 5,
     "is_monthly_fallback": false,
-    "expected_move_usd": 5.01,
-    "band_width_pct": 7.56,
-    "upper_1s": 71.29,
-    "lower_1s": 61.27,
-    "upper_2s": 76.3,
-    "lower_2s": 56.26,
-    "z_score": 0.3,
-    "tl_range": 65,
+    "expected_move_usd": 5.44,
+    "band_width_pct": 8.21,
+    "upper_1s": 71.72,
+    "lower_1s": 60.84,
+    "upper_2s": 77.16,
+    "lower_2s": 55.4,
+    "z_score": 0.27,
+    "tl_range": 64,
     "tl_range_zone": "CRUISE",
     "anchor_cycle": "MONTHLY_OPEX",
     "band_status": "NORMAL",
-    "net_gex_m": 5.54,
+    "net_gex_m": 6.15,
     "gamma_regime": "LONG_GAMMA",
     "zero_gamma": 62.25,
-    "gex_s1": 67.5,
+    "gex_s1": 55.0,
     "gex_s2": 60.0,
     "gex_r1": 70.0,
-    "gex_r2": 72.5,
-    "support_gex_share_pct": 3.3,
+    "gex_r2": 67.5,
+    "support_gex_share_pct": 2.6,
     "sigma_gex_confluence": false,
     "weekly_struct_overlap": false,
-    "pc_oi_ratio": 0.18,
+    "pc_oi_ratio": 0.46,
     "pc_vol_ratio": 0.35,
     "gex_profile": [
       {
         "strike": 60.0,
-        "net_gex_m": -0.148,
-        "weekly_gex_m": 0.0
+        "net_gex_m": -0.104,
+        "weekly_gex_m": -0.001
       },
       {
         "strike": 62.0,
@@ -2128,7 +2128,7 @@
       },
       {
         "strike": 62.5,
-        "net_gex_m": 0.589,
+        "net_gex_m": 0.418,
         "weekly_gex_m": 0.0
       },
       {
@@ -2138,57 +2138,57 @@
       },
       {
         "strike": 64.0,
-        "net_gex_m": 0.024,
+        "net_gex_m": 0.022,
         "weekly_gex_m": 0.01
       },
       {
         "strike": 65.0,
-        "net_gex_m": 1.166,
+        "net_gex_m": 1.12,
         "weekly_gex_m": 0.019
       },
       {
         "strike": 66.0,
-        "net_gex_m": 0.047,
-        "weekly_gex_m": 0.026
+        "net_gex_m": 0.037,
+        "weekly_gex_m": 0.025
       },
       {
         "strike": 67.0,
-        "net_gex_m": -0.005,
-        "weekly_gex_m": -0.014
+        "net_gex_m": 0.015,
+        "weekly_gex_m": 0.003
       },
       {
         "strike": 67.5,
-        "net_gex_m": -0.21,
+        "net_gex_m": 0.676,
         "weekly_gex_m": 0.0
       },
       {
         "strike": 68.0,
-        "net_gex_m": 0.021,
-        "weekly_gex_m": 0.0
+        "net_gex_m": 0.035,
+        "weekly_gex_m": 0.013
       },
       {
         "strike": 69.0,
         "net_gex_m": 0.163,
-        "weekly_gex_m": 0.038
+        "weekly_gex_m": 0.039
       },
       {
         "strike": 70.0,
-        "net_gex_m": 3.471,
-        "weekly_gex_m": -0.002
+        "net_gex_m": 3.496,
+        "weekly_gex_m": 0.01
       },
       {
         "strike": 71.0,
-        "net_gex_m": 0.021,
+        "net_gex_m": 0.039,
         "weekly_gex_m": 0.02
       },
       {
         "strike": 72.0,
-        "net_gex_m": 0.0,
-        "weekly_gex_m": 0.0
+        "net_gex_m": 0.011,
+        "weekly_gex_m": 0.003
       },
       {
         "strike": 72.5,
-        "net_gex_m": 0.345,
+        "net_gex_m": 0.344,
         "weekly_gex_m": 0.0
       },
       {
@@ -2198,8 +2198,8 @@
       },
       {
         "strike": 74.0,
-        "net_gex_m": 0.025,
-        "weekly_gex_m": 0.025
+        "net_gex_m": 0.034,
+        "weekly_gex_m": 0.034
       },
       {
         "strike": 75.0,
@@ -3083,7 +3083,7 @@
       "industry_median_ev_ebitda": 16.0,
       "industry_median_ev_sales": 2.0
     },
-    "updated_at": "2026-11-28T13:13:59Z"
+    "updated_at": "2026-11-29T14:48:30Z"
   },
   "financials": {
     "annual": [
@@ -3100,17 +3100,17 @@
         "capex_m": 1224.0,
         "fcf_m": 1614.0,
         "cash_m": 0.0,
-        "debt_m": 2531.0,
-        "net_debt_m": 2531.0,
-        "equity_m": 25161.0,
-        "shares_m": 1573.0,
+        "debt_m": 17268.0,
+        "net_debt_m": 17268.0,
+        "equity_m": 25195.0,
+        "shares_m": null,
         "interest_expense_m": 515.0,
         "eff_tax_rate": 0.21,
         "op_margin_pct": 9.85,
         "net_margin_pct": 6.31,
         "fcf_margin_pct": 6.23,
-        "roic_pct": 7.29,
-        "roe_pct": 6.5,
+        "roic_pct": 4.75,
+        "roe_pct": 6.49,
         "total_assets_m": 61506.0,
         "current_assets_m": 8480.0,
         "total_liabilities_m": 36323.0,
@@ -3133,17 +3133,17 @@
         "capex_m": 1014.0,
         "fcf_m": 1579.0,
         "cash_m": 0.0,
-        "debt_m": 3517.0,
-        "net_debt_m": 3517.0,
-        "equity_m": 25994.0,
+        "debt_m": 17716.0,
+        "net_debt_m": 17716.0,
+        "equity_m": 26025.0,
         "shares_m": 1531.0,
         "interest_expense_m": 396.0,
         "eff_tax_rate": 0.35,
         "op_margin_pct": 13.37,
         "net_margin_pct": 10.92,
         "fcf_margin_pct": 6.1,
-        "roic_pct": 7.63,
-        "roe_pct": 10.88,
+        "roic_pct": 5.14,
+        "roe_pct": 10.87,
         "total_assets_m": 62957.0,
         "current_assets_m": 7520.0,
         "total_liabilities_m": 36883.0,
@@ -3166,17 +3166,17 @@
         "capex_m": 1095.0,
         "fcf_m": 2853.0,
         "cash_m": 0.0,
-        "debt_m": 3192.0,
-        "net_debt_m": 3192.0,
-        "equity_m": 25637.0,
+        "debt_m": 18442.0,
+        "net_debt_m": 18442.0,
+        "equity_m": 25602.0,
         "shares_m": 1486.0,
         "interest_expense_m": 462.0,
         "eff_tax_rate": 0.21,
         "op_margin_pct": 12.77,
         "net_margin_pct": 12.79,
         "fcf_margin_pct": 11.0,
-        "roic_pct": 9.08,
-        "roe_pct": 12.94,
+        "roic_pct": 5.94,
+        "roe_pct": 12.96,
         "total_assets_m": 62618.0,
         "current_assets_m": 7604.0,
         "total_liabilities_m": 37016.0,
@@ -3199,17 +3199,17 @@
         "capex_m": 925.0,
         "fcf_m": 3040.0,
         "cash_m": 0.0,
-        "debt_m": 2638.0,
-        "net_debt_m": 2638.0,
-        "equity_m": 27241.0,
+        "debt_m": 18513.0,
+        "net_debt_m": 18513.0,
+        "equity_m": 27317.0,
         "shares_m": 1458.0,
         "interest_expense_m": 484.0,
         "eff_tax_rate": 0.05,
         "op_margin_pct": 14.86,
         "net_margin_pct": 15.19,
         "fcf_margin_pct": 11.75,
-        "roic_pct": 12.22,
-        "roe_pct": 14.42,
+        "roic_pct": 7.97,
+        "roe_pct": 14.38,
         "total_assets_m": 64515.0,
         "current_assets_m": 7630.0,
         "total_liabilities_m": 37198.0,
@@ -3234,15 +3234,15 @@
         "cash_m": 0.0,
         "debt_m": 29.0,
         "net_debt_m": 29.0,
-        "equity_m": 27578.0,
+        "equity_m": 27654.0,
         "shares_m": 1441.0,
         "interest_expense_m": 423.0,
         "eff_tax_rate": 0.35,
         "op_margin_pct": 14.5,
         "net_margin_pct": 13.37,
         "fcf_margin_pct": 11.67,
-        "roic_pct": 9.07,
-        "roe_pct": 12.89,
+        "roic_pct": 9.05,
+        "roe_pct": 12.86,
         "total_assets_m": 67810.0,
         "current_assets_m": 9979.0,
         "total_liabilities_m": 40156.0,
@@ -3267,15 +3267,15 @@
         "cash_m": 0.0,
         "debt_m": 216.0,
         "net_debt_m": 216.0,
-        "equity_m": 28269.0,
+        "equity_m": 28323.0,
         "shares_m": 1413.0,
         "interest_expense_m": 365.0,
         "eff_tax_rate": 0.35,
         "op_margin_pct": 16.2,
         "net_margin_pct": 14.97,
         "fcf_margin_pct": 11.06,
-        "roic_pct": 10.62,
-        "roe_pct": 15.21,
+        "roic_pct": 10.6,
+        "roe_pct": 15.18,
         "total_assets_m": 67092.0,
         "current_assets_m": 10342.0,
         "total_liabilities_m": 38769.0,
@@ -3300,15 +3300,15 @@
         "cash_m": 0.0,
         "debt_m": 2299.0,
         "net_debt_m": 2299.0,
-        "equity_m": 26883.0,
+        "equity_m": 26920.0,
         "shares_m": 1385.0,
         "interest_expense_m": 428.0,
         "eff_tax_rate": 0.35,
         "op_margin_pct": 11.22,
         "net_margin_pct": 8.63,
         "fcf_margin_pct": 9.53,
-        "roic_pct": 7.87,
-        "roe_pct": 10.11,
+        "roic_pct": 7.86,
+        "roe_pct": 10.09,
         "total_assets_m": 71161.0,
         "current_assets_m": 10091.0,
         "total_liabilities_m": 44241.0,
@@ -3333,15 +3333,15 @@
         "cash_m": 0.0,
         "debt_m": 420.0,
         "net_debt_m": 420.0,
-        "equity_m": 28332.0,
+        "equity_m": 28366.0,
         "shares_m": 1370.0,
         "interest_expense_m": 550.0,
         "eff_tax_rate": 0.35,
         "op_margin_pct": 15.28,
         "net_margin_pct": 13.77,
         "fcf_margin_pct": 10.0,
-        "roic_pct": 12.44,
-        "roe_pct": 17.5,
+        "roic_pct": 12.42,
+        "roe_pct": 17.48,
         "total_assets_m": 71391.0,
         "current_assets_m": 11703.0,
         "total_liabilities_m": 43025.0,
@@ -3614,7 +3614,7 @@
     "insider_cluster_buy": false,
     "rsi_divergence": "NONE"
   },
-  "updated_at": "2026-11-28T13:13:59Z",
+  "updated_at": "2026-11-29T14:48:30Z",
   "falsification": {
     "status": "WARNING",
     "triggered_count": 0,
@@ -3624,7 +3624,7 @@
       {
         "code": "GEX_FLOOR_BREACH",
         "label": "옵션 GEX 핵심 지지선(S1) 방어",
-        "threshold": "S1 $67.5 유지 (숏감마 하회 시 기각)",
+        "threshold": "S1 $55.0 유지 (숏감마 하회 시 기각)",
         "current": "현재가 $67.77 · LONG_GAMMA",
         "state": "PASS"
       },
@@ -3639,7 +3639,7 @@
         "code": "VALUATION_STRETCH",
         "label": "안전마진 및 단기 변동성 기준선",
         "threshold": "안전마진 ≤-25% 또는 Z ≥+1.8σ",
-        "current": "안전마진 -59.4% · +0.30σ",
+        "current": "안전마진 -59.4% · +0.27σ",
         "state": "WARN"
       },
       {
@@ -3705,7 +3705,7 @@
   },
   "narrative": {
     "engine": "deterministic-rule-engine",
-    "verdict_summary": "MDLZ은(는) 옵션 +0.30σ(LONG_GAMMA) · 기각상태 WARNING이며, 펀더멘털 내재가치 대비 -59.4% 괴리(OVERVALUED) 상태입니다.",
+    "verdict_summary": "MDLZ은(는) 옵션 +0.27σ(LONG_GAMMA) · 기각상태 WARNING이며, 펀더멘털 내재가치 대비 -59.4% 괴리(OVERVALUED) 상태입니다.",
     "bull_case": [
       "딜러 롱감마(Long Gamma) 구간으로 일간 변동성 억제 및 지지선 방어 유리.",
       "이평선 정배열 강세(차트 점수 100/100)."
@@ -3713,7 +3713,7 @@
     "bear_case": [
       "다모다란 DCF 내재가치($27.54) 대비 59.4% 고평가 구간으로 밸류에이션 부담 존재."
     ],
-    "updated_at": "2026-11-28T13:13:59Z"
+    "updated_at": "2026-11-29T14:48:30Z"
   },
   "timeline_narrative": {
     "beta_used": 0.87,
@@ -4347,23 +4347,23 @@
         },
         {
           "date": "주간 옵션",
-          "label": "±1σ 폭 ±7.56% · LONG_GAMMA"
+          "label": "±1σ 폭 ±8.21% · LONG_GAMMA"
         },
         {
           "date": "현재 위치",
-          "label": "Z-Score +0.30σ · GEX S1 $67.5 테스트"
+          "label": "Z-Score +0.27σ · GEX S1 $55.0 테스트"
         }
       ],
       "bull_branch": {
         "tag": "[강세] 지지 방어",
-        "title": "GEX S1($67.5) 지지 및 롱감마 안착 시 R1($70.0) 향한 반등"
+        "title": "GEX S1($55.0) 지지 및 롱감마 안착 시 R1($70.0) 향한 반등"
       },
       "bear_branch": {
         "tag": "[약세] 기준선 이탈",
         "title": "숏감마 전환 + Zero Gamma($62.25) 이탈 시 FALSIFICATION 기각 경보"
       },
       "checklist": [
-        "주간 -1σ 하단($61.27)과 GEX S1($67.5) 종가 방어 여부를 확인합니다.",
+        "주간 -1σ 하단($60.84)과 GEX S1($55.0) 종가 방어 여부를 확인합니다.",
         "20일 이동평균선 2거래일 연속 하회 여부를 매일 체크합니다."
       ]
     }

@@ -2088,63 +2088,68 @@
   "sigma_gex": {
     "option_source": "CDNS",
     "anchor_price": 281.58,
-    "atm_iv_pct": 51.06,
+    "atm_iv_pct": 54.37,
     "front_expiration": "2026-12-04",
-    "front_dte": 6,
+    "front_dte": 5,
     "is_monthly_fallback": false,
-    "expected_move_usd": 41.51,
-    "band_width_pct": 14.74,
-    "upper_1s": 323.09,
-    "lower_1s": 240.07,
-    "upper_2s": 364.59,
-    "lower_2s": 198.57,
-    "z_score": 0.54,
-    "tl_range": 77,
+    "expected_move_usd": 44.2,
+    "band_width_pct": 15.7,
+    "upper_1s": 325.78,
+    "lower_1s": 237.38,
+    "upper_2s": 369.97,
+    "lower_2s": 193.19,
+    "z_score": 0.51,
+    "tl_range": 75,
     "tl_range_zone": "CRUISE",
     "anchor_cycle": "MONTHLY_OPEX",
     "band_status": "NORMAL",
-    "net_gex_m": -0.3,
+    "net_gex_m": -1.91,
     "gamma_regime": "SHORT_GAMMA",
     "zero_gamma": 303.91,
     "gex_s1": 305.0,
-    "gex_s2": 270.0,
-    "gex_r1": 330.0,
-    "gex_r2": 340.0,
-    "support_gex_share_pct": 21.0,
+    "gex_s2": 300.0,
+    "gex_r1": 340.0,
+    "gex_r2": 330.0,
+    "support_gex_share_pct": 15.4,
     "sigma_gex_confluence": false,
-    "weekly_struct_overlap": true,
-    "pc_oi_ratio": 1.23,
-    "pc_vol_ratio": 0.89,
+    "weekly_struct_overlap": false,
+    "pc_oi_ratio": 1.59,
+    "pc_vol_ratio": 0.87,
     "gex_profile": [
       {
-        "strike": 275.0,
-        "net_gex_m": 0.002,
+        "strike": 280.0,
+        "net_gex_m": -0.404,
         "weekly_gex_m": -0.003
       },
       {
-        "strike": 280.0,
-        "net_gex_m": -0.012,
-        "weekly_gex_m": -0.004
+        "strike": 282.5,
+        "net_gex_m": 0.001,
+        "weekly_gex_m": 0.002
       },
       {
         "strike": 285.0,
-        "net_gex_m": -0.104,
-        "weekly_gex_m": -0.025
+        "net_gex_m": -0.108,
+        "weekly_gex_m": -0.026
       },
       {
         "strike": 287.5,
-        "net_gex_m": -0.002,
-        "weekly_gex_m": -0.001
+        "net_gex_m": 0.007,
+        "weekly_gex_m": 0.007
       },
       {
         "strike": 290.0,
-        "net_gex_m": -0.14,
+        "net_gex_m": -0.195,
+        "weekly_gex_m": -0.04
+      },
+      {
+        "strike": 292.5,
+        "net_gex_m": 0.003,
         "weekly_gex_m": 0.003
       },
       {
         "strike": 295.0,
-        "net_gex_m": -0.15,
-        "weekly_gex_m": 0.001
+        "net_gex_m": -0.166,
+        "weekly_gex_m": -0.003
       },
       {
         "strike": 297.5,
@@ -2153,57 +2158,52 @@
       },
       {
         "strike": 300.0,
-        "net_gex_m": 0.071,
-        "weekly_gex_m": -0.016
+        "net_gex_m": -0.437,
+        "weekly_gex_m": -0.012
       },
       {
         "strike": 302.5,
-        "net_gex_m": 0.033,
-        "weekly_gex_m": 0.033
+        "net_gex_m": 0.034,
+        "weekly_gex_m": 0.034
       },
       {
         "strike": 305.0,
-        "net_gex_m": -0.613,
-        "weekly_gex_m": 0.006
+        "net_gex_m": -0.628,
+        "weekly_gex_m": -0.011
       },
       {
         "strike": 307.5,
-        "net_gex_m": 0.031,
-        "weekly_gex_m": 0.02
+        "net_gex_m": 0.034,
+        "weekly_gex_m": 0.022
       },
       {
         "strike": 310.0,
-        "net_gex_m": 0.131,
-        "weekly_gex_m": -0.02
-      },
-      {
-        "strike": 315.0,
-        "net_gex_m": 0.073,
-        "weekly_gex_m": 0.013
-      },
-      {
-        "strike": 320.0,
-        "net_gex_m": -0.051,
+        "net_gex_m": -0.263,
         "weekly_gex_m": -0.009
       },
       {
+        "strike": 315.0,
+        "net_gex_m": -0.211,
+        "weekly_gex_m": 0.014
+      },
+      {
+        "strike": 320.0,
+        "net_gex_m": 0.009,
+        "weekly_gex_m": 0.037
+      },
+      {
+        "strike": 322.5,
+        "net_gex_m": 0.001,
+        "weekly_gex_m": 0.001
+      },
+      {
         "strike": 325.0,
-        "net_gex_m": -0.058,
+        "net_gex_m": -0.004,
         "weekly_gex_m": -0.0
       },
       {
         "strike": 330.0,
-        "net_gex_m": 0.325,
-        "weekly_gex_m": 0.0
-      },
-      {
-        "strike": 332.5,
-        "net_gex_m": 0.0,
-        "weekly_gex_m": 0.0
-      },
-      {
-        "strike": 335.0,
-        "net_gex_m": 0.072,
+        "net_gex_m": 0.175,
         "weekly_gex_m": 0.001
       }
     ],
@@ -3083,13 +3083,13 @@
       "industry_median_ev_ebitda": 25.0,
       "industry_median_ev_sales": 9.0
     },
-    "updated_at": "2026-11-28T13:13:59Z"
+    "updated_at": "2026-11-29T14:48:30Z"
   },
   "financials": {
     "annual": [
       {
         "year": "2015",
-        "revenue_m": null,
+        "revenue_m": 1580.9,
         "revenue_yoy_pct": null,
         "gross_profit_m": null,
         "ebit_m": 206.6,
@@ -3103,12 +3103,12 @@
         "debt_m": 0.0,
         "net_debt_m": -1022.6,
         "equity_m": 1333.6,
-        "shares_m": 306.77,
+        "shares_m": null,
         "interest_expense_m": 34.1,
         "eff_tax_rate": 0.122,
-        "op_margin_pct": null,
-        "net_margin_pct": null,
-        "fcf_margin_pct": null,
+        "op_margin_pct": 13.07,
+        "net_margin_pct": 10.05,
+        "fcf_margin_pct": 17.52,
         "roic_pct": 58.34,
         "roe_pct": 11.92,
         "total_assets_m": 3209.6,
@@ -3123,7 +3123,7 @@
       {
         "year": "2016",
         "revenue_m": 1816.1,
-        "revenue_yoy_pct": null,
+        "revenue_yoy_pct": 14.87,
         "gross_profit_m": null,
         "ebit_m": 244.9,
         "ebitda_m": 364.5,
@@ -3136,7 +3136,7 @@
         "debt_m": 0.0,
         "net_debt_m": -468.3,
         "equity_m": 741.8,
-        "shares_m": 291.26,
+        "shares_m": null,
         "interest_expense_m": 23.7,
         "eff_tax_rate": 0.144,
         "op_margin_pct": 13.49,
@@ -3181,7 +3181,7 @@
         "current_assets_m": 980.0,
         "total_liabilities_m": null,
         "current_liabilities_m": 642.4,
-        "retained_earnings_m": 426.9,
+        "retained_earnings_m": 341.0,
         "sbc_m": 130.0,
         "buybacks_m": 100.0,
         "dividends_paid_m": null
@@ -3713,7 +3713,7 @@
     "insider_cluster_buy": false,
     "rsi_divergence": "NONE"
   },
-  "updated_at": "2026-11-28T13:13:59Z",
+  "updated_at": "2026-11-29T14:48:30Z",
   "falsification": {
     "status": "TRIGGERED",
     "triggered_count": 2,
@@ -3738,7 +3738,7 @@
         "code": "VALUATION_STRETCH",
         "label": "안전마진 및 단기 변동성 기준선",
         "threshold": "안전마진 ≤-25% 또는 Z ≥+1.8σ",
-        "current": "안전마진 -72.5% · +0.54σ",
+        "current": "안전마진 -72.5% · +0.51σ",
         "state": "WARN"
       },
       {
@@ -3804,7 +3804,7 @@
   },
   "narrative": {
     "engine": "deterministic-rule-engine",
-    "verdict_summary": "CDNS은(는) 옵션 +0.54σ(SHORT_GAMMA) · 기각상태 TRIGGERED이며, 펀더멘털 내재가치 대비 -72.5% 괴리(OVERVALUED) 상태입니다.",
+    "verdict_summary": "CDNS은(는) 옵션 +0.51σ(SHORT_GAMMA) · 기각상태 TRIGGERED이며, 펀더멘털 내재가치 대비 -72.5% 괴리(OVERVALUED) 상태입니다.",
     "bull_case": [
       "월가 컨센서스 평균 목표가 $411.89 (상승여력 +35.5%, BUY)."
     ],
@@ -3813,7 +3813,7 @@
       "딜러 숏감마(Short Gamma) 구간 — 제로감마($303.91) 하회 시 변동성 증폭 주의.",
       "20일 이동평균선 2거래일 연속 하회로 단기 차트 모멘텀 약화."
     ],
-    "updated_at": "2026-11-28T13:13:59Z"
+    "updated_at": "2026-11-29T14:48:30Z"
   },
   "timeline_narrative": {
     "beta_used": 1.18,
@@ -4447,23 +4447,23 @@
         },
         {
           "date": "주간 옵션",
-          "label": "±1σ 폭 ±14.74% · SHORT_GAMMA"
+          "label": "±1σ 폭 ±15.7% · SHORT_GAMMA"
         },
         {
           "date": "현재 위치",
-          "label": "Z-Score +0.54σ · GEX S1 $305.0 테스트"
+          "label": "Z-Score +0.51σ · GEX S1 $305.0 테스트"
         }
       ],
       "bull_branch": {
         "tag": "[강세] 지지 방어",
-        "title": "GEX S1($305.0) 지지 및 롱감마 안착 시 R1($330.0) 향한 반등"
+        "title": "GEX S1($305.0) 지지 및 롱감마 안착 시 R1($340.0) 향한 반등"
       },
       "bear_branch": {
         "tag": "[약세] 기준선 이탈",
         "title": "숏감마 전환 + Zero Gamma($303.91) 이탈 시 FALSIFICATION 기각 경보"
       },
       "checklist": [
-        "주간 -1σ 하단($240.07)과 GEX S1($305.0) 종가 방어 여부를 확인합니다.",
+        "주간 -1σ 하단($237.38)과 GEX S1($305.0) 종가 방어 여부를 확인합니다.",
         "20일 이동평균선 2거래일 연속 하회 여부를 매일 체크합니다."
       ]
     }

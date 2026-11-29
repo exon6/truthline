@@ -2088,43 +2088,53 @@
   "sigma_gex": {
     "option_source": "AZN",
     "anchor_price": 174.35,
-    "atm_iv_pct": 27.36,
+    "atm_iv_pct": 28.04,
     "front_expiration": "2026-12-18",
-    "front_dte": 20,
+    "front_dte": 19,
     "is_monthly_fallback": true,
-    "expected_move_usd": 13.77,
-    "band_width_pct": 7.9,
-    "upper_1s": 188.12,
-    "lower_1s": 160.58,
-    "upper_2s": 201.89,
-    "lower_2s": 146.81,
-    "z_score": 0.68,
-    "tl_range": 84,
+    "expected_move_usd": 14.11,
+    "band_width_pct": 8.09,
+    "upper_1s": 188.46,
+    "lower_1s": 160.24,
+    "upper_2s": 202.58,
+    "lower_2s": 146.12,
+    "z_score": 0.66,
+    "tl_range": 83,
     "tl_range_zone": "CEILING_ZONE",
     "anchor_cycle": "MONTHLY_OPEX",
     "band_status": "NORMAL",
-    "net_gex_m": 0.2,
-    "gamma_regime": "LONG_GAMMA",
-    "zero_gamma": 182.5,
+    "net_gex_m": -0.55,
+    "gamma_regime": "SHORT_GAMMA",
+    "zero_gamma": 167.5,
     "gex_s1": 185.0,
     "gex_s2": 170.0,
     "gex_r1": 190.0,
     "gex_r2": 195.0,
-    "support_gex_share_pct": 23.1,
+    "support_gex_share_pct": 26.4,
     "sigma_gex_confluence": false,
     "weekly_struct_overlap": true,
-    "pc_oi_ratio": 0.95,
+    "pc_oi_ratio": 1.24,
     "pc_vol_ratio": 0.93,
     "gex_profile": [
+      {
+        "strike": 135.0,
+        "net_gex_m": -0.001,
+        "weekly_gex_m": -0.001
+      },
       {
         "strike": 140.0,
         "net_gex_m": -0.003,
         "weekly_gex_m": -0.003
       },
       {
+        "strike": 145.0,
+        "net_gex_m": -0.005,
+        "weekly_gex_m": -0.005
+      },
+      {
         "strike": 150.0,
-        "net_gex_m": 0.002,
-        "weekly_gex_m": 0.002
+        "net_gex_m": -0.041,
+        "weekly_gex_m": -0.041
       },
       {
         "strike": 155.0,
@@ -2133,8 +2143,8 @@
       },
       {
         "strike": 160.0,
-        "net_gex_m": 0.601,
-        "weekly_gex_m": 0.601
+        "net_gex_m": 0.369,
+        "weekly_gex_m": 0.369
       },
       {
         "strike": 165.0,
@@ -2143,13 +2153,13 @@
       },
       {
         "strike": 170.0,
-        "net_gex_m": -0.988,
-        "weekly_gex_m": -0.988
+        "net_gex_m": -0.99,
+        "weekly_gex_m": -0.99
       },
       {
         "strike": 175.0,
-        "net_gex_m": 0.642,
-        "weekly_gex_m": 0.642
+        "net_gex_m": 0.123,
+        "weekly_gex_m": 0.123
       },
       {
         "strike": 180.0,
@@ -2158,8 +2168,8 @@
       },
       {
         "strike": 185.0,
-        "net_gex_m": -1.189,
-        "weekly_gex_m": -1.189
+        "net_gex_m": -1.18,
+        "weekly_gex_m": -1.18
       },
       {
         "strike": 190.0,
@@ -2168,13 +2178,18 @@
       },
       {
         "strike": 195.0,
-        "net_gex_m": 0.396,
-        "weekly_gex_m": 0.396
+        "net_gex_m": 0.353,
+        "weekly_gex_m": 0.353
       },
       {
         "strike": 200.0,
-        "net_gex_m": 0.103,
-        "weekly_gex_m": 0.103
+        "net_gex_m": 0.111,
+        "weekly_gex_m": 0.111
+      },
+      {
+        "strike": 210.0,
+        "net_gex_m": 0.077,
+        "weekly_gex_m": 0.077
       },
       {
         "strike": 220.0,
@@ -3063,7 +3078,7 @@
       "industry_median_ev_ebitda": 16.0,
       "industry_median_ev_sales": 4.5
     },
-    "updated_at": "2026-11-28T13:13:59Z"
+    "updated_at": "2026-11-29T14:48:30Z"
   },
   "financials": {
     "annual": [
@@ -3490,19 +3505,19 @@
     "insider_cluster_buy": false,
     "rsi_divergence": "NONE"
   },
-  "updated_at": "2026-11-28T13:13:59Z",
+  "updated_at": "2026-11-29T14:48:30Z",
   "falsification": {
-    "status": "WARNING",
-    "triggered_count": 0,
-    "warning_count": 2,
-    "line_summary": "주의 경보 2건 누적 — 추가 이탈 시 포지션 축소 또는 가설 폐기 검토 구간.",
+    "status": "TRIGGERED",
+    "triggered_count": 1,
+    "warning_count": 1,
+    "line_summary": "기각 조건 1건 발동 — 매수 가설을 원점에서 재점검하고 기준선을 재설정해야 합니다.",
     "conditions": [
       {
         "code": "GEX_FLOOR_BREACH",
         "label": "옵션 GEX 핵심 지지선(S1) 방어",
         "threshold": "S1 $185.0 유지 (숏감마 하회 시 기각)",
-        "current": "현재가 $183.69 · LONG_GAMMA",
-        "state": "WARN"
+        "current": "현재가 $183.69 · SHORT_GAMMA",
+        "state": "TRIGGERED"
       },
       {
         "code": "TREND_BREAKDOWN",
@@ -3515,7 +3530,7 @@
         "code": "VALUATION_STRETCH",
         "label": "안전마진 및 단기 변동성 기준선",
         "threshold": "안전마진 ≤-25% 또는 Z ≥+1.8σ",
-        "current": "안전마진 -26.2% · +0.68σ",
+        "current": "안전마진 -26.2% · +0.66σ",
         "state": "WARN"
       },
       {
@@ -3538,14 +3553,14 @@
     "total": 17
   },
   "truthline_target": {
-    "target_price": 146.41,
-    "bear_target": 114.43,
-    "bull_target": 178.39,
+    "target_price": 127.31,
+    "bear_target": 99.51,
+    "bull_target": 155.11,
     "base_ensemble_price": 156.02,
-    "upside_pct": -20.3,
+    "upside_pct": -30.7,
     "confidence_grade": "B",
     "model_dispersion_pct": 17.6,
-    "tactical_signal": "TRIM_OVERVALUED",
+    "tactical_signal": "FALSIFIED",
     "profile_type": "MATURE_QUALITY",
     "profile_label_ko": "성숙 우량형",
     "models": {
@@ -3563,27 +3578,27 @@
     "multipliers": {
       "macro": 1.0,
       "quality": 1.02,
-      "falsif": 0.92,
-      "combined": 0.938
+      "falsif": 0.8,
+      "combined": 0.816
     }
   },
   "tl_state_info": {
-    "symbol": "○",
-    "state": "DRIFT",
-    "label_ko": "고평가 이탈"
+    "symbol": "✕",
+    "state": "FALSIFIED",
+    "label_ko": "기각 발동"
   },
   "narrative": {
     "engine": "deterministic-rule-engine",
-    "verdict_summary": "AZN은(는) 옵션 +0.68σ(LONG_GAMMA) · 기각상태 WARNING이며, 펀더멘털 내재가치 대비 -26.2% 괴리(OVERVALUED) 상태입니다.",
+    "verdict_summary": "AZN은(는) 옵션 +0.66σ(SHORT_GAMMA) · 기각상태 TRIGGERED이며, 펀더멘털 내재가치 대비 -26.2% 괴리(OVERVALUED) 상태입니다.",
     "bull_case": [
-      "딜러 롱감마(Long Gamma) 구간으로 일간 변동성 억제 및 지지선 방어 유리.",
       "이평선 정배열 강세(차트 점수 100/100).",
       "13F 거장 보유 확인: Bridgewater Associates(NEW)."
     ],
     "bear_case": [
-      "다모다란 DCF 내재가치($135.62) 대비 26.2% 고평가 구간으로 밸류에이션 부담 존재."
+      "다모다란 DCF 내재가치($135.62) 대비 26.2% 고평가 구간으로 밸류에이션 부담 존재.",
+      "딜러 숏감마(Short Gamma) 구간 — 제로감마($167.5) 하회 시 변동성 증폭 주의."
     ],
-    "updated_at": "2026-11-28T13:13:59Z"
+    "updated_at": "2026-11-29T14:48:30Z"
   },
   "timeline_narrative": {
     "beta_used": 0.88,
@@ -4175,11 +4190,11 @@
         },
         {
           "date": "주간 옵션",
-          "label": "±1σ 폭 ±7.9% · LONG_GAMMA"
+          "label": "±1σ 폭 ±8.09% · SHORT_GAMMA"
         },
         {
           "date": "현재 위치",
-          "label": "Z-Score +0.68σ · GEX S1 $185.0 테스트"
+          "label": "Z-Score +0.66σ · GEX S1 $185.0 테스트"
         }
       ],
       "bull_branch": {
@@ -4188,10 +4203,10 @@
       },
       "bear_branch": {
         "tag": "[약세] 기준선 이탈",
-        "title": "숏감마 전환 + Zero Gamma($182.5) 이탈 시 FALSIFICATION 기각 경보"
+        "title": "숏감마 전환 + Zero Gamma($167.5) 이탈 시 FALSIFICATION 기각 경보"
       },
       "checklist": [
-        "주간 -1σ 하단($160.58)과 GEX S1($185.0) 종가 방어 여부를 확인합니다.",
+        "주간 -1σ 하단($160.24)과 GEX S1($185.0) 종가 방어 여부를 확인합니다.",
         "20일 이동평균선 2거래일 연속 하회 여부를 매일 체크합니다."
       ]
     }

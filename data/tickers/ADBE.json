@@ -2088,123 +2088,123 @@
   "sigma_gex": {
     "option_source": "ADBE",
     "anchor_price": 217.71,
-    "atm_iv_pct": 47.83,
+    "atm_iv_pct": 52.23,
     "front_expiration": "2026-12-04",
-    "front_dte": 6,
+    "front_dte": 5,
     "is_monthly_fallback": false,
-    "expected_move_usd": 30.06,
-    "band_width_pct": 13.81,
-    "upper_1s": 247.77,
-    "lower_1s": 187.65,
-    "upper_2s": 277.83,
-    "lower_2s": 157.59,
-    "z_score": 0.57,
-    "tl_range": 78,
+    "expected_move_usd": 32.82,
+    "band_width_pct": 15.08,
+    "upper_1s": 250.53,
+    "lower_1s": 184.89,
+    "upper_2s": 283.36,
+    "lower_2s": 152.06,
+    "z_score": 0.52,
+    "tl_range": 76,
     "tl_range_zone": "CRUISE",
     "anchor_cycle": "MONTHLY_OPEX",
     "band_status": "NORMAL",
-    "net_gex_m": 2.77,
+    "net_gex_m": 2.18,
     "gamma_regime": "LONG_GAMMA",
-    "zero_gamma": 267.5,
-    "gex_s1": 225.0,
-    "gex_s2": 230.0,
-    "gex_r1": 260.0,
-    "gex_r2": 245.0,
-    "support_gex_share_pct": 8.0,
+    "zero_gamma": 272.5,
+    "gex_s1": 220.0,
+    "gex_s2": 225.0,
+    "gex_r1": 250.0,
+    "gex_r2": 260.0,
+    "support_gex_share_pct": 9.8,
     "sigma_gex_confluence": false,
-    "weekly_struct_overlap": true,
-    "pc_oi_ratio": 0.83,
+    "weekly_struct_overlap": false,
+    "pc_oi_ratio": 0.97,
     "pc_vol_ratio": 1.06,
     "gex_profile": [
       {
-        "strike": 210.0,
-        "net_gex_m": -0.97,
-        "weekly_gex_m": -0.049
-      },
-      {
         "strike": 212.5,
         "net_gex_m": -0.003,
-        "weekly_gex_m": -0.007
+        "weekly_gex_m": -0.006
       },
       {
         "strike": 215.0,
-        "net_gex_m": -0.415,
-        "weekly_gex_m": 0.0
+        "net_gex_m": -0.572,
+        "weekly_gex_m": -0.219
       },
       {
         "strike": 217.5,
-        "net_gex_m": -0.017,
-        "weekly_gex_m": -0.015
+        "net_gex_m": -0.015,
+        "weekly_gex_m": -0.014
       },
       {
         "strike": 220.0,
-        "net_gex_m": -0.822,
-        "weekly_gex_m": 0.0
+        "net_gex_m": -1.885,
+        "weekly_gex_m": -0.584
       },
       {
         "strike": 222.5,
-        "net_gex_m": 0.014,
-        "weekly_gex_m": 0.005
+        "net_gex_m": 0.0,
+        "weekly_gex_m": 0.006
       },
       {
         "strike": 225.0,
-        "net_gex_m": -1.35,
-        "weekly_gex_m": -0.538
+        "net_gex_m": -1.855,
+        "weekly_gex_m": -0.543
       },
       {
         "strike": 227.5,
-        "net_gex_m": -0.485,
-        "weekly_gex_m": -0.485
+        "net_gex_m": -0.489,
+        "weekly_gex_m": -0.492
       },
       {
         "strike": 230.0,
-        "net_gex_m": -0.979,
-        "weekly_gex_m": -0.355
+        "net_gex_m": 0.045,
+        "weekly_gex_m": 1.196
       },
       {
         "strike": 232.5,
-        "net_gex_m": 0.291,
-        "weekly_gex_m": 0.303
+        "net_gex_m": 0.298,
+        "weekly_gex_m": 0.312
       },
       {
         "strike": 235.0,
-        "net_gex_m": -0.674,
-        "weekly_gex_m": 0.39
+        "net_gex_m": -0.637,
+        "weekly_gex_m": 0.396
       },
       {
         "strike": 237.5,
-        "net_gex_m": 0.35,
-        "weekly_gex_m": 0.344
+        "net_gex_m": 0.174,
+        "weekly_gex_m": 0.171
       },
       {
         "strike": 240.0,
-        "net_gex_m": 0.292,
-        "weekly_gex_m": 0.0
+        "net_gex_m": 0.712,
+        "weekly_gex_m": 0.504
       },
       {
         "strike": 242.5,
-        "net_gex_m": -0.024,
-        "weekly_gex_m": -0.024
+        "net_gex_m": 0.287,
+        "weekly_gex_m": 0.277
       },
       {
         "strike": 245.0,
-        "net_gex_m": 1.432,
-        "weekly_gex_m": 0.543
+        "net_gex_m": 1.19,
+        "weekly_gex_m": 0.545
       },
       {
         "strike": 247.5,
-        "net_gex_m": 0.031,
-        "weekly_gex_m": 0.0
+        "net_gex_m": 0.116,
+        "weekly_gex_m": 0.085
       },
       {
         "strike": 250.0,
-        "net_gex_m": 1.312,
-        "weekly_gex_m": 0.0
+        "net_gex_m": 1.675,
+        "weekly_gex_m": 0.464
+      },
+      {
+        "strike": 252.5,
+        "net_gex_m": 0.147,
+        "weekly_gex_m": 0.152
       },
       {
         "strike": 255.0,
-        "net_gex_m": 0.703,
-        "weekly_gex_m": -0.032
+        "net_gex_m": 0.8,
+        "weekly_gex_m": 0.25
       }
     ],
     "opex_anchor_price": 217.71,
@@ -2951,18 +2951,18 @@
     "ticker": "ADBE",
     "industry": "Software",
     "market_cap_m": 100255.3,
-    "enterprise_value_m": 93660.3,
+    "enterprise_value_m": 99870.3,
     "verdict": "FAIR",
-    "intrinsic_value": 267.91,
-    "margin_of_safety_pct": 14.1,
+    "intrinsic_value": 257.01,
+    "margin_of_safety_pct": 9.5,
     "wacc_breakdown": {
       "rf_pct": 4.85,
       "erp_pct": 4.6,
-      "beta": 1.18,
-      "cost_of_equity_pct": 10.28,
+      "beta": 1.24,
+      "cost_of_equity_pct": 10.54,
       "synthetic_rating": "AAA",
       "cost_of_debt_pretax_pct": 5.5,
-      "wacc_pct": 10.28
+      "wacc_pct": 10.18
     },
     "inputs_default": {
       "current_op_margin_pct": 36.63,
@@ -2970,12 +2970,12 @@
       "base_rev_m": 23769.0,
       "base_ebit_m": 8706.0,
       "cash_m": 6595.0,
-      "debt_m": 0.0,
+      "debt_m": 6210.0,
       "shares_m": 427.0,
       "rev_growth_5y_pct": 9.7,
       "target_op_margin_pct": 34.9,
       "sales_to_capital": 2.1,
-      "wacc_pct": 10.28,
+      "wacc_pct": 10.18,
       "terminal_growth_pct": 3.5,
       "tax_rate_pct": 18.4,
       "terminal_roic_pct": 20.0
@@ -3022,53 +3022,53 @@
       ],
       "rows": [
         {
-          "wacc_pct": 9.28,
+          "wacc_pct": 9.18,
           "values": [
-            298.06,
-            304.63,
-            311.75,
-            319.48,
-            327.91
+            288.15,
+            295.01,
+            302.45,
+            310.54,
+            319.38
           ]
         },
         {
-          "wacc_pct": 9.78,
+          "wacc_pct": 9.68,
           "values": [
-            276.95,
-            282.3,
-            288.05,
-            294.24,
-            300.95
+            266.37,
+            271.94,
+            277.94,
+            284.41,
+            291.42
           ]
         },
         {
-          "wacc_pct": 10.28,
+          "wacc_pct": 10.18,
           "values": [
-            258.74,
-            263.14,
-            267.84,
-            272.87,
-            278.28
+            247.64,
+            252.21,
+            257.09,
+            262.34,
+            267.97
           ]
         },
         {
-          "wacc_pct": 10.78,
+          "wacc_pct": 10.68,
           "values": [
-            242.88,
-            246.53,
-            250.4,
-            254.53,
-            258.94
+            231.34,
+            235.13,
+            239.15,
+            243.45,
+            248.04
           ]
         },
         {
-          "wacc_pct": 11.28,
+          "wacc_pct": 11.18,
           "values": [
-            228.94,
-            231.99,
-            235.21,
-            238.63,
-            242.26
+            217.05,
+            220.2,
+            223.55,
+            227.1,
+            230.87
           ]
         }
       ]
@@ -3077,13 +3077,13 @@
       "pe": 14.1,
       "p_fcf": 10.2,
       "fcf_yield_pct": 9.83,
-      "ev_sales": 3.94,
-      "ev_ebitda": 9.8,
+      "ev_sales": 4.2,
+      "ev_ebitda": 10.5,
       "industry_median_pe": 36.0,
       "industry_median_ev_ebitda": 25.0,
       "industry_median_ev_sales": 9.0
     },
-    "updated_at": "2026-11-28T13:13:59Z"
+    "updated_at": "2026-11-29T14:48:30Z"
   },
   "financials": {
     "annual": [
@@ -3103,7 +3103,7 @@
         "debt_m": 0.0,
         "net_debt_m": -4761.3,
         "equity_m": 7424.8,
-        "shares_m": 504.3,
+        "shares_m": null,
         "interest_expense_m": 70.4,
         "eff_tax_rate": 0.186,
         "op_margin_pct": 25.51,
@@ -3132,9 +3132,9 @@
         "ocf_m": 2912.9,
         "capex_m": 178.1,
         "fcf_m": 2734.7,
-        "cash_m": 5819.7,
+        "cash_m": 5819.8,
         "debt_m": 0.0,
-        "net_debt_m": -5819.7,
+        "net_debt_m": -5819.8,
         "equity_m": 8459.0,
         "shares_m": 501.12,
         "interest_expense_m": 74.4,
@@ -3181,7 +3181,7 @@
         "current_assets_m": 4857.0,
         "total_liabilities_m": 9406.6,
         "current_liabilities_m": 4301.1,
-        "retained_earnings_m": 12257.9,
+        "retained_earnings_m": 11815.6,
         "sbc_m": 610.0,
         "buybacks_m": 2050.0,
         "dividends_paid_m": null
@@ -3199,8 +3199,8 @@
         "capex_m": 395.0,
         "fcf_m": 4027.0,
         "cash_m": 4177.0,
-        "debt_m": 0.0,
-        "net_debt_m": -4177.0,
+        "debt_m": 4138.0,
+        "net_debt_m": -39.0,
         "equity_m": 10530.0,
         "shares_m": 491.6,
         "interest_expense_m": 157.0,
@@ -3208,7 +3208,7 @@
         "op_margin_pct": 29.25,
         "net_margin_pct": 26.42,
         "fcf_margin_pct": 36.05,
-        "roic_pct": 47.36,
+        "roic_pct": 28.68,
         "roe_pct": 28.02,
         "total_assets_m": 20762.0,
         "current_assets_m": 6495.0,
@@ -3232,8 +3232,8 @@
         "capex_m": 419.0,
         "fcf_m": 5308.0,
         "cash_m": 5992.0,
-        "debt_m": 0.0,
-        "net_debt_m": -5992.0,
+        "debt_m": 4117.0,
+        "net_debt_m": -1875.0,
         "equity_m": 13264.0,
         "shares_m": 485.5,
         "interest_expense_m": 116.0,
@@ -3241,7 +3241,7 @@
         "op_margin_pct": 32.93,
         "net_margin_pct": 40.88,
         "fcf_margin_pct": 41.25,
-        "roic_pct": 55.35,
+        "roic_pct": 35.34,
         "roe_pct": 39.66,
         "total_assets_m": 24284.0,
         "current_assets_m": 8146.0,
@@ -3265,8 +3265,8 @@
         "capex_m": 348.0,
         "fcf_m": 6882.0,
         "cash_m": 5798.0,
-        "debt_m": 0.0,
-        "net_debt_m": -5798.0,
+        "debt_m": 4123.0,
+        "net_debt_m": -1675.0,
         "equity_m": 14797.0,
         "shares_m": 481.0,
         "interest_expense_m": 113.0,
@@ -3274,7 +3274,7 @@
         "op_margin_pct": 36.76,
         "net_margin_pct": 30.55,
         "fcf_margin_pct": 43.6,
-        "roic_pct": 54.49,
+        "roic_pct": 37.37,
         "roe_pct": 32.59,
         "total_assets_m": 27241.0,
         "current_assets_m": 8669.0,
@@ -3298,8 +3298,8 @@
         "capex_m": 442.0,
         "fcf_m": 7396.0,
         "cash_m": 6096.0,
-        "debt_m": 0.0,
-        "net_debt_m": -6096.0,
+        "debt_m": 4129.0,
+        "net_debt_m": -1967.0,
         "equity_m": 14051.0,
         "shares_m": 470.9,
         "interest_expense_m": 112.0,
@@ -3307,7 +3307,7 @@
         "op_margin_pct": 34.64,
         "net_margin_pct": 27.01,
         "fcf_margin_pct": 42.01,
-        "roic_pct": 60.68,
+        "roic_pct": 39.95,
         "roe_pct": 33.85,
         "total_assets_m": 27165.0,
         "current_assets_m": 8996.0,
@@ -3331,8 +3331,8 @@
         "capex_m": 360.0,
         "fcf_m": 6942.0,
         "cash_m": 7842.0,
-        "debt_m": 0.0,
-        "net_debt_m": -7842.0,
+        "debt_m": 3634.0,
+        "net_debt_m": -4208.0,
         "equity_m": 16518.0,
         "shares_m": 459.1,
         "interest_expense_m": 113.0,
@@ -3340,7 +3340,7 @@
         "op_margin_pct": 34.26,
         "net_margin_pct": 27.97,
         "fcf_margin_pct": 35.77,
-        "roic_pct": 61.19,
+        "roic_pct": 43.13,
         "roe_pct": 32.86,
         "total_assets_m": 29779.0,
         "current_assets_m": 11084.0,
@@ -3364,8 +3364,8 @@
         "capex_m": 183.0,
         "fcf_m": 7873.0,
         "cash_m": 7886.0,
-        "debt_m": 1500.0,
-        "net_debt_m": -6386.0,
+        "debt_m": 5629.0,
+        "net_debt_m": -2257.0,
         "equity_m": 14105.0,
         "shares_m": 449.7,
         "interest_expense_m": null,
@@ -3373,7 +3373,7 @@
         "op_margin_pct": 31.35,
         "net_margin_pct": 25.85,
         "fcf_margin_pct": 36.61,
-        "roic_pct": 70.06,
+        "roic_pct": 45.64,
         "roe_pct": 39.42,
         "total_assets_m": 30230.0,
         "current_assets_m": 11232.0,
@@ -3397,8 +3397,8 @@
         "capex_m": 179.0,
         "fcf_m": 9852.0,
         "cash_m": 6595.0,
-        "debt_m": 0.0,
-        "net_debt_m": -6595.0,
+        "debt_m": 6210.0,
+        "net_debt_m": -385.0,
         "equity_m": 11623.0,
         "shares_m": 427.0,
         "interest_expense_m": null,
@@ -3406,7 +3406,7 @@
         "op_margin_pct": 36.63,
         "net_margin_pct": 30.0,
         "fcf_margin_pct": 41.45,
-        "roic_pct": 141.35,
+        "roic_pct": 63.24,
         "roe_pct": 61.34,
         "total_assets_m": 29496.0,
         "current_assets_m": 10163.0,
@@ -3594,7 +3594,7 @@
     "insider_cluster_buy": false,
     "rsi_divergence": "NONE"
   },
-  "updated_at": "2026-11-28T13:13:59Z",
+  "updated_at": "2026-11-29T14:48:30Z",
   "falsification": {
     "status": "TRIGGERED",
     "triggered_count": 1,
@@ -3604,7 +3604,7 @@
       {
         "code": "GEX_FLOOR_BREACH",
         "label": "옵션 GEX 핵심 지지선(S1) 방어",
-        "threshold": "S1 $225.0 유지 (숏감마 하회 시 기각)",
+        "threshold": "S1 $220.0 유지 (숏감마 하회 시 기각)",
         "current": "현재가 $234.79 · LONG_GAMMA",
         "state": "PASS"
       },
@@ -3619,7 +3619,7 @@
         "code": "VALUATION_STRETCH",
         "label": "안전마진 및 단기 변동성 기준선",
         "threshold": "안전마진 ≤-25% 또는 Z ≥+1.8σ",
-        "current": "안전마진 +14.1% · +0.57σ",
+        "current": "안전마진 +9.5% · +0.52σ",
         "state": "PASS"
       },
       {
@@ -3634,26 +3634,26 @@
     "custom_invalidators": []
   },
   "snowflake": {
-    "value": 5,
+    "value": 4,
     "future": 3,
     "past": 6,
     "health": 5,
     "dividend": 0,
-    "total": 19
+    "total": 18
   },
   "truthline_target": {
-    "target_price": 280.36,
-    "bear_target": 201.97,
-    "bull_target": 358.75,
-    "base_ensemble_price": 334.39,
-    "upside_pct": 19.4,
+    "target_price": 276.7,
+    "bear_target": 199.22,
+    "bull_target": 354.18,
+    "base_ensemble_price": 330.03,
+    "upside_pct": 17.8,
     "confidence_grade": "B",
-    "model_dispersion_pct": 24.4,
+    "model_dispersion_pct": 25.3,
     "tactical_signal": "FALSIFIED",
     "profile_type": "MATURE_QUALITY",
     "profile_label_ko": "성숙 우량형",
     "models": {
-      "dcf": 267.91,
+      "dcf": 257.01,
       "rel": 422.62,
       "street": 247.0,
       "fcf": 422.62
@@ -3678,7 +3678,7 @@
   },
   "narrative": {
     "engine": "deterministic-rule-engine",
-    "verdict_summary": "ADBE은(는) 옵션 +0.57σ(LONG_GAMMA) · 기각상태 TRIGGERED이며, 펀더멘털 내재가치 대비 +14.1% 괴리(FAIR) 상태입니다.",
+    "verdict_summary": "ADBE은(는) 옵션 +0.52σ(LONG_GAMMA) · 기각상태 TRIGGERED이며, 펀더멘털 내재가치 대비 +9.5% 괴리(FAIR) 상태입니다.",
     "bull_case": [
       "딜러 롱감마(Long Gamma) 구간으로 일간 변동성 억제 및 지지선 방어 유리.",
       "13F 거장 보유 확인: Bridgewater Associates(REDUCED), Soros Fund Management(REDUCED)."
@@ -3686,10 +3686,10 @@
     "bear_case": [
       "20일 이동평균선 2거래일 연속 하회로 단기 차트 모멘텀 약화."
     ],
-    "updated_at": "2026-11-28T13:13:59Z"
+    "updated_at": "2026-11-29T14:48:30Z"
   },
   "timeline_narrative": {
-    "beta_used": 1.18,
+    "beta_used": 1.24,
     "series": [
       {
         "d": "2025-11-28",
@@ -3699,422 +3699,422 @@
       {
         "d": "2025-12-03",
         "c": 326.78,
-        "beta_idx": 320.41
+        "beta_idx": 320.42
       },
       {
         "d": "2025-12-08",
         "c": 339.12,
-        "beta_idx": 320.26
+        "beta_idx": 320.27
       },
       {
         "d": "2025-12-11",
         "c": 350.43,
-        "beta_idx": 323.32
+        "beta_idx": 323.49
       },
       {
         "d": "2025-12-16",
         "c": 347.89,
-        "beta_idx": 317.63
+        "beta_idx": 317.5
       },
       {
         "d": "2025-12-19",
         "c": 355.86,
-        "beta_idx": 318.58
+        "beta_idx": 318.5
       },
       {
         "d": "2025-12-24",
         "c": 352.98,
-        "beta_idx": 323.99
+        "beta_idx": 324.19
       },
       {
         "d": "2025-12-30",
         "c": 352.51,
-        "beta_idx": 322.13
+        "beta_idx": 322.23
       },
       {
         "d": "2026-01-05",
         "c": 331.56,
-        "beta_idx": 322.52
+        "beta_idx": 322.65
       },
       {
         "d": "2026-01-08",
         "c": 339.04,
-        "beta_idx": 323.51
+        "beta_idx": 323.68
       },
       {
         "d": "2026-01-13",
         "c": 309.93,
-        "beta_idx": 325.87
+        "beta_idx": 326.16
       },
       {
         "d": "2026-01-16",
         "c": 296.12,
-        "beta_idx": 324.7
+        "beta_idx": 324.93
       },
       {
         "d": "2026-01-22",
         "c": 299.73,
-        "beta_idx": 323.22
+        "beta_idx": 323.38
       },
       {
         "d": "2026-01-27",
         "c": 297.42,
-        "beta_idx": 326.82
+        "beta_idx": 327.16
       },
       {
         "d": "2026-01-30",
         "c": 293.25,
-        "beta_idx": 324.87
+        "beta_idx": 325.11
       },
       {
         "d": "2026-02-04",
         "c": 279.71,
-        "beta_idx": 321.68
+        "beta_idx": 321.76
       },
       {
         "d": "2026-02-09",
         "c": 266.9,
-        "beta_idx": 325.97
+        "beta_idx": 326.26
       },
       {
         "d": "2026-02-12",
         "c": 262.5,
-        "beta_idx": 318.96
+        "beta_idx": 318.9
       },
       {
         "d": "2026-02-18",
         "c": 263.17,
-        "beta_idx": 321.73
+        "beta_idx": 321.81
       },
       {
         "d": "2026-02-23",
         "c": 246.68,
-        "beta_idx": 319.58
+        "beta_idx": 319.55
       },
       {
         "d": "2026-02-26",
         "c": 259.04,
-        "beta_idx": 323.4
+        "beta_idx": 323.56
       },
       {
         "d": "2026-03-03",
         "c": 270.99,
-        "beta_idx": 318.44
+        "beta_idx": 318.35
       },
       {
         "d": "2026-03-06",
         "c": 283.62,
-        "beta_idx": 314.04
+        "beta_idx": 313.73
       },
       {
         "d": "2026-03-11",
         "c": 273.71,
-        "beta_idx": 316.23
+        "beta_idx": 316.03
       },
       {
         "d": "2026-03-16",
         "c": 251.86,
-        "beta_idx": 312.19
+        "beta_idx": 311.79
       },
       {
         "d": "2026-03-19",
         "c": 245.99,
-        "beta_idx": 307.09
+        "beta_idx": 306.43
       },
       {
         "d": "2026-03-24",
         "c": 238.87,
-        "beta_idx": 303.43
+        "beta_idx": 302.58
       },
       {
         "d": "2026-03-27",
         "c": 234.84,
-        "beta_idx": 292.88
+        "beta_idx": 291.49
       },
       {
         "d": "2026-04-01",
         "c": 241.37,
-        "beta_idx": 304.57
+        "beta_idx": 303.78
       },
       {
         "d": "2026-04-07",
         "c": 240.14,
-        "beta_idx": 306.77
+        "beta_idx": 306.09
       },
       {
         "d": "2026-04-10",
         "c": 225.35,
-        "beta_idx": 317.96
+        "beta_idx": 317.85
       },
       {
         "d": "2026-04-15",
         "c": 244.66,
-        "beta_idx": 329.28
+        "beta_idx": 329.74
       },
       {
         "d": "2026-04-20",
         "c": 248.63,
-        "beta_idx": 334.13
+        "beta_idx": 334.84
       },
       {
         "d": "2026-04-23",
         "c": 238.98,
-        "beta_idx": 333.98
+        "beta_idx": 334.69
       },
       {
         "d": "2026-04-28",
         "c": 243.2,
-        "beta_idx": 335.77
+        "beta_idx": 336.57
       },
       {
         "d": "2026-05-01",
         "c": 250.71,
-        "beta_idx": 340.73
+        "beta_idx": 341.77
       },
       {
         "d": "2026-05-06",
         "c": 250.17,
-        "beta_idx": 348.01
+        "beta_idx": 349.43
       },
       {
         "d": "2026-05-11",
         "c": 246.15,
-        "beta_idx": 351.04
+        "beta_idx": 352.61
       },
       {
         "d": "2026-05-14",
         "c": 237.01,
-        "beta_idx": 355.94
+        "beta_idx": 357.76
       },
       {
         "d": "2026-05-19",
         "c": 254.99,
-        "beta_idx": 347.96
+        "beta_idx": 349.37
       },
       {
         "d": "2026-05-22",
         "c": 244.76,
-        "beta_idx": 354.54
+        "beta_idx": 356.29
       },
       {
         "d": "2026-05-28",
         "c": 241.44,
-        "beta_idx": 359.49
+        "beta_idx": 361.49
       },
       {
         "d": "2026-06-02",
         "c": 262.11,
-        "beta_idx": 362.24
+        "beta_idx": 364.38
       },
       {
         "d": "2026-06-05",
         "c": 251.44,
-        "beta_idx": 350.07
+        "beta_idx": 351.59
       },
       {
         "d": "2026-06-10",
         "c": 233.38,
-        "beta_idx": 343.37
+        "beta_idx": 344.55
       },
       {
         "d": "2026-06-15",
         "c": 206.36,
-        "beta_idx": 359.62
+        "beta_idx": 361.63
       },
       {
         "d": "2026-06-18",
         "c": 195.16,
-        "beta_idx": 355.15
+        "beta_idx": 356.93
       },
       {
         "d": "2026-06-24",
         "c": 196.57,
-        "beta_idx": 347.69
+        "beta_idx": 349.09
       },
       {
         "d": "2026-06-29",
         "c": 206.43,
-        "beta_idx": 351.97
+        "beta_idx": 353.59
       },
       {
         "d": "2026-07-02",
         "c": 219.72,
-        "beta_idx": 354.06
+        "beta_idx": 355.79
       },
       {
         "d": "2026-07-08",
         "c": 220.94,
-        "beta_idx": 354.41
+        "beta_idx": 356.15
       },
       {
         "d": "2026-07-13",
         "c": 230.61,
-        "beta_idx": 356.49
+        "beta_idx": 358.34
       },
       {
         "d": "2026-07-16",
         "c": 235.31,
-        "beta_idx": 357.35
+        "beta_idx": 359.24
       },
       {
         "d": "2026-07-21",
         "c": 227.16,
-        "beta_idx": 356.0
+        "beta_idx": 357.82
       },
       {
         "d": "2026-07-24",
         "c": 225.11,
-        "beta_idx": 350.83
+        "beta_idx": 352.39
       },
       {
         "d": "2026-07-29",
         "c": 263.43,
-        "beta_idx": 345.6
+        "beta_idx": 346.89
       },
       {
         "d": "2026-08-03",
         "c": 251.34,
-        "beta_idx": 361.19
+        "beta_idx": 363.28
       },
       {
         "d": "2026-08-06",
         "c": 260.24,
-        "beta_idx": 367.21
+        "beta_idx": 369.6
       },
       {
         "d": "2026-08-11",
         "c": 263.71,
-        "beta_idx": 368.31
+        "beta_idx": 370.76
       },
       {
         "d": "2026-08-14",
         "c": 264.02,
-        "beta_idx": 371.51
+        "beta_idx": 374.12
       },
       {
         "d": "2026-08-19",
         "c": 272.47,
-        "beta_idx": 367.49
+        "beta_idx": 369.89
       },
       {
         "d": "2026-08-24",
         "c": 276.27,
-        "beta_idx": 364.4
+        "beta_idx": 366.65
       },
       {
         "d": "2026-08-27",
         "c": 289.15,
-        "beta_idx": 368.61
+        "beta_idx": 371.08
       },
       {
         "d": "2026-09-01",
         "c": 286.08,
-        "beta_idx": 363.46
+        "beta_idx": 365.66
       },
       {
         "d": "2026-09-04",
         "c": 266.51,
-        "beta_idx": 368.11
+        "beta_idx": 370.55
       },
       {
         "d": "2026-09-10",
         "c": 248.83,
-        "beta_idx": 361.28
+        "beta_idx": 363.37
       },
       {
         "d": "2026-09-15",
         "c": 257.76,
-        "beta_idx": 361.03
+        "beta_idx": 363.11
       },
       {
         "d": "2026-09-18",
         "c": 248.92,
-        "beta_idx": 363.41
+        "beta_idx": 365.61
       },
       {
         "d": "2026-09-23",
         "c": 240.69,
-        "beta_idx": 366.79
+        "beta_idx": 369.17
       },
       {
         "d": "2026-09-28",
         "c": 231.01,
-        "beta_idx": 365.58
+        "beta_idx": 367.89
       },
       {
         "d": "2026-10-01",
         "c": 241.28,
-        "beta_idx": 364.68
+        "beta_idx": 366.95
       },
       {
         "d": "2026-10-06",
         "c": 238.12,
-        "beta_idx": 373.03
+        "beta_idx": 375.72
       },
       {
         "d": "2026-10-09",
         "c": 242.27,
-        "beta_idx": 372.74
+        "beta_idx": 375.42
       },
       {
         "d": "2026-10-14",
         "c": 240.68,
-        "beta_idx": 367.78
+        "beta_idx": 370.21
       },
       {
         "d": "2026-10-19",
         "c": 247.09,
-        "beta_idx": 366.06
+        "beta_idx": 368.39
       },
       {
         "d": "2026-10-22",
         "c": 270.55,
-        "beta_idx": 364.67
+        "beta_idx": 366.93
       },
       {
         "d": "2026-10-27",
         "c": 248.36,
-        "beta_idx": 367.82
+        "beta_idx": 370.24
       },
       {
         "d": "2026-10-30",
         "c": 250.23,
-        "beta_idx": 360.11
+        "beta_idx": 362.14
       },
       {
         "d": "2026-11-04",
         "c": 248.48,
-        "beta_idx": 366.24
+        "beta_idx": 368.59
       },
       {
         "d": "2026-11-09",
         "c": 237.32,
-        "beta_idx": 358.44
+        "beta_idx": 360.38
       },
       {
         "d": "2026-11-12",
         "c": 238.54,
-        "beta_idx": 360.89
+        "beta_idx": 362.96
       },
       {
         "d": "2026-11-17",
         "c": 235.55,
-        "beta_idx": 347.24
+        "beta_idx": 348.62
       },
       {
         "d": "2026-11-20",
         "c": 217.71,
-        "beta_idx": 323.68
+        "beta_idx": 323.86
       },
       {
         "d": "2026-11-25",
         "c": 232.83,
-        "beta_idx": 338.54
+        "beta_idx": 339.48
       },
       {
         "d": "2026-11-27",
         "c": 234.79,
-        "beta_idx": 344.97
+        "beta_idx": 346.23
       }
     ],
     "phases": [
@@ -4126,31 +4126,31 @@
         "start_px": 320.13,
         "end_px": 257.16,
         "return_pct": -19.7,
-        "market_factor_pct": 1.5,
-        "alpha_factor_pct": -21.2,
+        "market_factor_pct": 1.6,
+        "alpha_factor_pct": -21.3,
         "insight": "시장 대비 상대 약세가 뚜렷하며 펀더멘털 또는 멀티플 압박 요인을 점검할 구간입니다.",
-        "summary": "2025-11-28 ~ 2026-02-11 기간 동안 ADBE은(는) -19.7% 변동했습니다. 베타(1.18) 기반 시장 요인은 +1.5%p, 시장 외 기업 고유 요인은 -21.2%p로 분해됩니다.",
+        "summary": "2025-11-28 ~ 2026-02-11 기간 동안 ADBE은(는) -19.7% 변동했습니다. 베타(1.24) 기반 시장 요인은 +1.6%p, 시장 외 기업 고유 요인은 -21.3%p로 분해됩니다.",
         "events": [
           {
             "date": "2026-01-27",
             "tag": "8-K",
             "title": "8-K",
-            "impact_pct": -7.4,
-            "detail": "SEC EDGAR 공식 8-K 공시 구간 — 시장 외 고유 요인 -21.2%p 반영."
+            "impact_pct": -7.5,
+            "detail": "SEC EDGAR 공식 8-K 공시 구간 — 시장 외 고유 요인 -21.3%p 반영."
           },
           {
             "date": "2026-01-15",
             "tag": "10-K",
             "title": "10-K",
-            "impact_pct": -7.4,
-            "detail": "SEC EDGAR 공식 10-K 공시 구간 — 시장 외 고유 요인 -21.2%p 반영."
+            "impact_pct": -7.5,
+            "detail": "SEC EDGAR 공식 10-K 공시 구간 — 시장 외 고유 요인 -21.3%p 반영."
           },
           {
             "date": "2025-12-10",
             "tag": "8-K",
             "title": "8-K",
-            "impact_pct": -7.4,
-            "detail": "SEC EDGAR 공식 8-K 공시 구간 — 시장 외 고유 요인 -21.2%p 반영."
+            "impact_pct": -7.5,
+            "detail": "SEC EDGAR 공식 8-K 공시 구간 — 시장 외 고유 요인 -21.3%p 반영."
           }
         ]
       },
@@ -4162,31 +4162,31 @@
         "start_px": 257.16,
         "end_px": 245.44,
         "return_pct": -4.6,
-        "market_factor_pct": 3.7,
-        "alpha_factor_pct": -8.3,
+        "market_factor_pct": 3.9,
+        "alpha_factor_pct": -8.5,
         "insight": "시장 대비 상대 약세가 뚜렷하며 펀더멘털 또는 멀티플 압박 요인을 점검할 구간입니다.",
-        "summary": "2026-02-11 ~ 2026-04-24 기간 동안 ADBE은(는) -4.6% 변동했습니다. 베타(1.18) 기반 시장 요인은 +3.7%p, 시장 외 기업 고유 요인은 -8.3%p로 분해됩니다.",
+        "summary": "2026-02-11 ~ 2026-04-24 기간 동안 ADBE은(는) -4.6% 변동했습니다. 베타(1.24) 기반 시장 요인은 +3.9%p, 시장 외 기업 고유 요인은 -8.5%p로 분해됩니다.",
         "events": [
           {
             "date": "2026-04-21",
             "tag": "8-K",
             "title": "8-K",
-            "impact_pct": -2.9,
-            "detail": "SEC EDGAR 공식 8-K 공시 구간 — 시장 외 고유 요인 -8.3%p 반영."
+            "impact_pct": -3.0,
+            "detail": "SEC EDGAR 공식 8-K 공시 구간 — 시장 외 고유 요인 -8.5%p 반영."
           },
           {
             "date": "2026-03-25",
             "tag": "10-Q",
             "title": "10-Q",
-            "impact_pct": -2.9,
-            "detail": "SEC EDGAR 공식 10-Q 공시 구간 — 시장 외 고유 요인 -8.3%p 반영."
+            "impact_pct": -3.0,
+            "detail": "SEC EDGAR 공식 10-Q 공시 구간 — 시장 외 고유 요인 -8.5%p 반영."
           },
           {
             "date": "2026-03-12",
             "tag": "8-K",
             "title": "8-K",
-            "impact_pct": -2.9,
-            "detail": "SEC EDGAR 공식 8-K 공시 구간 — 시장 외 고유 요인 -8.3%p 반영."
+            "impact_pct": -3.0,
+            "detail": "SEC EDGAR 공식 8-K 공시 구간 — 시장 외 고유 요인 -8.5%p 반영."
           }
         ]
       },
@@ -4198,24 +4198,24 @@
         "start_px": 245.44,
         "end_px": 220.94,
         "return_pct": -10.0,
-        "market_factor_pct": 5.2,
-        "alpha_factor_pct": -15.2,
+        "market_factor_pct": 5.5,
+        "alpha_factor_pct": -15.5,
         "insight": "시장 대비 상대 약세가 뚜렷하며 펀더멘털 또는 멀티플 압박 요인을 점검할 구간입니다.",
-        "summary": "2026-04-24 ~ 2026-07-08 기간 동안 ADBE은(는) -10.0% 변동했습니다. 베타(1.18) 기반 시장 요인은 +5.2%p, 시장 외 기업 고유 요인은 -15.2%p로 분해됩니다.",
+        "summary": "2026-04-24 ~ 2026-07-08 기간 동안 ADBE은(는) -10.0% 변동했습니다. 베타(1.24) 기반 시장 요인은 +5.5%p, 시장 외 기업 고유 요인은 -15.5%p로 분해됩니다.",
         "events": [
           {
             "date": "2026-06-15",
             "tag": "10-Q",
             "title": "10-Q",
-            "impact_pct": -5.3,
-            "detail": "SEC EDGAR 공식 10-Q 공시 구간 — 시장 외 고유 요인 -15.2%p 반영."
+            "impact_pct": -5.4,
+            "detail": "SEC EDGAR 공식 10-Q 공시 구간 — 시장 외 고유 요인 -15.5%p 반영."
           },
           {
             "date": "2026-06-11",
             "tag": "8-K",
             "title": "8-K",
-            "impact_pct": -5.3,
-            "detail": "SEC EDGAR 공식 8-K 공시 구간 — 시장 외 고유 요인 -15.2%p 반영."
+            "impact_pct": -5.4,
+            "detail": "SEC EDGAR 공식 8-K 공시 구간 — 시장 외 고유 요인 -15.5%p 반영."
           }
         ]
       },
@@ -4227,31 +4227,31 @@
         "start_px": 220.94,
         "end_px": 252.67,
         "return_pct": 14.4,
-        "market_factor_pct": 2.7,
-        "alpha_factor_pct": 11.7,
+        "market_factor_pct": 2.9,
+        "alpha_factor_pct": 11.5,
         "insight": "시장 흐름을 상회하는 기업 고유 동력(Alpha)이 주가를 강하게 견인한 구간입니다.",
-        "summary": "2026-07-08 ~ 2026-09-17 기간 동안 ADBE은(는) +14.4% 변동했습니다. 베타(1.18) 기반 시장 요인은 +2.7%p, 시장 외 기업 고유 요인은 +11.7%p로 분해됩니다.",
+        "summary": "2026-07-08 ~ 2026-09-17 기간 동안 ADBE은(는) +14.4% 변동했습니다. 베타(1.24) 기반 시장 요인은 +2.9%p, 시장 외 기업 고유 요인은 +11.5%p로 분해됩니다.",
         "events": [
           {
             "date": "2026-09-10",
             "tag": "8-K",
             "title": "8-K",
-            "impact_pct": 4.1,
-            "detail": "SEC EDGAR 공식 8-K 공시 구간 — 시장 외 고유 요인 +11.7%p 반영."
+            "impact_pct": 4.0,
+            "detail": "SEC EDGAR 공식 8-K 공시 구간 — 시장 외 고유 요인 +11.5%p 반영."
           },
           {
             "date": "2026-09-08",
             "tag": "8-K",
             "title": "8-K",
-            "impact_pct": 4.1,
-            "detail": "SEC EDGAR 공식 8-K 공시 구간 — 시장 외 고유 요인 +11.7%p 반영."
+            "impact_pct": 4.0,
+            "detail": "SEC EDGAR 공식 8-K 공시 구간 — 시장 외 고유 요인 +11.5%p 반영."
           },
           {
             "date": "2026-07-17",
             "tag": "8-K",
             "title": "8-K",
-            "impact_pct": 4.1,
-            "detail": "SEC EDGAR 공식 8-K 공시 구간 — 시장 외 고유 요인 +11.7%p 반영."
+            "impact_pct": 4.0,
+            "detail": "SEC EDGAR 공식 8-K 공시 구간 — 시장 외 고유 요인 +11.5%p 반영."
           }
         ]
       },
@@ -4263,17 +4263,17 @@
         "start_px": 252.67,
         "end_px": 234.79,
         "return_pct": -7.1,
-        "market_factor_pct": -5.3,
-        "alpha_factor_pct": -1.8,
+        "market_factor_pct": -5.6,
+        "alpha_factor_pct": -1.5,
         "insight": "금리·거시 변수에 연동되며 단기 하방 변동성이 확대된 조정 구간입니다.",
-        "summary": "2026-09-17 ~ 2026-11-27 기간 동안 ADBE은(는) -7.1% 변동했습니다. 베타(1.18) 기반 시장 요인은 -5.3%p, 시장 외 기업 고유 요인은 -1.8%p로 분해됩니다.",
+        "summary": "2026-09-17 ~ 2026-11-27 기간 동안 ADBE은(는) -7.1% 변동했습니다. 베타(1.24) 기반 시장 요인은 -5.6%p, 시장 외 기업 고유 요인은 -1.5%p로 분해됩니다.",
         "events": [
           {
             "date": "2026-09-22",
             "tag": "10-Q",
             "title": "10-Q",
-            "impact_pct": -0.6,
-            "detail": "SEC EDGAR 공식 10-Q 공시 구간 — 시장 외 고유 요인 -1.8%p 반영."
+            "impact_pct": -0.5,
+            "detail": "SEC EDGAR 공식 10-Q 공시 구간 — 시장 외 고유 요인 -1.5%p 반영."
           }
         ]
       }
@@ -4281,7 +4281,7 @@
     "future_scenario": {
       "horizon": "향후 12개월",
       "bear_target": 140.0,
-      "base_target": 267.41,
+      "base_target": 261.96,
       "bull_target": 373.0,
       "bull_upside_pct": 58.9,
       "bear_downside_pct": -40.4
@@ -4306,7 +4306,7 @@
       ],
       "bull_branch": {
         "tag": "[강세] 2026~2027년",
-        "title": "고마진·성장 유지 시 다모다란 내재가치($267.91) 리레이팅 지속"
+        "title": "고마진·성장 유지 시 다모다란 내재가치($257.01) 리레이팅 지속"
       },
       "bear_branch": {
         "tag": "[약세] 2026~2027년",
@@ -4315,7 +4315,7 @@
       "checklist": [
         "차기 분기 실적에서 매출 성장률(+10.5%) 둔화 여부를 점검합니다.",
         "영업이익률(36.6%) 방어 및 FCF 전환율 유지를 확인합니다.",
-        "다모다란 DCF 안전마진(+14.1%)과 월가 목표가 괴리 축소 여부를 추적합니다."
+        "다모다란 DCF 안전마진(+9.5%)과 월가 목표가 괴리 축소 여부를 추적합니다."
       ]
     },
     {
@@ -4327,23 +4327,23 @@
         },
         {
           "date": "주간 옵션",
-          "label": "±1σ 폭 ±13.81% · LONG_GAMMA"
+          "label": "±1σ 폭 ±15.08% · LONG_GAMMA"
         },
         {
           "date": "현재 위치",
-          "label": "Z-Score +0.57σ · GEX S1 $225.0 테스트"
+          "label": "Z-Score +0.52σ · GEX S1 $220.0 테스트"
         }
       ],
       "bull_branch": {
         "tag": "[강세] 지지 방어",
-        "title": "GEX S1($225.0) 지지 및 롱감마 안착 시 R1($260.0) 향한 반등"
+        "title": "GEX S1($220.0) 지지 및 롱감마 안착 시 R1($250.0) 향한 반등"
       },
       "bear_branch": {
         "tag": "[약세] 기준선 이탈",
-        "title": "숏감마 전환 + Zero Gamma($267.5) 이탈 시 FALSIFICATION 기각 경보"
+        "title": "숏감마 전환 + Zero Gamma($272.5) 이탈 시 FALSIFICATION 기각 경보"
       },
       "checklist": [
-        "주간 -1σ 하단($187.65)과 GEX S1($225.0) 종가 방어 여부를 확인합니다.",
+        "주간 -1σ 하단($184.89)과 GEX S1($220.0) 종가 방어 여부를 확인합니다.",
         "20일 이동평균선 2거래일 연속 하회 여부를 매일 체크합니다."
       ]
     }

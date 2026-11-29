@@ -2088,123 +2088,123 @@
   "sigma_gex": {
     "option_source": "RKLB",
     "anchor_price": 45.42,
-    "atm_iv_pct": 90.67,
+    "atm_iv_pct": 96.9,
     "front_expiration": "2026-12-04",
-    "front_dte": 6,
+    "front_dte": 5,
     "is_monthly_fallback": false,
-    "expected_move_usd": 11.89,
-    "band_width_pct": 26.18,
-    "upper_1s": 57.31,
-    "lower_1s": 33.53,
-    "upper_2s": 69.2,
-    "lower_2s": 21.64,
-    "z_score": 0.46,
-    "tl_range": 73,
+    "expected_move_usd": 12.71,
+    "band_width_pct": 27.97,
+    "upper_1s": 58.13,
+    "lower_1s": 32.71,
+    "upper_2s": 70.83,
+    "lower_2s": 20.01,
+    "z_score": 0.43,
+    "tl_range": 71,
     "tl_range_zone": "CRUISE",
     "anchor_cycle": "MONTHLY_OPEX",
     "band_status": "NORMAL",
-    "net_gex_m": -0.99,
+    "net_gex_m": -1.21,
     "gamma_regime": "SHORT_GAMMA",
     "zero_gamma": 50.88,
     "gex_s1": 50.0,
     "gex_s2": 40.0,
     "gex_r1": 60.0,
-    "gex_r2": 52.0,
-    "support_gex_share_pct": 20.9,
+    "gex_r2": 65.0,
+    "support_gex_share_pct": 15.1,
     "sigma_gex_confluence": false,
     "weekly_struct_overlap": true,
-    "pc_oi_ratio": 1.62,
+    "pc_oi_ratio": 1.42,
     "pc_vol_ratio": 0.37,
     "gex_profile": [
       {
         "strike": 45.0,
-        "net_gex_m": -0.211,
-        "weekly_gex_m": -0.221
+        "net_gex_m": -0.421,
+        "weekly_gex_m": -0.222
       },
       {
         "strike": 45.5,
-        "net_gex_m": -0.001,
-        "weekly_gex_m": 0.0
+        "net_gex_m": 0.013,
+        "weekly_gex_m": 0.012
       },
       {
         "strike": 46.0,
-        "net_gex_m": -0.162,
-        "weekly_gex_m": -0.156
+        "net_gex_m": -0.153,
+        "weekly_gex_m": -0.157
       },
       {
         "strike": 46.5,
-        "net_gex_m": 0.027,
-        "weekly_gex_m": 0.02
+        "net_gex_m": 0.015,
+        "weekly_gex_m": 0.014
       },
       {
         "strike": 47.0,
-        "net_gex_m": -0.041,
-        "weekly_gex_m": -0.041
+        "net_gex_m": -0.336,
+        "weekly_gex_m": -0.042
       },
       {
         "strike": 47.5,
-        "net_gex_m": 0.007,
-        "weekly_gex_m": 0.0
+        "net_gex_m": -0.009,
+        "weekly_gex_m": 0.003
       },
       {
         "strike": 48.0,
-        "net_gex_m": 0.032,
-        "weekly_gex_m": -0.029
+        "net_gex_m": 0.035,
+        "weekly_gex_m": -0.03
       },
       {
         "strike": 48.5,
-        "net_gex_m": 0.005,
-        "weekly_gex_m": 0.005
+        "net_gex_m": -0.003,
+        "weekly_gex_m": -0.007
       },
       {
         "strike": 49.0,
-        "net_gex_m": 0.056,
-        "weekly_gex_m": 0.065
+        "net_gex_m": -0.043,
+        "weekly_gex_m": -0.034
       },
       {
         "strike": 49.5,
-        "net_gex_m": -0.01,
-        "weekly_gex_m": -0.022
+        "net_gex_m": 0.011,
+        "weekly_gex_m": 0.008
       },
       {
         "strike": 50.0,
-        "net_gex_m": -0.534,
-        "weekly_gex_m": 0.259
+        "net_gex_m": -0.533,
+        "weekly_gex_m": 0.263
       },
       {
         "strike": 51.0,
-        "net_gex_m": 0.082,
-        "weekly_gex_m": 0.054
+        "net_gex_m": 0.084,
+        "weekly_gex_m": 0.053
       },
       {
         "strike": 52.0,
-        "net_gex_m": 0.132,
-        "weekly_gex_m": 0.12
+        "net_gex_m": 0.07,
+        "weekly_gex_m": 0.028
       },
       {
         "strike": 53.0,
-        "net_gex_m": 0.036,
-        "weekly_gex_m": 0.056
+        "net_gex_m": 0.037,
+        "weekly_gex_m": 0.055
       },
       {
         "strike": 54.0,
-        "net_gex_m": -0.015,
-        "weekly_gex_m": 0.0
+        "net_gex_m": 0.097,
+        "weekly_gex_m": -0.027
       },
       {
         "strike": 55.0,
-        "net_gex_m": -0.012,
-        "weekly_gex_m": 0.0
+        "net_gex_m": 0.125,
+        "weekly_gex_m": 0.084
       },
       {
         "strike": 56.0,
-        "net_gex_m": 0.04,
-        "weekly_gex_m": 0.039
+        "net_gex_m": 0.031,
+        "weekly_gex_m": 0.011
       },
       {
         "strike": 57.0,
-        "net_gex_m": -0.009,
-        "weekly_gex_m": -0.041
+        "net_gex_m": 0.049,
+        "weekly_gex_m": 0.017
       }
     ],
     "opex_anchor_price": 45.42,
@@ -3083,7 +3083,7 @@
       "industry_median_ev_ebitda": 15.0,
       "industry_median_ev_sales": 3.0
     },
-    "updated_at": "2026-11-28T13:13:59Z"
+    "updated_at": "2026-11-29T14:48:30Z"
   },
   "financials": {
     "annual": [
@@ -3590,7 +3590,7 @@
     "insider_cluster_buy": false,
     "rsi_divergence": "NONE"
   },
-  "updated_at": "2026-11-28T13:13:59Z",
+  "updated_at": "2026-11-29T14:48:31Z",
   "falsification": {
     "status": "TRIGGERED",
     "triggered_count": 1,
@@ -3615,7 +3615,7 @@
         "code": "VALUATION_STRETCH",
         "label": "안전마진 및 단기 변동성 기준선",
         "threshold": "안전마진 ≤-25% 또는 Z ≥+1.8σ",
-        "current": "안전마진 -96.9% · +0.46σ",
+        "current": "안전마진 -96.9% · +0.43σ",
         "state": "WARN"
       },
       {
@@ -3681,7 +3681,7 @@
   },
   "narrative": {
     "engine": "deterministic-rule-engine",
-    "verdict_summary": "RKLB은(는) 옵션 +0.46σ(SHORT_GAMMA) · 기각상태 TRIGGERED이며, 펀더멘털 내재가치 대비 -96.9% 괴리(OVERVALUED) 상태입니다.",
+    "verdict_summary": "RKLB은(는) 옵션 +0.43σ(SHORT_GAMMA) · 기각상태 TRIGGERED이며, 펀더멘털 내재가치 대비 -96.9% 괴리(OVERVALUED) 상태입니다.",
     "bull_case": [
       "월가 컨센서스 평균 목표가 $90.32 (상승여력 +77.5%, BUY).",
       "13F 거장 보유 확인: Bridgewater Associates(SOLD_OUT)."
@@ -3691,7 +3691,7 @@
       "딜러 숏감마(Short Gamma) 구간 — 제로감마($50.88) 하회 시 변동성 증폭 주의.",
       "20일 이동평균선 2거래일 연속 하회로 단기 차트 모멘텀 약화."
     ],
-    "updated_at": "2026-11-28T13:13:59Z"
+    "updated_at": "2026-11-29T14:48:31Z"
   },
   "timeline_narrative": {
     "beta_used": 1.05,
@@ -4325,11 +4325,11 @@
         },
         {
           "date": "주간 옵션",
-          "label": "±1σ 폭 ±26.18% · SHORT_GAMMA"
+          "label": "±1σ 폭 ±27.97% · SHORT_GAMMA"
         },
         {
           "date": "현재 위치",
-          "label": "Z-Score +0.46σ · GEX S1 $50.0 테스트"
+          "label": "Z-Score +0.43σ · GEX S1 $50.0 테스트"
         }
       ],
       "bull_branch": {
@@ -4341,7 +4341,7 @@
         "title": "숏감마 전환 + Zero Gamma($50.88) 이탈 시 FALSIFICATION 기각 경보"
       },
       "checklist": [
-        "주간 -1σ 하단($33.53)과 GEX S1($50.0) 종가 방어 여부를 확인합니다.",
+        "주간 -1σ 하단($32.71)과 GEX S1($50.0) 종가 방어 여부를 확인합니다.",
         "20일 이동평균선 2거래일 연속 하회 여부를 매일 체크합니다."
       ]
     }

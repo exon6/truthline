@@ -2088,122 +2088,122 @@
   "sigma_gex": {
     "option_source": "ADI",
     "anchor_price": 345.92,
-    "atm_iv_pct": 61.18,
+    "atm_iv_pct": 65.76,
     "front_expiration": "2026-12-04",
-    "front_dte": 6,
+    "front_dte": 5,
     "is_monthly_fallback": false,
-    "expected_move_usd": 61.1,
-    "band_width_pct": 17.66,
-    "upper_1s": 407.02,
-    "lower_1s": 284.82,
-    "upper_2s": 468.11,
-    "lower_2s": 223.73,
+    "expected_move_usd": 65.67,
+    "band_width_pct": 18.98,
+    "upper_1s": 411.59,
+    "lower_1s": 280.25,
+    "upper_2s": 477.25,
+    "lower_2s": 214.59,
     "z_score": 0.0,
     "tl_range": 50,
     "tl_range_zone": "CRUISE",
     "anchor_cycle": "MONTHLY_OPEX",
     "band_status": "NORMAL",
-    "net_gex_m": 13.94,
+    "net_gex_m": 11.59,
     "gamma_regime": "LONG_GAMMA",
     "zero_gamma": 328.75,
     "gex_s1": 320.0,
-    "gex_s2": 310.0,
+    "gex_s2": 340.0,
     "gex_r1": 420.0,
     "gex_r2": 380.0,
-    "support_gex_share_pct": 2.4,
+    "support_gex_share_pct": 2.2,
     "sigma_gex_confluence": false,
     "weekly_struct_overlap": false,
-    "pc_oi_ratio": 0.2,
-    "pc_vol_ratio": 1.32,
+    "pc_oi_ratio": 0.36,
+    "pc_vol_ratio": 1.36,
     "gex_profile": [
       {
         "strike": 325.0,
-        "net_gex_m": 0.893,
-        "weekly_gex_m": 0.881
+        "net_gex_m": 0.911,
+        "weekly_gex_m": 0.888
       },
       {
         "strike": 327.5,
-        "net_gex_m": -0.026,
-        "weekly_gex_m": -0.026
+        "net_gex_m": 0.001,
+        "weekly_gex_m": -0.007
       },
       {
         "strike": 330.0,
-        "net_gex_m": 1.931,
-        "weekly_gex_m": 1.616
+        "net_gex_m": 1.73,
+        "weekly_gex_m": 1.431
       },
       {
         "strike": 332.5,
-        "net_gex_m": -0.012,
-        "weekly_gex_m": -0.012
+        "net_gex_m": -0.01,
+        "weekly_gex_m": -0.01
       },
       {
         "strike": 335.0,
-        "net_gex_m": -0.086,
-        "weekly_gex_m": -0.034
+        "net_gex_m": -0.06,
+        "weekly_gex_m": -0.008
       },
       {
         "strike": 337.5,
-        "net_gex_m": 1.658,
-        "weekly_gex_m": 1.643
+        "net_gex_m": 1.677,
+        "weekly_gex_m": 1.663
       },
       {
         "strike": 340.0,
-        "net_gex_m": 0.154,
-        "weekly_gex_m": 0.0
+        "net_gex_m": -0.35,
+        "weekly_gex_m": -0.029
       },
       {
         "strike": 342.5,
-        "net_gex_m": -0.116,
-        "weekly_gex_m": 0.0
+        "net_gex_m": -0.039,
+        "weekly_gex_m": 0.067
       },
       {
         "strike": 345.0,
-        "net_gex_m": 0.04,
-        "weekly_gex_m": 0.03
+        "net_gex_m": 0.01,
+        "weekly_gex_m": 0.002
       },
       {
         "strike": 347.5,
-        "net_gex_m": 0.028,
-        "weekly_gex_m": 0.028
+        "net_gex_m": 0.022,
+        "weekly_gex_m": 0.025
       },
       {
         "strike": 350.0,
-        "net_gex_m": -0.723,
-        "weekly_gex_m": 0.08
+        "net_gex_m": -0.815,
+        "weekly_gex_m": -0.046
       },
       {
         "strike": 352.5,
-        "net_gex_m": -0.004,
-        "weekly_gex_m": -0.004
+        "net_gex_m": 0.036,
+        "weekly_gex_m": 0.005
       },
       {
         "strike": 355.0,
-        "net_gex_m": 0.003,
-        "weekly_gex_m": -0.006
+        "net_gex_m": 0.046,
+        "weekly_gex_m": 0.01
       },
       {
         "strike": 357.5,
-        "net_gex_m": -0.039,
-        "weekly_gex_m": -0.005
+        "net_gex_m": -0.038,
+        "weekly_gex_m": -0.004
       },
       {
         "strike": 360.0,
-        "net_gex_m": 0.176,
-        "weekly_gex_m": 0.0
+        "net_gex_m": -0.564,
+        "weekly_gex_m": 0.439
       },
       {
         "strike": 362.5,
-        "net_gex_m": -0.015,
-        "weekly_gex_m": -0.003
+        "net_gex_m": -0.002,
+        "weekly_gex_m": 0.005
       },
       {
         "strike": 365.0,
-        "net_gex_m": -0.0,
-        "weekly_gex_m": -0.001
+        "net_gex_m": -0.009,
+        "weekly_gex_m": -0.002
       },
       {
         "strike": 367.5,
-        "net_gex_m": -0.004,
+        "net_gex_m": -0.027,
         "weekly_gex_m": -0.004
       }
     ],
@@ -3083,7 +3083,7 @@
       "industry_median_ev_ebitda": 22.0,
       "industry_median_ev_sales": 8.5
     },
-    "updated_at": "2026-11-28T13:13:59Z"
+    "updated_at": "2026-11-29T14:48:30Z"
   },
   "financials": {
     "annual": [
@@ -3105,11 +3105,11 @@
         "equity_m": 10161.5,
         "shares_m": 350.48,
         "interest_expense_m": 250.8,
-        "eff_tax_rate": 0.21,
+        "eff_tax_rate": 0.35,
         "op_margin_pct": 22.16,
         "net_margin_pct": 15.35,
         "fcf_margin_pct": 18.11,
-        "roic_pct": 10.08,
+        "roic_pct": 8.29,
         "roe_pct": 7.93,
         "total_assets_m": 21141.3,
         "current_assets_m": 2351.3,
@@ -3133,16 +3133,16 @@
         "capex_m": 254.9,
         "fcf_m": 2187.5,
         "cash_m": 816.6,
-        "debt_m": 0.0,
-        "net_debt_m": -816.6,
+        "debt_m": 67.0,
+        "net_debt_m": -749.6,
         "equity_m": 11268.2,
         "shares_m": 374.94,
         "interest_expense_m": 253.6,
-        "eff_tax_rate": 0.21,
+        "eff_tax_rate": 0.241,
         "op_margin_pct": 30.52,
         "net_margin_pct": 24.21,
         "fcf_margin_pct": 35.14,
-        "roic_pct": 14.36,
+        "roic_pct": 13.71,
         "roe_pct": 13.37,
         "total_assets_m": 20438.4,
         "current_assets_m": 2112.1,
@@ -3232,8 +3232,8 @@
         "capex_m": 343.7,
         "fcf_m": 2391.4,
         "cash_m": 1978.0,
-        "debt_m": 0.0,
-        "net_debt_m": -1978.0,
+        "debt_m": 516.7,
+        "net_debt_m": -1461.3,
         "equity_m": 37992.5,
         "shares_m": 401.29,
         "interest_expense_m": 184.8,
@@ -3241,7 +3241,7 @@
         "op_margin_pct": 23.12,
         "net_margin_pct": 19.0,
         "fcf_margin_pct": 32.68,
-        "roic_pct": 4.46,
+        "roic_pct": 4.4,
         "roe_pct": 3.66,
         "total_assets_m": 52322.1,
         "current_assets_m": 5378.3,
@@ -3298,8 +3298,8 @@
         "capex_m": 1261.5,
         "fcf_m": 3556.2,
         "cash_m": 958.1,
-        "debt_m": 5902.5,
-        "net_debt_m": 4944.4,
+        "debt_m": 6401.5,
+        "net_debt_m": 5443.4,
         "equity_m": 35565.1,
         "shares_m": 505.96,
         "interest_expense_m": 264.6,
@@ -3307,7 +3307,7 @@
         "op_margin_pct": 31.07,
         "net_margin_pct": 26.94,
         "fcf_margin_pct": 28.9,
-        "roic_pct": 8.67,
+        "roic_pct": 8.56,
         "roe_pct": 9.32,
         "total_assets_m": 48794.5,
         "current_assets_m": 4384.0,
@@ -3722,7 +3722,7 @@
     "insider_cluster_buy": false,
     "rsi_divergence": "NONE"
   },
-  "updated_at": "2026-11-28T13:13:59Z",
+  "updated_at": "2026-11-29T14:48:30Z",
   "falsification": {
     "status": "TRIGGERED",
     "triggered_count": 1,
@@ -3823,7 +3823,7 @@
       "다모다란 DCF 내재가치($159.32) 대비 54.0% 고평가 구간으로 밸류에이션 부담 존재.",
       "20일 이동평균선 2거래일 연속 하회로 단기 차트 모멘텀 약화."
     ],
-    "updated_at": "2026-11-28T13:13:59Z"
+    "updated_at": "2026-11-29T14:48:30Z"
   },
   "timeline_narrative": {
     "beta_used": 1.45,
@@ -4457,7 +4457,7 @@
         },
         {
           "date": "주간 옵션",
-          "label": "±1σ 폭 ±17.66% · LONG_GAMMA"
+          "label": "±1σ 폭 ±18.98% · LONG_GAMMA"
         },
         {
           "date": "현재 위치",
@@ -4473,7 +4473,7 @@
         "title": "숏감마 전환 + Zero Gamma($328.75) 이탈 시 FALSIFICATION 기각 경보"
       },
       "checklist": [
-        "주간 -1σ 하단($284.82)과 GEX S1($320.0) 종가 방어 여부를 확인합니다.",
+        "주간 -1σ 하단($280.25)과 GEX S1($320.0) 종가 방어 여부를 확인합니다.",
         "20일 이동평균선 2거래일 연속 하회 여부를 매일 체크합니다."
       ]
     }

@@ -2088,123 +2088,123 @@
   "sigma_gex": {
     "option_source": "META",
     "anchor_price": 560.84,
-    "atm_iv_pct": 34.59,
+    "atm_iv_pct": 43.87,
     "front_expiration": "2026-11-30",
-    "front_dte": 2,
+    "front_dte": 1,
     "is_monthly_fallback": false,
-    "expected_move_usd": 56.01,
-    "band_width_pct": 9.99,
-    "upper_1s": 616.85,
-    "lower_1s": 504.83,
-    "upper_2s": 672.85,
-    "lower_2s": 448.83,
-    "z_score": 1.22,
-    "tl_range": 111,
-    "tl_range_zone": "OVERHEAT",
+    "expected_move_usd": 71.03,
+    "band_width_pct": 12.66,
+    "upper_1s": 631.87,
+    "lower_1s": 489.81,
+    "upper_2s": 702.89,
+    "lower_2s": 418.79,
+    "z_score": 0.96,
+    "tl_range": 98,
+    "tl_range_zone": "CEILING_ZONE",
     "anchor_cycle": "MONTHLY_OPEX",
-    "band_status": "+1σ",
-    "net_gex_m": 34.49,
+    "band_status": "NORMAL",
+    "net_gex_m": 60.47,
     "gamma_regime": "LONG_GAMMA",
-    "zero_gamma": 613.75,
-    "gex_s1": 602.5,
-    "gex_s2": 590.0,
+    "zero_gamma": 626.25,
+    "gex_s1": 590.0,
+    "gex_s2": 580.0,
     "gex_r1": 630.0,
-    "gex_r2": 627.5,
-    "support_gex_share_pct": 3.9,
+    "gex_r2": 650.0,
+    "support_gex_share_pct": 3.2,
     "sigma_gex_confluence": false,
     "weekly_struct_overlap": false,
-    "pc_oi_ratio": 0.65,
+    "pc_oi_ratio": 0.75,
     "pc_vol_ratio": 0.55,
     "gex_profile": [
       {
         "strike": 607.5,
-        "net_gex_m": 1.033,
-        "weekly_gex_m": 0.406
+        "net_gex_m": 0.862,
+        "weekly_gex_m": 0.403
       },
       {
         "strike": 610.0,
-        "net_gex_m": 0.99,
-        "weekly_gex_m": 0.18
+        "net_gex_m": 0.976,
+        "weekly_gex_m": 0.218
       },
       {
         "strike": 612.5,
-        "net_gex_m": 0.924,
-        "weekly_gex_m": 0.491
+        "net_gex_m": -0.43,
+        "weekly_gex_m": -0.657
       },
       {
         "strike": 615.0,
-        "net_gex_m": 1.219,
-        "weekly_gex_m": -0.37
+        "net_gex_m": 0.361,
+        "weekly_gex_m": -0.22
       },
       {
         "strike": 617.5,
-        "net_gex_m": 1.91,
-        "weekly_gex_m": 0.0
+        "net_gex_m": -0.796,
+        "weekly_gex_m": -2.847
       },
       {
         "strike": 620.0,
-        "net_gex_m": 1.9,
-        "weekly_gex_m": 0.656
+        "net_gex_m": 2.443,
+        "weekly_gex_m": 0.899
       },
       {
         "strike": 622.5,
-        "net_gex_m": -0.691,
-        "weekly_gex_m": 0.513
+        "net_gex_m": -0.32,
+        "weekly_gex_m": 0.584
       },
       {
         "strike": 625.0,
-        "net_gex_m": 3.823,
-        "weekly_gex_m": 2.344
+        "net_gex_m": -1.35,
+        "weekly_gex_m": -1.482
       },
       {
         "strike": 627.5,
-        "net_gex_m": 5.152,
-        "weekly_gex_m": 1.065
+        "net_gex_m": 5.092,
+        "weekly_gex_m": 1.138
       },
       {
         "strike": 630.0,
-        "net_gex_m": 7.241,
-        "weekly_gex_m": 4.467
+        "net_gex_m": 8.996,
+        "weekly_gex_m": 5.242
       },
       {
         "strike": 632.5,
-        "net_gex_m": 1.747,
-        "weekly_gex_m": 0.506
+        "net_gex_m": 1.759,
+        "weekly_gex_m": 0.411
       },
       {
         "strike": 635.0,
-        "net_gex_m": -0.955,
-        "weekly_gex_m": -1.523
+        "net_gex_m": 4.722,
+        "weekly_gex_m": 0.36
       },
       {
         "strike": 637.5,
-        "net_gex_m": 1.086,
-        "weekly_gex_m": 1.089
+        "net_gex_m": 1.848,
+        "weekly_gex_m": 1.241
       },
       {
         "strike": 640.0,
-        "net_gex_m": 1.682,
-        "weekly_gex_m": 1.815
+        "net_gex_m": 5.786,
+        "weekly_gex_m": 1.953
       },
       {
         "strike": 642.5,
-        "net_gex_m": 1.08,
-        "weekly_gex_m": 0.29
+        "net_gex_m": 1.133,
+        "weekly_gex_m": 0.302
       },
       {
         "strike": 645.0,
-        "net_gex_m": 0.855,
-        "weekly_gex_m": 0.729
+        "net_gex_m": 4.675,
+        "weekly_gex_m": 0.668
       },
       {
         "strike": 647.5,
-        "net_gex_m": -0.005,
-        "weekly_gex_m": -0.005
+        "net_gex_m": 3.613,
+        "weekly_gex_m": 0.46
       },
       {
         "strike": 650.0,
-        "net_gex_m": -0.329,
-        "weekly_gex_m": -0.026
+        "net_gex_m": 7.662,
+        "weekly_gex_m": 2.116
       }
     ],
     "opex_anchor_price": 560.84,
@@ -3083,7 +3083,7 @@
       "industry_median_ev_ebitda": 16.0,
       "industry_median_ev_sales": 5.5
     },
-    "updated_at": "2026-11-28T13:13:59Z"
+    "updated_at": "2026-11-29T14:48:30Z"
   },
   "financials": {
     "annual": [
@@ -3302,7 +3302,7 @@
         "net_debt_m": -30815.0,
         "equity_m": 125713.0,
         "shares_m": 2702.0,
-        "interest_expense_m": 185.0,
+        "interest_expense_m": 160.0,
         "eff_tax_rate": 0.195,
         "op_margin_pct": 24.82,
         "net_margin_pct": 19.9,
@@ -3335,7 +3335,7 @@
         "net_debt_m": -47018.0,
         "equity_m": 153168.0,
         "shares_m": 2629.0,
-        "interest_expense_m": 446.0,
+        "interest_expense_m": 420.0,
         "eff_tax_rate": 0.176,
         "op_margin_pct": 34.66,
         "net_margin_pct": 28.98,
@@ -3368,7 +3368,7 @@
         "net_debt_m": -48989.0,
         "equity_m": 182637.0,
         "shares_m": 2614.0,
-        "interest_expense_m": null,
+        "interest_expense_m": 683.0,
         "eff_tax_rate": 0.118,
         "op_margin_pct": 42.18,
         "net_margin_pct": 37.91,
@@ -3401,7 +3401,7 @@
         "net_debt_m": -22848.0,
         "equity_m": 217243.0,
         "shares_m": 2574.0,
-        "interest_expense_m": null,
+        "interest_expense_m": 1090.0,
         "eff_tax_rate": 0.296,
         "op_margin_pct": 41.44,
         "net_margin_pct": 30.08,
@@ -3777,7 +3777,7 @@
     "insider_cluster_buy": false,
     "rsi_divergence": "NONE"
   },
-  "updated_at": "2026-11-28T13:13:59Z",
+  "updated_at": "2026-11-29T14:48:30Z",
   "falsification": {
     "status": "INTACT",
     "triggered_count": 0,
@@ -3787,7 +3787,7 @@
       {
         "code": "GEX_FLOOR_BREACH",
         "label": "옵션 GEX 핵심 지지선(S1) 방어",
-        "threshold": "S1 $602.5 유지 (숏감마 하회 시 기각)",
+        "threshold": "S1 $590.0 유지 (숏감마 하회 시 기각)",
         "current": "현재가 $628.96 · LONG_GAMMA",
         "state": "PASS"
       },
@@ -3802,7 +3802,7 @@
         "code": "VALUATION_STRETCH",
         "label": "안전마진 및 단기 변동성 기준선",
         "threshold": "안전마진 ≤-25% 또는 Z ≥+1.8σ",
-        "current": "안전마진 -24.5% · +1.22σ",
+        "current": "안전마진 -24.5% · +0.96σ",
         "state": "PASS"
       },
       {
@@ -3862,13 +3862,13 @@
     }
   },
   "tl_state_info": {
-    "symbol": "○",
-    "state": "DRIFT",
-    "label_ko": "상단 과열"
+    "symbol": "◎",
+    "state": "ON_LINE",
+    "label_ko": "기준선 순항"
   },
   "narrative": {
     "engine": "deterministic-rule-engine",
-    "verdict_summary": "META은(는) 옵션 +1.22σ(LONG_GAMMA) · 기각상태 INTACT이며, 펀더멘털 내재가치 대비 -24.5% 괴리(OVERVALUED) 상태입니다.",
+    "verdict_summary": "META은(는) 옵션 +0.96σ(LONG_GAMMA) · 기각상태 INTACT이며, 펀더멘털 내재가치 대비 -24.5% 괴리(OVERVALUED) 상태입니다.",
     "bull_case": [
       "월가 컨센서스 평균 목표가 $842.54 (상승여력 +34.0%, BUY).",
       "딜러 롱감마(Long Gamma) 구간으로 일간 변동성 억제 및 지지선 방어 유리.",
@@ -3877,7 +3877,7 @@
     "bear_case": [
       "다모다란 DCF 내재가치($474.74) 대비 24.5% 고평가 구간으로 밸류에이션 부담 존재."
     ],
-    "updated_at": "2026-11-28T13:13:59Z"
+    "updated_at": "2026-11-29T14:48:30Z"
   },
   "timeline_narrative": {
     "beta_used": 1.23,
@@ -4504,23 +4504,23 @@
         },
         {
           "date": "주간 옵션",
-          "label": "±1σ 폭 ±9.99% · LONG_GAMMA"
+          "label": "±1σ 폭 ±12.66% · LONG_GAMMA"
         },
         {
           "date": "현재 위치",
-          "label": "Z-Score +1.22σ · GEX S1 $602.5 테스트"
+          "label": "Z-Score +0.96σ · GEX S1 $590.0 테스트"
         }
       ],
       "bull_branch": {
         "tag": "[강세] 지지 방어",
-        "title": "GEX S1($602.5) 지지 및 롱감마 안착 시 R1($630.0) 향한 반등"
+        "title": "GEX S1($590.0) 지지 및 롱감마 안착 시 R1($630.0) 향한 반등"
       },
       "bear_branch": {
         "tag": "[약세] 기준선 이탈",
-        "title": "숏감마 전환 + Zero Gamma($613.75) 이탈 시 FALSIFICATION 기각 경보"
+        "title": "숏감마 전환 + Zero Gamma($626.25) 이탈 시 FALSIFICATION 기각 경보"
       },
       "checklist": [
-        "주간 -1σ 하단($504.83)과 GEX S1($602.5) 종가 방어 여부를 확인합니다.",
+        "주간 -1σ 하단($489.81)과 GEX S1($590.0) 종가 방어 여부를 확인합니다.",
         "20일 이동평균선 2거래일 연속 하회 여부를 매일 체크합니다."
       ]
     }

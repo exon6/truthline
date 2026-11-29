@@ -2088,32 +2088,32 @@
   "sigma_gex": {
     "option_source": "MNST",
     "anchor_price": 43.69,
-    "atm_iv_pct": 34.13,
+    "atm_iv_pct": 38.31,
     "front_expiration": "2026-12-18",
-    "front_dte": 20,
+    "front_dte": 19,
     "is_monthly_fallback": true,
-    "expected_move_usd": 4.3,
-    "band_width_pct": 9.85,
-    "upper_1s": 47.99,
-    "lower_1s": 39.39,
-    "upper_2s": 52.3,
-    "lower_2s": 35.08,
-    "z_score": -0.26,
-    "tl_range": 37,
+    "expected_move_usd": 4.83,
+    "band_width_pct": 11.06,
+    "upper_1s": 48.52,
+    "lower_1s": 38.86,
+    "upper_2s": 53.35,
+    "lower_2s": 34.03,
+    "z_score": -0.23,
+    "tl_range": 39,
     "tl_range_zone": "CRUISE",
     "anchor_cycle": "MONTHLY_OPEX",
     "band_status": "NORMAL",
-    "net_gex_m": -0.16,
+    "net_gex_m": -0.17,
     "gamma_regime": "SHORT_GAMMA",
     "zero_gamma": 31.88,
-    "gex_s1": 42.5,
-    "gex_s2": 41.25,
-    "gex_r1": 43.75,
-    "gex_r2": 47.5,
-    "support_gex_share_pct": 45.0,
+    "gex_s1": 37.5,
+    "gex_s2": 42.5,
+    "gex_r1": 50.0,
+    "gex_r2": 45.0,
+    "support_gex_share_pct": 36.8,
     "sigma_gex_confluence": false,
     "weekly_struct_overlap": true,
-    "pc_oi_ratio": 0.71,
+    "pc_oi_ratio": 1.23,
     "pc_vol_ratio": 2.71,
     "gex_profile": [
       {
@@ -2128,8 +2128,8 @@
       },
       {
         "strike": 35.0,
-        "net_gex_m": -0.008,
-        "weekly_gex_m": -0.008
+        "net_gex_m": -0.0,
+        "weekly_gex_m": -0.0
       },
       {
         "strike": 36.25,
@@ -2137,29 +2137,39 @@
         "weekly_gex_m": -0.015
       },
       {
+        "strike": 37.5,
+        "net_gex_m": -0.397,
+        "weekly_gex_m": -0.397
+      },
+      {
+        "strike": 38.75,
+        "net_gex_m": -0.021,
+        "weekly_gex_m": -0.021
+      },
+      {
         "strike": 40.0,
-        "net_gex_m": 0.015,
-        "weekly_gex_m": 0.015
+        "net_gex_m": 0.016,
+        "weekly_gex_m": 0.016
       },
       {
         "strike": 41.25,
-        "net_gex_m": -0.041,
-        "weekly_gex_m": -0.041
+        "net_gex_m": -0.028,
+        "weekly_gex_m": -0.028
       },
       {
         "strike": 42.5,
-        "net_gex_m": -0.393,
-        "weekly_gex_m": -0.393
+        "net_gex_m": -0.142,
+        "weekly_gex_m": -0.142
       },
       {
         "strike": 43.75,
-        "net_gex_m": 0.093,
-        "weekly_gex_m": 0.093
+        "net_gex_m": -0.015,
+        "weekly_gex_m": -0.015
       },
       {
         "strike": 45.0,
-        "net_gex_m": -0.056,
-        "weekly_gex_m": -0.056
+        "net_gex_m": 0.115,
+        "weekly_gex_m": 0.115
       },
       {
         "strike": 46.25,
@@ -2173,18 +2183,18 @@
       },
       {
         "strike": 48.75,
-        "net_gex_m": 0.052,
-        "weekly_gex_m": 0.052
+        "net_gex_m": 0.049,
+        "weekly_gex_m": 0.049
       },
       {
         "strike": 50.0,
-        "net_gex_m": 0.073,
-        "weekly_gex_m": 0.073
+        "net_gex_m": 0.12,
+        "weekly_gex_m": 0.12
       },
       {
         "strike": 52.5,
-        "net_gex_m": -0.0,
-        "weekly_gex_m": -0.0
+        "net_gex_m": 0.033,
+        "weekly_gex_m": 0.033
       }
     ],
     "opex_anchor_price": 43.69,
@@ -3063,7 +3073,7 @@
       "industry_median_ev_ebitda": 16.0,
       "industry_median_ev_sales": 2.0
     },
-    "updated_at": "2026-11-28T13:13:59Z"
+    "updated_at": "2026-11-29T14:48:30Z"
   },
   "financials": {
     "annual": [
@@ -3083,7 +3093,7 @@
         "debt_m": 0.0,
         "net_debt_m": -598.1,
         "equity_m": 3329.7,
-        "shares_m": 599.82,
+        "shares_m": null,
         "interest_expense_m": null,
         "eff_tax_rate": 0.34,
         "op_margin_pct": 35.59,
@@ -3566,19 +3576,19 @@
     "insider_cluster_buy": false,
     "rsi_divergence": "NONE"
   },
-  "updated_at": "2026-11-28T13:13:59Z",
+  "updated_at": "2026-11-29T14:48:30Z",
   "falsification": {
     "status": "TRIGGERED",
     "triggered_count": 1,
-    "warning_count": 1,
+    "warning_count": 0,
     "line_summary": "기각 조건 1건 발동 — 매수 가설을 원점에서 재점검하고 기준선을 재설정해야 합니다.",
     "conditions": [
       {
         "code": "GEX_FLOOR_BREACH",
         "label": "옵션 GEX 핵심 지지선(S1) 방어",
-        "threshold": "S1 $42.5 유지 (숏감마 하회 시 기각)",
+        "threshold": "S1 $37.5 유지 (숏감마 하회 시 기각)",
         "current": "현재가 $42.59 · SHORT_GAMMA",
-        "state": "WARN"
+        "state": "PASS"
       },
       {
         "code": "TREND_BREAKDOWN",
@@ -3591,7 +3601,7 @@
         "code": "VALUATION_STRETCH",
         "label": "안전마진 및 단기 변동성 기준선",
         "threshold": "안전마진 ≤-25% 또는 Z ≥+1.8σ",
-        "current": "안전마진 -15.5% · -0.26σ",
+        "current": "안전마진 -15.5% · -0.23σ",
         "state": "PASS"
       },
       {
@@ -3650,7 +3660,7 @@
   },
   "narrative": {
     "engine": "deterministic-rule-engine",
-    "verdict_summary": "MNST은(는) 옵션 -0.26σ(SHORT_GAMMA) · 기각상태 TRIGGERED이며, 펀더멘털 내재가치 대비 -15.5% 괴리(OVERVALUED) 상태입니다.",
+    "verdict_summary": "MNST은(는) 옵션 -0.23σ(SHORT_GAMMA) · 기각상태 TRIGGERED이며, 펀더멘털 내재가치 대비 -15.5% 괴리(OVERVALUED) 상태입니다.",
     "bull_case": [
       "월가 컨센서스 평균 목표가 $50.21 (상승여력 +17.9%, BUY).",
       "13F 거장 보유 확인: Bridgewater Associates(ADDED)."
@@ -3660,7 +3670,7 @@
       "딜러 숏감마(Short Gamma) 구간 — 제로감마($31.88) 하회 시 변동성 증폭 주의.",
       "20일 이동평균선 2거래일 연속 하회로 단기 차트 모멘텀 약화."
     ],
-    "updated_at": "2026-11-28T13:13:59Z"
+    "updated_at": "2026-11-29T14:48:30Z"
   },
   "timeline_narrative": {
     "beta_used": 0.85,
@@ -4294,23 +4304,23 @@
         },
         {
           "date": "주간 옵션",
-          "label": "±1σ 폭 ±9.85% · SHORT_GAMMA"
+          "label": "±1σ 폭 ±11.06% · SHORT_GAMMA"
         },
         {
           "date": "현재 위치",
-          "label": "Z-Score -0.26σ · GEX S1 $42.5 테스트"
+          "label": "Z-Score -0.23σ · GEX S1 $37.5 테스트"
         }
       ],
       "bull_branch": {
         "tag": "[강세] 지지 방어",
-        "title": "GEX S1($42.5) 지지 및 롱감마 안착 시 R1($43.75) 향한 반등"
+        "title": "GEX S1($37.5) 지지 및 롱감마 안착 시 R1($50.0) 향한 반등"
       },
       "bear_branch": {
         "tag": "[약세] 기준선 이탈",
         "title": "숏감마 전환 + Zero Gamma($31.88) 이탈 시 FALSIFICATION 기각 경보"
       },
       "checklist": [
-        "주간 -1σ 하단($39.39)과 GEX S1($42.5) 종가 방어 여부를 확인합니다.",
+        "주간 -1σ 하단($38.86)과 GEX S1($37.5) 종가 방어 여부를 확인합니다.",
         "20일 이동평균선 2거래일 연속 하회 여부를 매일 체크합니다."
       ]
     }
