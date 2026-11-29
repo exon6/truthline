@@ -335,11 +335,13 @@ def run_valuation_engine(limit: int | None = None) -> dict[str, Any]:
         if not opt or not sec:
             continue
 
-        annual = sec.get("financials", {}).get("annual", [])
-        if not annual:
+        fin_block = sec.get("financials", {})
+        annual = fin_block.get("annual", [])
+        quarterly = fin_block.get("quarterly", [])
+        if not annual and not quarterly:
             continue
 
-        latest = annual[-1]
+        latest = annual[-1] if annual else {}
         price = safe_float(opt.get("price"), 0.0) or 0.0
         rev_m = safe_float(latest.get("revenue_m"), 0.0) or 0.0
         ebit_m = safe_float(latest.get("ebit_m"), 0.0) or 0.0
@@ -350,6 +352,29 @@ def run_valuation_engine(limit: int | None = None) -> dict[str, Any]:
         debt_m = safe_float(latest.get("debt_m"), 0.0) or 0.0
         int_exp_m = safe_float(latest.get("interest_expense_m"))
         eff_tax = safe_float(latest.get("eff_tax_rate"), marginal_tax) or marginal_tax
+
+        # Defensive Revenue Fallback: if latest annual row lacks revenue_m,
+        # try TTM (sum of latest 4 quarters) first, then most recent valid annual row.
+        if rev_m <= 0:
+            q_revs = [safe_float(q.get("revenue_m")) for q in quarterly[-4:]]
+            if len(q_revs) == 4 and all(x is not None and x > 0 for x in q_revs):
+                rev_m = round(sum(q_revs), 1)
+                if ebit_m == 0.0:
+                    q_ebits = [safe_float(q.get("ebit_m")) for q in quarterly[-4:]]
+                    if all(x is not None for x in q_ebits):
+                        ebit_m = round(sum(q_ebits), 1)
+            else:
+                for prev_row in reversed(annual[:-1]):
+                    pr = safe_float(prev_row.get("revenue_m"), 0.0) or 0.0
+                    if pr > 0:
+                        rev_m = pr
+                        if ebit_m == 0.0:
+                            ebit_m = safe_float(prev_row.get("ebit_m"), 0.0) or 0.0
+                        if ni_m == 0.0:
+                            ni_m = safe_float(prev_row.get("net_income_m"), 0.0) or 0.0
+                        if fcf_m is None:
+                            fcf_m = safe_float(prev_row.get("fcf_m"))
+                        break
 
         shares_m = safe_float(latest.get("shares_m"))
         if not shares_m or shares_m <= 0:

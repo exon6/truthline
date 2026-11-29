@@ -37,8 +37,16 @@ XBRL_TAGS: dict[str, list[str]] = {
     "revenue": [
         "RevenueFromContractWithCustomerExcludingAssessedTax",
         "Revenues",
-        "SalesRevenueNet",
         "RevenueFromContractWithCustomerIncludingAssessedTax",
+        "SalesRevenueNet",
+        "SalesRevenueGoodsNet",
+        "SalesRevenueServicesNet",
+        "RegulatedAndUnregulatedOperatingRevenue",
+        "ElectricUtilityRevenue",
+        "PublicUtilitiesRevenue",
+        "OilAndGasRevenue",
+        "RevenuesNetOfInterestExpense",
+        "OperatingLeasesIncomeStatementLeaseRevenue",
         "Revenue",
     ],
     "gross_profit": ["GrossProfit"],
@@ -69,9 +77,10 @@ XBRL_TAGS: dict[str, list[str]] = {
     ],
     "cash": [
         "CashAndCashEquivalentsAtCarryingValue",
-        "CashCashEquivalentsAndShortTermInvestments",
         "CashAndCashEquivalents",
+        "CashCashEquivalentsAndShortTermInvestments",
     ],
+    "cash_and_sti": ["CashCashEquivalentsAndShortTermInvestments"],
     "short_term_inv": ["ShortTermInvestments", "MarketableSecuritiesCurrent"],
     "long_term_debt": ["LongTermDebtNoncurrent", "LongTermDebt", "NoncurrentFinancialLiabilities"],
     "short_term_debt": ["ShortTermBorrowings", "LongTermDebtCurrent", "DebtCurrent"],
@@ -93,13 +102,19 @@ XBRL_TAGS: dict[str, list[str]] = {
 
 
 def _extract_xbrl_series(facts: dict[str, Any], tags: list[str], form_types: tuple[str, ...], max_items: int = 10) -> dict[str, float]:
-    """US-GAAP / IFRS / DEI 순회하며 연도별(또는 분기별) 최신 보고 수치 추출."""
-    buckets: dict[str, tuple[str, float]] = {}  # period_key -> (filed_date, val)
-    for taxonomy in ("us-gaap", "ifrs-full", "dei"):
+    """US-GAAP / IFRS / DEI의 모든 후보 태그를 연도·분기별로 병합하여 최신 공시 수치 추출.
+    (중간 연도에 XBRL 태그가 전환된 NVDA·GOOGL·PYPL 등도 누락 없이 전 기간 복구)
+    """
+    # period_key -> (filed_date, tax_rank, tag_priority, val)
+    buckets: dict[str, tuple[str, int, int, float]] = {}
+    is_annual = ("10-K" in form_types) or ("20-F" in form_types)
+    is_quarterly = "10-Q" in form_types
+
+    for tax_rank, taxonomy in enumerate(("us-gaap", "ifrs-full", "dei")):
         tax_dict = facts.get(taxonomy, {})
         if not tax_dict:
             continue
-        for tag in tags:
+        for tag_prio, tag in enumerate(tags):
             node = tax_dict.get(tag)
             if not node:
                 continue
@@ -120,51 +135,88 @@ def _extract_xbrl_series(facts: dict[str, Any], tags: list[str], form_types: tup
                 if val is None:
                     continue
                 end_dt = item.get("end", "")
+                if len(end_dt) < 7:
+                    continue
                 filed_dt = item.get("filed", "")
                 fp = item.get("fp", "")
-                # For annual (10-K/20-F), ensure duration is ~1 year if start exists
                 start_dt = item.get("start")
-                if start_dt and end_dt and ("10-K" in form_types or "20-F" in form_types):
+
+                # For annual (10-K/20-F), ensure duration is ~1 fiscal year (300~395 days) if start exists
+                if start_dt and end_dt and is_annual:
                     try:
-                        days = (datetime.strptime(end_dt, "%Y-%m-%d") - datetime.strptime(start_dt, "%Y-%m-%d")).days
-                        if days < 300:
+                        days = (datetime.strptime(end_dt[:10], "%Y-%m-%d") - datetime.strptime(start_dt[:10], "%Y-%m-%d")).days
+                        if days < 300 or days > 395:
                             continue
                     except Exception:
                         pass
-                if start_dt and end_dt and "10-Q" in form_types:
+                # For quarterly (10-Q), ensure single-quarter duration (60~120 days) if start exists
+                if start_dt and end_dt and is_quarterly:
                     try:
-                        days = (datetime.strptime(end_dt, "%Y-%m-%d") - datetime.strptime(start_dt, "%Y-%m-%d")).days
-                        if days > 120:
+                        days = (datetime.strptime(end_dt[:10], "%Y-%m-%d") - datetime.strptime(start_dt[:10], "%Y-%m-%d")).days
+                        if days < 60 or days > 120:
                             continue
                     except Exception:
                         pass
 
-                key = end_dt[:4] if ("10-K" in form_types or "20-F" in form_types) else f"{end_dt[:7]}({fp})"
+                key = end_dt[:4] if is_annual else f"{end_dt[:7]}({fp})"
                 prev = buckets.get(key)
-                if prev is None or filed_dt >= prev[0]:
-                    buckets[key] = (filed_dt, val)
-            if buckets:
-                break
-        if buckets:
-            break
+                if (
+                    prev is None
+                    or filed_dt > prev[0]
+                    or (filed_dt == prev[0] and (tax_rank, tag_prio) < (prev[1], prev[2]))
+                ):
+                    buckets[key] = (filed_dt, tax_rank, tag_prio, val)
 
     sorted_keys = sorted(buckets.keys())[-max_items:]
-    return {k: buckets[k][1] for k in sorted_keys}
+    return {k: buckets[k][3] for k in sorted_keys}
 
 
-def parse_company_financials(facts_json: dict[str, Any]) -> dict[str, Any]:
+def _backfill_revenue_from_yfinance(sym: str, ann_raw: dict[str, dict[str, float]]) -> None:
+    """SEC XBRL에서 누락된 최근 연도 매출만 yfinance 손익계산서로 안전하게 보강."""
+    try:
+        import yfinance as yf  # optional fallback when available
+    except Exception:
+        return
+    try:
+        inc = yf.Ticker(sym).income_stmt
+        if inc is None or inc.empty:
+            return
+        rev_row = None
+        for row_name in ("Total Revenue", "Operating Revenue", "Revenue"):
+            if row_name in inc.index:
+                rev_row = inc.loc[row_name]
+                break
+        if rev_row is None:
+            return
+        for col_dt, val in rev_row.items():
+            fval = safe_float(val)
+            if fval is None or fval <= 0:
+                continue
+            yr = str(getattr(col_dt, "year", str(col_dt)[:4]))
+            if len(yr) == 4 and (yr not in ann_raw["revenue"] or (ann_raw["revenue"].get(yr) or 0) <= 0):
+                ann_raw["revenue"][yr] = fval
+    except Exception:
+        return
+
+
+def parse_company_financials(facts_json: dict[str, Any], ticker: str | None = None) -> dict[str, Any]:
     """10년 연간 + 8분기 핵심 재무제표 및 비율 테이블 생성."""
     facts = facts_json.get("facts", {})
-    annual_forms = ("10-K", "10-K/A", "20-F")
+    annual_forms = ("10-K", "10-K/A", "20-F", "20-F/A")
     quarterly_forms = ("10-Q", "10-Q/A")
 
     ann_raw = {k: _extract_xbrl_series(facts, tags, annual_forms, max_items=10) for k, tags in XBRL_TAGS.items()}
-    qtr_raw = {k: _extract_xbrl_series(facts, tags, quarterly_forms, max_items=8) for k, tags in ("revenue", "operating_income", "net_income", "eps_diluted", "ocf", "capex") if k in XBRL_TAGS} if False else {
+    qtr_raw = {
         k: _extract_xbrl_series(facts, XBRL_TAGS[k], quarterly_forms, max_items=8)
         for k in ("revenue", "operating_income", "net_income", "eps_diluted", "ocf", "capex")
     }
 
-    years = sorted(set(ann_raw["revenue"].keys()) | set(ann_raw["net_income"].keys()))[-10:]
+    years_pre = sorted(set(ann_raw["revenue"].keys()) | set(ann_raw["operating_income"].keys()) | set(ann_raw["net_income"].keys()))[-10:]
+    latest_missing_rev = (not years_pre) or (ann_raw["revenue"].get(years_pre[-1]) is None)
+    if ticker and latest_missing_rev:
+        _backfill_revenue_from_yfinance(ticker, ann_raw)
+
+    years = sorted(set(ann_raw["revenue"].keys()) | set(ann_raw["operating_income"].keys()) | set(ann_raw["net_income"].keys()))[-10:]
     annual_rows = []
     for i, yr in enumerate(years):
         rev = ann_raw["revenue"].get(yr)
@@ -175,7 +227,11 @@ def parse_company_financials(facts_json: dict[str, Any]) -> dict[str, Any]:
         ocf = ann_raw["ocf"].get(yr)
         capex = abs(ann_raw["capex"].get(yr) or 0.0) if ann_raw["capex"].get(yr) is not None else None
         fcf = (ocf - capex) if (ocf is not None and capex is not None) else None
-        cash = (ann_raw["cash"].get(yr) or 0.0) + (ann_raw["short_term_inv"].get(yr) or 0.0)
+        cash_base = ann_raw["cash"].get(yr) or 0.0
+        sti_val = ann_raw["short_term_inv"].get(yr) or 0.0
+        cash_comb = ann_raw["cash_and_sti"].get(yr) or 0.0
+        # Prevent double-counting when cash fell back to combined cash+STI tag
+        cash = cash_comb if (cash_comb > 0 and abs(cash_base - cash_comb) < 1.0) else max(cash_base + sti_val, cash_comb)
         debt = (ann_raw["long_term_debt"].get(yr) or 0.0) + (ann_raw["short_term_debt"].get(yr) or 0.0)
         eq = ann_raw["equity"].get(yr)
         shares = ann_raw["shares_diluted"].get(yr)
@@ -539,7 +595,7 @@ def run_sec_fundamentals(limit: int | None = None, skip_13f: bool = False) -> di
         print(f"[SEC XBRL/Form4 {idx:02d}/{len(equities)}] {sym} (CIK {cik})...")
         try:
             r = sec_sess.get(f"https://data.sec.gov/api/xbrl/companyfacts/CIK{cik}.json", timeout=25)
-            financials = parse_company_financials(r.json()) if r.status_code == 200 else {"annual": [], "quarterly": []}
+            financials = parse_company_financials(r.json(), ticker=sym) if r.status_code == 200 else {"annual": [], "quarterly": []}
             ir_filings, insiders = fetch_ir_and_insiders(cik, sec_sess)
             results[sym] = {
                 "ticker": sym,
