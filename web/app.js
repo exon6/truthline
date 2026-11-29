@@ -8,12 +8,18 @@
 
   const STATE = {
     mode: 'DEMO',
-    theme: localStorage.getItem('tl_theme_v14') || 'light',
+    theme: localStorage.getItem('tl_theme_v15') || 'dark',
+    glass: localStorage.getItem('tl_glass_v15') || 'translucent',
+    shaderMode: localStorage.getItem('tl_shader_v15') || 'nebula',
+    density: Number(localStorage.getItem('tl_density_v15') || 100000),
+    motion: localStorage.getItem('tl_motion_v15') || 'active',
     tz: 'KST',
     viewMode: 'card',
     groupFilter: 'ALL',
     sectorFilter: 'ALL',
-    sortBy: 'tl_low',
+    sortBy: 'signal',
+    searchQuery: '',
+    heatmapMode: 'change',
     snapshot: null,
     briefing: null,
     macro: null,
@@ -45,7 +51,7 @@
     portTf: '1Y',
     selectedHoldingTicker: null,
     drawerTab: 'overview',
-    heroCollapsed: localStorage.getItem('tl_hero_collapsed_v8') === '1',
+    heroCollapsed: false,
     indCompactMode: false,
     portChartCollapsed: false,
     tmUni: 'NDX',
@@ -60,6 +66,8 @@
     railTab: 'signals',
     quickDrawerTicker: null,
   };
+
+  let bgEngine = null;
 
   const DEFAULT_PORTFOLIO = [
     { ticker: 'NVDA', qty: 40, avg: 122.0 },
@@ -105,38 +113,241 @@
   };
   const getCssVar = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
-  function applyTheme(theme) {
-    STATE.theme = theme;
-    document.documentElement.setAttribute('data-theme', theme);
-    localStorage.setItem('tl_theme_v14', theme);
-    const ob = $('themeObsBtn'), pb = $('themePapBtn');
-    if (ob) ob.classList.toggle('active', theme === 'dark');
-    if (pb) pb.classList.toggle('active', theme === 'light');
+  function applyV15EngineState(rerender = false) {
+    const html = document.documentElement;
+    html.setAttribute('data-theme', STATE.theme);
+    html.setAttribute('data-glass', STATE.glass);
+    html.setAttribute('data-market-color', STATE.marketColor);
+
+    localStorage.setItem('tl_theme_v15', STATE.theme);
+    localStorage.setItem('tl_glass_v15', STATE.glass);
+    localStorage.setItem('tl_mkt_color_v10', STATE.marketColor);
+    localStorage.setItem('tl_shader_v15', STATE.shaderMode);
+    localStorage.setItem('tl_density_v15', String(STATE.density));
+    localStorage.setItem('tl_motion_v15', STATE.motion);
+
+    if (bgEngine) {
+      bgEngine.setTheme(STATE.theme);
+      bgEngine.setMode(STATE.shaderMode);
+      bgEngine.setDensity(STATE.density);
+      bgEngine.setMotion(STATE.motion);
+    }
+
+    const densityWrap = $('density-group');
+    if (densityWrap) densityWrap.style.display = STATE.theme === 'dark' ? 'inline-flex' : 'none';
+    const shaderBar = $('shader-mode-bar');
+    if (shaderBar) shaderBar.style.opacity = STATE.theme === 'dark' ? '1' : '0.48';
+
+    document.querySelectorAll('[data-set-theme]').forEach((b) => b.classList.toggle('active', b.dataset.setTheme === STATE.theme));
+    document.querySelectorAll('[data-set-glass]').forEach((b) => b.classList.toggle('active', b.dataset.setGlass === STATE.glass));
+    document.querySelectorAll('[data-set-mkt]').forEach((b) => b.classList.toggle('active', b.dataset.setMkt === STATE.marketColor));
+    document.querySelectorAll('[data-set-shader]').forEach((b) => b.classList.toggle('active', b.dataset.setShader === STATE.shaderMode));
+    document.querySelectorAll('[data-set-density]').forEach((b) => b.classList.toggle('active', Number(b.dataset.setDensity) === STATE.density));
+    document.querySelectorAll('[data-set-motion]').forEach((b) => b.classList.toggle('active', b.dataset.setMotion === STATE.motion));
+
     const fav = $('faviconLink');
-    if (fav) fav.href = `./assets/png/truthline-favicon-64x64-${theme === 'light' ? 'white' : 'dark'}.png`;
-    if (STATE.activeTab === 'quote') {
-      const d = STATE.detailCache[STATE.activeQuoteTicker];
-      if (d) {
-        if (STATE.activeQuoteSubtab === 'summary') setTimeout(() => drawSummaryChart(d), 20);
-        if (STATE.activeQuoteSubtab === 'options') setTimeout(() => drawOptionsCanvas(d), 20);
-        if (STATE.activeQuoteSubtab === 'narrative') setTimeout(() => drawTimelineNarrativeCanvas(d), 20);
+    if (fav) fav.href = `./assets/png/truthline-favicon-64x64-${STATE.theme === 'light' ? 'white' : 'dark'}.png`;
+
+    if (rerender && STATE.snapshot) {
+      renderMarketTab();
+      if (STATE.activeTab === 'quote') {
+        renderQuoteWorkspace();
+        const d = STATE.detailCache[STATE.activeQuoteTicker];
+        if (d) {
+          if (STATE.activeQuoteSubtab === 'summary') setTimeout(() => drawSummaryChart(d), 20);
+          if (STATE.activeQuoteSubtab === 'options') setTimeout(() => drawOptionsCanvas(d), 20);
+          if (STATE.activeQuoteSubtab === 'narrative') setTimeout(() => drawTimelineNarrativeCanvas(d), 20);
+        }
       }
+      if (STATE.activeTab === 'portfolio') renderPortfolioTab();
+      if (STATE.quickDrawerTicker) openQuickDrawer(STATE.quickDrawerTicker);
     }
   }
 
+  function applyTheme(theme) {
+    STATE.theme = theme === 'light' ? 'light' : 'dark';
+    applyV15EngineState(true);
+  }
 
   function applyMarketColor(mc) {
-    STATE.marketColor = mc;
-    document.documentElement.setAttribute('data-market-color', mc);
-    localStorage.setItem('tl_mkt_color_v10', mc);
-    const ub = $('colorUsBtn'), kb = $('colorKrBtn');
-    if (ub) ub.classList.toggle('active', mc === 'us');
-    if (kb) kb.classList.toggle('active', mc === 'kr');
-    if (STATE.snapshot) {
-      renderMarketTab();
-      if (STATE.activeTab === 'quote') renderQuoteWorkspace();
-      if (STATE.activeTab === 'portfolio') renderPortfolioTab();
+    STATE.marketColor = mc === 'kr' ? 'kr' : 'us';
+    applyV15EngineState(true);
+  }
+
+  function getMarketColorHex(isPositive) {
+    const isLight = STATE.theme === 'light';
+    if (STATE.marketColor === 'kr') {
+      return isPositive ? (isLight ? '#B91C1C' : '#F87171') : (isLight ? '#1D4ED8' : '#60A5FA');
     }
+    return isPositive ? (isLight ? '#047857' : '#34D399') : (isLight ? '#B91C1C' : '#F87171');
+  }
+
+  function posOf(obj) {
+    return Math.round((tlRangeOf(obj) - 50) * 2);
+  }
+
+  function formatPosV15(pos) {
+    if (pos <= -25) return { text: `눌림 ${pos}`, cls: 'up-txt' };
+    if (pos >= 35) return { text: `과열 +${pos}`, cls: 'down-txt' };
+    return { text: `중립 ${pos > 0 ? '+' + pos : pos}`, cls: 'flat-txt' };
+  }
+
+  function fairValueOf(row) {
+    if (!row) return null;
+    if (row.truthline_target != null && typeof row.truthline_target === 'object') {
+      return row.truthline_target.target_price != null ? Number(row.truthline_target.target_price) : null;
+    }
+    if (row.truthline_target != null && !isNaN(row.truthline_target)) return Number(row.truthline_target);
+    if (row.intrinsic_value != null && !isNaN(row.intrinsic_value)) return Number(row.intrinsic_value);
+    return null;
+  }
+
+  function upsideOf(row) {
+    if (!row) return null;
+    if (row.truthline_upside_pct != null && !isNaN(row.truthline_upside_pct)) return Number(row.truthline_upside_pct);
+    if (row.truthline_target && typeof row.truthline_target === 'object' && row.truthline_target.upside_pct != null) {
+      return Number(row.truthline_target.upside_pct);
+    }
+    if (row.margin_of_safety_pct != null && !isNaN(row.margin_of_safety_pct)) return Number(row.margin_of_safety_pct);
+    const fv = fairValueOf(row);
+    const px = Number(row.price || 0);
+    if (fv != null && px > 0) return ((fv - px) / px) * 100;
+    return null;
+  }
+
+  function v15SignalOf(row) {
+    if (!row) return 'cruise';
+    const trig = Number(
+      row.falsification_triggers != null
+        ? row.falsification_triggers
+        : (row.falsification && row.falsification.triggered_count != null ? row.falsification.triggered_count : 0)
+    );
+    if (trig >= 2) return 'falsified';
+    if (trig === 1) return 'watch';
+    const pos = posOf(row);
+    const up = upsideOf(row);
+    if (row.tl_state === 'LINE_LOCK' || row.truthline_signal === 'STRONG_LINE_LOCK' || (pos <= -35 && up != null && up >= 15)) {
+      return 'lock';
+    }
+    return 'cruise';
+  }
+
+  function v15SigMeta(sig) {
+    switch (sig) {
+      case 'lock': return { icon: '◉', label: '락온', full: '◉ 락온', pulse: 'emerald', order: 0 };
+      case 'cruise': return { icon: '◎', label: '순항', full: '◎ 정상 순항', pulse: 'violet', order: 1 };
+      case 'watch': return { icon: '△', label: '주의', full: '△ 주의 관찰', pulse: 'amber', order: 2 };
+      default: return { icon: '✕', label: '기각', full: '✕ 가설 기각', pulse: 'crimson', order: 3 };
+    }
+  }
+
+  function getSparklineFor(row) {
+    if (row && Array.isArray(row.sparkline) && row.sparkline.length >= 2) {
+      return row.sparkline.map(Number).filter((v) => !isNaN(v));
+    }
+    const sym = row && row.ticker;
+    const rawSeries = sym && STATE.portfolioSeries && STATE.portfolioSeries.series && STATE.portfolioSeries.series[sym];
+    if (Array.isArray(rawSeries) && rawSeries.length >= 2) {
+      const tail = rawSeries.slice(-20).map((p) => Number(typeof p === 'object' ? p.c : p)).filter((v) => !isNaN(v));
+      if (tail.length >= 2) {
+        if (row.price != null && Math.abs(tail[tail.length - 1] - Number(row.price)) > 0.001) {
+          tail.push(Number(row.price));
+        }
+        return tail;
+      }
+    }
+    const px = Number((row && row.price) || 100);
+    const opex = Number((row && (row.opex_anchor_price || row.anchor_price)) || px);
+    let seed = 0;
+    const key = String(sym || 'TL');
+    for (let i = 0; i < key.length; i++) seed = (seed * 31 + key.charCodeAt(i)) % 997;
+    return Array.from({ length: 16 }, (_, i) => {
+      const t = i / 15;
+      const base = opex + (px - opex) * t;
+      const wave = Math.sin(t * Math.PI * 2.5 + seed) * Math.abs(px) * 0.014;
+      return i === 15 ? px : Math.max(0.01, base + wave);
+    });
+  }
+
+  function buildAmbientSparklineSvg(history, opex, isPositive, uid) {
+    const pts = history && history.length > 1 ? history : [100, 102, 101, 104];
+    const refOpex = opex != null && !isNaN(opex) ? Number(opex) : null;
+    const allVals = refOpex != null ? [...pts, refOpex] : pts;
+    const min = Math.min(...allVals) * 0.992;
+    const max = Math.max(...allVals) * 1.008;
+    const range = Math.max(max - min, 0.0001);
+    const W = 240, H = 76;
+    const coords = pts.map((v, i) => {
+      const x = (i / (pts.length - 1)) * (W - 10) + 5;
+      const y = H - 8 - ((v - min) / range) * (H - 18);
+      return [x, y];
+    });
+    const linePath = coords.map((c, i) => (i === 0 ? `M${c[0].toFixed(1)},${c[1].toFixed(1)}` : `L${c[0].toFixed(1)},${c[1].toFixed(1)}`)).join(' ');
+    const areaPath = `${linePath} L${coords[coords.length - 1][0].toFixed(1)},${H} L${coords[0][0].toFixed(1)},${H} Z`;
+    const opexY = refOpex != null ? (H - 8 - ((refOpex - min) / range) * (H - 18)) : null;
+    const last = coords[coords.length - 1];
+    const stroke = getMarketColorHex(isPositive);
+    const safeId = String(uid || 'sp').replace(/[^a-zA-Z0-9_-]/g, '_');
+    const gid = `sg_${safeId}`;
+
+    return `
+      <svg class="card-ambient-chart ambient-chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="${stroke}" stop-opacity="0.34"/>
+            <stop offset="100%" stop-color="${stroke}" stop-opacity="0.0"/>
+          </linearGradient>
+        </defs>
+        ${opexY !== null ? `<line x1="0" y1="${opexY.toFixed(1)}" x2="${W}" y2="${opexY.toFixed(1)}" stroke="${stroke}" stroke-opacity="0.35" stroke-dasharray="3 3" stroke-width="1"/>` : ''}
+        <path d="${areaPath}" fill="url(#${gid})"/>
+        <path d="${linePath}" fill="none" stroke="${stroke}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="3.4" fill="${stroke}"/>
+        <circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="7" fill="${stroke}" fill-opacity="0.28"/>
+      </svg>
+    `;
+  }
+
+  function buildAnalogDialHtml(ind) {
+    const val = Math.max(0, Math.min(100, Number(ind.score ?? ind.value ?? 50)));
+    const angleDeg = -90 + (val / 100) * 180;
+    const cx = 60, cy = 54, r = 42;
+    const polar = (deg, rad) => {
+      const a = (deg - 90) * Math.PI / 180;
+      return [cx + rad * Math.cos(a), cy + rad * Math.sin(a)];
+    };
+    const arc = (d1, d2, col) => {
+      const [x1, y1] = polar(d1, r);
+      const [x2, y2] = polar(d2, r);
+      return `<path d="M${x1.toFixed(1)},${y1.toFixed(1)} A${r},${r} 0 0,1 ${x2.toFixed(1)},${y2.toFixed(1)}" fill="none" stroke="${col}" stroke-width="6.5" stroke-linecap="butt"/>`;
+    };
+    const ticks = [-90, -60, -30, 0, 30, 60, 90].map((d) => {
+      const [x1, y1] = polar(d, r - 6);
+      const [x2, y2] = polar(d, r - 1);
+      return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.1"/>`;
+    }).join('');
+    const [nx, ny] = polar(angleDeg, r - 6);
+    const shortTitle = ind.id === 'vix_buy_sell' ? 'BUY & SELL'
+      : (ind.id === 'fear_greed_composite' ? 'FEAR & GREED'
+      : (ind.id === 'credit_liquidity' ? 'CREDIT & LIQ'
+      : (ind.id === 'soxx_us10y' ? 'SOXX × 10Y' : (ind.title || '').slice(0, 14))));
+    const statusText = ind.metric_text || ind.signal || '';
+
+    return `
+      <div class="dial-card" onclick="window.TL.openIndicatorModal('${esc(ind.id)}')" title="클릭하여 근거 및 음영 히스토리 차트 보기" data-pulse-color="violet">
+        <div class="dial-title">${esc(shortTitle)}</div>
+        <svg class="dial-svg" viewBox="0 0 120 66" aria-hidden="true">
+          ${arc(-90, -45, '#DC2626')}
+          ${arc(-43, -2, '#D97706')}
+          ${arc(2, 43, '#7C3AED')}
+          ${arc(45, 90, '#059669')}
+          ${ticks}
+          <line x1="${cx}" y1="${cy}" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="var(--ink-1)" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="${cx}" cy="${cy}" r="4.5" fill="var(--brand-soft)" stroke="var(--ink-1)" stroke-width="1.3"/>
+        </svg>
+        <div class="dial-val">${val}</div>
+        <div class="dial-sub">${esc(statusText)}</div>
+      </div>
+    `;
   }
 
   function miniSparkSvg(arr, w = 100, h = 26, color = 'var(--tl-stroke)') {
@@ -258,10 +469,19 @@
       Object.assign(STATE.detailCache, demo.details);
     }
 
-    $('dataModeBadge').innerHTML = STATE.mode === 'LIVE'
-      ? '<span class="dot pos"></span>LIVE JSON'
-      : '<span class="dot amber"></span>DEMO SNAPSHOT';
-    $('asOfLabel').textContent = `UPDATED: ${(STATE.snapshot.generated_at || '').replace('T', ' ').replace('Z', ' UTC')} · ${STATE.snapshot.universe_count || STATE.snapshot.tickers.length} SYMBOLS`;
+    const totalCnt = STATE.snapshot.universe_count || (STATE.snapshot.tickers || []).length;
+    const liveDot = $('live-dot');
+    const liveLbl = $('live-label');
+    if (liveDot && liveLbl) {
+      liveDot.classList.toggle('live', STATE.mode === 'LIVE');
+      liveLbl.textContent = STATE.mode === 'LIVE' ? `LIVE · ${totalCnt}종목` : `DEMO · ${totalCnt}종목`;
+    } else if ($('dataModeBadge')) {
+      $('dataModeBadge').innerHTML = STATE.mode === 'LIVE'
+        ? `<span class="tl-status-dot live"></span>LIVE · ${totalCnt}종목`
+        : `<span class="tl-status-dot"></span>DEMO · ${totalCnt}종목`;
+    }
+    const asOfEl = $('asOfLabel');
+    if (asOfEl) asOfEl.textContent = `UPDATED: ${(STATE.snapshot.generated_at || '').replace('T', ' ').replace('Z', ' UTC')} · ${totalCnt} SYMBOLS`;
 
     try {
       const savedP = JSON.parse(localStorage.getItem('tl_portfolio_v5') || localStorage.getItem('tl_portfolio_v4') || 'null');
@@ -277,7 +497,6 @@
 
     populateSelectors();
     renderMarketTab();
-    initHeroCanvas();
     renderMacroTab();
     renderPortfolioTab();
     renderGuideTab();
@@ -430,66 +649,72 @@
   }
 
   function renderHomeHero() {
-    const stage = $('tlHeroStage');
-    const colBtn = $('heroCollapseBtn');
-    if (stage) stage.classList.toggle('collapsed', STATE.heroCollapsed);
-    if (colBtn) colBtn.textContent = STATE.heroCollapsed ? '▼ 배너' : '▲ 배너';
-
     const tickers = STATE.snapshot.tickers || [];
     const br = (STATE.briefing && STATE.briefing.briefing) || {};
     const reg = (STATE.macro && STATE.macro.regime) || {};
-    const regLbl = (reg.playbook && reg.playbook.label_ko) || reg.current_regime || 'GOLDILOCKS';
+    const regLbl = (reg.playbook && reg.playbook.label_ko) || reg.current_regime || '리플레이션 (성장↑ · 물가↑)';
 
     const regEl = $('heroRegimeTag');
     if (regEl) regEl.textContent = regLbl;
     const briefEl = $('heroBriefLine');
-    if (briefEl && br.headline) briefEl.textContent = br.headline;
+    if (briefEl) {
+      if (br.headline) {
+        briefEl.textContent = br.headline;
+      } else {
+        const within1s = tickers.length ? ((tickers.filter((t) => Math.abs(Number(t.z_score || 0)) <= 1.0).length / tickers.length) * 100).toFixed(1) : '90.0';
+        const avgZ = tickers.length ? (tickers.reduce((s, t) => s + Number(t.z_score || 0), 0) / tickers.length) : 0;
+        briefEl.textContent = `${tickers.length}개 커버리지 평균 ${avgZ >= 0 ? '+' : ''}${avgZ.toFixed(2)}σ · 1σ 내부 ${within1s}% · 거시 레짐 ${regLbl}`;
+      }
+    }
 
-    const lockCnt = tickers.filter((t) => t.tl_state === 'LINE_LOCK').length;
-    const falsifCnt = tickers.filter((t) => t.falsification_status === 'TRIGGERED').length;
-    const avgTl = tickers.length ? Math.round(tickers.reduce((s, t) => s + tlRangeOf(t), 0) / tickers.length) : 50;
-    const intactPct = tickers.length ? Math.round((tickers.filter((t) => t.falsification_status === 'INTACT').length / tickers.length) * 100) : 80;
+    // 1-Row Compact Signal KPI Buttons (2+ 이탈 시 기각 규율)
+    const counts = { lock: 0, cruise: 0, watch: 0, falsified: 0 };
+    tickers.forEach((t) => {
+      const sig = v15SignalOf(t);
+      counts[sig] = (counts[sig] || 0) + 1;
+    });
 
-    const kpiEl = $('heroActionKpis');
-    if (kpiEl) {
-      kpiEl.innerHTML = `
-        <div class="hero-kpi-tile" onclick="window.TL.setGroup('LINE_LOCK'); document.getElementById('screenerSection').scrollIntoView({behavior:'smooth'});">
-          <div class="hero-kpi-k">◉ LINE LOCK</div>
-          <div class="hero-kpi-v pos">${lockCnt}</div>
-          <div class="hero-kpi-s">3중 공명 매수 후보</div>
-        </div>
-        <div class="hero-kpi-tile" onclick="window.TL.setGroup('FALSIF'); document.getElementById('screenerSection').scrollIntoView({behavior:'smooth'});">
-          <div class="hero-kpi-k">✕ FALSIFIED</div>
-          <div class="hero-kpi-v crimson">${falsifCnt}</div>
-          <div class="hero-kpi-s">기준선 유효율 ${intactPct}%</div>
-        </div>
-        <div class="hero-kpi-tile" onclick="window.TL.setGroup('ALL'); document.getElementById('screenerSection').scrollIntoView({behavior:'smooth'});">
-          <div class="hero-kpi-k">AVG TL-RANGE</div>
-          <div class="hero-kpi-v blue">${avgTl}</div>
-          <div class="hero-kpi-s">${tickers.length}종목 월간 OpEx 고도</div>
-        </div>
-      `;
+    const kpiRow = $('kpi-row');
+    if (kpiRow) {
+      const activeKey = STATE.groupFilter === 'LINE_LOCK' ? 'lock'
+        : (STATE.groupFilter === 'ON_LINE' ? 'cruise'
+        : (STATE.groupFilter === 'DRIFT' ? 'watch'
+        : (STATE.groupFilter === 'FALSIF' ? 'falsified' : null)));
+      const kpiItems = [
+        { key: 'lock', grp: 'LINE_LOCK', icon: '◉', label: '락온', pulse: 'emerald' },
+        { key: 'cruise', grp: 'ON_LINE', icon: '◎', label: '순항', pulse: 'violet' },
+        { key: 'watch', grp: 'DRIFT', icon: '△', label: '주의', pulse: 'amber' },
+        { key: 'falsified', grp: 'FALSIF', icon: '✕', label: '기각', pulse: 'crimson' },
+      ];
+      kpiRow.innerHTML = kpiItems.map((it) => `
+        <button class="kpi-pill ${it.key} ${activeKey === it.key ? 'active-filter' : ''}" type="button"
+          data-kpi-group="${it.grp}" data-pulse-color="${it.pulse}">
+          <span class="kpi-name">${it.icon} ${it.label}</span>
+          <span class="kpi-val">${counts[it.key]}</span>
+        </button>
+      `).join('');
     }
 
     // Permanent 30px Live Ticker Tape (duplicate 2x for seamless marquee loop)
     const tapeTickers = [
       ...(STATE.snapshot.benchmarks || []),
-      ...tickers.filter((t) => !['SPY', 'QQQ', 'SOXX', 'BTC-USD'].includes(t.ticker)).slice(0, 14),
+      ...tickers.filter((t) => !['SPY', 'QQQ', 'SOXX', 'BTC-USD'].includes(t.ticker)).slice(0, 18),
     ];
-    const mkTapeItem = (t) => `
-      <span class="marquee-item" onclick="window.TL.openQuickDrawer('${esc(t.ticker)}')">
-        <span style="color:${t.tl_state === 'LINE_LOCK' ? 'var(--tl-green)' : (t.tl_state === 'FALSIFIED' ? 'var(--tl-crimson)' : 'var(--tl-blue)')};">${esc(t.tl_symbol || '◎')}</span>
-        <strong>${esc(t.ticker)}</strong>
-        <span>${fmtPx(t.price)}</span>
-        <span class="${t.change_pct >= 0 ? 'pos' : 'neg'}">${fmtPct(t.change_pct)}</span>
-        <span class="muted">TL ${tlRangeOf(t)}</span>
-      </span>
-    `;
+    const mkTapeItem = (t) => {
+      const sig = v15SignalOf(t);
+      const m = v15SigMeta(sig);
+      const cls = Number(t.change_pct || 0) >= 0 ? 'up-txt' : 'down-txt';
+      return `<span class="tape-item" onclick="window.TL.openQuickDrawer('${esc(t.ticker)}')" data-pulse-color="${m.pulse}">
+        <span>${m.icon}</span><strong>${esc(t.ticker)}</strong>
+        <span class="mono">${fmtPx(t.price)}</span>
+        <span class="mono ${cls}">${fmtPct(t.change_pct)}</span>
+      </span>`;
+    };
     const tapeHtml = tapeTickers.map(mkTapeItem).join('');
     const track = $('heroMarqueeTrack');
     if (track) track.innerHTML = tapeHtml + tapeHtml;
 
-    // SkillsMP-Style 3x4 Brand Logo Bento Showcase (12 iconic stocks)
+    // Split 4x3 Bento Quick Launcher (Core 12)
     const bentoEl = $('logoBentoGrid');
     if (bentoEl) {
       const preferred = ['NVDA', 'AAPL', 'MSFT', 'GOOGL', 'AMZN', 'META', 'TSLA', 'TSM', 'AVGO', 'PLTR', 'AMD', 'NFLX'];
@@ -503,23 +728,29 @@
         }
       }
       bentoEl.innerHTML = pick.slice(0, 12).map((t) => {
-        const up = (t.change_pct || 0) >= 0;
+        const sig = v15SignalOf(t);
+        const m = v15SigMeta(sig);
+        const up = Number(t.change_pct || 0) >= 0;
         return `
-          <div class="logo-bento-cell" onclick="window.TL.openQuickDrawer('${esc(t.ticker)}')" ondblclick="window.TL.openQuote('${esc(t.ticker)}','summary')">
-            ${brandLogoHtml(t.ticker)}
-            <div class="logo-bento-sym">${esc(t.ticker)}</div>
-            <div class="logo-bento-meta">
-              <span class="${up ? 'pos' : 'neg'}" style="font-weight:600;">${fmtPct(t.change_pct)}</span>
-              <span class="muted"> · TL ${tlRangeOf(t)}</span>
+          <button class="launch-tile" type="button" data-pulse-color="${m.pulse}"
+            onclick="window.TL.openQuickDrawer('${esc(t.ticker)}')"
+            ondblclick="window.TL.openQuote('${esc(t.ticker)}','summary')">
+            <div class="launch-left">
+              ${brandLogoHtml(t.ticker, 'sm')}
+              <div>
+                <div class="launch-sym">${esc(t.ticker)}</div>
+                <div style="font-size:10.5px; color:var(--ink-3);">${m.icon} ${m.label}</div>
+              </div>
             </div>
-          </div>
+            <div class="launch-chg ${up ? 'up-txt' : 'down-txt'}">${fmtPct(t.change_pct)}</div>
+          </button>
         `;
       }).join('');
     }
   }
 
   // =========================================================================
-  // 1. SEMI-CIRCULAR MARKET INDICATORS (Photo-Matched Style)
+  // 1. 4 ANALOG NEEDLE DIAL INDICATORS & BENCHMARKS IN DAILY SNAPSHOT
   // =========================================================================
   function polarToCartesian(cx, cy, r, angleDeg) {
     const rad = (angleDeg * Math.PI) / 180.0;
@@ -556,7 +787,7 @@
       return `
         <label class="ind-custom-row" style="cursor:pointer;">
           <span>
-            <input type="checkbox" ${checked ? 'checked' : ''} onchange="window.TL.toggleIndicatorVis('${esc(ind.id)}')" style="margin-right:8px; accent-color:var(--tl-crimson);" />
+            <input type="checkbox" ${checked ? 'checked' : ''} onchange="window.TL.toggleIndicatorVis('${esc(ind.id)}')" style="margin-right:8px; accent-color:var(--brand-soft);" />
             <strong>${esc(ind.title)}</strong>
             <span class="muted" style="font-size:11.5px; margin-left:6px;">${esc(ind.subtitle || '')}</span>
           </span>
@@ -568,75 +799,15 @@
   }
 
   function renderMarketIndicators() {
+    const grid = $('dials-grid');
+    if (!grid) return;
     const all = (STATE.snapshot.market_indicators || []).slice(0, 4);
     const list = all.filter((x) => !STATE.hiddenIndicators.includes(x.id));
     if (!list.length) {
-      $('indicatorsGrid').innerHTML = '<div class="card muted" style="grid-column:1/-1;">표시 중인 인디케이터가 없습니다. 우측 상단 [⚙ 표시 설정]에서 선택해 주세요.</div>';
+      grid.innerHTML = '<div class="muted" style="grid-column:1/-1; font-size:12px; padding:12px; text-align:center;">표시 중인 인디케이터가 없습니다.</div>';
       return;
     }
-
-    $('indicatorsGrid').innerHTML = list.map((ind) => {
-      const score = Math.max(0, Math.min(100, Number(ind.score || 50)));
-      const cx = 62, cy = 60, r = 46;
-      const needleDeg = 180 + (score / 100) * 180;
-      const tip = polarToCartesian(cx, cy, r - 6, needleDeg);
-      const baseL = polarToCartesian(cx, cy, 4, needleDeg - 90);
-      const baseR = polarToCartesian(cx, cy, 4, needleDeg + 90);
-      const scoreColor = ind.signal === 'BUY' ? 'var(--tl-green)' : (ind.signal === 'SELL' ? 'var(--tl-red)' : 'var(--tl-amber)');
-
-      // Precision radial tick marks at 0, 25, 50, 75, 100
-      const ticks = [0, 25, 50, 75, 100].map((v) => {
-        const deg = 180 + (v / 100) * 180;
-        const p1 = polarToCartesian(cx, cy, r - 4, deg);
-        const p2 = polarToCartesian(cx, cy, r + 4, deg);
-        return `<line x1="${p1.x.toFixed(1)}" y1="${p1.y.toFixed(1)}" x2="${p2.x.toFixed(1)}" y2="${p2.y.toFixed(1)}" stroke="var(--tl-stroke)" stroke-width="${v === 50 ? 1.4 : 0.9}" opacity="0.7" />`;
-      }).join('');
-
-      const sigCls = ind.signal === 'BUY' ? 'pos' : (ind.signal === 'SELL' ? 'neg' : 'amber');
-      const deltaHtml = ind.metric_delta_pct != null
-        ? `<span class="${ind.metric_delta_pct >= 0 ? 'pos' : 'neg'}" style="margin-left:5px;">${fmtPct(ind.metric_delta_pct)}</span>`
-        : '';
-
-      return `
-        <div class="ind-card">
-          <div>
-            <div class="ind-head">
-              <span>${esc(ind.title)}</span>
-              <span class="badge ${sigCls}">${esc(ind.signal)}</span>
-            </div>
-            <div class="ind-sub">${esc(ind.metric_text || '')}${deltaHtml} · ${esc(ind.confirm_text || '')}</div>
-
-            <div class="ind-dial-row">
-              <svg viewBox="0 0 124 72" style="width:124px; height:72px; display:block;">
-                <path d="${describeArc(cx, cy, r, 180, 236)}" fill="none" stroke="var(--tl-red)" stroke-width="4.5" opacity="0.65" />
-                <path d="${describeArc(cx, cy, r, 240, 300)}" fill="none" stroke="var(--tl-border-strong)" stroke-width="4.5" />
-                <path d="${describeArc(cx, cy, r, 304, 360)}" fill="none" stroke="var(--tl-green)" stroke-width="4.5" opacity="0.85" />
-                ${ticks}
-                <polygon points="${tip.x.toFixed(1)},${tip.y.toFixed(1)} ${baseL.x.toFixed(1)},${baseL.y.toFixed(1)} ${baseR.x.toFixed(1)},${baseR.y.toFixed(1)}" fill="${scoreColor}" />
-                <circle cx="${cx}" cy="${cy}" r="4.5" fill="var(--tl-bg)" stroke="${scoreColor}" stroke-width="2" />
-                <text x="12" y="70" fill="var(--tl-muted)" font-size="8" font-family="JetBrains Mono">${esc(ind.left_label || 'SELL')}</text>
-                <text x="112" y="70" fill="var(--tl-muted)" font-size="8" font-family="JetBrains Mono" text-anchor="end">${esc(ind.right_label || 'BUY')}</text>
-              </svg>
-              <div>
-                <div class="mono" style="font-size:28px; font-weight:700; line-height:1; color:${scoreColor};">${score}<span class="muted" style="font-size:11px; font-weight:400;">/100</span></div>
-                <div class="muted" style="font-size:10.5px; margin-top:4px; line-height:1.4;">${esc((ind.stat_note || '').slice(0, 56))}</div>
-              </div>
-            </div>
-
-            <div class="ind-rows">
-              ${(ind.rows || []).map((r) => `
-                <div class="ind-row">
-                  <span class="muted">${esc(r.label)}</span>
-                  <span class="ind-row-val">${esc(r.value)}</span>
-                  <span class="ind-row-st ${esc(r.status)}">${esc(r.status)}</span>
-                </div>
-              `).join('')}
-            </div>
-          </div>
-          <button class="ind-link" type="button" onclick="window.TL.openIndicatorModal('${esc(ind.id)}')">히스토리 음영 차트 · 근거 ↗</button>
-        </div>
-      `;
-    }).join('');
+    grid.innerHTML = list.map(buildAnalogDialHtml).join('');
   }
 
   function openIndicatorModal(idOrIdx) {
@@ -735,34 +906,28 @@
   }
 
   function renderBenchmarks() {
-    const bms = STATE.snapshot.benchmarks || [];
-    $('benchmarksGrid').innerHTML = bms.map((b) => {
-      const z = Number(b.z_score || 0);
+    const grid = $('bench-grid');
+    if (!grid) return;
+    const bms = (STATE.snapshot.benchmarks || []).slice(0, 4);
+    grid.innerHTML = bms.map((b) => {
+      const pos = posOf(b);
+      const posObj = formatPosV15(pos);
       const isUp = Number(b.change_pct || 0) >= 0;
-      const pctPos = Math.max(2, Math.min(98, ((z + 2) / 4) * 100));
-      const dotColor = z >= 1.5 ? 'var(--tl-neg)' : (z <= -1.0 ? 'var(--tl-pos)' : 'var(--tl-stroke)');
-      const proxyTag = b.option_source && b.option_source.startsWith('PROXY:') ? `<span class="badge cyan">${esc(b.option_source)}</span>` : '';
+      const opex = b.opex_anchor_price || b.anchor_price || b.price;
+      const labelSym = b.ticker === 'BTC-USD' ? 'BTC' : b.ticker;
       return `
-        <div class="fv-bm-card" onclick="window.TL.openQuote('${esc(b.ticker)}', 'options')">
-          <div class="fv-bm-top">
-            <div style="display:flex; align-items:center; gap:9px;">
-              ${brandLogoHtml(b.ticker, 'sm')}
-              <div>
-                <strong class="mono" style="font-size:15px;">${esc(b.ticker)}</strong>
-                ${proxyTag}
-              </div>
+        <div class="bench-card" onclick="window.TL.openQuickDrawer('${esc(b.ticker)}')" ondblclick="window.TL.openQuote('${esc(b.ticker)}', 'options')" data-pulse-color="violet">
+          ${buildAmbientSparklineSvg(getSparklineFor(b), opex, isUp, 'b_' + b.ticker)}
+          <div class="bench-inner">
+            <div class="bench-top">
+              <span>${esc(labelSym)}</span>
+              <span class="mono ${isUp ? 'up-txt' : 'down-txt'}">${fmtPct(b.change_pct)}</span>
             </div>
-            <div style="text-align:right;">
-              <strong class="mono" style="font-size:16px;">${fmtPx(b.price)}</strong>
-              <span class="mono ${isUp ? 'pos' : 'neg'}" style="font-size:12px; margin-left:6px; font-weight:600;">${fmtPct(b.change_pct)}</span>
+            <div class="bench-price">${fmtPx(b.price)}</div>
+            <div class="bench-meta">
+              <span>OpEx ${fmtPx(opex)}</span>
+              <span class="${posObj.cls}">${posObj.text}</span>
             </div>
-          </div>
-          ${finvizAreaSvg(b.sparkline, isUp)}
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px;"><span class="mono muted" style="font-size:10px;">OpEx TL-Range</span>${buildTlMicroHtml(tlRangeOf(b))}</div>
-          <div class="mono" style="display:flex; justify-content:space-between; align-items:center; font-size:10.5px; margin-top:6px; padding-top:6px; border-top:1px solid var(--tl-border);">
-            ${tlSymbolBadgeHtml(b.tl_symbol, b.tl_state, b.tl_state_label)}
-            <span class="muted">OpEx ${fmtPx(b.opex_anchor_price || b.anchor_price)}</span>
-            <span class="${(b.earnings_drift_pct || 0) >= 0 ? 'pos' : 'neg'}">분기 ${b.earnings_drift_pct != null ? fmtPct(b.earnings_drift_pct) : '—'}</span>
           </div>
         </div>
       `;
@@ -770,241 +935,150 @@
   }
 
   // =========================================================================
-  // TRUE BRULS SQUARIFIED TREEMAP (ZERO OVERLAPPING / ZERO CLIPPING TICKERS)
+  // PRIORITY SECTOR TREEMAP HEATMAP (DAILY CHANGE DEFAULT · SIGNAL · UPSIDE)
   // =========================================================================
-  function worstAspect(row, sideLen, scale) {
-    if (!row.length || sideLen <= 0) return Infinity;
-    const sum = row.reduce((a, b) => a + b._w * scale, 0);
-    const maxA = Math.max(...row.map((r) => r._w * scale));
-    const minA = Math.min(...row.map((r) => r._w * scale));
-    if (minA <= 0 || sum <= 0) return Infinity;
-    const s2 = sideLen * sideLen;
-    return Math.max((s2 * maxA) / (sum * sum), (sum * sum) / (s2 * minA));
-  }
-
-  function squarifyLayout(items, x, y, w, h) {
-    const result = [];
-    if (!items.length || w <= 0 || h <= 0) return result;
-    const sorted = [...items].sort((a, b) => b._w - a._w);
-    const totalW = sorted.reduce((a, b) => a + b._w, 0) || 1;
-    const scale = (w * h) / totalW;
-
-    let rx = x, ry = y, rw = w, rh = h;
-    let remaining = sorted;
-
-    while (remaining.length > 0) {
-      const shortSide = Math.min(rw, rh);
-      const row = [remaining[0]];
-      let idx = 1;
-      while (idx < remaining.length) {
-        const nextRow = row.concat([remaining[idx]]);
-        if (worstAspect(nextRow, shortSide, scale) <= worstAspect(row, shortSide, scale)) {
-          row.push(remaining[idx]);
-          idx++;
-        } else {
-          break;
-        }
-      }
-      const rowArea = row.reduce((a, b) => a + b._w * scale, 0);
-      if (rw >= rh) {
-        const colW = shortSide > 0 ? rowArea / rh : 0;
-        let cy = ry;
-        row.forEach((it) => {
-          const itemH = colW > 0 ? (it._w * scale) / colW : 0;
-          result.push({ ...it, x: rx, y: cy, w: colW, h: itemH });
-          cy += itemH;
-        });
-        rx += colW;
-        rw = Math.max(0, rw - colW);
-      } else {
-        const rowH = shortSide > 0 ? rowArea / rw : 0;
-        let cx = rx;
-        row.forEach((it) => {
-          const itemW = rowH > 0 ? (it._w * scale) / rowH : 0;
-          result.push({ ...it, x: cx, y: ry, w: itemW, h: rowH });
-          cx += itemW;
-        });
-        ry += rowH;
-        rh = Math.max(0, rh - rowH);
-      }
-      remaining = remaining.slice(row.length);
+  function heatmapTileBgV15(row) {
+    const sig = v15SignalOf(row);
+    if (STATE.heatmapMode === 'signal') {
+      if (sig === 'lock') return 'linear-gradient(145deg, rgba(6,78,59,0.88), rgba(4,120,87,0.74))';
+      if (sig === 'cruise') return 'linear-gradient(145deg, rgba(59,7,100,0.86), rgba(91,33,182,0.72))';
+      if (sig === 'watch') return 'linear-gradient(145deg, rgba(113,63,18,0.88), rgba(161,98,7,0.74))';
+      return 'linear-gradient(145deg, rgba(127,29,29,0.90), rgba(185,28,28,0.76))';
     }
-    return result;
-  }
-
-  function treemapColor(val, mode) {
-    if (val == null || isNaN(val)) return '#232B38';
-    const v = Number(val);
-    const kr = STATE.marketColor === 'kr';
-    // Vivid Deeper Greens, Reds, and Blues
-    const up3 = kr ? '#D91E2A' : '#00A858';
-    const up2 = kr ? '#AD1924' : '#008245';
-    const up1 = kr ? '#781A22' : '#0B5E38';
-    const dn3 = kr ? '#006BE6' : '#D91E2A';
-    const dn2 = kr ? '#0D52AD' : '#AD1924';
-    const dn1 = kr ? '#153B75' : '#781A22';
-
-    if (mode === 'zscore') {
-      if (v >= 1.5) return dn3;
-      if (v >= 0.8) return dn1;
-      if (v <= -1.5) return up3;
-      if (v <= -0.8) return up1;
-      return '#262F3E';
+    const metric = STATE.heatmapMode === 'upside' ? upsideOf(row) : Number(row.change_pct || 0);
+    if (metric == null || isNaN(metric)) return 'rgba(30, 36, 56, 0.72)';
+    const scale = STATE.heatmapMode === 'upside' ? 30 : 3.5;
+    const t = Math.max(-1, Math.min(1, metric / scale));
+    const isPos = t >= 0;
+    const intensity = 0.38 + Math.abs(t) * 0.54;
+    if (STATE.marketColor === 'kr') {
+      return isPos
+        ? `rgba(153, 27, 27, ${intensity.toFixed(2)})`
+        : `rgba(30, 58, 138, ${intensity.toFixed(2)})`;
     }
-    if (mode === 'mos') {
-      if (v >= 25) return up3;
-      if (v >= 10) return up2;
-      if (v <= -20) return dn3;
-      if (v <= -10) return dn1;
-      return '#262F3E';
-    }
-    if (v >= 2.5) return up3;
-    if (v >= 1.2) return up2;
-    if (v >= 0.25) return up1;
-    if (v <= -2.5) return dn3;
-    if (v <= -1.2) return dn2;
-    if (v <= -0.25) return dn1;
-    return '#27303F';
+    return isPos
+      ? `rgba(6, 95, 70, ${intensity.toFixed(2)})`
+      : `rgba(153, 27, 27, ${intensity.toFixed(2)})`;
   }
 
   function showTreemapTip(e, ticker) {
-    const tip = $('tmFloatingTip');
+    const tip = $('hm-tooltip');
     if (!tip) return;
     const t = (STATE.snapshot.tickers || []).find((x) => x.ticker === ticker);
     if (!t) return;
-    const chgCls = t.change_pct >= 0 ? 'pos' : 'neg';
+    const sig = v15SignalOf(t);
+    const m = v15SigMeta(sig);
+    const posObj = formatPosV15(posOf(t));
+    const fv = fairValueOf(t);
+    const up = upsideOf(t);
     tip.innerHTML = `
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; border-bottom:1px solid #253144; padding-bottom:5px; margin-bottom:5px;">
-        <strong style="font-size:13px; color:#FFFFFF;">${esc(t.ticker)}</strong>
-        <span class="${chgCls}" style="font-weight:700;">${fmtPx(t.price)} (${fmtPct(t.change_pct)})</span>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:6px;">
+        <strong>${esc(t.ticker)} · ${esc(t.name)}</strong>
+        <span class="sig-badge ${sig}">${m.icon} ${m.label}</span>
       </div>
-      <div style="color:#98A9BF; font-size:11px; margin-bottom:4px;">${esc(t.name)} · ${esc(t.sector)}</div>
-      <div>상태: <strong>${esc(t.tl_symbol || '◎')} ${esc(t.tl_state_label || '기준선')} · TL-Range ${tlRangeOf(t)}</strong> · ${t.gamma_regime === 'LONG_GAMMA' ? 'LONG GAMMA' : 'SHORT GAMMA'}</div>
-      <div>실적/분기 대비: <strong class="${(t.earnings_drift_pct || 0) >= 0 ? 'pos' : 'neg'}">${t.earnings_drift_pct != null ? fmtPct(t.earnings_drift_pct) : '—'}</strong> · OpEx ${fmtPx(t.opex_anchor_price || t.anchor_price)}</div>
-      <div>DCF 안전마진: <strong>${t.margin_of_safety_pct != null ? fmtPct(t.margin_of_safety_pct) : '—'}</strong> · 시총 ${t.market_cap_m ? fmtM(t.market_cap_m) : '—'}</div>
+      <div class="mono" style="font-size:11.5px; display:grid; gap:3px; color:var(--ink-2);">
+        <div>현재가: <strong>${fmtPx(t.price)}</strong> (<span class="${t.change_pct >= 0 ? 'up-txt' : 'down-txt'}">${fmtPct(t.change_pct)}</span>)</div>
+        <div>단기 위치: <strong class="${posObj.cls}">${posObj.text}</strong> · 실적 후 <strong>${t.earnings_drift_pct != null ? fmtPct(t.earnings_drift_pct) : '—'}</strong></div>
+        <div>12M 적정가: <strong>${fv != null ? fmtPx(fv) : '—'}</strong> (${up != null ? fmtPct(up) : '—'})</div>
+      </div>
     `;
-    tip.classList.add('show');
+    tip.classList.add('visible');
     moveTreemapTip(e);
   }
 
   function moveTreemapTip(e) {
-    const tip = $('tmFloatingTip');
-    if (!tip || !tip.classList.contains('show')) return;
-    const pad = 14;
-    let x = e.clientX + pad, y = e.clientY + pad;
-    if (x + 230 > window.innerWidth) x = e.clientX - 235;
-    if (y + 115 > window.innerHeight) y = e.clientY - 120;
-    tip.style.left = Math.max(8, x) + 'px';
-    tip.style.top = Math.max(8, y) + 'px';
+    const tip = $('hm-tooltip');
+    if (!tip || !tip.classList.contains('visible')) return;
+    const left = Math.min(window.innerWidth - 260, e.clientX + 16);
+    const top = Math.min(window.innerHeight - 130, e.clientY + 16);
+    tip.style.left = Math.max(8, left) + 'px';
+    tip.style.top = Math.max(8, top) + 'px';
   }
 
   function hideTreemapTip() {
-    const tip = $('tmFloatingTip');
-    if (tip) tip.classList.remove('show');
+    const tip = $('hm-tooltip');
+    if (tip) tip.classList.remove('visible');
   }
 
   function renderFinvizTreemap() {
-    const container = $('finvizTreemap');
+    const container = $('heatmap-grid');
     if (!container) return;
-    const W = container.clientWidth || 1100;
-    const H = container.clientHeight || 510;
 
     const all = STATE.snapshot.tickers || [];
     let rows = all.filter((t) => t.type === 'Equity');
     if (STATE.tmUni === 'NDX') {
       const ndxOnly = rows.filter((t) => t.index_group === 'NASDAQ100');
       if (ndxOnly.length >= 6) rows = ndxOnly;
+    } else {
+      rows = all;
     }
 
-    const uniN = $('tmUniNdx'), uniA = $('tmUniAll'), szM = $('tmSizeMcap'), szE = $('tmSizeEq');
+    const uniN = $('tmUniNdx'), uniA = $('tmUniAll');
     if (uniN) uniN.classList.toggle('active', STATE.tmUni === 'NDX');
     if (uniA) uniA.classList.toggle('active', STATE.tmUni === 'ALL');
-    if (szM) szM.classList.toggle('active', STATE.tmSize === 'mcap');
-    if (szE) szE.classList.toggle('active', STATE.tmSize === 'equal');
+    document.querySelectorAll('[data-hm-mode]').forEach((b) => b.classList.toggle('active', b.dataset.hmMode === STATE.heatmapMode));
 
-    const zBar = $('tmZoomBar'), zLbl = $('tmZoomLabel');
-    if (STATE.tmZoomSector) {
-      const subRows = rows.filter((r) => r.sector === STATE.tmZoomSector);
-      if (subRows.length) rows = subRows;
-      else STATE.tmZoomSector = null;
-    }
-    if (zBar) zBar.style.display = STATE.tmZoomSector ? 'flex' : 'none';
-    if (zLbl && STATE.tmZoomSector) zLbl.textContent = `ZOOMED SECTOR: ${STATE.tmZoomSector} (${rows.length}종목)`;
-
-    const bySec = {};
+    const bySector = {};
     rows.forEach((r) => {
-      // Dampen extreme mega-cap skew slightly (pow 0.78) so mid-cap NDX names remain crisp & readable!
-      const rawCap = Math.max(20000, Number(r.market_cap_m || 45000));
-      const w = STATE.tmSize === 'equal' ? 1 : Math.pow(rawCap, 0.78);
-      bySec[r.sector] = bySec[r.sector] || [];
-      bySec[r.sector].push({ ...r, _w: w });
+      const sec = r.sector || '기타';
+      if (!bySector[sec]) bySector[sec] = [];
+      bySector[sec].push(r);
     });
 
-    const secItems = Object.entries(bySec).map(([sec, list]) => ({
-      sector: sec,
-      list,
-      _w: list.reduce((s, x) => s + x._w, 0),
-    }));
+    // Sort sectors by aggregate weight/count so major sectors come first
+    const sectorEntries = Object.entries(bySector)
+      .map(([secName, list]) => {
+        const sortedList = [...list].sort((a, b) => (Number(b.market_cap_m || 40000)) - (Number(a.market_cap_m || 40000)));
+        const totalCap = sortedList.reduce((acc, x) => acc + Math.max(25000, Number(x.market_cap_m || 40000)), 0);
+        return { secName, list: sortedList, totalCap };
+      })
+      .sort((a, b) => b.totalCap - a.totalCap);
 
-    const secRects = squarifyLayout(secItems, 0, 0, W, H);
-    const mode = STATE.tmColor;
-    const headerH = 21;
+    container.innerHTML = sectorEntries.map(({ secName, list }) => {
+      const avgChg = list.reduce((a, b) => a + Number(b.change_pct || 0), 0) / Math.max(1, list.length);
+      const cls = avgChg >= 0 ? 'up-txt' : 'down-txt';
+      const maxCap = Math.max(...list.map((x) => Math.max(25000, Number(x.market_cap_m || 40000))), 1);
+      // Cap tiles per sector in NDX/ALL view cleanly while keeping all major names crisp
+      const tilesHtml = list.map((s) => {
+        const sig = v15SignalOf(s);
+        const m = v15SigMeta(sig);
+        const up = upsideOf(s);
+        const relW = Math.max(1, Math.round(Math.pow(Math.max(25000, Number(s.market_cap_m || 40000)) / maxCap, 0.42) * 14));
+        const basis = Math.max(18, Math.min(34, 15 + relW * 1.2));
+        const mainVal = STATE.heatmapMode === 'change'
+          ? fmtPct(s.change_pct)
+          : (STATE.heatmapMode === 'upside' ? (up != null ? fmtPct(up) : '—') : m.label);
+        const subVal = STATE.heatmapMode === 'change'
+          ? `${fmtPx(s.price)} · 적정 ${up != null ? fmtPct(up) : '—'}`
+          : `${fmtPx(s.price)} · 일간 ${fmtPct(s.change_pct)}`;
+        return `
+          <div class="hm-tile" style="flex:${relW} 1 ${basis.toFixed(0)}%; background:${heatmapTileBgV15(s)};"
+            data-pulse-color="${m.pulse}"
+            onmouseenter="window.TL.showTmTip(event,'${esc(s.ticker)}')"
+            onmousemove="window.TL.moveTmTip(event)"
+            onmouseleave="window.TL.hideTmTip()"
+            onclick="window.TL.hideTmTip(); window.TL.openQuickDrawer('${esc(s.ticker)}')"
+            ondblclick="window.TL.hideTmTip(); window.TL.openQuote('${esc(s.ticker)}','summary')">
+            <div class="hm-tile-top">
+              <span>${esc(s.ticker)}</span>
+              <span class="hm-tile-sig">${m.icon}</span>
+            </div>
+            <div class="hm-tile-val">${mainVal}</div>
+            <div class="hm-tile-sub">${subVal}</div>
+          </div>
+        `;
+      }).join('');
 
-    container.innerHTML = secRects.map((sr) => {
-      const innerH = Math.max(0, sr.h - headerH);
-      const innerRects = squarifyLayout(sr.list, 0, 0, sr.w, innerH);
-      const showSecLbl = sr.w >= 54 && sr.h >= 24;
       return `
-        <div class="tm-sector" style="left:${sr.x.toFixed(1)}px; top:${sr.y.toFixed(1)}px; width:${sr.w.toFixed(1)}px; height:${sr.h.toFixed(1)}px;">
-          <div class="tm-sector-label" onclick="window.TL.zoomSector(${STATE.tmZoomSector ? 'null' : `'${esc(sr.sector)}'`})" title="클릭하여 섹터 확대/복귀">
-            <span>${showSecLbl ? `${esc(sr.sector)} (${sr.list.length})` : ''}</span>
-            <span style="opacity:0.7;">${sr.w >= 110 ? (STATE.tmZoomSector ? '↩' : '⊕') : ''}</span>
+        <div class="hm-sector">
+          <div class="hm-sector-head">
+            <span>${esc(secName)} (${list.length})</span>
+            <span class="mono ${cls}">평균 ${fmtPct(avgChg)}</span>
           </div>
-          <div style="position:absolute; top:${headerH}px; left:0; right:0; bottom:0;">
-            ${innerRects.map((t) => {
-              const rawVal = mode === 'zscore' ? t.z_score : (mode === 'mos' ? t.margin_of_safety_pct : t.change_pct);
-              const valStr = mode === 'zscore' ? `${t.tl_symbol || '◎'} ${tlRangeOf(t)}` : (rawVal != null ? fmtPct(rawVal) : '—');
-              const bg = treemapColor(rawVal, mode);
-              // Strict Pixel-Aware Zero-Overflow Label Thresholds
-              let innerHtml = '';
-              if (t.w >= 58 && t.h >= 38) {
-                const fSym = t.w >= 135 && t.h >= 78 ? 16 : (t.w >= 86 && t.h >= 50 ? 13 : 11);
-                const fVal = fSym >= 16 ? 12 : (fSym >= 13 ? 10.5 : 9.5);
-                innerHtml = `<div class="tm-sym" style="font-size:${fSym}px;">${esc(t.ticker)}</div><div class="tm-val" style="font-size:${fVal}px;">${esc(valStr)}</div>`;
-              } else if (t.w >= 34 && t.h >= 19) {
-                innerHtml = `<div class="tm-sym" style="font-size:9.5px;">${esc(t.ticker)}</div>`;
-              }
-              return `
-                <div class="tm-tile"
-                     style="left:${t.x.toFixed(1)}px; top:${t.y.toFixed(1)}px; width:${t.w.toFixed(1)}px; height:${t.h.toFixed(1)}px; background:${bg};"
-                     onmouseenter="window.TL.showTmTip(event,'${esc(t.ticker)}')"
-                     onmousemove="window.TL.moveTmTip(event)"
-                     onmouseleave="window.TL.hideTmTip()"
-                     onclick="window.TL.hideTmTip(); window.TL.openQuickDrawer('${esc(t.ticker)}')">
-                  ${innerHtml}
-                </div>
-              `;
-            }).join('')}
-          </div>
+          <div class="hm-tiles">${tilesHtml}</div>
         </div>
       `;
     }).join('');
-
-    const metaEl = $('tmMetaLabel');
-    if (metaEl) metaEl.textContent = `${STATE.tmUni === 'NDX' ? 'NASDAQ-100' : 'ALL EQUITIES'} (${rows.length}종목) · Squarified Zero-Overflow · 소형 타일은 마우스 오버로 확인`;
-
-    const legEl = $('tmLegendBar');
-    if (legEl) {
-      const kr = STATE.marketColor === 'kr';
-      const up3 = kr ? '#D91E2A' : '#00A858', up2 = kr ? '#AD1924' : '#008245', up1 = kr ? '#781A22' : '#0B5E38';
-      const dn3 = kr ? '#006BE6' : '#D91E2A', dn2 = kr ? '#0D52AD' : '#AD1924', dn1 = kr ? '#153B75' : '#781A22';
-      const cells = mode === 'zscore'
-        ? [['TL <0 눌림', up3], ['0~20 바닥', up1], ['50 OpEx', '#262F3E'], ['80~100', dn1], ['>100 과열', dn3]]
-        : (mode === 'mos'
-          ? [['-20% 고평가', dn3], ['-10%', dn1], ['적정', '#262F3E'], ['+10%', up2], ['+25% 저평가', up3]]
-          : [['-3%', dn3], ['-2%', dn2], ['-1%', dn1], ['0%', '#27303F'], ['+1%', up1], ['+2%', up2], ['+3%', up3]]);
-      legEl.innerHTML = cells.map(([lbl, col]) => `<span class="tm-legend-cell" style="background:${col};">${lbl}</span>`).join('');
-    }
   }
 
   function formatEventTime(iso) {
@@ -1096,18 +1170,19 @@
   function renderGroupChips() {
     const tickers = STATE.snapshot.tickers || [];
     const groups = [
-      { id: 'ALL', label: `전체 (${tickers.length})` },
-      { id: 'WATCHLIST', label: `★ 관심종목 (${STATE.watchlist.length})` },
-      { id: 'ETF', label: `ETF · 크립토 (${tickers.filter((t) => t.type !== 'Equity').length})` },
-      { id: 'NASDAQ100', label: `나스닥 100 (${tickers.filter((t) => t.index_group === 'NASDAQ100').length})` },
-      { id: 'NON_NDX_HIGHVOL', label: `비나스닥100 고거래량 (${tickers.filter((t) => t.index_group === 'NON_NDX_HIGHVOL').length})` },
-      { id: 'LINE_LOCK', label: `◉ 락온 (${tickers.filter((t) => t.tl_state === 'LINE_LOCK').length})` },
-      { id: 'ON_LINE', label: `◎ 순항 (${tickers.filter((t) => t.tl_state === 'ON_LINE').length})` },
-      { id: 'DRIFT', label: `○ 이탈 (${tickers.filter((t) => t.tl_state === 'DRIFT').length})` },
-      { id: 'FALSIF', label: `✕ 기각 (${tickers.filter((t) => t.falsification_status === 'TRIGGERED').length})` },
-      { id: 'CONFLUENCE', label: `OpEx+GEX 중첩 (${tickers.filter((t) => t.sigma_gex_confluence).length})` },
+      { id: 'ALL', label: `전체 (${tickers.length})`, pulse: 'violet' },
+      { id: 'LINE_LOCK', label: `◉ 락온 (${tickers.filter((t) => v15SignalOf(t) === 'lock').length})`, pulse: 'emerald' },
+      { id: 'ON_LINE', label: `◎ 순항 (${tickers.filter((t) => v15SignalOf(t) === 'cruise').length})`, pulse: 'violet' },
+      { id: 'DRIFT', label: `△ 주의 (${tickers.filter((t) => v15SignalOf(t) === 'watch').length})`, pulse: 'amber' },
+      { id: 'FALSIF', label: `✕ 기각 (${tickers.filter((t) => v15SignalOf(t) === 'falsified').length})`, pulse: 'crimson' },
+      { id: 'WATCHLIST', label: `★ 관심 (${STATE.watchlist.length})`, pulse: 'violet' },
+      { id: 'ETF', label: `ETF·크립토 (${tickers.filter((t) => t.type !== 'Equity').length})`, pulse: 'violet' },
+      { id: 'NASDAQ100', label: `나스닥100 (${tickers.filter((t) => t.index_group === 'NASDAQ100').length})`, pulse: 'violet' },
     ];
-    $('groupFilterRow').innerHTML = groups.map((g) => `<button class="chip ${STATE.groupFilter === g.id ? 'active' : ''}" type="button" onclick="window.TL.setGroup('${g.id}')">${esc(g.label)}</button>`).join('');
+    const row = $('groupFilterRow');
+    if (row) {
+      row.innerHTML = groups.map((g) => `<button class="filter-pill ${STATE.groupFilter === g.id ? 'active' : ''}" type="button" data-pulse-color="${g.pulse}" onclick="window.TL.setGroup('${g.id}')">${esc(g.label)}</button>`).join('');
+    }
   }
 
   function getFilteredTickers() {
@@ -1119,61 +1194,101 @@
     else if (STATE.groupFilter === 'ETF') rows = rows.filter((r) => r.type !== 'Equity');
     else if (STATE.groupFilter === 'NASDAQ100') rows = rows.filter((r) => r.index_group === 'NASDAQ100');
     else if (STATE.groupFilter === 'NON_NDX_HIGHVOL') rows = rows.filter((r) => r.index_group === 'NON_NDX_HIGHVOL');
-    else if (STATE.groupFilter === 'LINE_LOCK') rows = rows.filter((r) => r.tl_state === 'LINE_LOCK');
-    else if (STATE.groupFilter === 'ON_LINE') rows = rows.filter((r) => r.tl_state === 'ON_LINE');
-    else if (STATE.groupFilter === 'DRIFT') rows = rows.filter((r) => r.tl_state === 'DRIFT');
+    else if (STATE.groupFilter === 'LINE_LOCK') rows = rows.filter((r) => v15SignalOf(r) === 'lock');
+    else if (STATE.groupFilter === 'ON_LINE') rows = rows.filter((r) => v15SignalOf(r) === 'cruise');
+    else if (STATE.groupFilter === 'DRIFT') rows = rows.filter((r) => v15SignalOf(r) === 'watch');
     else if (STATE.groupFilter === 'CONFLUENCE') rows = rows.filter((r) => r.sigma_gex_confluence);
     else if (STATE.groupFilter === 'VAL_OVERSOLD') rows = rows.filter((r) => r.value_oversold_confluence);
-    else if (STATE.groupFilter === 'FALSIF') rows = rows.filter((r) => r.falsification_status === 'TRIGGERED');
+    else if (STATE.groupFilter === 'FALSIF') rows = rows.filter((r) => v15SignalOf(r) === 'falsified');
     if (STATE.sectorFilter !== 'ALL') rows = rows.filter((r) => r.sector === STATE.sectorFilter);
 
+    if (STATE.searchQuery && STATE.searchQuery.trim()) {
+      const q = STATE.searchQuery.trim().toLowerCase();
+      rows = rows.filter((r) => {
+        const m = v15SigMeta(v15SignalOf(r));
+        return (
+          r.ticker.toLowerCase().includes(q) ||
+          (r.name || '').toLowerCase().includes(q) ||
+          (r.sector || '').toLowerCase().includes(q) ||
+          m.label.includes(q) ||
+          m.full.includes(q)
+        );
+      });
+    }
+
     const sorters = {
-      tl_low: (a, b) => tlRangeOf(a) - tlRangeOf(b),
-      tl_high: (a, b) => tlRangeOf(b) - tlRangeOf(a),
+      signal: (a, b) => (v15SigMeta(v15SignalOf(a)).order - v15SigMeta(v15SignalOf(b)).order) || ((upsideOf(b) ?? -999) - (upsideOf(a) ?? -999)),
+      tl_low: (a, b) => posOf(a) - posOf(b),
+      tl_high: (a, b) => posOf(b) - posOf(a),
       earn_drift: (a, b) => (b.earnings_drift_pct ?? -999) - (a.earnings_drift_pct ?? -999),
       abs_z: (a, b) => Math.abs(b.z_score || 0) - Math.abs(a.z_score || 0),
-      tl_upside: (a, b) => (b.truthline_upside_pct ?? -999) - (a.truthline_upside_pct ?? -999),
+      tl_upside: (a, b) => (upsideOf(b) ?? -999) - (upsideOf(a) ?? -999),
       mos: (a, b) => (b.margin_of_safety_pct ?? -999) - (a.margin_of_safety_pct ?? -999),
       upside: (a, b) => (b.analyst_upside_pct ?? -999) - (a.analyst_upside_pct ?? -999),
       roic: (a, b) => (b.roic_pct ?? -999) - (a.roic_pct ?? -999),
       chart: (a, b) => (b.chart_score ?? -1) - (a.chart_score ?? -1),
       change: (a, b) => (b.change_pct ?? -999) - (a.change_pct ?? -999),
     };
-    rows.sort(sorters[STATE.sortBy] || sorters.tl_low);
+    rows.sort(sorters[STATE.sortBy] || sorters.signal);
     return rows;
   }
 
   function renderScreener() {
     const rows = getFilteredTickers();
+    const countEl = $('board-count');
+    if (countEl) countEl.textContent = `${rows.length}종목 표시 중`;
     const el = $('screenerContainer');
-    if (!rows.length) { el.innerHTML = '<div class="card muted">조건에 맞는 종목이 없습니다.</div>'; return; }
+    if (!el) return;
+    if (!rows.length) {
+      el.innerHTML = '<div class="card muted" style="text-align:center; padding:34px;">조건에 맞는 종목이 없습니다.</div>';
+      return;
+    }
 
     if (STATE.viewMode === 'card') {
-      el.innerHTML = `<div class="nlm-card-grid">${rows.map((r) => `
-        <article class="nlm-card ${STATE.quickDrawerTicker === r.ticker ? 'row-focused' : ''}" onclick="window.TL.openQuickDrawer('${esc(r.ticker)}')" ondblclick="window.TL.openQuote('${esc(r.ticker)}','summary')">
-          <div class="nlm-card-top">
-            ${brandLogoHtml(r.ticker)}
-            ${tlSymbolBadgeHtml(r.tl_symbol, r.tl_state, r.tl_state_label)}
-          </div>
-          <div>
-            <div class="nlm-card-title">
-              <span>${STATE.watchlist.includes(r.ticker) ? '★ ' : ''}${esc(r.ticker)}</span>
-              <span class="mono" style="font-size:14px; font-weight:600; margin-left:auto;">${fmtPx(r.price)}</span>
+      el.innerHTML = `<div class="tl-board-grid">${rows.map((r) => {
+        const sig = v15SignalOf(r);
+        const m = v15SigMeta(sig);
+        const isUp = Number(r.change_pct || 0) >= 0;
+        const posObj = formatPosV15(posOf(r));
+        const earnPct = r.earnings_drift_pct;
+        const earnCls = earnPct == null ? 'flat-txt' : (earnPct >= 0 ? 'up-txt' : 'down-txt');
+        const up = upsideOf(r);
+        const upCls = up == null ? 'flat-txt' : (up >= 0 ? 'up-txt' : 'down-txt');
+        const valTag = up == null ? '—' : (up >= 0 ? `저평가 +${up.toFixed(0)}%` : `고평가 ${up.toFixed(0)}%`);
+        const opex = r.opex_anchor_price || r.anchor_price || r.price;
+
+        return `
+          <article class="stock-card ${STATE.quickDrawerTicker === r.ticker ? 'row-focused' : ''}"
+            data-pulse-color="${m.pulse}"
+            onclick="window.TL.openQuickDrawer('${esc(r.ticker)}')"
+            ondblclick="window.TL.openQuote('${esc(r.ticker)}','summary')">
+            ${buildAmbientSparklineSvg(getSparklineFor(r), opex, isUp, 's_' + r.ticker)}
+            <div class="card-content">
+              <div class="card-tier-1">
+                ${brandLogoHtml(r.ticker)}
+                <span class="sig-badge ${sig}">${m.full}</span>
+              </div>
+              <div class="card-tier-2">
+                <div style="min-width:0;">
+                  <div class="card-ticker">${STATE.watchlist.includes(r.ticker) ? '★ ' : ''}${esc(r.ticker)}</div>
+                  <div class="card-name">${esc(r.name)}</div>
+                </div>
+                <div class="card-price-col">
+                  <div class="card-price">${fmtPx(r.price)}</div>
+                  <div class="card-chg ${isUp ? 'up-txt' : 'down-txt'}">${fmtPct(r.change_pct)}</div>
+                </div>
+              </div>
+              <div class="card-tier-3">
+                <span class="card-metric" title="월간 OpEx 0 중심 단기 위치"><strong class="${posObj.cls}">${posObj.text}</strong></span>
+                <span class="dot-sep">·</span>
+                <span class="card-metric" title="직전 실적/분기 기준선 대비">실적 <strong class="${earnCls}">${earnPct != null ? fmtPct(earnPct) : '—'}</strong></span>
+                <span class="dot-sep">·</span>
+                <span class="card-metric" title="12M 수렴 적정가 대비"><strong class="${upCls}">${valTag}</strong></span>
+              </div>
             </div>
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-              <div class="nlm-card-sub">${esc(r.name)}</div>
-              <span class="mono ${r.change_pct >= 0 ? 'pos' : 'neg'}" style="font-size:12px; font-weight:600; flex-shrink:0;">${fmtPct(r.change_pct)}</span>
-            </div>
-          </div>
-          <div class="nlm-card-foot">
-            <span title="월간 OpEx 고도계">TL <strong class="${tlRangeOf(r) <= 20 ? 'pos' : (tlRangeOf(r) > 100 ? 'neg' : '')}">${tlRangeOf(r)}</strong></span>
-            <span class="muted">·</span>
-            <span title="직전 실적/분기 대비">실적 <strong class="${(r.earnings_drift_pct || 0) >= 0 ? 'pos' : 'neg'}">${r.earnings_drift_pct != null ? fmtPct(r.earnings_drift_pct) : '—'}</strong></span>
-            <span class="muted">·</span>
-            <span title="TRUTHLINE 수렴주가 여력">${r.truthline_upside_pct != null ? `<strong class="${r.truthline_upside_pct >= 15 ? 'pos' : (r.truthline_upside_pct <= -15 ? 'neg' : '')}">${fmtPct(r.truthline_upside_pct)}</strong>` : '<span class="muted">ETF</span>'}</span>
-          </div>
-        </article>
-      `).join('')}</div>`;
+          </article>
+        `;
+      }).join('')}</div>`;
       return;
     }
 
@@ -1182,31 +1297,37 @@
         <table class="tl-table">
           <thead>
             <tr>
-              <th>상태 (◉◎○✕)</th><th>티커 / 종목명</th><th class="num">현재가 / 등락</th><th>TL-Range (0~100)</th>
+              <th>상태 (◉◎△✕)</th><th>티커 / 종목명</th><th class="num">현재가 / 등락</th><th>단기 위치 (0 중심)</th>
               <th class="num">실적·분기 대비</th><th>감마 · GEX S1</th><th class="num">TRUTHLINE 수렴주가</th>
               <th class="num">DCF 안전마진</th><th class="num">ROIC</th>
             </tr>
           </thead>
           <tbody>
-            ${rows.map((r) => `
-              <tr class="clickable ${STATE.quickDrawerTicker === r.ticker ? 'row-focused' : ''}" onclick="window.TL.openQuickDrawer('${esc(r.ticker)}')" ondblclick="window.TL.openQuote('${esc(r.ticker)}','summary')">
-                <td>${tlSymbolBadgeHtml(r.tl_symbol, r.tl_state, r.tl_state_label)}</td>
+            ${rows.map((r) => {
+              const sig = v15SignalOf(r);
+              const m = v15SigMeta(sig);
+              const posObj = formatPosV15(posOf(r));
+              const fv = fairValueOf(r);
+              const up = upsideOf(r);
+              return `
+              <tr class="clickable ${STATE.quickDrawerTicker === r.ticker ? 'row-focused' : ''}" data-pulse-color="${m.pulse}" onclick="window.TL.openQuickDrawer('${esc(r.ticker)}')" ondblclick="window.TL.openQuote('${esc(r.ticker)}','summary')">
+                <td><span class="sig-badge ${sig}">${m.full}</span></td>
                 <td><div style="display:flex; align-items:center; gap:9px;">${brandLogoHtml(r.ticker, 'sm')}<div><strong class="mono" style="font-size:13px;">${STATE.watchlist.includes(r.ticker) ? '★ ' : ''}${esc(r.ticker)}</strong><div class="muted" style="font-size:11px; max-width:165px; overflow:hidden; text-overflow:ellipsis;">${esc(r.name)}</div></div></div></td>
-                <td class="num mono"><strong style="font-size:13.5px;">${fmtPx(r.price)}</strong> <span class="${r.change_pct >= 0 ? 'pos' : 'neg'}" style="font-size:11.5px; margin-left:4px;">${fmtPct(r.change_pct)}</span></td>
-                <td>${buildTlMicroHtml(tlRangeOf(r))}</td>
-                <td class="num mono ${(r.earnings_drift_pct || 0) >= 0 ? 'pos' : 'neg'}">${r.earnings_drift_pct != null ? fmtPct(r.earnings_drift_pct) : '—'}</td>
+                <td class="num mono"><strong style="font-size:13.5px;">${fmtPx(r.price)}</strong> <span class="${r.change_pct >= 0 ? 'up-txt' : 'down-txt'}" style="font-size:11.5px; margin-left:4px;">${fmtPct(r.change_pct)}</span></td>
+                <td><span class="mono ${posObj.cls}" style="font-weight:700;">${posObj.text}</span> <span class="muted mono" style="font-size:10.5px;">(TL ${tlRangeOf(r)})</span></td>
+                <td class="num mono ${(r.earnings_drift_pct || 0) >= 0 ? 'up-txt' : 'down-txt'}">${r.earnings_drift_pct != null ? fmtPct(r.earnings_drift_pct) : '—'}</td>
                 <td>
                   <span class="badge ${r.gamma_regime === 'LONG_GAMMA' ? 'pos' : 'neg'}">${r.gamma_regime === 'LONG_GAMMA' ? 'LONG' : 'SHORT'}</span>
                   <span class="mono muted" style="font-size:11px; margin-left:4px;">S1 ${fmtPx(r.gex_s1)}</span>
                   ${r.sigma_gex_confluence ? '<span class="badge violet" style="margin-left:4px;">중첩</span>' : ''}
                 </td>
                 <td class="num mono">
-                  ${r.truthline_target ? `<strong>${fmtPx(r.truthline_target)}</strong> <span class="${r.truthline_upside_pct >= 15 ? 'pos' : (r.truthline_upside_pct <= -15 ? 'neg' : 'muted')}">(${fmtPct(r.truthline_upside_pct)})</span> <span class="grade-chip ${esc(r.truthline_confidence || 'B')}" style="margin-left:3px;">${esc(r.truthline_confidence || 'B')}</span>` : '<span class="muted">—</span>'}
+                  ${fv != null ? `<strong>${fmtPx(fv)}</strong> <span class="${up != null && up >= 15 ? 'up-txt' : (up != null && up <= -15 ? 'down-txt' : 'muted')}">(${up != null ? fmtPct(up) : '—'})</span>` : '<span class="muted">—</span>'}
                 </td>
-                <td class="num mono ${r.margin_of_safety_pct >= 15 ? 'pos' : (r.margin_of_safety_pct <= -15 ? 'neg' : '')}">${r.margin_of_safety_pct != null ? fmtPct(r.margin_of_safety_pct) : '—'}</td>
+                <td class="num mono ${r.margin_of_safety_pct >= 15 ? 'up-txt' : (r.margin_of_safety_pct <= -15 ? 'down-txt' : '')}">${r.margin_of_safety_pct != null ? fmtPct(r.margin_of_safety_pct) : '—'}</td>
                 <td class="num mono muted">${r.roic_pct != null ? r.roic_pct.toFixed(1) + '%' : '—'}</td>
-              </tr>
-            `).join('')}
+              </tr>`;
+            }).join('')}
           </tbody>
         </table>
       </div>
@@ -3689,76 +3810,189 @@
   // =========================================================================
   // PRO UX: 1-CLICK QUICK INSPECTOR DRAWER (↑↓ NAV) & CTRL+K COMMAND PALETTE
   // =========================================================================
+  function buildInspectorChartSvg(pts, opex, fv, isPositive) {
+    const arr = pts && pts.length > 1 ? pts : [100, 102, 101, 104];
+    const refOpex = opex != null && !isNaN(opex) ? Number(opex) : null;
+    const refFv = fv != null && !isNaN(fv) ? Number(fv) : null;
+    const allV = [...arr];
+    if (refOpex != null) allV.push(refOpex);
+    if (refFv != null) allV.push(refFv);
+    const min = Math.min(...allV) * 0.96;
+    const max = Math.max(...allV) * 1.04;
+    const range = Math.max(max - min, 0.0001);
+    const W = 380, H = 142;
+    const yOf = (v) => H - 16 - ((v - min) / range) * (H - 32);
+    const coords = arr.map((v, i) => [(i / (arr.length - 1)) * (W - 24) + 12, yOf(v)]);
+    const line = coords.map((c, i) => (i === 0 ? `M${c[0].toFixed(1)},${c[1].toFixed(1)}` : `L${c[0].toFixed(1)},${c[1].toFixed(1)}`)).join(' ');
+    const area = `${line} L${coords[coords.length - 1][0].toFixed(1)},${H - 12} L${coords[0][0].toFixed(1)},${H - 12} Z`;
+    const opexY = refOpex != null ? yOf(refOpex) : null;
+    const fvY = refFv != null ? yOf(refFv) : null;
+    const col = getMarketColorHex(isPositive);
+
+    return `
+      <svg viewBox="0 0 ${W} ${H}" style="width:100%; height:146px; display:block;">
+        <defs>
+          <linearGradient id="inspGradV15" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="${col}" stop-opacity="0.32"/>
+            <stop offset="100%" stop-color="${col}" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        ${fvY != null ? `
+          <line x1="8" y1="${fvY.toFixed(1)}" x2="${W - 8}" y2="${fvY.toFixed(1)}" stroke="#8B5CF6" stroke-dasharray="4 4" stroke-width="1.4"/>
+          <text x="${W - 10}" y="${Math.max(12, fvY - 4).toFixed(1)}" text-anchor="end" fill="#A78BFA" font-size="10" font-family="var(--font-mono)">12M 적정가 ${fmtPx(refFv)}</text>
+        ` : ''}
+        ${opexY != null ? `
+          <line x1="8" y1="${opexY.toFixed(1)}" x2="${W - 8}" y2="${opexY.toFixed(1)}" stroke="#94A3B8" stroke-dasharray="3 3" stroke-width="1.1"/>
+          <text x="10" y="${Math.max(12, opexY - 4).toFixed(1)}" fill="#94A3B8" font-size="10" font-family="var(--font-mono)">OpEx ${fmtPx(refOpex)}</text>
+        ` : ''}
+        <path d="${area}" fill="url(#inspGradV15)"/>
+        <path d="${line}" fill="none" stroke="${col}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="${coords[coords.length - 1][0].toFixed(1)}" cy="${coords[coords.length - 1][1].toFixed(1)}" r="4" fill="${col}"/>
+      </svg>
+    `;
+  }
+
   async function openQuickDrawer(sym) {
     const d = await getTickerDetail(sym);
     if (!d) return;
     STATE.quickDrawerTicker = sym;
-    renderScreener();
+    if (STATE.activeTab === 'market') renderScreener();
 
+    const snapRow = (STATE.snapshot && STATE.snapshot.tickers || []).find((x) => x.ticker === sym) || d;
     const sg = d.sigma_gex || {};
-    const tl = d.truthline_target;
-    const f = d.falsification || { status: 'INTACT', line_summary: '' };
-    const st = d.tl_state_info || { symbol: '◎', state: 'ON_LINE', label_ko: '기준선 순항' };
-    const sf = d.snowflake || { value: 3, future: 3, past: 3, health: 4, dividend: 1, total: 14 };
-    const tlRange = tlRangeOf(sg);
+    const f = d.falsification || { status: 'INTACT', triggered_count: snapRow.falsification_triggers || 0, line_summary: '', conditions: [] };
+    const sig = v15SignalOf({ ...snapRow, falsification: f });
+    const m = v15SigMeta(sig);
+    const pos = posOf(sg.tl_range != null ? sg : snapRow);
+    const posObj = formatPosV15(pos);
+    const opex = sg.opex_anchor_price || sg.anchor_price || snapRow.opex_anchor_price || d.price;
+    const earnDrift = sg.earnings_drift_pct != null ? sg.earnings_drift_pct : snapRow.earnings_drift_pct;
+    const baseFv = fairValueOf(d) ?? fairValueOf(snapRow);
+    const baseUp = baseFv != null && d.price > 0 ? ((baseFv - d.price) / d.price) * 100 : null;
+    const isUp = Number(d.change_pct || 0) >= 0;
+
+    // 20-day daily closes if available, otherwise portfolio_series sparkline
+    const daily20 = Array.isArray(d.daily_1y) && d.daily_1y.length >= 10
+      ? d.daily_1y.slice(-20).map((bar) => Number(bar.c ?? bar.close)).filter((v) => !isNaN(v))
+      : getSparklineFor(snapRow);
+
+    const dcfDef = (d.valuation && d.valuation.dcf_defaults) || {};
+    const initG = Math.max(4, Math.min(40, Math.round(Number(dcfDef.rev_growth_5y_pct ?? 15))));
+    const initW = Math.max(6.5, Math.min(14.0, Number(dcfDef.wacc_pct ?? 9.0)));
+
+    const conds = Array.isArray(f.conditions) && f.conditions.length > 0
+      ? f.conditions.slice(0, 5)
+      : [
+          { label: '옵션 GEX 핵심 지지선(S1) 방어', state: 'PASS' },
+          { label: '단기 추세선(20일선·정배열) 유지', state: 'PASS' },
+          { label: '월간 OpEx 예상범위 극단 이탈 없음', state: 'PASS' },
+          { label: '직전 실적 수급 기준선(-10% 이내) 유지', state: 'PASS' },
+          { label: '다모다란 12M 수렴 적정가 괴리 정상', state: 'PASS' },
+        ];
 
     $('quickDrawerBody').innerHTML = `
-      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; border-bottom:1px solid var(--tl-border); padding-bottom:12px;">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; border-bottom:1px solid var(--divider); padding-bottom:12px;">
         <div style="display:flex; align-items:center; gap:12px;">
           ${brandLogoHtml(d.ticker, 'lg')}
           <div>
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
               <strong class="mono" style="font-size:20px;">${esc(d.ticker)}</strong>
-              ${tlSymbolBadgeHtml(st.symbol, st.state, st.label_ko)}
+              <span class="sig-badge ${sig}">${m.full}</span>
             </div>
-            <div class="muted" style="font-size:12.5px; margin-top:2px;">${esc(d.name)} · ${esc(d.sector)}</div>
+            <div class="muted" style="font-size:12px; margin-top:2px;">${esc(d.name)} · ${esc(d.sector || '')}</div>
           </div>
         </div>
-        <div style="text-align:right;">
-          <div class="mono" style="font-size:20px; font-weight:700;">${fmtPx(d.price)}</div>
-          <div class="mono ${d.change_pct >= 0 ? 'pos' : 'neg'}" style="font-size:12px; font-weight:600;">${fmtPct(d.change_pct)}</div>
+        <div style="text-align:right; flex-shrink:0;">
+          <div class="mono" style="font-size:20px; font-weight:800;">${fmtPx(d.price)}</div>
+          <div class="mono ${isUp ? 'up-txt' : 'down-txt'}" style="font-size:12px; font-weight:700;">${fmtPct(d.change_pct)}</div>
         </div>
       </div>
 
-      <!-- Dual Anchor & TL-Range -->
-      <div class="card-sm">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-          <span class="section-kicker">DUAL ANCHOR · TL-RANGE (0~100)</span>
-          ${buildTlMicroHtml(tlRange)}
-        </div>
-        <div class="mono" style="display:flex; flex-direction:column; gap:5px; font-size:11.5px;">
-          <div style="display:flex; justify-content:space-between;"><span class="muted">월간 OpEx (${esc(sg.opex_anchor_date || '3rd Fri')})</span><strong>${fmtPx(sg.opex_anchor_price || sg.anchor_price)}</strong></div>
-          <div style="display:flex; justify-content:space-between;"><span class="muted">${esc(sg.earnings_anchor_label || '직전 실적 기준선')}</span><strong class="${(sg.earnings_drift_pct || 0) >= 0 ? 'pos' : 'neg'}">${fmtPx(sg.earnings_anchor_price)} (${sg.earnings_drift_pct != null ? fmtPct(sg.earnings_drift_pct) : '—'})</strong></div>
-          <div style="display:flex; justify-content:space-between;"><span class="muted">딜러 감마 · GEX S1 / R1</span><span><span class="badge ${sg.gamma_regime === 'LONG_GAMMA' ? 'pos' : 'neg'}">${sg.gamma_regime === 'LONG_GAMMA' ? 'LONG' : 'SHORT'}</span> ${fmtPx(sg.gex_s1)} / ${fmtPx(sg.gex_r1)}</span></div>
+      <div class="drawer-card">
+        <h4>DUAL ANCHOR · PRICE &amp; 12M CONVERGENCE TARGET</h4>
+        <div id="insp-chart-slot">${buildInspectorChartSvg(daily20, opex, baseFv, isUp)}</div>
+        <div class="anchor-grid" style="margin-top:10px;">
+          <div class="anchor-box">
+            <div class="anchor-lbl">ANCHOR 1 · 월간 OpEx 위치</div>
+            <div class="anchor-val ${posObj.cls}">${posObj.text}</div>
+            <div class="anchor-sub">기준가 ${fmtPx(opex)} · TL ${tlRangeOf(snapRow)}</div>
+          </div>
+          <div class="anchor-box">
+            <div class="anchor-lbl">ANCHOR 2 · 실적 후 수급</div>
+            <div class="anchor-val ${earnDrift == null ? 'flat-txt' : (earnDrift >= 0 ? 'up-txt' : 'down-txt')}">${earnDrift != null ? ((earnDrift >= 0 ? '매집 ' : '이탈 ') + fmtPct(earnDrift)) : '—'}</div>
+            <div class="anchor-sub">${esc(sg.earnings_anchor_label || '직전 실적 기준선')}</div>
+          </div>
         </div>
       </div>
 
-      <!-- TRUTHLINE Convergence Target + Snowflake -->
-      <div style="display:grid; grid-template-columns:1fr 142px; gap:12px; align-items:center;" class="card-sm">
-        <div>
-          <div class="section-kicker">TRUTHLINE 수렴주가</div>
-          ${tl ? `
-            <div class="mono" style="font-size:22px; font-weight:700; margin-top:4px; color:var(--tl-blue);">${fmtPx(tl.target_price)}</div>
-            <div class="mono ${tl.upside_pct >= 15 ? 'pos' : (tl.upside_pct <= -15 ? 'neg' : 'muted')}" style="font-size:12px; font-weight:600;">${fmtPct(tl.upside_pct)} · 신뢰 ${esc(tl.confidence_grade)}</div>
-            <div class="mono muted" style="font-size:10.5px; margin-top:6px;">구간 ${fmtPx(tl.bear_target)} – ${fmtPx(tl.bull_target)}</div>
-          ` : '<div class="muted" style="font-size:12px; margin-top:6px;">ETF/크립토 (수급 전용)</div>'}
-        </div>
-        <div>${buildSnowflakeSvg(sf, 134, true)}</div>
+      <div class="drawer-card">
+        <h4>DAMODARAN DCF SIMULATOR (LIVE)</h4>
+        ${baseFv != null ? `
+          <div class="slider-row">
+            <div class="slider-label"><span>5Y 예상 성장률</span><strong class="mono" id="qd-dcf-g-val">${initG}%</strong></div>
+            <input type="range" id="qd-dcf-g" min="4" max="40" step="1" value="${initG}" />
+          </div>
+          <div class="slider-row">
+            <div class="slider-label"><span>할인율 (WACC)</span><strong class="mono" id="qd-dcf-w-val">${initW.toFixed(1)}%</strong></div>
+            <input type="range" id="qd-dcf-w" min="6.5" max="14.0" step="0.1" value="${initW.toFixed(1)}" />
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; padding-top:8px; border-top:1px solid var(--divider);">
+            <span style="font-size:12px; color:var(--ink-2);">시뮬레이션 12M 적정가</span>
+            <span class="mono" style="font-size:16px; font-weight:800; color:var(--brand-soft);" id="qd-dcf-fv-out">${fmtPx(baseFv)} (${baseUp != null ? fmtPct(baseUp) : '—'})</span>
+          </div>
+        ` : `
+          <div style="font-size:12.5px; color:var(--ink-3); padding:6px 0;">
+            ETF·크립토 또는 재무 컨센서스 미제공 종목입니다. 12M 적정가: <strong class="mono">—</strong>
+          </div>
+        `}
       </div>
 
-      <!-- FALSIFICATION Summary -->
-      <div class="falsification-box">
-        <div class="falsification-kicker"><span>FALSIFICATION</span>${falsifBadgeHtml(f.status, f.triggered_count)}</div>
-        <div class="muted" style="font-size:12px; margin-top:6px; line-height:1.55;">${esc(f.line_summary || '')}</div>
+      <div class="drawer-card">
+        <h4>FALSIFICATION CHECKLIST (5대 조건 · 2+ 동시 이탈 시 기각)</h4>
+        <div class="check-list">
+          ${conds.map((c) => {
+            const isBroken = c.state === 'TRIGGERED';
+            const isWarn = c.state === 'WARNING';
+            const cls = isBroken ? 'broken' : (isWarn ? 'warn' : '');
+            const icon = isBroken ? '✕' : (isWarn ? '△' : '✓');
+            const stLbl = isBroken ? '이탈' : (isWarn ? '주의' : '정상');
+            return `<div class="check-row ${cls}">
+              <span style="min-width:0;">${icon} ${esc(c.label || c.code || '')}</span>
+              <span class="mono" style="font-size:10.5px; flex-shrink:0;">${stLbl}</span>
+            </div>`;
+          }).join('')}
+        </div>
       </div>
     `;
+
+    if (baseFv != null) {
+      const gIn = $('qd-dcf-g');
+      const wIn = $('qd-dcf-w');
+      const recalcQd = () => {
+        const g = Number(gIn.value);
+        const w = Number(wIn.value);
+        const gOut = $('qd-dcf-g-val');
+        const wOut = $('qd-dcf-w-val');
+        if (gOut) gOut.textContent = `${g}%`;
+        if (wOut) wOut.textContent = `${w.toFixed(1)}%`;
+        const factor = Math.pow((1 + g / 100) / (1 + initG / 100), 3.4) * ((initW / 100) / (w / 100));
+        const newFv = Math.max(1, baseFv * factor);
+        const newUp = d.price > 0 ? ((newFv - d.price) / d.price) * 100 : 0;
+        const fvOut = $('qd-dcf-fv-out');
+        if (fvOut) fvOut.textContent = `${fmtPx(newFv)} (${fmtPct(newUp)})`;
+        const slot = $('insp-chart-slot');
+        if (slot) slot.innerHTML = buildInspectorChartSvg(daily20, opex, newFv, isUp);
+      };
+      if (gIn) gIn.addEventListener('input', recalcQd);
+      if (wIn) wIn.addEventListener('input', recalcQd);
+    }
 
     $('quickDrawerFoot').innerHTML = `
       <div class="chip-row">
         <button class="tl-btn" type="button" onclick="window.TL.stepQuickDrawer(-1)">↑ 이전</button>
         <button class="tl-btn" type="button" onclick="window.TL.stepQuickDrawer(1)">↓ 다음</button>
       </div>
-      <button class="tl-btn crimson-btn" type="button" onclick="window.TL.closeQuickDrawer(); window.TL.openQuote('${esc(d.ticker)}','summary')">AI 7-탭 풀 리서치 열기 ↗</button>
+      <button class="btn-primary" type="button" style="padding:8px 15px; font-size:12px;" data-pulse-color="${m.pulse}" onclick="window.TL.closeQuickDrawer(); window.TL.openQuote('${esc(d.ticker)}','summary')">AI 7-탭 풀 리서치 열기 ↗</button>
     `;
 
     $('quickDrawerBackdrop').classList.add('open');
@@ -3796,23 +4030,31 @@
   function renderCmdPaletteList(query) {
     const q = (query || '').trim().toLowerCase();
     const actions = [
-      { kind: 'CMD', title: '◉ LINE LOCK 종목만 필터링', sub: '3중 공명 최상위 시그널', run: "window.TL.closeCmdPalette(); window.TL.switchTab('market'); window.TL.setGroup('LINE_LOCK'); document.getElementById('screenerSection').scrollIntoView({behavior:'smooth'});" },
-      { kind: 'CMD', title: '✕ FALSIFIED 기각 경보 필터링', sub: '가설 기각 발동 종목', run: "window.TL.closeCmdPalette(); window.TL.switchTab('market'); window.TL.setGroup('FALSIF'); document.getElementById('screenerSection').scrollIntoView({behavior:'smooth'});" },
-      { kind: 'CMD', title: '테마 전환: OBSIDIAN ↔ PAPER', sub: '다크 / 라이트 전환', run: "window.TL.closeCmdPalette(); window.TL.toggleTheme();" },
-      { kind: 'CMD', title: '05 · 5분 초보자 가이드 열기', sub: '듀얼 앵커 · TL-Range · 수렴주가 해설', run: "window.TL.closeCmdPalette(); window.TL.switchTab('guide');" },
+      { kind: 'CMD', title: '◉ 락온 종목만 필터링', sub: '2+ 이탈 규율 통과 최상위 시그널', run: "window.TL.closeCmdPalette(); window.TL.switchTab('market'); window.TL.setGroup('LINE_LOCK'); document.getElementById('screenerSection').scrollIntoView({behavior:'smooth'});" },
+      { kind: 'CMD', title: '✕ 가설 기각 경보 필터링', sub: '5대 조건 2개 이상 동시 이탈 종목', run: "window.TL.closeCmdPalette(); window.TL.switchTab('market'); window.TL.setGroup('FALSIF'); document.getElementById('screenerSection').scrollIntoView({behavior:'smooth'});" },
+      { kind: 'CMD', title: '테마 전환: 다크 100K ↔ 화이트 등고선', sub: '다크 / 화이트 배경 엔진 즉시 전환', run: "window.TL.closeCmdPalette(); window.TL.toggleTheme();" },
+      { kind: 'CMD', title: '05 · 5분 초보자 가이드 열기', sub: '듀얼 앵커 · 0 중심 위치 · 수렴주가 해설', run: "window.TL.closeCmdPalette(); window.TL.switchTab('guide');" },
       { kind: 'CMD', title: '04 · My Truthline 포트폴리오', sub: '스노우플레이크 · 상관계수 · MDD', run: "window.TL.closeCmdPalette(); window.TL.switchTab('portfolio');" },
     ];
     const tickers = (STATE.snapshot && STATE.snapshot.tickers) || [];
-    const matchedT = tickers.filter((t) => !q || t.ticker.toLowerCase().includes(q) || (t.name || '').toLowerCase().includes(q)).slice(0, 10);
+    const matchedT = tickers.filter((t) => {
+      if (!q) return true;
+      const m = v15SigMeta(v15SignalOf(t));
+      return t.ticker.toLowerCase().includes(q) || (t.name || '').toLowerCase().includes(q) || m.label.includes(q);
+    }).slice(0, 10);
     const matchedA = actions.filter((a) => !q || a.title.toLowerCase().includes(q) || a.sub.toLowerCase().includes(q));
 
     $('cmdPaletteList').innerHTML = [
-      ...matchedT.map((m) => `
-        <div class="cmd-item" data-first-cmd="1" onclick="window.TL.closeCmdPalette(); window.TL.openQuote('${esc(m.ticker)}','summary')">
-          <span style="display:inline-flex; align-items:center; gap:8px;">${brandLogoHtml(m.ticker, 'sm')} <strong class="mono">${esc(m.ticker)}</strong> <span class="muted">${esc(m.name)}</span> ${tlSymbolBadgeHtml(m.tl_symbol, m.tl_state, m.tl_state_label)}</span>
-          <span class="mono">${fmtPx(m.price)} <span class="${m.change_pct >= 0 ? 'pos' : 'neg'}">${fmtPct(m.change_pct)}</span> · TL ${tlRangeOf(m)}</span>
-        </div>
-      `),
+      ...matchedT.map((item) => {
+        const sig = v15SignalOf(item);
+        const sm = v15SigMeta(sig);
+        const posObj = formatPosV15(posOf(item));
+        return `
+        <div class="cmd-item" data-first-cmd="1" data-pulse-color="${sm.pulse}" onclick="window.TL.closeCmdPalette(); window.TL.openQuickDrawer('${esc(item.ticker)}')">
+          <span style="display:inline-flex; align-items:center; gap:8px;">${brandLogoHtml(item.ticker, 'sm')} <strong class="mono">${esc(item.ticker)}</strong> <span class="muted">${esc(item.name)}</span> <span class="sig-badge ${sig}">${sm.icon} ${sm.label}</span></span>
+          <span class="mono">${fmtPx(item.price)} <span class="${item.change_pct >= 0 ? 'up-txt' : 'down-txt'}">${fmtPct(item.change_pct)}</span> · <span class="${posObj.cls}">${posObj.text}</span></span>
+        </div>`;
+      }),
       ...matchedA.map((a) => `
         <div class="cmd-item" onclick="${a.run}">
           <span><span class="badge cyan" style="margin-right:6px;">CMD</span><strong>${esc(a.title)}</strong></span>
@@ -3850,17 +4092,75 @@
 
   function bindEvents() {
     document.querySelectorAll('.nav-tab').forEach((btn) => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
-    $('themeObsBtn').addEventListener('click', () => applyTheme('dark'));
-    $('themePapBtn').addEventListener('click', () => applyTheme('light'));
-    $('colorUsBtn').addEventListener('click', () => applyMarketColor('us'));
-    $('colorKrBtn').addEventListener('click', () => applyMarketColor('kr'));
-    window.addEventListener('resize', () => { if (STATE.activeTab === 'market' && STATE.snapshot) renderFinvizTreemap(); });
 
-    $('tmColorSelect').addEventListener('change', (e) => { STATE.tmColor = e.target.value; renderFinvizTreemap(); });
-    $('sectorFilter').addEventListener('change', (e) => { STATE.sectorFilter = e.target.value; renderScreener(); });
-    $('sortSelect').addEventListener('change', (e) => { STATE.sortBy = e.target.value; renderScreener(); });
-    $('viewListBtn').addEventListener('click', () => { STATE.viewMode = 'list'; $('viewListBtn').classList.add('active'); $('viewCardBtn').classList.remove('active'); renderScreener(); });
-    $('viewCardBtn').addEventListener('click', () => { STATE.viewMode = 'card'; $('viewCardBtn').classList.add('active'); $('viewListBtn').classList.remove('active'); renderScreener(); });
+    // Delegated v15.12 control & filter buttons
+    document.addEventListener('click', (e) => {
+      const t = e.target.closest('[data-set-theme],[data-set-glass],[data-set-mkt],[data-set-shader],[data-set-density],[data-set-motion],[data-kpi-group],[data-board-filter],[data-hm-mode]');
+      if (!t) return;
+      if (t.dataset.setTheme) { STATE.theme = t.dataset.setTheme; applyV15EngineState(true); return; }
+      if (t.dataset.setGlass) { STATE.glass = t.dataset.setGlass; applyV15EngineState(false); return; }
+      if (t.dataset.setMkt) { STATE.marketColor = t.dataset.setMkt; applyV15EngineState(true); return; }
+      if (t.dataset.setShader) { STATE.shaderMode = t.dataset.setShader; applyV15EngineState(false); return; }
+      if (t.dataset.setDensity) { STATE.density = Number(t.dataset.setDensity); applyV15EngineState(false); return; }
+      if (t.dataset.setMotion) { STATE.motion = t.dataset.setMotion; applyV15EngineState(false); return; }
+      if (t.dataset.kpiGroup) {
+        STATE.groupFilter = STATE.groupFilter === t.dataset.kpiGroup ? 'ALL' : t.dataset.kpiGroup;
+        renderHomeHero(); renderGroupChips(); renderScreener();
+        return;
+      }
+      if (t.dataset.boardFilter) {
+        STATE.groupFilter = t.dataset.boardFilter === 'lock' ? 'LINE_LOCK' : 'ALL';
+        renderHomeHero(); renderGroupChips(); renderScreener();
+        const sec = $('screenerSection');
+        if (sec) sec.scrollIntoView({ behavior: 'smooth' });
+        return;
+      }
+      if (t.dataset.hmMode) {
+        STATE.heatmapMode = t.dataset.hmMode;
+        renderFinvizTreemap();
+        return;
+      }
+    });
+
+    const mainSearch = $('main-search');
+    if (mainSearch) {
+      mainSearch.addEventListener('input', (e) => {
+        STATE.searchQuery = e.target.value;
+        renderScreener();
+      });
+    }
+    const btnPulse = $('btn-pulse-now');
+    if (btnPulse) btnPulse.addEventListener('click', () => {
+      if (bgEngine) bgEngine.triggerPulse(window.innerWidth * 0.5, window.innerHeight * 0.42, 'violet');
+    });
+    const btnJumpHm = $('btn-jump-heatmap');
+    if (btnJumpHm) btnJumpHm.addEventListener('click', () => {
+      const hm = $('heatmap-section');
+      if (hm) hm.scrollIntoView({ behavior: 'smooth' });
+    });
+    const btnOpenFeat = $('btn-open-featured');
+    if (btnOpenFeat) btnOpenFeat.addEventListener('click', () => {
+      const tickers = (STATE.snapshot && STATE.snapshot.tickers) || [];
+      const pick = tickers.find((x) => v15SignalOf(x) === 'lock') || tickers.find((x) => x.ticker === 'NVDA') || tickers[0];
+      if (pick) openQuote(pick.ticker, 'summary');
+    });
+    const btnQLock = $('btn-quick-lock');
+    if (btnQLock) btnQLock.addEventListener('click', () => {
+      STATE.groupFilter = 'LINE_LOCK';
+      renderHomeHero(); renderGroupChips(); renderScreener();
+      const sec = $('screenerSection'); if (sec) sec.scrollIntoView({ behavior: 'smooth' });
+    });
+    const btnQFals = $('btn-quick-falsified');
+    if (btnQFals) btnQFals.addEventListener('click', () => {
+      STATE.groupFilter = 'FALSIF';
+      renderHomeHero(); renderGroupChips(); renderScreener();
+      const sec = $('screenerSection'); if (sec) sec.scrollIntoView({ behavior: 'smooth' });
+    });
+
+    if ($('sectorFilter')) $('sectorFilter').addEventListener('change', (e) => { STATE.sectorFilter = e.target.value; renderScreener(); });
+    if ($('sortSelect')) $('sortSelect').addEventListener('change', (e) => { STATE.sortBy = e.target.value; renderScreener(); });
+    if ($('viewListBtn')) $('viewListBtn').addEventListener('click', () => { STATE.viewMode = 'list'; $('viewListBtn').classList.add('active'); $('viewCardBtn').classList.remove('active'); renderScreener(); });
+    if ($('viewCardBtn')) $('viewCardBtn').addEventListener('click', () => { STATE.viewMode = 'card'; $('viewCardBtn').classList.add('active'); $('viewListBtn').classList.remove('active'); renderScreener(); });
 
     // Quote Workspace Controls
     $('quoteTickerSelect').addEventListener('change', (e) => openQuote(e.target.value, STATE.activeQuoteSubtab));
@@ -3906,8 +4206,7 @@
     });
 
     // Indicator Customizer Controls
-    $('heroCollapseBtn').addEventListener('click', () => { STATE.heroCollapsed = !STATE.heroCollapsed; localStorage.setItem('tl_hero_collapsed_v8', STATE.heroCollapsed ? '1' : '0'); renderHomeHero(); });
-    $('indCustomizeBtn').addEventListener('click', openIndicatorCustomizer);
+    if ($('indCustomizeBtn')) $('indCustomizeBtn').addEventListener('click', openIndicatorCustomizer);
     $('indCustomClose').addEventListener('click', () => $('indCustomModal').classList.remove('open'));
     $('indCustomModal').addEventListener('click', (e) => { if (e.target.id === 'indCustomModal') $('indCustomModal').classList.remove('open'); });
     $('indShowAllBtn').addEventListener('click', () => {
@@ -3931,7 +4230,7 @@
     $('indModalClose').addEventListener('click', () => $('indicatorModal').classList.remove('open'));
     $('indicatorModal').addEventListener('click', (e) => { if (e.target.id === 'indicatorModal') $('indicatorModal').classList.remove('open'); });
 
-    // Band B Right Rail Tabs
+    // Right Rail Tabs
     document.querySelectorAll('.rail-tab').forEach((btn) => {
       btn.addEventListener('click', () => { STATE.railTab = btn.dataset.rail; renderRightRail(); });
     });
@@ -3941,7 +4240,7 @@
     $('quickDrawerBackdrop').addEventListener('click', closeQuickDrawer);
 
     // Ctrl+K Command Palette
-    $('cmdTriggerBtn').addEventListener('click', openCmdPalette);
+    if ($('cmdTriggerBtn')) $('cmdTriggerBtn').addEventListener('click', openCmdPalette);
     $('cmdPaletteModal').addEventListener('click', (e) => { if (e.target.id === 'cmdPaletteModal') closeCmdPalette(); });
     $('cmdPaletteInput').addEventListener('input', (e) => renderCmdPaletteList(e.target.value));
     $('cmdPaletteInput').addEventListener('keydown', (e) => {
@@ -4012,7 +4311,7 @@
     hideTmTip: hideTreemapTip,
     selectNarPhase: async (p) => { STATE.activeNarrativePhase = p; const d = await getTickerDetail(STATE.activeQuoteTicker); if (d) renderQuoteNarrative(d); },
     toggleWatchpoint: async (idx) => { STATE.openWatchpointIdx = (STATE.openWatchpointIdx === idx ? -1 : idx); const d = await getTickerDetail(STATE.activeQuoteTicker); if (d) renderQuoteNarrative(d); },
-    setGroup: (g) => { STATE.groupFilter = g; renderGroupChips(); renderScreener(); },
+    setGroup: (g) => { STATE.groupFilter = g; renderHomeHero(); renderGroupChips(); renderScreener(); },
     setSummaryRange: async (r) => { STATE.summaryRange = r; const d = await getTickerDetail(STATE.activeQuoteTicker); if (d) renderQuoteSummary(d); },
     toggleSummaryOpt: async (k) => {
       if (k === 'ma') STATE.summaryShowMa = !STATE.summaryShowMa;
@@ -4043,9 +4342,16 @@
     },
   };
 
-  applyTheme(STATE.theme);
-  document.documentElement.setAttribute('data-market-color', STATE.marketColor);
-  const _ub = $('colorUsBtn'), _kb = $('colorKrBtn'); if (_ub) _ub.classList.toggle('active', STATE.marketColor === 'us'); if (_kb) _kb.classList.toggle('active', STATE.marketColor === 'kr');
+  if (typeof window.TruthlineBgEngine === 'function') {
+    bgEngine = new window.TruthlineBgEngine({
+      theme: STATE.theme,
+      mode: STATE.shaderMode,
+      density: STATE.density,
+      motion: STATE.motion,
+    });
+    window.TruthlineBgInstance = bgEngine;
+  }
+  applyV15EngineState(false);
   bindEvents();
   initData();
 })();
