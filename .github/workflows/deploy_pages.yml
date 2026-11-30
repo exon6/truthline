@@ -7,6 +7,12 @@ on:
       - "web/**"
       - "data/**"
   workflow_dispatch:
+  workflow_run:
+    workflows:
+      - "TRUTHLINE Daily Market Update (1σ · GEX · Macro · Briefing)"
+      - "TRUTHLINE Weekly Anchor + SEC + Valuation + 13F Refresh"
+    types:
+      - completed
 
 permissions:
   contents: read
@@ -23,6 +29,7 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
