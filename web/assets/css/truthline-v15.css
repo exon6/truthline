@@ -1659,3 +1659,506 @@ html, body {
 .toast-undo-btn:hover {
   background: var(--brand-soft);
 }
+
+
+/* =========================================================================
+   TRUTHLINE v15.17 — Finviz Phase 1 (Zero Per-Cell Blur · High-Visibility)
+========================================================================= */
+:root,
+[data-theme="dark"] {
+  --fv-panel-inner: rgba(12, 16, 30, 0.84);
+  --fv-cell-bg: rgba(13, 18, 34, 0.88);
+  --fv-cell-alt: rgba(19, 25, 46, 0.90);
+  --fv-chart-bg: rgba(8, 11, 22, 0.92);
+}
+[data-theme="light"] {
+  --fv-panel-inner: rgba(255, 255, 255, 0.90);
+  --fv-cell-bg: rgba(255, 255, 255, 0.94);
+  --fv-cell-alt: rgba(248, 250, 252, 0.96);
+  --fv-chart-bg: rgba(248, 250, 252, 0.96);
+}
+
+.fv-pulse-panel {
+  background: var(--glass-surface);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 18px 20px;
+  margin-bottom: 24px;
+}
+.fv-pulse-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.fv-pulse-title {
+  margin: 4px 0 0;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+}
+
+/* 4-Bar Market Breadth Strip (Zero inner blur) */
+.fv-breadth-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.fv-breadth-card {
+  background: var(--fv-panel-inner);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 9px 11px;
+}
+.fv-breadth-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 7px;
+}
+.fv-breadth-title {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+.fv-breadth-track {
+  display: flex;
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--divider);
+  gap: 1px;
+}
+
+/* 2-Column Unusual Signals Scanner */
+.fv-dual-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.fv-scan-box {
+  background: var(--fv-panel-inner);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+}
+.fv-scan-tabs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--divider);
+  overflow-x: auto;
+  background: var(--glass-card);
+}
+.fv-scan-tab {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-3);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.14s ease;
+}
+.fv-scan-tab:hover {
+  color: var(--ink-1);
+  background: var(--glass-hover);
+}
+.fv-scan-tab.active {
+  background: var(--brand);
+  color: #FFFFFF;
+  border-color: var(--brand-soft);
+}
+.fv-scan-table-wrap {
+  overflow-x: auto;
+}
+.fv-scan-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.fv-scan-table th {
+  padding: 7px 10px;
+  text-align: left;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--ink-3);
+  border-bottom: 1px solid var(--divider);
+  white-space: nowrap;
+}
+.fv-scan-table th.num,
+.fv-scan-table td.num {
+  text-align: right;
+}
+.fv-scan-table td {
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--divider);
+  white-space: nowrap;
+}
+.fv-scan-row {
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+.fv-scan-row:nth-child(even) {
+  background: rgba(148, 163, 184, 0.035);
+}
+.fv-scan-row:hover {
+  background: var(--glass-hover);
+}
+.fv-scan-row:last-child td {
+  border-bottom: 0;
+}
+.fv-scan-ticker-cell {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  max-width: 180px;
+}
+.fv-scan-sym {
+  font-family: var(--font-mono);
+  font-weight: 800;
+  font-size: 12.5px;
+  color: var(--ink-1);
+  padding: 1px 4px;
+  margin-left: -4px;
+  border-radius: 5px;
+}
+.fv-scan-sym:hover {
+  background: rgba(124, 58, 237, 0.24);
+  color: #FFFFFF;
+  text-decoration: underline;
+}
+[data-theme="light"] .fv-scan-sym:hover {
+  color: #4C1D95;
+  background: rgba(124, 58, 237, 0.12);
+}
+.fv-scan-ko {
+  font-size: 11px;
+  color: var(--ink-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Tab 02: Finviz-Style 36-Metric High-Density Snapshot Matrix (Zero per-cell blur) */
+.fv-snap-box {
+  background: var(--glass-surface);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+}
+.fv-snap-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--divider);
+}
+.fv-snap-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  background: var(--divider);
+  gap: 1px;
+  font-variant-numeric: tabular-nums;
+}
+.fv-snap-cell {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 7px 10px;
+  background: var(--fv-cell-bg);
+  min-width: 0;
+}
+.fv-snap-cell:nth-child(12n + 7),
+.fv-snap-cell:nth-child(12n + 8),
+.fv-snap-cell:nth-child(12n + 9),
+.fv-snap-cell:nth-child(12n + 10),
+.fv-snap-cell:nth-child(12n + 11),
+.fv-snap-cell:nth-child(12n + 12) {
+  background: var(--fv-cell-alt);
+}
+.fv-snap-cell:hover {
+  background: var(--glass-hover);
+}
+.fv-snap-k {
+  font-size: 10.5px;
+  color: var(--ink-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fv-snap-v {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ink-1);
+  white-space: nowrap;
+  text-align: right;
+}
+
+@media (max-width: 1240px) {
+  .fv-breadth-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fv-snap-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 960px) {
+  .fv-dual-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .fv-breadth-grid { grid-template-columns: 1fr; }
+  .fv-snap-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+
+/* =========================================================================
+   TRUTHLINE v15.18 — Finviz Phase 2/3/4 (Multi-Filter, Charts, Groups, Futures, Ads)
+========================================================================= */
+.tl-ad-slot {
+  width: 100%;
+  min-height: 78px;
+  border-radius: 14px;
+  border: 1px dashed var(--border);
+  background: var(--glass-card);
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 18px;
+  overflow: hidden;
+}
+
+/* Phase 2: Multi-Filter Screener Matrix */
+.fv-filter-matrix {
+  background: var(--glass-surface);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--border-strong);
+  border-radius: 16px;
+  padding: 13px 15px;
+  margin-bottom: 14px;
+}
+.fv-matrix-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-bottom: 10px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--divider);
+}
+.fv-matrix-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 9px 12px;
+}
+.fv-matrix-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+.fv-matrix-select {
+  width: 100%;
+  font-size: 11.5px;
+  padding: 5px 8px;
+}
+.fv-matrix-select.is-set {
+  border-color: var(--brand-soft);
+  box-shadow: 0 0 0 1.5px rgba(139, 92, 246, 0.35);
+}
+
+/* Phase 2: Finviz Charts Gallery View (3-Col) */
+.fv-charts-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.fv-chart-card {
+  background: var(--fv-panel-inner);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px 13px 10px;
+  cursor: pointer;
+  transition: border-color 0.14s ease, transform 0.14s ease;
+}
+.fv-chart-card:hover {
+  border-color: var(--border-strong);
+  transform: translateY(-2px);
+}
+.fv-chart-card.is-lock {
+  border: 1px solid transparent;
+  background: var(--fv-panel-inner) padding-box, var(--sig-lock-prism-border) border-box;
+  background-size: 100% 100%, 240% 240%;
+  animation: prism-shift 7s ease-in-out infinite;
+}
+.fv-chart-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.fv-chart-svg-wrap svg {
+  height: 104px !important;
+}
+.fv-chart-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 10.5px;
+  color: var(--ink-2);
+  padding-top: 6px;
+  border-top: 1px solid var(--divider);
+}
+
+/* Phase 2: Groups Horizontal Bar Chart */
+.fv-groups-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.fv-group-row {
+  display: grid;
+  grid-template-columns: 185px 1fr 78px 180px;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: var(--fv-cell-bg);
+  border: 1px solid var(--divider);
+  cursor: pointer;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+.fv-group-row:hover {
+  background: var(--glass-hover);
+  border-color: var(--border-strong);
+}
+.fv-group-name {
+  font-size: 12.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fv-group-track {
+  position: relative;
+  height: 14px;
+  border-radius: 999px;
+  background: var(--divider);
+  overflow: hidden;
+}
+.fv-group-midline {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--ink-3);
+  opacity: 0.45;
+  z-index: 2;
+}
+.fv-group-bar {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  border-radius: 999px;
+  transition: width 0.2s ease;
+}
+.fv-group-val {
+  text-align: right;
+  font-size: 12px;
+  font-weight: 800;
+}
+.fv-group-leaders {
+  font-size: 10.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: right;
+}
+
+/* Phase 3: Futures · Commodities · Forex · Crypto Grid */
+.fv-futures-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 11px;
+}
+.fv-fut-tile {
+  background: var(--fv-panel-inner);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  padding: 11px 13px;
+  transition: border-color 0.14s ease;
+}
+.fv-fut-tile:hover {
+  border-color: var(--border-strong);
+}
+.fv-fut-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* Phase 3: News Stream */
+.fv-news-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  max-height: 540px;
+  overflow-y: auto;
+}
+.fv-news-item {
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: var(--fv-cell-bg);
+  border: 1px solid var(--divider);
+}
+.fv-news-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 10.5px;
+  margin-bottom: 4px;
+}
+.fv-news-link {
+  color: var(--ink-1);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  line-height: 1.45;
+  display: block;
+}
+.fv-news-link:hover {
+  color: var(--brand-bright);
+  text-decoration: underline;
+}
+
+@media (max-width: 1180px) {
+  .fv-matrix-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fv-charts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fv-futures-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fv-group-row { grid-template-columns: 150px 1fr 72px; }
+  .fv-group-leaders { display: none; }
+}
+@media (max-width: 680px) {
+  .fv-matrix-grid, .fv-charts-grid, .fv-futures-grid { grid-template-columns: 1fr; }
+}

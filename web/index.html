@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TRUTHLINE v15.15 — Set the Line. | Equity Research Board</title>
+  <title>TRUTHLINE v15.18 — Set the Line. | Equity Research Board</title>
   <link id="faviconLink" rel="icon" type="image/png" href="./assets/png/truthline-favicon-64x64-dark.png" />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
@@ -43,8 +43,10 @@
           </span>
           <nav class="nav-bar" role="tablist">
             <button class="nav-tab active" data-tab="market" type="button" data-pulse-color="violet">마켓 보드</button>
+            <button class="nav-tab" data-tab="groups" type="button" data-pulse-color="violet">섹터 · 테마</button>
             <button class="nav-tab" data-tab="quote" type="button" data-pulse-color="violet">종목 리서치</button>
-            <button class="nav-tab" data-tab="macro" type="button" data-pulse-color="violet">거시 · 13F</button>
+            <button class="nav-tab" data-tab="insider" type="button" data-pulse-color="violet">내부자 · 뉴스</button>
+            <button class="nav-tab" data-tab="macro" type="button" data-pulse-color="violet">거시 · 선물</button>
             <button class="nav-tab" data-tab="portfolio" type="button" data-pulse-color="violet">내 포트폴리오</button>
             <button class="nav-tab" data-tab="guide" type="button" data-pulse-color="violet">5분 가이드</button>
           </nav>
@@ -75,6 +77,7 @@
     </header>
 
     <main class="tl-container">
+      <div id="tl-ad-top-banner" class="tl-ad-slot" style="display:none;" aria-label="Sponsor Banner"></div>
       <!-- ==================== TAB 01: v15.12 EDITORIAL MARKET BOARD ==================== -->
       <section id="tab-market" class="tab-panel active">
         <!-- 2. Split Editorial Masthead -->
@@ -140,6 +143,24 @@
           </div>
         </section>
 
+        <!-- 3.5 Finviz Phase 1: Market Breadth + 2-Col Unusual Signals Scanner (Hover Mini-Chart) -->
+        <section class="fv-pulse-panel" id="finviz-pulse-section">
+          <div class="fv-pulse-head">
+            <div>
+              <div class="tl-eyebrow">FINVIZ PULSE · MARKET BREADTH &amp; TOP SIGNALS</div>
+              <h3 class="fv-pulse-title">시장 체력 · 특이종목 2열 스캐너</h3>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <span class="mono muted" style="font-size:11px;">행 호버 = 3M+앵커 미니차트 · 티커 클릭 = 풀 리서치</span>
+              <button id="fvPulseToggleBtn" class="chip-btn" type="button" onclick="window.TL.toggleFinvizPulse()">▲ 접기</button>
+            </div>
+          </div>
+          <div id="fv-pulse-body">
+            <div class="fv-breadth-grid" id="fv-breadth-row"></div>
+            <div class="fv-dual-grid" id="fv-dual-grid"></div>
+          </div>
+        </section>
+
         <!-- 4. Split 4x3 Bento Quick Launcher -->
         <section class="tl-launcher">
           <div class="tl-launcher-info">
@@ -175,9 +196,10 @@
                 <button id="tmSizeEqual" class="seg-btn" type="button" onclick="window.TL.setMapOpt('size','equal')">균등 분할</button>
               </div>
               <div class="seg-group" title="히트맵 색상 모드">
-                <button class="seg-btn active" type="button" data-hm-mode="change">일간 등락률</button>
-                <button class="seg-btn" type="button" data-hm-mode="signal">시그널 상태</button>
+                <button class="seg-btn active" type="button" data-hm-mode="change">일간 등락</button>
+                <button class="seg-btn" type="button" data-hm-mode="signal">시그널</button>
                 <button class="seg-btn" type="button" data-hm-mode="upside">적정가 여력</button>
+                <button class="seg-btn" type="button" data-hm-mode="earn">실적 후</button>
               </div>
             </div>
           </div>
@@ -211,13 +233,17 @@
                 <option value="ticker">티커 알파벳순</option>
               </select>
               <button id="sortDirBtn" class="chip-btn sort-dir-btn" type="button" title="정렬 방향 전환 (내림차순 / 오름차순)">↓ 내림차순</button>
+              <button id="fvFilterToggleBtn" class="chip-btn" type="button" onclick="window.TL.toggleScreenerFilters()">🎛 다중 필터</button>
+              <button id="fvShareUrlBtn" class="chip-btn" type="button" onclick="window.TL.copyScreenerUrl()" title="현재 필터 조건 URL 복사">🔗 필터 공유</button>
               <div class="seg-group" aria-label="View Mode">
                 <button id="viewCardBtn" class="seg-btn active" type="button">⊞ 카드</button>
                 <button id="viewListBtn" class="seg-btn" type="button">≡ 테이블</button>
+                <button id="viewChartsBtn" class="seg-btn" type="button">◫ 차트</button>
               </div>
             </div>
           </div>
 
+          <div id="fvScreenerMatrix" class="fv-filter-matrix" style="display:none;"></div>
           <div id="screenerContainer"></div>
         </section>
 
@@ -239,6 +265,18 @@
             <div id="railBody" class="rail-body"></div>
           </aside>
         </section>
+      </section>
+
+      <!-- ==================== TAB GROUPS: FINVIZ-STYLE SECTORS & THEMES ==================== -->
+      <section id="tab-groups" class="tab-panel">
+        <div class="section-head">
+          <div class="section-title">
+            <span class="section-kicker">FINVIZ GROUPS · SECTOR &amp; THEME RANKINGS</span>
+            <span>섹터 · 테마별 수익률 순위 및 밸류에이션 비교</span>
+          </div>
+          <div id="groupsMetricBar" class="seg-group"></div>
+        </div>
+        <div id="groupsBoardBody"></div>
       </section>
 
       <!-- ==================== TAB 02: AI RESEARCH 7-TAB STOCK WORKSPACE ==================== -->
@@ -275,12 +313,34 @@
           <div>
             <div id="quoteMasthead" class="quote-masthead"></div>
             <div id="quoteWorkspaceBody"></div>
+            <div id="tl-ad-quote-footer" class="tl-ad-slot" style="display:none; margin-top:16px;" aria-label="Partner Info"></div>
           </div>
         </div>
       </section>
 
+      <!-- ==================== TAB INSIDER & NEWS: FINVIZ FORM 4 + NEWS STREAM ==================== -->
+      <section id="tab-insider" class="tab-panel">
+        <div class="section-head">
+          <div class="section-title">
+            <span class="section-kicker">FINVIZ INSIDER &amp; NEWS · SEC FORM 4 + LIVE FEED</span>
+            <span>전 종목 내부자 매매 랭킹 · 13F 거장 수급 · 시장 뉴스 스트림</span>
+          </div>
+          <div class="seg-group" id="insiderSubModeBar">
+            <button class="seg-btn active" type="button" data-ins-mode="insider" onclick="window.TL.setInsiderTabMode('insider')">🏦 내부자 · 13F 랭킹</button>
+            <button class="seg-btn" type="button" data-ins-mode="news" onclick="window.TL.setInsiderTabMode('news')">📰 뉴스 · 공시 스트림</button>
+          </div>
+        </div>
+        <div id="insiderNewsBody"></div>
+      </section>
+
       <!-- ==================== TAB 03: GLOBAL MACRO & 13F SUPERINVESTORS ==================== -->
       <section id="tab-macro" class="tab-panel">
+        <div class="section-head">
+          <div class="section-title"><span class="section-kicker">FINVIZ FUTURES · COMMODITIES · FOREX · CRYPTO</span><span>선물 · 원자재 · 환율 · 크립토 글로벌 시황 보드</span></div>
+          <span id="futuresModeBadge" class="badge cyan">GLOBAL ASSETS</span>
+        </div>
+        <div id="futuresForexGrid" class="fv-futures-grid" style="margin-bottom:22px;"></div>
+
         <div class="section-head">
           <div class="section-title"><span class="section-kicker">GLOBAL MACRO REGIME</span><span>성장 × 인플레이션 4분면 궤적 · 미국 국채 수익률 곡선</span></div>
           <span id="macroRegimeBadge" class="badge cyan">REGIME</span>
@@ -348,7 +408,7 @@
           <div class="footer-sig">
             <span class="tl-brand-nodes"><span></span><span></span><span></span></span>
             <div>
-              <strong style="color:var(--ink-1); letter-spacing:0.14em;">TRUTHLINE v15.15</strong> · Set the Line. — Signed by JM<br />
+              <strong style="color:var(--ink-1); letter-spacing:0.14em;">TRUTHLINE v15.18</strong> · Set the Line. — Signed by JM<br />
               <span style="font-size:10.5px;">EOD Free-API Research Board (SEC EDGAR · FRED · CBOE/Yahoo) · 투자 권유 아님</span>
             </div>
           </div>
@@ -376,7 +436,7 @@
       <div id="cmdPaletteList" class="cmd-list"></div>
       <div style="padding:9px 16px; background:var(--glass-surface); border-top:1px solid var(--divider); display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:10.5px; color:var(--ink-3);">
         <span>ENTER: 즉시 열기 · ESC: 닫기</span>
-        <span>TRUTHLINE v15.15 COMMAND</span>
+        <span>TRUTHLINE v15.18 COMMAND</span>
       </div>
     </div>
   </div>

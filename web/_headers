@@ -1,0 +1,10 @@
+# TRUTHLINE v15.18 — Cloudflare Pages optimal cache & security headers
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+
+/data/*
+  Cache-Control: public, max-age=180, stale-while-revalidate=600
+
+/assets/*
+  Cache-Control: public, max-age=86400
