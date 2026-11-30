@@ -1,13 +1,13 @@
 {
-  "generated_at": "2026-11-30T16:23:50Z",
+  "generated_at": "2026-11-30T17:48:23Z",
   "facts": {
-    "as_of": "2026-11-30T16:23:50Z",
+    "as_of": "2026-11-30T17:48:23Z",
     "stats": {
       "total": 538,
-      "avg_z_score": 0.42,
-      "inside_1s": 519,
-      "inside_1s_pct": 96.5,
-      "overheated_1s": 19,
+      "avg_z_score": 0.45,
+      "inside_1s": 514,
+      "inside_1s_pct": 95.5,
+      "overheated_1s": 24,
       "oversold_1s": 0
     },
     "macro_regime": {
@@ -23,22 +23,22 @@
         "index_group": "ETF",
         "sector": "Benchmarks & ETF",
         "theme": "US Large Cap",
-        "price": 732.09,
-        "change_pct": 0.52,
+        "price": 732.21,
+        "change_pct": 0.53,
         "market_cap_m": null,
         "anchor_price": 689.81,
-        "upper_1s": 716.04,
-        "lower_1s": 663.58,
-        "band_width_pct": 3.8,
-        "z_score": 1.61,
+        "upper_1s": 708.65,
+        "lower_1s": 670.97,
+        "band_width_pct": 2.73,
+        "z_score": 2.25,
         "band_status": "OVERHEATED",
         "option_source": "SPY",
         "gamma_regime": "LONG_GAMMA",
-        "net_gex_m": 2038.65,
+        "net_gex_m": 1705.43,
         "zero_gamma": 732.5,
         "gex_s1": 727.0,
-        "gex_r1": 735.0,
-        "support_gex_share_pct": 5.8,
+        "gex_r1": 734.0,
+        "support_gex_share_pct": 7.4,
         "sigma_gex_confluence": false,
         "weekly_struct_overlap": true,
         "chart_score": 20,
@@ -61,7 +61,7 @@
         "guru_count": 0,
         "value_oversold_confluence": false,
         "falsification_status": "TRIGGERED",
-        "falsification_triggers": 1,
+        "falsification_triggers": 2,
         "snowflake": {
           "value": 3,
           "future": 3,
@@ -74,7 +74,7 @@
         "truthline_upside_pct": null,
         "truthline_confidence": null,
         "truthline_signal": null,
-        "tl_range": 131,
+        "tl_range": 163,
         "tl_range_zone": "OVERHEAT",
         "tl_symbol": "✕",
         "tl_state": "FALSIFIED",
@@ -83,15 +83,11 @@
         "opex_anchor_date": "2026-11-20",
         "earnings_anchor_price": 761.78,
         "earnings_anchor_date": "2026-09-01",
-        "earnings_drift_pct": -3.9,
+        "earnings_drift_pct": -3.88,
         "earnings_anchor_label": "분기 기준선 (63D)",
         "sparkline": [
-          715.02,
-          715.53,
-          717.73,
-          715.48,
           715.44,
-          716.76,
+          716.71,
           720.09,
           723.06,
           725.04,
@@ -101,7 +97,11 @@
           725.92,
           730.79,
           730.54,
-          732.09
+          731.46,
+          731.14,
+          731.89,
+          732.48,
+          732.23
         ]
       },
       {
@@ -111,26 +111,26 @@
         "index_group": "ETF",
         "sector": "Benchmarks & ETF",
         "theme": "Nasdaq 100",
-        "price": 657.58,
-        "change_pct": 1.01,
+        "price": 658.3,
+        "change_pct": 1.12,
         "market_cap_m": null,
         "anchor_price": 608.45,
-        "upper_1s": 638.54,
-        "lower_1s": 578.36,
-        "band_width_pct": 4.95,
-        "z_score": 1.63,
+        "upper_1s": 630.16,
+        "lower_1s": 586.74,
+        "band_width_pct": 3.57,
+        "z_score": 2.3,
         "band_status": "OVERHEATED",
         "option_source": "QQQ",
         "gamma_regime": "LONG_GAMMA",
-        "net_gex_m": 1655.0,
-        "zero_gamma": 654.5,
-        "gex_s1": 647.0,
+        "net_gex_m": 1086.62,
+        "zero_gamma": 652.5,
+        "gex_s1": 660.0,
         "gex_r1": 655.0,
-        "support_gex_share_pct": 6.7,
+        "support_gex_share_pct": 5.8,
         "sigma_gex_confluence": false,
         "weekly_struct_overlap": true,
         "chart_score": 20,
-        "rsi14": 46.0,
+        "rsi14": 46.2,
         "rsi_divergence": "NONE",
         "intrinsic_value": null,
         "margin_of_safety_pct": null,
@@ -149,7 +149,7 @@
         "guru_count": 0,
         "value_oversold_confluence": false,
         "falsification_status": "TRIGGERED",
-        "falsification_triggers": 1,
+        "falsification_triggers": 2,
         "snowflake": {
           "value": 3,
           "future": 3,
@@ -162,7 +162,7 @@
         "truthline_upside_pct": null,
         "truthline_confidence": null,
         "truthline_signal": null,
-        "tl_range": 132,
+        "tl_range": 165,
         "tl_range_zone": "OVERHEAT",
         "tl_symbol": "✕",
         "tl_state": "FALSIFIED",
@@ -171,13 +171,9 @@
         "opex_anchor_date": "2026-11-20",
         "earnings_anchor_price": 707.64,
         "earnings_anchor_date": "2026-09-01",
-        "earnings_drift_pct": -7.07,
+        "earnings_drift_pct": -6.97,
         "earnings_anchor_label": "분기 기준선 (63D)",
         "sparkline": [
-          629.17,
-          630.7,
-          633.99,
-          631.84,
           631.64,
           633.81,
           637.82,
@@ -189,7 +185,11 @@
           650.76,
           654.88,
           655.3,
-          657.58
+          656.85,
+          656.25,
+          657.35,
+          658.61,
+          658.3
         ]
       },
       {
@@ -199,27 +199,27 @@
         "index_group": "ETF",
         "sector": "Benchmarks & ETF",
         "theme": "Semiconductors",
-        "price": 137.97,
-        "change_pct": 2.91,
+        "price": 139.2,
+        "change_pct": 3.83,
         "market_cap_m": null,
         "anchor_price": 123.4,
-        "upper_1s": 148.22,
-        "lower_1s": 98.58,
-        "band_width_pct": 20.11,
-        "z_score": 0.59,
+        "upper_1s": 146.56,
+        "lower_1s": 100.24,
+        "band_width_pct": 18.77,
+        "z_score": 0.68,
         "band_status": "NORMAL",
         "option_source": "SOXX",
         "gamma_regime": "SHORT_GAMMA",
-        "net_gex_m": -9.28,
-        "zero_gamma": 137.97,
+        "net_gex_m": -5.83,
+        "zero_gamma": 139.2,
         "gex_s1": 125.0,
         "gex_r1": 155.0,
-        "support_gex_share_pct": 8.3,
+        "support_gex_share_pct": 7.9,
         "sigma_gex_confluence": false,
         "weekly_struct_overlap": false,
         "chart_score": 20,
-        "rsi14": 44.3,
-        "rsi_divergence": "BULLISH_DIV",
+        "rsi14": 45.1,
+        "rsi_divergence": "NONE",
         "intrinsic_value": null,
         "margin_of_safety_pct": null,
         "valuation_verdict": null,
@@ -250,8 +250,8 @@
         "truthline_upside_pct": null,
         "truthline_confidence": null,
         "truthline_signal": null,
-        "tl_range": 79,
-        "tl_range_zone": "CRUISE",
+        "tl_range": 84,
+        "tl_range_zone": "CEILING_ZONE",
         "tl_symbol": "✕",
         "tl_state": "FALSIFIED",
         "tl_state_label": "기각 발동",
@@ -259,13 +259,9 @@
         "opex_anchor_date": "2026-11-20",
         "earnings_anchor_price": 166.77,
         "earnings_anchor_date": "2026-09-01",
-        "earnings_drift_pct": -17.27,
+        "earnings_drift_pct": -16.53,
         "earnings_anchor_label": "분기 기준선 (63D)",
         "sparkline": [
-          125.01,
-          125.77,
-          127.2,
-          126.55,
           126.49,
           127.96,
           129.15,
@@ -274,10 +270,14 @@
           132.2,
           132.29,
           132.2,
-          134.03,
+          134.04,
           137.63,
           136.88,
-          137.97
+          137.74,
+          138.09,
+          138.67,
+          139.34,
+          139.2
         ]
       },
       {
@@ -287,26 +287,26 @@
         "index_group": "BENCHMARK_CRYPTO",
         "sector": "Benchmarks & ETF",
         "theme": "Bitcoin / Crypto",
-        "price": 58797.82,
-        "change_pct": -1.94,
+        "price": 59019.4,
+        "change_pct": -1.57,
         "market_cap_m": null,
         "anchor_price": 58798.98,
-        "upper_1s": 64922.97,
-        "lower_1s": 52674.99,
-        "band_width_pct": 10.42,
-        "z_score": -0.0,
+        "upper_1s": 64330.34,
+        "lower_1s": 53267.62,
+        "band_width_pct": 9.41,
+        "z_score": 0.04,
         "band_status": "NORMAL",
         "option_source": "PROXY:IBIT",
         "gamma_regime": "SHORT_GAMMA",
-        "net_gex_m": -13.71,
-        "zero_gamma": 43312.0,
-        "gex_s1": 58338.0,
-        "gex_r1": 60990.0,
-        "support_gex_share_pct": 33.4,
+        "net_gex_m": -18.39,
+        "zero_gamma": 59019.4,
+        "gex_s1": 58382.0,
+        "gex_r1": 61036.0,
+        "support_gex_share_pct": 34.5,
         "sigma_gex_confluence": false,
         "weekly_struct_overlap": true,
         "chart_score": 0,
-        "rsi14": 26.9,
+        "rsi14": 27.3,
         "rsi_divergence": "NONE",
         "intrinsic_value": null,
         "margin_of_safety_pct": null,
@@ -338,7 +338,7 @@
         "truthline_upside_pct": null,
         "truthline_confidence": null,
         "truthline_signal": null,
-        "tl_range": 50,
+        "tl_range": 52,
         "tl_range_zone": "CRUISE",
         "tl_symbol": "✕",
         "tl_state": "FALSIFIED",
@@ -347,44 +347,36 @@
         "opex_anchor_date": "2026-11-20",
         "earnings_anchor_price": 83622.43,
         "earnings_anchor_date": "2026-09-29",
-        "earnings_drift_pct": -29.69,
+        "earnings_drift_pct": -29.42,
         "earnings_anchor_label": "분기 기준선 (63D)",
         "sparkline": [
-          59426.29,
-          59484.56,
-          59254.0,
-          59196.43,
           59552.98,
-          59614.19,
-          59588.57,
-          59297.75,
-          59356.37,
+          59614.2,
+          59588.58,
+          59294.77,
+          59356.36,
           59532.54,
-          59605.08,
-          59089.68,
-          59008.71,
-          59026.22,
-          58572.25,
-          58809.62
+          59605.09,
+          59090.88,
+          59009.89,
+          59008.56,
+          58556.86,
+          58825.88,
+          58768.73,
+          58877.14,
+          58908.37,
+          59019.4
         ]
       }
     ],
     "sigma_gex_confluences": [
       {
-        "ticker": "AMZN",
-        "price": 257.76,
-        "z_score": 0.6,
-        "lower_1s": 228.66,
-        "gex_s1": 235.0,
-        "support_gex_share_pct": 1.4
-      },
-      {
         "ticker": "DDOG",
-        "price": 168.99,
-        "z_score": 0.33,
-        "lower_1s": 122.11,
+        "price": 169.35,
+        "z_score": 0.34,
+        "lower_1s": 122.33,
         "gex_s1": 125.0,
-        "support_gex_share_pct": 22.1
+        "support_gex_share_pct": 20.3
       },
       {
         "ticker": "WBD",
@@ -397,129 +389,137 @@
       {
         "ticker": "EA",
         "price": 209.7,
-        "z_score": 0.0,
+        "z_score": -0.0,
         "lower_1s": 192.75,
         "gex_s1": 192.75,
         "support_gex_share_pct": 0.0
       },
       {
         "ticker": "TTWO",
-        "price": 235.8,
-        "z_score": 0.78,
-        "lower_1s": 176.98,
+        "price": 232.72,
+        "z_score": 0.74,
+        "lower_1s": 179.41,
         "gex_s1": 180.0,
-        "support_gex_share_pct": 5.8
+        "support_gex_share_pct": 7.1
       },
       {
         "ticker": "ROST",
-        "price": 221.07,
-        "z_score": 0.26,
-        "lower_1s": 184.53,
+        "price": 218.67,
+        "z_score": 0.2,
+        "lower_1s": 186.93,
         "gex_s1": 190.0,
-        "support_gex_share_pct": 33.1
+        "support_gex_share_pct": 32.3
       },
       {
         "ticker": "PEP",
-        "price": 141.88,
-        "z_score": 0.11,
-        "lower_1s": 128.83,
+        "price": 141.4,
+        "z_score": 0.07,
+        "lower_1s": 128.28,
         "gex_s1": 130.0,
-        "support_gex_share_pct": 3.4
+        "support_gex_share_pct": 3.9
+      },
+      {
+        "ticker": "KDP",
+        "price": 33.7,
+        "z_score": -0.36,
+        "lower_1s": 31.71,
+        "gex_s1": 31.0,
+        "support_gex_share_pct": 0.6
       },
       {
         "ticker": "KHC",
-        "price": 25.6,
+        "price": 25.55,
         "z_score": 0.06,
-        "lower_1s": 22.14,
+        "lower_1s": 22.79,
         "gex_s1": 22.5,
-        "support_gex_share_pct": 1.5
+        "support_gex_share_pct": 1.4
       },
       {
-        "ticker": "CPRT",
-        "price": 32.5,
-        "z_score": 0.32,
-        "lower_1s": 26.69,
-        "gex_s1": 27.5,
-        "support_gex_share_pct": 15.3
+        "ticker": "FAST",
+        "price": 52.85,
+        "z_score": 0.52,
+        "lower_1s": 46.32,
+        "gex_s1": 47.5,
+        "support_gex_share_pct": 6.1
       },
       {
         "ticker": "CSGP",
-        "price": 33.81,
-        "z_score": 0.9,
-        "lower_1s": 24.94,
+        "price": 33.69,
+        "z_score": 0.82,
+        "lower_1s": 24.65,
         "gex_s1": 25.0,
-        "support_gex_share_pct": 17.7
+        "support_gex_share_pct": 19.0
       }
     ],
     "value_oversold_picks": [],
     "falsification_alerts": [
       {
-        "ticker": "TSLA",
-        "price": 407.23,
-        "z_score": 1.87,
+        "ticker": "SPY",
+        "price": 732.21,
+        "z_score": 2.25,
         "triggered_count": 2,
         "summary": "기각 조건 2건 발동 — 매수 가설을 원점에서 재점검하고 기준선을 재설정해야 합니다."
       },
       {
-        "ticker": "MRVL",
-        "price": 144.1,
-        "z_score": 0.49,
+        "ticker": "QQQ",
+        "price": 658.3,
+        "z_score": 2.3,
+        "triggered_count": 2,
+        "summary": "기각 조건 2건 발동 — 매수 가설을 원점에서 재점검하고 기준선을 재설정해야 합니다."
+      },
+      {
+        "ticker": "TSLA",
+        "price": 409.98,
+        "z_score": 1.95,
+        "triggered_count": 2,
+        "summary": "기각 조건 2건 발동 — 매수 가설을 원점에서 재점검하고 기준선을 재설정해야 합니다."
+      },
+      {
+        "ticker": "INTU",
+        "price": 268.96,
+        "z_score": -0.04,
+        "triggered_count": 2,
+        "summary": "기각 조건 2건 발동 — 매수 가설을 원점에서 재점검하고 기준선을 재설정해야 합니다."
+      },
+      {
+        "ticker": "JPM",
+        "price": 324.14,
+        "z_score": 0.62,
+        "triggered_count": 2,
+        "summary": "기각 조건 2건 발동 — 매수 가설을 원점에서 재점검하고 기준선을 재설정해야 합니다."
+      },
+      {
+        "ticker": "IONQ",
+        "price": 26.65,
+        "z_score": 1.03,
         "triggered_count": 2,
         "summary": "기각 조건 2건 발동 — 매수 가설을 원점에서 재점검하고 기준선을 재설정해야 합니다."
       },
       {
         "ticker": "ALB",
-        "price": 80.63,
-        "z_score": 0.07,
+        "price": 82.13,
+        "z_score": 0.18,
         "triggered_count": 2,
         "summary": "기각 조건 2건 발동 — 매수 가설을 원점에서 재점검하고 기준선을 재설정해야 합니다."
       },
       {
         "ticker": "ADM",
-        "price": 67.49,
-        "z_score": 0.08,
+        "price": 67.23,
+        "z_score": 0.04,
         "triggered_count": 2,
         "summary": "기각 조건 2건 발동 — 매수 가설을 원점에서 재점검하고 기준선을 재설정해야 합니다."
       },
       {
-        "ticker": "ECHO",
-        "price": 90.11,
-        "z_score": 0.4,
+        "ticker": "DVA",
+        "price": 163.9,
+        "z_score": 0.13,
         "triggered_count": 2,
         "summary": "기각 조건 2건 발동 — 매수 가설을 원점에서 재점검하고 기준선을 재설정해야 합니다."
       },
       {
-        "ticker": "LYB",
-        "price": 57.67,
-        "z_score": 0.25,
-        "triggered_count": 2,
-        "summary": "기각 조건 2건 발동 — 매수 가설을 원점에서 재점검하고 기준선을 재설정해야 합니다."
-      },
-      {
-        "ticker": "MPC",
-        "price": 368.04,
-        "z_score": 0.02,
-        "triggered_count": 2,
-        "summary": "기각 조건 2건 발동 — 매수 가설을 원점에서 재점검하고 기준선을 재설정해야 합니다."
-      },
-      {
-        "ticker": "SKYD",
-        "price": 6.63,
-        "z_score": 0.39,
-        "triggered_count": 2,
-        "summary": "기각 조건 2건 발동 — 매수 가설을 원점에서 재점검하고 기준선을 재설정해야 합니다."
-      },
-      {
-        "ticker": "SWKS",
-        "price": 87.82,
-        "z_score": 1.23,
-        "triggered_count": 2,
-        "summary": "기각 조건 2건 발동 — 매수 가설을 원점에서 재점검하고 기준선을 재설정해야 합니다."
-      },
-      {
-        "ticker": "STT",
-        "price": 164.89,
-        "z_score": 0.57,
+        "ticker": "DOW",
+        "price": 29.89,
+        "z_score": 0.22,
         "triggered_count": 2,
         "summary": "기각 조건 2건 발동 — 매수 가설을 원점에서 재점검하고 기준선을 재설정해야 합니다."
       }
@@ -527,60 +527,60 @@
     "insider_cluster_buys": [
       {
         "ticker": "TSM",
-        "price": 366.89,
+        "price": 367.58,
         "net_90d_usd": 810856.0
       },
       {
         "ticker": "BA",
-        "price": 168.88,
+        "price": 168.84,
         "net_90d_usd": 1485249.0
       },
       {
         "ticker": "BG",
-        "price": 91.39,
+        "price": 90.59,
         "net_90d_usd": 1391606.0
       },
       {
         "ticker": "CAT",
-        "price": 580.25,
+        "price": 578.28,
         "net_90d_usd": 829025.0
       },
       {
         "ticker": "COO",
-        "price": 60.56,
+        "price": 60.51,
         "net_90d_usd": 1880110.0
       },
       {
         "ticker": "CRH",
-        "price": 97.53,
+        "price": 97.38,
         "net_90d_usd": 758960.0
       },
       {
         "ticker": "ETN",
-        "price": 330.79,
+        "price": 331.23,
         "net_90d_usd": 316223.0
       },
       {
         "ticker": "ROL",
-        "price": 37.41,
+        "price": 37.52,
         "net_90d_usd": 99913330.0
       },
       {
         "ticker": "WMB",
-        "price": 67.76,
+        "price": 67.72,
         "net_90d_usd": 1481651.0
       }
     ]
   },
   "briefing": {
     "engine": "deterministic-rule-engine",
-    "headline": "538개 커버리지 평균 +0.42σ · 1σ 내부 96.5% · 거시 레짐 리플레이션 (성장↑ · 물가↑)",
+    "headline": "538개 커버리지 평균 +0.45σ · 1σ 내부 95.5% · 거시 레짐 리플레이션 (성장↑ · 물가↑)",
     "summary_bullets": [
-      "시장 분포: 전체 538종목 중 ±1σ 내부 519개(96.5%), +1σ 이상 과열 19개, -1σ 이하 과매도 0개.",
-      "4대 벤치마크 감마: SPY +1.61σ (LONG_GAMMA, S1 $727.0 / R1 $735.0), QQQ +1.63σ (LONG_GAMMA, S1 $647.0 / R1 $655.0), SOXX +0.59σ (SHORT_GAMMA, S1 $125.0 / R1 $155.0), BTC-USD -0.00σ (SHORT_GAMMA, S1 $58338.0 / R1 $60990.0).",
-      "1σ 하단 + GEX 지지 중첩: AMZN($257.76, S1 $235.0), DDOG($168.99, S1 $125.0), WBD($30.95, S1 $28.45), EA($209.7, S1 $192.75), TTWO($235.8, S1 $180.0)",
+      "시장 분포: 전체 538종목 중 ±1σ 내부 514개(95.5%), +1σ 이상 과열 24개, -1σ 이하 과매도 0개.",
+      "4대 벤치마크 감마: SPY +2.25σ (LONG_GAMMA, S1 $727.0 / R1 $734.0), QQQ +2.30σ (LONG_GAMMA, S1 $660.0 / R1 $655.0), SOXX +0.68σ (SHORT_GAMMA, S1 $125.0 / R1 $155.0), BTC-USD +0.04σ (SHORT_GAMMA, S1 $58382.0 / R1 $61036.0).",
+      "1σ 하단 + GEX 지지 중첩: DDOG($169.35, S1 $125.0), WBD($30.95, S1 $28.45), EA($209.7, S1 $192.75), TTWO($232.72, S1 $180.0), ROST($218.67, S1 $190.0)",
       "펀더멘털 저평가 + 옵션 과매도 교차: 금일 교차 조건 충족 종목 없음.",
-      "FALSIFICATION 기각 경보 발동: TSLA(2건), MRVL(2건), ALB(2건), ADM(2건), ECHO(2건), LYB(2건)"
+      "FALSIFICATION 기각 경보 발동: SPY(2건), QQQ(2건), TSLA(2건), INTU(2건), JPM(2건), IONQ(2건)"
     ],
     "risk_note": "매수 논리보다 이 가설이 틀릴 조건을 먼저 점검합니다. 숫자가 바뀌면 기준선도 바꿉니다."
   }

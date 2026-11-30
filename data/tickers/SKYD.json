@@ -5,14 +5,14 @@
   "index_group": "SP500",
   "sector": "Communication",
   "theme": "Movies & Entertainment",
-  "price": 6.63,
+  "price": 6.72,
   "prev_close": 6.62,
-  "change_pct": 0.18,
-  "hv20_pct": 59.19,
+  "change_pct": 1.44,
+  "hv20_pct": 59.64,
   "fast_info": {
-    "market_cap": 33453787697.897003,
+    "market_cap": 33871953970.80725,
     "shares": 5044222368.0,
-    "last_volume": 3436651.0,
+    "last_volume": 4800593.0,
     "year_high": 16.05,
     "year_low": 6.17
   },
@@ -22,8 +22,8 @@
     "country": "United States",
     "employees": 17600,
     "summary": "Skydance Corporation operates as a media and entertainment company worldwide. It operates in three segments: Studios, Direct-to-Consumer, and TV Media. The company operates CBS Television Network, a domestic broadcast television network; CBS Stations, a television station; international free-to-air networks comprising Network 10, Channel 5, Telefe, and Chilevisión; and domestic premium and basic cable networks, such as Nickelodeon, MTV, CMT, Comedy Central, BET, Paramount+ wi",
-    "forward_pe": 105.3,
-    "price_to_book": 0.62,
+    "forward_pe": 106.6,
+    "price_to_book": 0.63,
     "beta": 1.64,
     "short_ratio": 4.93
   },
@@ -2031,10 +2031,10 @@
     {
       "d": "2026-11-30",
       "o": 6.6,
-      "h": 6.66,
+      "h": 6.72,
       "l": 6.46,
-      "c": 6.63,
-      "v": 3436651
+      "c": 6.72,
+      "v": 4800593
     }
   ],
   "analyst": {
@@ -2042,7 +2042,7 @@
     "target_mean": 8.92,
     "target_median": 8.75,
     "target_high": 12.65,
-    "analyst_upside_pct": 34.5,
+    "analyst_upside_pct": 32.8,
     "consensus_rating": "HOLD",
     "recommendations": {
       "strong_buy": 3,
@@ -2088,33 +2088,33 @@
   "sigma_gex": {
     "option_source": "SKYD",
     "anchor_price": 6.2,
-    "atm_iv_pct": 62.11,
+    "atm_iv_pct": 62.5,
     "front_expiration": "2026-12-04",
     "front_dte": 4,
     "is_monthly_fallback": false,
-    "expected_move_usd": 1.11,
-    "band_width_pct": 17.93,
-    "upper_1s": 7.31,
-    "lower_1s": 5.09,
-    "upper_2s": 8.42,
-    "lower_2s": 3.98,
-    "z_score": 0.39,
-    "tl_range": 69,
+    "expected_move_usd": 1.12,
+    "band_width_pct": 18.04,
+    "upper_1s": 7.32,
+    "lower_1s": 5.08,
+    "upper_2s": 8.44,
+    "lower_2s": 3.96,
+    "z_score": 0.46,
+    "tl_range": 73,
     "tl_range_zone": "CRUISE",
     "anchor_cycle": "MONTHLY_OPEX",
     "band_status": "NORMAL",
-    "net_gex_m": 0.01,
+    "net_gex_m": 0.07,
     "gamma_regime": "LONG_GAMMA",
     "zero_gamma": 7.75,
     "gex_s1": 6.5,
     "gex_s2": 6.0,
     "gex_r1": 8.0,
     "gex_r2": 7.0,
-    "support_gex_share_pct": 27.5,
+    "support_gex_share_pct": 22.9,
     "sigma_gex_confluence": false,
     "weekly_struct_overlap": true,
-    "pc_oi_ratio": 0.76,
-    "pc_vol_ratio": 0.53,
+    "pc_oi_ratio": 0.75,
+    "pc_vol_ratio": 0.56,
     "gex_profile": [
       {
         "strike": 5.0,
@@ -2128,28 +2128,33 @@
       },
       {
         "strike": 6.0,
-        "net_gex_m": -0.077,
-        "weekly_gex_m": 0.003
+        "net_gex_m": -0.071,
+        "weekly_gex_m": 0.005
       },
       {
         "strike": 6.5,
-        "net_gex_m": -0.103,
-        "weekly_gex_m": -0.056
+        "net_gex_m": -0.092,
+        "weekly_gex_m": -0.05
       },
       {
         "strike": 7.0,
-        "net_gex_m": 0.06,
-        "weekly_gex_m": 0.082
+        "net_gex_m": 0.08,
+        "weekly_gex_m": 0.101
       },
       {
         "strike": 7.5,
-        "net_gex_m": 0.047,
-        "weekly_gex_m": 0.0
+        "net_gex_m": 0.065,
+        "weekly_gex_m": 0.001
       },
       {
         "strike": 8.0,
-        "net_gex_m": 0.086,
+        "net_gex_m": 0.091,
         "weekly_gex_m": 0.0
+      },
+      {
+        "strike": 8.5,
+        "net_gex_m": 0.001,
+        "weekly_gex_m": 0.001
       }
     ],
     "opex_anchor_price": 6.2,
@@ -2157,16 +2162,16 @@
     "opex_cycle": "2026-11",
     "earnings_anchor_price": 8.7,
     "earnings_anchor_date": "2026-11-09",
-    "earnings_drift_pct": -23.77,
+    "earnings_drift_pct": -22.82,
     "earnings_anchor_label": "직전 실적 기준선"
   },
   "technicals": {
     "chart_score": 20,
-    "rsi14": 37.2,
+    "rsi14": 38.9,
     "rsi_divergence": "NONE",
-    "ma5": 6.52,
+    "ma5": 6.54,
     "ma20": 7.31,
-    "ma50": 8.16,
+    "ma50": 8.17,
     "ma200": 9.68,
     "below_ma20_2d": true
   },
@@ -2205,7 +2210,7 @@
       "lower_1s": 5.68,
       "close": 6.62,
       "close_z": 0.8,
-      "next_week_ret_pct": 0.18
+      "next_week_ret_pct": 1.44
     }
   ],
   "intraday_30m": [
@@ -2255,7 +2260,7 @@
       "h": 6.45,
       "l": 6.4,
       "c": 6.41,
-      "v": 396620
+      "v": 396623
     },
     {
       "t": "2026-11-23 12:30",
@@ -2263,7 +2268,7 @@
       "h": 6.43,
       "l": 6.35,
       "c": 6.38,
-      "v": 484685
+      "v": 484682
     },
     {
       "t": "2026-11-23 13:00",
@@ -2423,7 +2428,7 @@
       "h": 6.49,
       "l": 6.28,
       "c": 6.43,
-      "v": 1580981
+      "v": 1581101
     },
     {
       "t": "2026-11-25 10:00",
@@ -2431,7 +2436,7 @@
       "h": 6.46,
       "l": 6.3,
       "c": 6.33,
-      "v": 700991
+      "v": 700871
     },
     {
       "t": "2026-11-25 10:30",
@@ -2598,16 +2603,40 @@
       "o": 6.57,
       "h": 6.66,
       "l": 6.55,
-      "c": 6.66,
-      "v": 878804
+      "c": 6.65,
+      "v": 908554
     },
     {
       "t": "2026-11-30 11:00",
       "o": 6.64,
-      "h": 6.66,
+      "h": 6.67,
       "l": 6.61,
-      "c": 6.63,
-      "v": 440569
+      "c": 6.66,
+      "v": 868183
+    },
+    {
+      "t": "2026-11-30 11:30",
+      "o": 6.66,
+      "h": 6.71,
+      "l": 6.66,
+      "c": 6.7,
+      "v": 489251
+    },
+    {
+      "t": "2026-11-30 12:00",
+      "o": 6.7,
+      "h": 6.72,
+      "l": 6.68,
+      "c": 6.68,
+      "v": 4567193
+    },
+    {
+      "t": "2026-11-30 12:30",
+      "o": 6.68,
+      "h": 6.72,
+      "l": 6.68,
+      "c": 6.72,
+      "v": 211393
     }
   ],
   "yearly_weekly_closes": [
@@ -2817,14 +2846,14 @@
     },
     {
       "d": "2026-12-04",
-      "c": 6.63
+      "c": 6.72
     }
   ],
   "valuation": {
     "ticker": "SKYD",
     "industry": "Market",
-    "market_cap_m": 4402.3,
-    "enterprise_value_m": 1741.3,
+    "market_cap_m": 4462.1,
+    "enterprise_value_m": 1801.1,
     "verdict": "OVERVALUED",
     "intrinsic_value": 0.0,
     "margin_of_safety_pct": -100.0,
@@ -2948,15 +2977,15 @@
     },
     "multiples": {
       "pe": null,
-      "p_fcf": 9.0,
-      "fcf_yield_pct": 11.11,
+      "p_fcf": 9.1,
+      "fcf_yield_pct": 10.96,
       "ev_sales": 0.06,
       "ev_ebitda": null,
       "industry_median_pe": 22.0,
       "industry_median_ev_ebitda": 14.0,
       "industry_median_ev_sales": 3.0
     },
-    "updated_at": "2026-11-30T16:23:47Z"
+    "updated_at": "2026-11-30T17:48:20Z"
   },
   "financials": {
     "annual": [
@@ -3234,7 +3263,7 @@
     "insider_cluster_buy": false,
     "rsi_divergence": "NONE"
   },
-  "updated_at": "2026-11-30T16:23:50Z",
+  "updated_at": "2026-11-30T17:48:22Z",
   "falsification": {
     "status": "TRIGGERED",
     "triggered_count": 2,
@@ -3245,7 +3274,7 @@
         "code": "GEX_FLOOR_BREACH",
         "label": "옵션 GEX 핵심 지지선(S1) 방어",
         "threshold": "S1 $6.5 유지 (숏감마 하회 시 기각)",
-        "current": "현재가 $6.63 · LONG_GAMMA",
+        "current": "현재가 $6.72 · LONG_GAMMA",
         "state": "PASS"
       },
       {
@@ -3259,7 +3288,7 @@
         "code": "VALUATION_STRETCH",
         "label": "안전마진 및 단기 변동성 기준선",
         "threshold": "안전마진 ≤-25% 또는 Z ≥+1.8σ",
-        "current": "안전마진 -100.0% · +0.39σ",
+        "current": "안전마진 -100.0% · +0.46σ",
         "state": "WARN"
       },
       {
@@ -3289,21 +3318,21 @@
     "total": 19
   },
   "truthline_target": {
-    "target_price": 8.88,
-    "bear_target": 7.08,
-    "bull_target": 10.68,
-    "base_ensemble_price": 11.03,
-    "upside_pct": 33.9,
+    "target_price": 8.98,
+    "bear_target": 7.11,
+    "bull_target": 10.85,
+    "base_ensemble_price": 11.15,
+    "upside_pct": 33.6,
     "confidence_grade": "B",
-    "model_dispersion_pct": 15.9,
+    "model_dispersion_pct": 16.5,
     "tactical_signal": "FALSIFIED",
     "profile_type": "MATURE_QUALITY",
     "profile_label_ko": "성숙 우량형",
     "models": {
       "dcf": null,
-      "rel": 11.93,
+      "rel": 12.1,
       "street": 8.31,
-      "fcf": 11.93
+      "fcf": 12.1
     },
     "weights": {
       "dcf": 0.0,
@@ -3761,7 +3790,7 @@
       },
       {
         "d": "2026-11-30",
-        "c": 6.63,
+        "c": 6.72,
         "beta_idx": 16.91
       }
     ],
@@ -3860,33 +3889,33 @@
         "start_date": "2026-09-18",
         "end_date": "2026-11-30",
         "start_px": 10.21,
-        "end_px": 6.63,
-        "return_pct": -35.1,
+        "end_px": 6.72,
+        "return_pct": -34.2,
         "market_factor_pct": -3.9,
-        "alpha_factor_pct": -31.2,
+        "alpha_factor_pct": -30.3,
         "insight": "시장 대비 상대 약세가 뚜렷하며 펀더멘털 또는 멀티플 압박 요인을 점검할 구간입니다.",
-        "summary": "2026-09-18 ~ 2026-11-30 기간 동안 SKYD은(는) -35.1% 변동했습니다. 베타(1.00) 기반 시장 요인은 -3.9%p, 시장 외 기업 고유 요인은 -31.2%p로 분해됩니다.",
+        "summary": "2026-09-18 ~ 2026-11-30 기간 동안 SKYD은(는) -34.2% 변동했습니다. 베타(1.00) 기반 시장 요인은 -3.9%p, 시장 외 기업 고유 요인은 -30.3%p로 분해됩니다.",
         "events": [
           {
             "date": "2026-11-27",
             "tag": "8-K",
             "title": "FORM 8-K",
-            "impact_pct": -10.9,
-            "detail": "SEC EDGAR 공식 8-K 공시 구간 — 시장 외 고유 요인 -31.2%p 반영."
+            "impact_pct": -10.6,
+            "detail": "SEC EDGAR 공식 8-K 공시 구간 — 시장 외 고유 요인 -30.3%p 반영."
           },
           {
             "date": "2026-11-09",
             "tag": "10-Q",
             "title": "10-Q",
-            "impact_pct": -10.9,
-            "detail": "SEC EDGAR 공식 10-Q 공시 구간 — 시장 외 고유 요인 -31.2%p 반영."
+            "impact_pct": -10.6,
+            "detail": "SEC EDGAR 공식 10-Q 공시 구간 — 시장 외 고유 요인 -30.3%p 반영."
           },
           {
             "date": "2026-11-09",
             "tag": "8-K",
             "title": "8-K",
-            "impact_pct": -10.9,
-            "detail": "SEC EDGAR 공식 8-K 공시 구간 — 시장 외 고유 요인 -31.2%p 반영."
+            "impact_pct": -10.6,
+            "detail": "SEC EDGAR 공식 8-K 공시 구간 — 시장 외 고유 요인 -30.3%p 반영."
           }
         ]
       }
@@ -3896,8 +3925,8 @@
       "bear_target": 4.2,
       "base_target": 8.92,
       "bull_target": 12.65,
-      "bull_upside_pct": 90.8,
-      "bear_downside_pct": -36.7
+      "bull_upside_pct": 88.2,
+      "bear_downside_pct": -37.5
     }
   },
   "watchpoints": [
@@ -3940,11 +3969,11 @@
         },
         {
           "date": "주간 옵션",
-          "label": "±1σ 폭 ±17.93% · LONG_GAMMA"
+          "label": "±1σ 폭 ±18.04% · LONG_GAMMA"
         },
         {
           "date": "현재 위치",
-          "label": "Z-Score +0.39σ · GEX S1 $6.5 테스트"
+          "label": "Z-Score +0.46σ · GEX S1 $6.5 테스트"
         }
       ],
       "bull_branch": {
@@ -3956,7 +3985,7 @@
         "title": "숏감마 전환 + Zero Gamma($7.75) 이탈 시 FALSIFICATION 기각 경보"
       },
       "checklist": [
-        "주간 -1σ 하단($5.09)과 GEX S1($6.5) 종가 방어 여부를 확인합니다.",
+        "주간 -1σ 하단($5.08)과 GEX S1($6.5) 종가 방어 여부를 확인합니다.",
         "20일 이동평균선 2거래일 연속 하회 여부를 매일 체크합니다."
       ]
     }

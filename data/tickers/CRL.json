@@ -5,14 +5,14 @@
   "index_group": "SP500",
   "sector": "Healthcare",
   "theme": "Life Sciences Tools & Services",
-  "price": 345.33,
+  "price": 343.22,
   "prev_close": 337.39,
-  "change_pct": 2.35,
-  "hv20_pct": 62.79,
+  "change_pct": 1.73,
+  "hv20_pct": 62.5,
   "fast_info": {
-    "market_cap": 16547099876.705017,
+    "market_cap": 16446233082.233002,
     "shares": 47917467.0,
-    "last_volume": 173061.0,
+    "last_volume": 282612.0,
     "year_high": 379.63,
     "year_low": 146.2
   },
@@ -22,8 +22,8 @@
     "country": "United States",
     "employees": 18300,
     "summary": "Charles River Laboratories International, Inc. provides drug discovery, non-clinical development, and safety testing services in the United States, Europe, Canada, the Asia Pacific, and internationally. The Research Models and Services segment produces and sells rodents, and purpose-bred rats and mice for use by researchers. This segment also provides a range of services to assist its clients in supporting the use of research models in research and screening pre-clinical drug",
-    "forward_pe": 26.6,
-    "price_to_book": 5.12,
+    "forward_pe": 26.5,
+    "price_to_book": 5.09,
     "beta": 1.34,
     "short_ratio": 2.38
   },
@@ -2032,9 +2032,9 @@
       "d": "2026-11-30",
       "o": 343.56,
       "h": 353.0,
-      "l": 341.53,
-      "c": 345.33,
-      "v": 173061
+      "l": 341.42,
+      "c": 343.22,
+      "v": 282612
     }
   ],
   "analyst": {
@@ -2042,7 +2042,7 @@
     "target_mean": 350.64,
     "target_median": 375.0,
     "target_high": 400.0,
-    "analyst_upside_pct": 1.5,
+    "analyst_upside_pct": 2.2,
     "consensus_rating": "BUY",
     "recommendations": {
       "strong_buy": 3,
@@ -2088,43 +2088,43 @@
   "sigma_gex": {
     "option_source": "CRL",
     "anchor_price": 314.32,
-    "atm_iv_pct": 54.57,
+    "atm_iv_pct": 53.21,
     "front_expiration": "2026-12-18",
     "front_dte": 18,
     "is_monthly_fallback": true,
-    "expected_move_usd": 49.52,
-    "band_width_pct": 15.75,
-    "upper_1s": 363.84,
-    "lower_1s": 264.8,
-    "upper_2s": 413.35,
-    "lower_2s": 215.29,
-    "z_score": 0.63,
-    "tl_range": 81,
-    "tl_range_zone": "CEILING_ZONE",
+    "expected_move_usd": 48.28,
+    "band_width_pct": 15.36,
+    "upper_1s": 362.6,
+    "lower_1s": 266.04,
+    "upper_2s": 410.88,
+    "lower_2s": 217.76,
+    "z_score": 0.6,
+    "tl_range": 80,
+    "tl_range_zone": "CRUISE",
     "anchor_cycle": "MONTHLY_OPEX",
     "band_status": "NORMAL",
-    "net_gex_m": 0.34,
+    "net_gex_m": 0.33,
     "gamma_regime": "LONG_GAMMA",
     "zero_gamma": 345.0,
     "gex_s1": 330.0,
     "gex_s2": 290.0,
     "gex_r1": 380.0,
     "gex_r2": 360.0,
-    "support_gex_share_pct": 8.6,
+    "support_gex_share_pct": 8.4,
     "sigma_gex_confluence": false,
     "weekly_struct_overlap": false,
-    "pc_oi_ratio": 0.63,
-    "pc_vol_ratio": 0.01,
+    "pc_oi_ratio": 0.64,
+    "pc_vol_ratio": 0.03,
     "gex_profile": [
       {
         "strike": 260.0,
-        "net_gex_m": -0.003,
-        "weekly_gex_m": -0.003
+        "net_gex_m": -0.002,
+        "weekly_gex_m": -0.002
       },
       {
         "strike": 270.0,
-        "net_gex_m": -0.011,
-        "weekly_gex_m": -0.011
+        "net_gex_m": -0.01,
+        "weekly_gex_m": -0.01
       },
       {
         "strike": 280.0,
@@ -2133,13 +2133,13 @@
       },
       {
         "strike": 290.0,
-        "net_gex_m": -0.03,
-        "weekly_gex_m": -0.03
+        "net_gex_m": -0.031,
+        "weekly_gex_m": -0.031
       },
       {
         "strike": 300.0,
-        "net_gex_m": -0.002,
-        "weekly_gex_m": -0.002
+        "net_gex_m": -0.001,
+        "weekly_gex_m": -0.001
       },
       {
         "strike": 310.0,
@@ -2148,18 +2148,18 @@
       },
       {
         "strike": 320.0,
-        "net_gex_m": 0.052,
-        "weekly_gex_m": 0.052
+        "net_gex_m": 0.058,
+        "weekly_gex_m": 0.058
       },
       {
         "strike": 330.0,
-        "net_gex_m": -0.048,
-        "weekly_gex_m": -0.048
+        "net_gex_m": -0.046,
+        "weekly_gex_m": -0.046
       },
       {
         "strike": 340.0,
-        "net_gex_m": -0.004,
-        "weekly_gex_m": -0.004
+        "net_gex_m": -0.005,
+        "weekly_gex_m": -0.005
       },
       {
         "strike": 350.0,
@@ -2178,18 +2178,18 @@
       },
       {
         "strike": 380.0,
-        "net_gex_m": 0.118,
-        "weekly_gex_m": 0.118
+        "net_gex_m": 0.111,
+        "weekly_gex_m": 0.111
       },
       {
         "strike": 390.0,
-        "net_gex_m": 0.036,
-        "weekly_gex_m": 0.036
+        "net_gex_m": 0.034,
+        "weekly_gex_m": 0.034
       },
       {
         "strike": 400.0,
-        "net_gex_m": 0.063,
-        "weekly_gex_m": 0.063
+        "net_gex_m": 0.06,
+        "weekly_gex_m": 0.06
       },
       {
         "strike": 410.0,
@@ -2198,8 +2198,8 @@
       },
       {
         "strike": 420.0,
-        "net_gex_m": 0.023,
-        "weekly_gex_m": 0.023
+        "net_gex_m": 0.022,
+        "weekly_gex_m": 0.022
       },
       {
         "strike": 430.0,
@@ -2212,17 +2212,17 @@
     "opex_cycle": "2026-11",
     "earnings_anchor_price": 326.29,
     "earnings_anchor_date": "2026-11-04",
-    "earnings_drift_pct": 5.83,
+    "earnings_drift_pct": 5.19,
     "earnings_anchor_label": "직전 실적 기준선"
   },
   "technicals": {
     "chart_score": 100,
-    "rsi14": 55.7,
+    "rsi14": 54.9,
     "rsi_divergence": "NONE",
-    "ma5": 337.84,
-    "ma20": 336.01,
-    "ma50": 322.15,
-    "ma200": 234.92,
+    "ma5": 337.42,
+    "ma20": 335.91,
+    "ma50": 322.11,
+    "ma200": 234.91,
     "below_ma20_2d": false
   },
   "band_recap": [
@@ -2260,7 +2260,7 @@
       "lower_1s": 287.52,
       "close": 337.39,
       "close_z": 0.86,
-      "next_week_ret_pct": 2.35
+      "next_week_ret_pct": 1.73
     }
   ],
   "intraday_30m": [
@@ -2318,7 +2318,7 @@
       "h": 339.24,
       "l": 337.21,
       "c": 337.99,
-      "v": 50267
+      "v": 50264
     },
     {
       "t": "2026-11-23 13:00",
@@ -2326,11 +2326,11 @@
       "h": 339.36,
       "l": 337.56,
       "c": 338.66,
-      "v": 24130
+      "v": 24133
     },
     {
       "t": "2026-11-23 13:30",
-      "o": 338.48,
+      "o": 338.47,
       "h": 338.77,
       "l": 337.19,
       "c": 337.94,
@@ -2418,7 +2418,7 @@
     },
     {
       "t": "2026-11-24 12:30",
-      "o": 341.2,
+      "o": 341.19,
       "h": 342.82,
       "l": 340.95,
       "c": 341.4,
@@ -2446,7 +2446,7 @@
       "h": 341.05,
       "l": 339.48,
       "c": 340.83,
-      "v": 307061
+      "v": 34873
     },
     {
       "t": "2026-11-24 14:30",
@@ -2454,15 +2454,15 @@
       "h": 341.17,
       "l": 338.57,
       "c": 338.89,
-      "v": 51219
+      "v": 51250
     },
     {
       "t": "2026-11-24 15:00",
-      "o": 339.15,
+      "o": 338.95,
       "h": 339.25,
       "l": 337.27,
       "c": 337.83,
-      "v": 63813
+      "v": 63811
     },
     {
       "t": "2026-11-24 15:30",
@@ -2470,7 +2470,7 @@
       "h": 339.58,
       "l": 335.98,
       "c": 336.06,
-      "v": 142309
+      "v": 142280
     },
     {
       "t": "2026-11-25 09:30",
@@ -2522,7 +2522,7 @@
     },
     {
       "t": "2026-11-25 12:30",
-      "o": 328.41,
+      "o": 328.42,
       "h": 331.46,
       "l": 327.53,
       "c": 330.65,
@@ -2610,7 +2610,7 @@
     },
     {
       "t": "2026-11-27 11:30",
-      "o": 336.1,
+      "o": 336.08,
       "h": 336.46,
       "l": 334.98,
       "c": 335.77,
@@ -2638,15 +2638,15 @@
       "h": 353.0,
       "l": 341.26,
       "c": 345.29,
-      "v": 94243
+      "v": 94222
     },
     {
       "t": "2026-11-30 10:00",
       "o": 345.29,
-      "h": 346.98,
+      "h": 347.05,
       "l": 343.68,
       "c": 344.54,
-      "v": 177645
+      "v": 42045
     },
     {
       "t": "2026-11-30 10:30",
@@ -2654,15 +2654,39 @@
       "h": 346.33,
       "l": 343.96,
       "c": 345.47,
-      "v": 169217
+      "v": 33009
     },
     {
       "t": "2026-11-30 11:00",
       "o": 345.45,
-      "h": 345.45,
-      "l": 344.81,
-      "c": 345.33,
-      "v": 3723
+      "h": 345.74,
+      "l": 342.75,
+      "c": 343.03,
+      "v": 57898
+    },
+    {
+      "t": "2026-11-30 11:30",
+      "o": 343.14,
+      "h": 344.53,
+      "l": 341.42,
+      "c": 344.3,
+      "v": 19196
+    },
+    {
+      "t": "2026-11-30 12:00",
+      "o": 344.32,
+      "h": 344.64,
+      "l": 343.07,
+      "c": 343.96,
+      "v": 23200
+    },
+    {
+      "t": "2026-11-30 12:30",
+      "o": 343.72,
+      "h": 343.86,
+      "l": 343.09,
+      "c": 343.22,
+      "v": 9630
     }
   ],
   "yearly_weekly_closes": [
@@ -2872,17 +2896,17 @@
     },
     {
       "d": "2026-12-04",
-      "c": 345.33
+      "c": 343.22
     }
   ],
   "valuation": {
     "ticker": "CRL",
     "industry": "Market",
-    "market_cap_m": 17114.6,
-    "enterprise_value_m": 16901.0,
+    "market_cap_m": 17010.0,
+    "enterprise_value_m": 16796.4,
     "verdict": "OVERVALUED",
     "intrinsic_value": 45.19,
-    "margin_of_safety_pct": -86.9,
+    "margin_of_safety_pct": -86.8,
     "wacc_breakdown": {
       "rf_pct": 4.85,
       "erp_pct": 4.6,
@@ -3003,15 +3027,15 @@
     },
     "multiples": {
       "pe": null,
-      "p_fcf": 33.0,
-      "fcf_yield_pct": 3.03,
-      "ev_sales": 4.21,
-      "ev_ebitda": 39.4,
+      "p_fcf": 32.8,
+      "fcf_yield_pct": 3.05,
+      "ev_sales": 4.18,
+      "ev_ebitda": 39.2,
       "industry_median_pe": 22.0,
       "industry_median_ev_ebitda": 14.0,
       "industry_median_ev_sales": 3.0
     },
-    "updated_at": "2026-11-30T16:23:47Z"
+    "updated_at": "2026-11-30T17:48:19Z"
   },
   "financials": {
     "annual": [
@@ -3533,7 +3557,7 @@
     "insider_cluster_buy": false,
     "rsi_divergence": "NONE"
   },
-  "updated_at": "2026-11-30T16:23:49Z",
+  "updated_at": "2026-11-30T17:48:21Z",
   "falsification": {
     "status": "TRIGGERED",
     "triggered_count": 1,
@@ -3544,7 +3568,7 @@
         "code": "GEX_FLOOR_BREACH",
         "label": "옵션 GEX 핵심 지지선(S1) 방어",
         "threshold": "S1 $330.0 유지 (숏감마 하회 시 기각)",
-        "current": "현재가 $345.33 · LONG_GAMMA",
+        "current": "현재가 $343.22 · LONG_GAMMA",
         "state": "PASS"
       },
       {
@@ -3558,7 +3582,7 @@
         "code": "VALUATION_STRETCH",
         "label": "안전마진 및 단기 변동성 기준선",
         "threshold": "안전마진 ≤-25% 또는 Z ≥+1.8σ",
-        "current": "안전마진 -86.9% · +0.63σ",
+        "current": "안전마진 -86.8% · +0.60σ",
         "state": "WARN"
       },
       {
@@ -3588,21 +3612,21 @@
     "total": 9
   },
   "truthline_target": {
-    "target_price": 142.48,
-    "bear_target": 102.59,
-    "bull_target": 182.37,
-    "base_ensemble_price": 178.1,
-    "upside_pct": -58.7,
+    "target_price": 142.05,
+    "bear_target": 102.28,
+    "bull_target": 181.82,
+    "base_ensemble_price": 177.57,
+    "upside_pct": -58.6,
     "confidence_grade": "C",
-    "model_dispersion_pct": 44.8,
+    "model_dispersion_pct": 45.1,
     "tactical_signal": "FALSIFIED",
     "profile_type": "MATURE_QUALITY",
     "profile_label_ko": "성숙 우량형",
     "models": {
-      "dcf": 138.13,
-      "rel": 138.13,
+      "dcf": 137.29,
+      "rel": 137.29,
       "street": 356.25,
-      "fcf": 174.39
+      "fcf": 174.47
     },
     "weights": {
       "dcf": 40.0,
@@ -4059,8 +4083,8 @@
       },
       {
         "d": "2026-11-30",
-        "c": 345.33,
-        "beta_idx": 189.5
+        "c": 343.22,
+        "beta_idx": 189.53
       }
     ],
     "phases": [
@@ -4193,33 +4217,33 @@
         "start_date": "2026-09-18",
         "end_date": "2026-11-30",
         "start_px": 278.06,
-        "end_px": 345.33,
-        "return_pct": 24.2,
+        "end_px": 343.22,
+        "return_pct": 23.4,
         "market_factor_pct": -3.9,
-        "alpha_factor_pct": 28.1,
+        "alpha_factor_pct": 27.3,
         "insight": "시장 흐름을 상회하는 기업 고유 동력(Alpha)이 주가를 강하게 견인한 구간입니다.",
-        "summary": "2026-09-18 ~ 2026-11-30 기간 동안 CRL은(는) +24.2% 변동했습니다. 베타(1.00) 기반 시장 요인은 -3.9%p, 시장 외 기업 고유 요인은 +28.1%p로 분해됩니다.",
+        "summary": "2026-09-18 ~ 2026-11-30 기간 동안 CRL은(는) +23.4% 변동했습니다. 베타(1.00) 기반 시장 요인은 -3.9%p, 시장 외 기업 고유 요인은 +27.3%p로 분해됩니다.",
         "events": [
           {
             "date": "2026-11-09",
             "tag": "8-K",
             "title": "FORM 8-K",
-            "impact_pct": 9.8,
-            "detail": "SEC EDGAR 공식 8-K 공시 구간 — 시장 외 고유 요인 +28.1%p 반영."
+            "impact_pct": 9.6,
+            "detail": "SEC EDGAR 공식 8-K 공시 구간 — 시장 외 고유 요인 +27.3%p 반영."
           },
           {
             "date": "2026-11-04",
             "tag": "10-Q",
             "title": "10-Q",
-            "impact_pct": 9.8,
-            "detail": "SEC EDGAR 공식 10-Q 공시 구간 — 시장 외 고유 요인 +28.1%p 반영."
+            "impact_pct": 9.6,
+            "detail": "SEC EDGAR 공식 10-Q 공시 구간 — 시장 외 고유 요인 +27.3%p 반영."
           },
           {
             "date": "2026-11-04",
             "tag": "8-K",
             "title": "8-K",
-            "impact_pct": 9.8,
-            "detail": "SEC EDGAR 공식 8-K 공시 구간 — 시장 외 고유 요인 +28.1%p 반영."
+            "impact_pct": 9.6,
+            "detail": "SEC EDGAR 공식 8-K 공시 구간 — 시장 외 고유 요인 +27.3%p 반영."
           }
         ]
       }
@@ -4229,8 +4253,8 @@
       "bear_target": 145.0,
       "base_target": 197.91,
       "bull_target": 400.0,
-      "bull_upside_pct": 15.8,
-      "bear_downside_pct": -58.0
+      "bull_upside_pct": 16.5,
+      "bear_downside_pct": -57.8
     }
   },
   "watchpoints": [
@@ -4261,7 +4285,7 @@
       "checklist": [
         "차기 분기 실적에서 매출 성장률(-0.8%) 둔화 여부를 점검합니다.",
         "영업이익률(0.6%) 방어 및 FCF 전환율 유지를 확인합니다.",
-        "다모다란 DCF 안전마진(-86.9%)과 월가 목표가 괴리 축소 여부를 추적합니다."
+        "다모다란 DCF 안전마진(-86.8%)과 월가 목표가 괴리 축소 여부를 추적합니다."
       ]
     },
     {
@@ -4273,11 +4297,11 @@
         },
         {
           "date": "주간 옵션",
-          "label": "±1σ 폭 ±15.75% · LONG_GAMMA"
+          "label": "±1σ 폭 ±15.36% · LONG_GAMMA"
         },
         {
           "date": "현재 위치",
-          "label": "Z-Score +0.63σ · GEX S1 $330.0 테스트"
+          "label": "Z-Score +0.60σ · GEX S1 $330.0 테스트"
         }
       ],
       "bull_branch": {
@@ -4289,7 +4313,7 @@
         "title": "숏감마 전환 + Zero Gamma($345.0) 이탈 시 FALSIFICATION 기각 경보"
       },
       "checklist": [
-        "주간 -1σ 하단($264.8)과 GEX S1($330.0) 종가 방어 여부를 확인합니다.",
+        "주간 -1σ 하단($266.04)과 GEX S1($330.0) 종가 방어 여부를 확인합니다.",
         "20일 이동평균선 2거래일 연속 하회 여부를 매일 체크합니다."
       ]
     }

@@ -5,14 +5,14 @@
   "index_group": "SP500",
   "sector": "Financials",
   "theme": "Insurance Brokers",
-  "price": 76.96,
+  "price": 76.5,
   "prev_close": 78.38,
-  "change_pct": -1.82,
-  "hv20_pct": 33.92,
+  "change_pct": -2.4,
+  "hv20_pct": 34.51,
   "fast_info": {
-    "market_cap": 25525345308.04088,
+    "market_cap": 25374424918.5,
     "shares": 331691829.0,
-    "last_volume": 422520.0,
+    "last_volume": 867444.0,
     "year_high": 82.58,
     "year_low": 53.81
   },
@@ -22,8 +22,8 @@
     "country": "United States",
     "employees": 22888,
     "summary": "Brown & Brown, Inc. markets and sells insurance products and services in the United States, the United Kingdom, and internationally. It operates through Retail and Specialty Distribution segments. The Retail segment provides property and casualty insurance products, employee benefits insurance products, personal insurance products, specialties insurance products, risk management strategies, loss control surveys and analysis, consulting, and claims processing services. This se",
-    "forward_pe": 16.2,
-    "price_to_book": 2.0,
+    "forward_pe": 16.1,
+    "price_to_book": 1.99,
     "beta": 0.52,
     "short_ratio": 6.3
   },
@@ -2032,9 +2032,9 @@
       "d": "2026-11-30",
       "o": 77.93,
       "h": 78.28,
-      "l": 76.87,
-      "c": 76.96,
-      "v": 422520
+      "l": 76.3,
+      "c": 76.5,
+      "v": 867444
     }
   ],
   "analyst": {
@@ -2042,7 +2042,7 @@
     "target_mean": 76.0,
     "target_median": 76.0,
     "target_high": 85.0,
-    "analyst_upside_pct": -1.2,
+    "analyst_upside_pct": -0.7,
     "consensus_rating": "HOLD",
     "recommendations": {
       "strong_buy": 3,
@@ -2088,33 +2088,33 @@
   "sigma_gex": {
     "option_source": "BRO",
     "anchor_price": 73.07,
-    "atm_iv_pct": 51.49,
+    "atm_iv_pct": 41.3,
     "front_expiration": "2026-12-18",
     "front_dte": 18,
     "is_monthly_fallback": true,
-    "expected_move_usd": 10.86,
-    "band_width_pct": 14.86,
-    "upper_1s": 83.93,
-    "lower_1s": 62.21,
-    "upper_2s": 94.79,
-    "lower_2s": 51.35,
-    "z_score": 0.36,
-    "tl_range": 68,
+    "expected_move_usd": 8.71,
+    "band_width_pct": 11.92,
+    "upper_1s": 81.78,
+    "lower_1s": 64.36,
+    "upper_2s": 90.49,
+    "lower_2s": 55.65,
+    "z_score": 0.39,
+    "tl_range": 70,
     "tl_range_zone": "CRUISE",
     "anchor_cycle": "MONTHLY_OPEX",
     "band_status": "NORMAL",
-    "net_gex_m": 0.72,
+    "net_gex_m": 1.01,
     "gamma_regime": "LONG_GAMMA",
     "zero_gamma": 67.5,
     "gex_s1": 65.0,
-    "gex_s2": 51.35,
+    "gex_s2": 55.65,
     "gex_r1": 80.0,
     "gex_r2": 85.0,
-    "support_gex_share_pct": 0.2,
-    "sigma_gex_confluence": false,
+    "support_gex_share_pct": 0.1,
+    "sigma_gex_confluence": true,
     "weekly_struct_overlap": false,
     "pc_oi_ratio": 0.08,
-    "pc_vol_ratio": 1.28,
+    "pc_vol_ratio": 0.88,
     "gex_profile": [
       {
         "strike": 60.0,
@@ -2128,23 +2128,23 @@
       },
       {
         "strike": 70.0,
-        "net_gex_m": 0.041,
-        "weekly_gex_m": 0.041
+        "net_gex_m": 0.043,
+        "weekly_gex_m": 0.043
       },
       {
         "strike": 75.0,
-        "net_gex_m": 0.579,
-        "weekly_gex_m": 0.579
+        "net_gex_m": 0.87,
+        "weekly_gex_m": 0.87
       },
       {
         "strike": 80.0,
-        "net_gex_m": 0.091,
-        "weekly_gex_m": 0.091
+        "net_gex_m": 0.089,
+        "weekly_gex_m": 0.089
       },
       {
         "strike": 85.0,
-        "net_gex_m": 0.007,
-        "weekly_gex_m": 0.007
+        "net_gex_m": 0.006,
+        "weekly_gex_m": 0.006
       },
       {
         "strike": 90.0,
@@ -2162,16 +2162,16 @@
     "opex_cycle": "2026-11",
     "earnings_anchor_price": 71.08,
     "earnings_anchor_date": "2026-10-26",
-    "earnings_drift_pct": 8.27,
+    "earnings_drift_pct": 7.63,
     "earnings_anchor_label": "직전 실적 기준선"
   },
   "technicals": {
     "chart_score": 100,
-    "rsi14": 62.8,
+    "rsi14": 61.3,
     "rsi_divergence": "NONE",
-    "ma5": 76.5,
-    "ma20": 73.33,
-    "ma50": 68.4,
+    "ma5": 76.41,
+    "ma20": 73.3,
+    "ma50": 68.39,
     "ma200": 66.55,
     "below_ma20_2d": false
   },
@@ -2210,7 +2210,7 @@
       "lower_1s": 69.1,
       "close": 78.38,
       "close_z": 1.34,
-      "next_week_ret_pct": -1.82
+      "next_week_ret_pct": -2.4
     }
   ],
   "intraday_30m": [
@@ -2248,7 +2248,7 @@
     },
     {
       "t": "2026-11-23 11:30",
-      "o": 72.47,
+      "o": 72.48,
       "h": 72.78,
       "l": 72.45,
       "c": 72.75,
@@ -2268,7 +2268,7 @@
       "h": 72.68,
       "l": 72.38,
       "c": 72.56,
-      "v": 60499
+      "v": 60504
     },
     {
       "t": "2026-11-23 13:00",
@@ -2276,7 +2276,7 @@
       "h": 72.79,
       "l": 72.56,
       "c": 72.74,
-      "v": 56784
+      "v": 56779
     },
     {
       "t": "2026-11-23 13:30",
@@ -2300,7 +2300,7 @@
       "h": 72.78,
       "l": 72.65,
       "c": 72.76,
-      "v": 88620
+      "v": 88621
     },
     {
       "t": "2026-11-23 15:00",
@@ -2308,7 +2308,7 @@
       "h": 72.94,
       "l": 72.76,
       "c": 72.89,
-      "v": 97613
+      "v": 97612
     },
     {
       "t": "2026-11-23 15:30",
@@ -2340,7 +2340,7 @@
       "h": 75.26,
       "l": 74.75,
       "c": 75.26,
-      "v": 87602
+      "v": 87657
     },
     {
       "t": "2026-11-24 11:00",
@@ -2348,7 +2348,7 @@
       "h": 75.35,
       "l": 75.09,
       "c": 75.17,
-      "v": 82796
+      "v": 82741
     },
     {
       "t": "2026-11-24 11:30",
@@ -2396,7 +2396,7 @@
       "h": 74.83,
       "l": 74.51,
       "c": 74.83,
-      "v": 44860
+      "v": 44880
     },
     {
       "t": "2026-11-24 14:30",
@@ -2404,7 +2404,7 @@
       "h": 75.07,
       "l": 74.78,
       "c": 75.04,
-      "v": 85669
+      "v": 85649
     },
     {
       "t": "2026-11-24 15:00",
@@ -2428,7 +2428,7 @@
       "h": 77.45,
       "l": 76.74,
       "c": 76.89,
-      "v": 238358
+      "v": 238333
     },
     {
       "t": "2026-11-25 10:00",
@@ -2436,7 +2436,7 @@
       "h": 77.6,
       "l": 76.91,
       "c": 77.54,
-      "v": 181625
+      "v": 181650
     },
     {
       "t": "2026-11-25 10:30",
@@ -2460,15 +2460,15 @@
       "h": 78.3,
       "l": 77.93,
       "c": 78.29,
-      "v": 108328
+      "v": 108323
     },
     {
       "t": "2026-11-25 12:00",
-      "o": 78.3,
+      "o": 78.31,
       "h": 78.77,
       "l": 78.2,
       "c": 78.62,
-      "v": 175938
+      "v": 175987
     },
     {
       "t": "2026-11-25 12:30",
@@ -2476,7 +2476,7 @@
       "h": 78.85,
       "l": 78.4,
       "c": 78.56,
-      "v": 156540
+      "v": 156496
     },
     {
       "t": "2026-11-25 13:00",
@@ -2492,7 +2492,7 @@
       "h": 78.66,
       "l": 78.36,
       "c": 78.5,
-      "v": 129962
+      "v": 130063
     },
     {
       "t": "2026-11-25 14:00",
@@ -2500,7 +2500,7 @@
       "h": 78.62,
       "l": 78.18,
       "c": 78.33,
-      "v": 119170
+      "v": 119067
     },
     {
       "t": "2026-11-25 14:30",
@@ -2508,7 +2508,7 @@
       "h": 78.51,
       "l": 78.16,
       "c": 78.5,
-      "v": 135148
+      "v": 135005
     },
     {
       "t": "2026-11-25 15:00",
@@ -2516,7 +2516,7 @@
       "h": 78.78,
       "l": 78.5,
       "c": 78.74,
-      "v": 202494
+      "v": 202639
     },
     {
       "t": "2026-11-25 15:30",
@@ -2544,7 +2544,7 @@
     },
     {
       "t": "2026-11-27 10:30",
-      "o": 78.52,
+      "o": 78.51,
       "h": 78.61,
       "l": 78.1,
       "c": 78.17,
@@ -2588,7 +2588,7 @@
       "h": 78.28,
       "l": 77.3,
       "c": 77.31,
-      "v": 96280
+      "v": 96314
     },
     {
       "t": "2026-11-30 10:00",
@@ -2596,23 +2596,47 @@
       "h": 77.59,
       "l": 77.15,
       "c": 77.36,
-      "v": 140052
+      "v": 139826
     },
     {
       "t": "2026-11-30 10:30",
       "o": 77.36,
       "h": 77.38,
       "l": 76.96,
-      "c": 77.03,
-      "v": 155101
+      "c": 77.04,
+      "v": 161337
     },
     {
       "t": "2026-11-30 11:00",
       "o": 77.04,
-      "h": 77.04,
-      "l": 76.87,
-      "c": 76.96,
-      "v": 20592
+      "h": 77.13,
+      "l": 76.77,
+      "c": 76.86,
+      "v": 142530
+    },
+    {
+      "t": "2026-11-30 11:30",
+      "o": 76.87,
+      "h": 76.97,
+      "l": 76.6,
+      "c": 76.62,
+      "v": 159084
+    },
+    {
+      "t": "2026-11-30 12:00",
+      "o": 76.64,
+      "h": 76.71,
+      "l": 76.3,
+      "c": 76.3,
+      "v": 134833
+    },
+    {
+      "t": "2026-11-30 12:30",
+      "o": 76.31,
+      "h": 76.5,
+      "l": 76.3,
+      "c": 76.5,
+      "v": 30866
     }
   ],
   "yearly_weekly_closes": [
@@ -2822,14 +2846,14 @@
     },
     {
       "d": "2026-12-04",
-      "c": 76.96
+      "c": 76.5
     }
   ],
   "valuation": {
     "ticker": "BRO",
     "industry": "Market",
-    "market_cap_m": 24088.5,
-    "enterprise_value_m": 30622.5,
+    "market_cap_m": 23944.5,
+    "enterprise_value_m": 30478.5,
     "verdict": "OVERVALUED",
     "intrinsic_value": 0.0,
     "margin_of_safety_pct": -100.0,
@@ -2837,7 +2861,7 @@
       "rf_pct": 4.85,
       "erp_pct": 4.6,
       "beta": 1.25,
-      "cost_of_equity_pct": 10.6,
+      "cost_of_equity_pct": 10.61,
       "synthetic_rating": "BB",
       "cost_of_debt_pretax_pct": 8.05,
       "wacc_pct": 9.58
@@ -2952,16 +2976,16 @@
       ]
     },
     "multiples": {
-      "pe": 22.9,
-      "p_fcf": 17.4,
-      "fcf_yield_pct": 5.74,
-      "ev_sales": 5.19,
+      "pe": 22.7,
+      "p_fcf": 17.3,
+      "fcf_yield_pct": 5.77,
+      "ev_sales": 5.16,
       "ev_ebitda": null,
       "industry_median_pe": 22.0,
       "industry_median_ev_ebitda": 14.0,
       "industry_median_ev_sales": 3.0
     },
-    "updated_at": "2026-11-30T16:23:47Z"
+    "updated_at": "2026-11-30T17:48:19Z"
   },
   "financials": {
     "annual": [
@@ -3459,12 +3483,12 @@
     }
   ],
   "signals": {
-    "sigma_gex_confluence": false,
+    "sigma_gex_confluence": true,
     "value_oversold_confluence": false,
     "insider_cluster_buy": false,
     "rsi_divergence": "NONE"
   },
-  "updated_at": "2026-11-30T16:23:49Z",
+  "updated_at": "2026-11-30T17:48:21Z",
   "falsification": {
     "status": "WARNING",
     "triggered_count": 0,
@@ -3475,7 +3499,7 @@
         "code": "GEX_FLOOR_BREACH",
         "label": "옵션 GEX 핵심 지지선(S1) 방어",
         "threshold": "S1 $65.0 유지 (숏감마 하회 시 기각)",
-        "current": "현재가 $76.96 · LONG_GAMMA",
+        "current": "현재가 $76.5 · LONG_GAMMA",
         "state": "PASS"
       },
       {
@@ -3489,7 +3513,7 @@
         "code": "VALUATION_STRETCH",
         "label": "안전마진 및 단기 변동성 기준선",
         "threshold": "안전마진 ≤-25% 또는 Z ≥+1.8σ",
-        "current": "안전마진 -100.0% · +0.36σ",
+        "current": "안전마진 -100.0% · +0.39σ",
         "state": "WARN"
       },
       {
@@ -3512,21 +3536,21 @@
     "total": 13
   },
   "truthline_target": {
-    "target_price": 72.81,
-    "bear_target": 54.16,
-    "bull_target": 91.46,
-    "base_ensemble_price": 79.14,
-    "upside_pct": -5.4,
+    "target_price": 72.87,
+    "bear_target": 54.27,
+    "bull_target": 91.47,
+    "base_ensemble_price": 79.2,
+    "upside_pct": -4.7,
     "confidence_grade": "B",
-    "model_dispersion_pct": 21.8,
+    "model_dispersion_pct": 21.7,
     "tactical_signal": "HOLD_FAIR",
     "profile_type": "HIGH_GROWTH",
     "profile_label_ko": "고성장 테크형",
     "models": {
       "dcf": null,
-      "rel": 73.94,
+      "rel": 74.14,
       "street": 72.2,
-      "fcf": 112.97
+      "fcf": 112.88
     },
     "weights": {
       "dcf": 0.0,
@@ -3984,8 +4008,8 @@
       },
       {
         "d": "2026-11-30",
-        "c": 76.96,
-        "beta_idx": 88.91
+        "c": 76.5,
+        "beta_idx": 88.93
       }
     ],
     "phases": [
@@ -4125,33 +4149,33 @@
         "start_date": "2026-09-18",
         "end_date": "2026-11-30",
         "start_px": 65.02,
-        "end_px": 76.96,
-        "return_pct": 18.4,
-        "market_factor_pct": -4.9,
-        "alpha_factor_pct": 23.3,
+        "end_px": 76.5,
+        "return_pct": 17.7,
+        "market_factor_pct": -4.8,
+        "alpha_factor_pct": 22.5,
         "insight": "시장 흐름을 상회하는 기업 고유 동력(Alpha)이 주가를 강하게 견인한 구간입니다.",
-        "summary": "2026-09-18 ~ 2026-11-30 기간 동안 BRO은(는) +18.4% 변동했습니다. 베타(1.25) 기반 시장 요인은 -4.9%p, 시장 외 기업 고유 요인은 +23.3%p로 분해됩니다.",
+        "summary": "2026-09-18 ~ 2026-11-30 기간 동안 BRO은(는) +17.7% 변동했습니다. 베타(1.25) 기반 시장 요인은 -4.8%p, 시장 외 기업 고유 요인은 +22.5%p로 분해됩니다.",
         "events": [
           {
             "date": "2026-10-26",
             "tag": "10-Q",
             "title": "10-Q",
-            "impact_pct": 8.2,
-            "detail": "SEC EDGAR 공식 10-Q 공시 구간 — 시장 외 고유 요인 +23.3%p 반영."
+            "impact_pct": 7.9,
+            "detail": "SEC EDGAR 공식 10-Q 공시 구간 — 시장 외 고유 요인 +22.5%p 반영."
           },
           {
             "date": "2026-10-26",
             "tag": "8-K",
             "title": "8-K",
-            "impact_pct": 8.2,
-            "detail": "SEC EDGAR 공식 8-K 공시 구간 — 시장 외 고유 요인 +23.3%p 반영."
+            "impact_pct": 7.9,
+            "detail": "SEC EDGAR 공식 8-K 공시 구간 — 시장 외 고유 요인 +22.5%p 반영."
           },
           {
             "date": "2026-10-22",
             "tag": "8-K",
             "title": "8-K",
-            "impact_pct": 8.2,
-            "detail": "SEC EDGAR 공식 8-K 공시 구간 — 시장 외 고유 요인 +23.3%p 반영."
+            "impact_pct": 7.9,
+            "detail": "SEC EDGAR 공식 8-K 공시 구간 — 시장 외 고유 요인 +22.5%p 반영."
           }
         ]
       }
@@ -4161,8 +4185,8 @@
       "bear_target": 59.28,
       "base_target": 76.0,
       "bull_target": 92.72,
-      "bull_upside_pct": 20.5,
-      "bear_downside_pct": -23.0
+      "bull_upside_pct": 21.2,
+      "bear_downside_pct": -22.5
     }
   },
   "watchpoints": [
@@ -4205,11 +4229,11 @@
         },
         {
           "date": "주간 옵션",
-          "label": "±1σ 폭 ±14.86% · LONG_GAMMA"
+          "label": "±1σ 폭 ±11.92% · LONG_GAMMA"
         },
         {
           "date": "현재 위치",
-          "label": "Z-Score +0.36σ · GEX S1 $65.0 테스트"
+          "label": "Z-Score +0.39σ · GEX S1 $65.0 테스트"
         }
       ],
       "bull_branch": {
@@ -4221,7 +4245,7 @@
         "title": "숏감마 전환 + Zero Gamma($67.5) 이탈 시 FALSIFICATION 기각 경보"
       },
       "checklist": [
-        "주간 -1σ 하단($62.21)과 GEX S1($65.0) 종가 방어 여부를 확인합니다.",
+        "주간 -1σ 하단($64.36)과 GEX S1($65.0) 종가 방어 여부를 확인합니다.",
         "20일 이동평균선 2거래일 연속 하회 여부를 매일 체크합니다."
       ]
     }

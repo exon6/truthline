@@ -7,12 +7,12 @@
   "theme": "Independent Power Producers & Energy",
   "price": 15.03,
   "prev_close": 15.03,
-  "change_pct": 0.03,
-  "hv20_pct": 2.46,
+  "change_pct": 0.0,
+  "hv20_pct": 2.47,
   "fast_info": {
-    "market_cap": 10728444524.148674,
+    "market_cap": 10724876619.19768,
     "shares": 713564658.0,
-    "last_volume": 839232.0,
+    "last_volume": 1439452.0,
     "year_high": 17.65,
     "year_low": 13.36
   },
@@ -2034,7 +2034,7 @@
       "h": 15.04,
       "l": 15.03,
       "c": 15.03,
-      "v": 839232
+      "v": 1439452
     }
   ],
   "analyst": {
@@ -2088,33 +2088,33 @@
   "sigma_gex": {
     "option_source": "AES",
     "anchor_price": 15.02,
-    "atm_iv_pct": 59.13,
+    "atm_iv_pct": 54.59,
     "front_expiration": "2026-12-18",
     "front_dte": 18,
     "is_monthly_fallback": true,
-    "expected_move_usd": 2.56,
-    "band_width_pct": 17.07,
-    "upper_1s": 17.58,
-    "lower_1s": 12.46,
-    "upper_2s": 20.15,
-    "lower_2s": 9.89,
-    "z_score": 0.01,
+    "expected_move_usd": 2.37,
+    "band_width_pct": 15.76,
+    "upper_1s": 17.39,
+    "lower_1s": 12.65,
+    "upper_2s": 19.75,
+    "lower_2s": 10.29,
+    "z_score": 0.0,
     "tl_range": 50,
     "tl_range_zone": "CRUISE",
     "anchor_cycle": "MONTHLY_OPEX",
     "band_status": "NORMAL",
-    "net_gex_m": -0.88,
+    "net_gex_m": -0.95,
     "gamma_regime": "SHORT_GAMMA",
     "zero_gamma": 13.5,
     "gex_s1": 15.0,
     "gex_s2": 14.0,
     "gex_r1": 16.0,
-    "gex_r2": 20.15,
-    "support_gex_share_pct": 91.3,
+    "gex_r2": 19.75,
+    "support_gex_share_pct": 91.8,
     "sigma_gex_confluence": false,
     "weekly_struct_overlap": true,
     "pc_oi_ratio": 26.58,
-    "pc_vol_ratio": 29.79,
+    "pc_vol_ratio": 30.14,
     "gex_profile": [
       {
         "strike": 11.0,
@@ -2128,13 +2128,13 @@
       },
       {
         "strike": 14.0,
-        "net_gex_m": -0.076,
-        "weekly_gex_m": -0.076
+        "net_gex_m": -0.077,
+        "weekly_gex_m": -0.077
       },
       {
         "strike": 15.0,
-        "net_gex_m": -0.802,
-        "weekly_gex_m": -0.802
+        "net_gex_m": -0.869,
+        "weekly_gex_m": -0.869
       },
       {
         "strike": 16.0,
@@ -2162,12 +2162,12 @@
     "opex_cycle": "2026-11",
     "earnings_anchor_price": 14.92,
     "earnings_anchor_date": "2026-11-03",
-    "earnings_drift_pct": 0.77,
+    "earnings_drift_pct": 0.74,
     "earnings_anchor_label": "직전 실적 기준선"
   },
   "technicals": {
     "chart_score": 100,
-    "rsi14": 63.2,
+    "rsi14": 62.5,
     "rsi_divergence": "NONE",
     "ma5": 15.03,
     "ma20": 14.96,
@@ -2210,7 +2210,7 @@
       "lower_1s": 14.77,
       "close": 15.03,
       "close_z": 0.04,
-      "next_week_ret_pct": 0.03
+      "next_week_ret_pct": 0.0
     }
   ],
   "intraday_30m": [
@@ -2356,7 +2356,7 @@
       "h": 15.03,
       "l": 15.02,
       "c": 15.02,
-      "v": 328093
+      "v": 328013
     },
     {
       "t": "2026-11-24 12:00",
@@ -2364,7 +2364,7 @@
       "h": 15.03,
       "l": 15.02,
       "c": 15.02,
-      "v": 85989
+      "v": 86069
     },
     {
       "t": "2026-11-24 12:30",
@@ -2380,7 +2380,7 @@
       "h": 15.03,
       "l": 15.02,
       "c": 15.03,
-      "v": 110185
+      "v": 110265
     },
     {
       "t": "2026-11-24 13:30",
@@ -2388,7 +2388,7 @@
       "h": 15.03,
       "l": 15.02,
       "c": 15.02,
-      "v": 2647042
+      "v": 2646976
     },
     {
       "t": "2026-11-24 14:00",
@@ -2396,7 +2396,7 @@
       "h": 15.03,
       "l": 15.02,
       "c": 15.02,
-      "v": 198873
+      "v": 198859
     },
     {
       "t": "2026-11-24 14:30",
@@ -2508,7 +2508,7 @@
       "h": 15.03,
       "l": 15.02,
       "c": 15.03,
-      "v": 192967
+      "v": 2952670
     },
     {
       "t": "2026-11-25 15:00",
@@ -2604,15 +2604,39 @@
       "h": 15.04,
       "l": 15.03,
       "c": 15.03,
-      "v": 455047
+      "v": 459991
     },
     {
       "t": "2026-11-30 11:00",
       "o": 15.03,
-      "h": 15.03,
+      "h": 15.04,
       "l": 15.03,
       "c": 15.03,
-      "v": 4640
+      "v": 347160
+    },
+    {
+      "t": "2026-11-30 11:30",
+      "o": 15.03,
+      "h": 15.04,
+      "l": 15.03,
+      "c": 15.03,
+      "v": 124355
+    },
+    {
+      "t": "2026-11-30 12:00",
+      "o": 15.03,
+      "h": 15.04,
+      "l": 15.03,
+      "c": 15.03,
+      "v": 110137
+    },
+    {
+      "t": "2026-11-30 12:30",
+      "o": 15.03,
+      "h": 15.04,
+      "l": 15.03,
+      "c": 15.03,
+      "v": 18556
     }
   ],
   "yearly_weekly_closes": [
@@ -2961,7 +2985,7 @@
       "industry_median_ev_ebitda": 14.0,
       "industry_median_ev_sales": 3.0
     },
-    "updated_at": "2026-11-30T16:23:47Z"
+    "updated_at": "2026-11-30T17:48:19Z"
   },
   "financials": {
     "annual": [
@@ -3464,7 +3488,7 @@
     "insider_cluster_buy": false,
     "rsi_divergence": "NONE"
   },
-  "updated_at": "2026-11-30T16:23:49Z",
+  "updated_at": "2026-11-30T17:48:21Z",
   "falsification": {
     "status": "WARNING",
     "triggered_count": 0,
@@ -3489,7 +3513,7 @@
         "code": "VALUATION_STRETCH",
         "label": "안전마진 및 단기 변동성 기준선",
         "threshold": "안전마진 ≤-25% 또는 Z ≥+1.8σ",
-        "current": "안전마진 -33.2% · +0.01σ",
+        "current": "안전마진 -33.2% · +0.00σ",
         "state": "WARN"
       },
       {
@@ -4177,11 +4201,11 @@
         },
         {
           "date": "주간 옵션",
-          "label": "±1σ 폭 ±17.07% · SHORT_GAMMA"
+          "label": "±1σ 폭 ±15.76% · SHORT_GAMMA"
         },
         {
           "date": "현재 위치",
-          "label": "Z-Score +0.01σ · GEX S1 $15.0 테스트"
+          "label": "Z-Score +0.00σ · GEX S1 $15.0 테스트"
         }
       ],
       "bull_branch": {
@@ -4193,7 +4217,7 @@
         "title": "숏감마 전환 + Zero Gamma($13.5) 이탈 시 FALSIFICATION 기각 경보"
       },
       "checklist": [
-        "주간 -1σ 하단($12.46)과 GEX S1($15.0) 종가 방어 여부를 확인합니다.",
+        "주간 -1σ 하단($12.65)과 GEX S1($15.0) 종가 방어 여부를 확인합니다.",
         "20일 이동평균선 2거래일 연속 하회 여부를 매일 체크합니다."
       ]
     }

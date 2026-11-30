@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-30T15:56:45Z",
+  "generated_at": "2026-11-30T17:32:14Z",
   "us10y_yield": 4.85,
   "regime": {
     "current_regime": "REFLATION",
@@ -555,7 +555,7 @@
   },
   "market_proxies": {
     "vix": {
-      "latest": 23.46,
+      "latest": 22.34,
       "prev": 23.81,
       "sparkline": [
         16.91,
@@ -581,11 +581,11 @@
         28.29,
         26.8,
         23.81,
-        23.46
+        22.34
       ]
     },
     "dxy": {
-      "latest": 104.45,
+      "latest": 104.53,
       "prev": 104.01,
       "sparkline": [
         102.32,
@@ -611,11 +611,11 @@
         103.81,
         103.67,
         104.01,
-        104.45
+        104.53
       ]
     },
     "gold": {
-      "latest": 3666.2,
+      "latest": 3662.8,
       "prev": 3639.6,
       "sparkline": [
         4074.6,
@@ -641,11 +641,11 @@
         3561.9,
         3535.8,
         3639.6,
-        3666.2
+        3662.8
       ]
     },
     "wti": {
-      "latest": 84.26,
+      "latest": 83.69,
       "prev": 83.08,
       "sparkline": [
         99.9,
@@ -671,7 +671,7 @@
         82.05,
         83.68,
         83.08,
-        84.26
+        83.69
       ]
     }
   },
@@ -681,8 +681,8 @@
       "category": "volatility",
       "title": "BUY & SELL Indicator",
       "subtitle": "VIX 기반 0~100점 · Yahoo Finance",
-      "score": 79,
-      "signal": "BUY",
+      "score": 61,
+      "signal": "NEUTRAL",
       "confirm_text": "확인 1/2",
       "left_label": "SELL",
       "right_label": "BUY",
@@ -690,18 +690,18 @@
         "low_mark": "VIX 15",
         "high_mark": "VIX 20"
       },
-      "metric_text": "VIX 23.46",
-      "metric_delta_pct": -1.47,
+      "metric_text": "VIX 22.34",
+      "metric_delta_pct": -6.17,
       "rows": [
         {
           "label": "기간구조 VIX÷VIX3M",
-          "value": "0.99",
+          "value": "0.97",
           "status": "NEUTRAL"
         },
         {
           "label": "VIX 옵션 풋/콜 5일",
-          "value": "0.98",
-          "status": "BUY"
+          "value": "0.62",
+          "status": "SELL"
         }
       ],
       "stat_note": "VIX ≥ 20 이후 SPY 20거래일: 평균 +1.33% · 상승 60% (전체 +0.95% · 64%)",
@@ -1212,14 +1212,14 @@
         },
         {
           "d": "2026-11-30",
-          "px": 732.13,
-          "v": 23.46,
+          "px": 732.2,
+          "v": 22.34,
           "zone": "BUY"
         }
       ],
       "rationale": [
-        "현재 VIX 23.46 / VIX3M 23.61 → 기간구조 비율 0.99 (콘탱고: 정상 변동성 구조).",
-        "옵션 풋/콜 비율 0.98 (하방 헤지 과열로 반등 탄력 누적).",
+        "현재 VIX 22.34 / VIX3M 22.95 → 기간구조 비율 0.97 (콘탱고: 정상 변동성 구조).",
+        "옵션 풋/콜 비율 0.62 (중립/낙관 포지셔닝).",
         "최근 5년 실증 백테스트 기준 VIX ≥ 20 구간 진입 후 SPY 20거래일 평균 수익률은 +1.33% (승률 60%)로 집계됩니다."
       ]
     },
@@ -1228,7 +1228,7 @@
       "category": "sentiment",
       "title": "FEAR & GREED INDEX",
       "subtitle": "4팩터 공포·탐욕 자체 합성 · 0(공포)~100(탐욕)",
-      "score": 45,
+      "score": 46,
       "signal": "NEUTRAL",
       "confirm_text": "확인 2/2",
       "left_label": "FEAR",
@@ -1238,7 +1238,7 @@
         "high_mark": "GREED 75"
       },
       "metric_text": "SPY vs 125MA -2.9%",
-      "metric_delta_pct": -3.12,
+      "metric_delta_pct": -3.11,
       "rows": [
         {
           "label": "모멘텀 SPY÷125일선",
@@ -1247,13 +1247,13 @@
         },
         {
           "label": "주식 vs 국채(20D)",
-          "value": "-2.6%p",
+          "value": "-2.7%p",
           "status": "NEUTRAL"
         }
       ],
       "stat_note": "극단적 공포(≤30) 구간은 분할 매수 우위, 극단적 탐욕(≥75) 구간은 추격 매수 경계",
       "rationale": [
-        "SPY 125일 이동평균 이격도 -2.9%, VIX 23.46, 하이일드 OAS 3.68%, 주식-채권 20일 스프레드 -2.6%p를 동일 가중 합성했습니다.",
+        "SPY 125일 이동평균 이격도 -2.9%, VIX 22.34, 하이일드 OAS 3.68%, 주식-채권 20일 스프레드 -2.7%p를 동일 가중 합성했습니다.",
         "CNN Fear & Greed의 핵심 4팩터를 100% 무료 Yahoo+FRED 데이터로 재현한 지표입니다."
       ]
     },
@@ -1306,11 +1306,11 @@
         "high_mark": "corr +0.2"
       },
       "metric_text": "corr +0.41 · β +3.00",
-      "metric_delta_pct": -36.76,
+      "metric_delta_pct": -36.21,
       "rows": [
         {
           "label": "레짐 (Risk-off (동행))",
-          "value": "낙폭 -36.8%",
+          "value": "낙폭 -36.2%",
           "status": "BUY"
         },
         {
@@ -1827,14 +1827,14 @@
         },
         {
           "d": "2026-11-30",
-          "px": 137.99,
+          "px": 139.18,
           "v": 0.41,
           "zone": "BUY"
         }
       ],
       "rationale": [
         "SOXX와 미국 10년물 국채금리(DGS10)의 20거래일 상관계수 +0.41, 금리 +10bp당 SOXX 민감도 β +3.00%로 현재 'Risk-off (동행)' 구간입니다.",
-        "SOXX는 최근 1년 고점 대비 -36.8% 위치에 있으며, 최근 5거래일 10년물 금리 변화는 -7bp, SOXX 변화는 +11.8%입니다.",
+        "SOXX는 최근 1년 고점 대비 -36.2% 위치에 있으며, 최근 5거래일 10년물 금리 변화는 -7bp, SOXX 변화는 +12.8%입니다.",
         "체크 결과: 반등 시그널 3/3 충족, 금리 압박 리스크 0/2 감지."
       ]
     }
