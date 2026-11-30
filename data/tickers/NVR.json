@@ -5,14 +5,14 @@
   "index_group": "SP500",
   "sector": "Consumer",
   "theme": "Homebuilding",
-  "price": 5931.3,
+  "price": 5858.53,
   "prev_close": 6034.41,
-  "change_pct": -1.71,
-  "hv20_pct": 47.06,
+  "change_pct": -2.91,
+  "hv20_pct": 47.84,
   "fast_info": {
-    "market_cap": 15692952804.423828,
+    "market_cap": 15500427803.208984,
     "shares": 2645788.0,
-    "last_volume": 16696.0,
+    "last_volume": 49407.0,
     "year_high": 8200.0,
     "year_low": 5380.03
   },
@@ -22,8 +22,8 @@
     "country": "United States",
     "employees": 6300,
     "summary": "NVR, Inc. operates as a homebuilder in the United States. The company operates through Homebuilding and Mortgage Banking segments. It engages in the construction and sale of single-family detached homes, townhomes, and condominium buildings under the Ryan Homes, NVHomes, and Heartland Homes names. The company markets its Ryan Homes products to first-time and first-time move-up buyers; and NVHomes and Heartland Homes products to move-up and luxury buyers. It also provides vari",
-    "forward_pe": 17.1,
-    "price_to_book": 4.57,
+    "forward_pe": 16.9,
+    "price_to_book": 4.51,
     "beta": 0.94,
     "short_ratio": 3.54
   },
@@ -2032,9 +2032,9 @@
       "d": "2026-11-30",
       "o": 5993.01,
       "h": 6028.89,
-      "l": 5901.97,
-      "c": 5931.3,
-      "v": 16696
+      "l": 5851.68,
+      "c": 5858.53,
+      "v": 49407
     }
   ],
   "analyst": {
@@ -2042,7 +2042,7 @@
     "target_mean": 6229.67,
     "target_median": 6150.0,
     "target_high": 7425.0,
-    "analyst_upside_pct": 5.0,
+    "analyst_upside_pct": 6.3,
     "consensus_rating": "SELL",
     "recommendations": {
       "strong_buy": 0,
@@ -2088,28 +2088,28 @@
   "sigma_gex": {
     "option_source": "HV20_FALLBACK",
     "anchor_price": 5468.04,
-    "atm_iv_pct": 47.06,
+    "atm_iv_pct": 47.84,
     "front_expiration": null,
     "front_dte": 7,
     "is_monthly_fallback": false,
-    "expected_move_usd": 742.89,
-    "band_width_pct": 13.59,
-    "upper_1s": 6210.93,
-    "lower_1s": 4725.15,
-    "upper_2s": 6953.82,
-    "lower_2s": 3982.26,
-    "z_score": 0.62,
-    "tl_range": 81,
-    "tl_range_zone": "CEILING_ZONE",
+    "expected_move_usd": 755.13,
+    "band_width_pct": 13.81,
+    "upper_1s": 6223.17,
+    "lower_1s": 4712.91,
+    "upper_2s": 6978.3,
+    "lower_2s": 3957.78,
+    "z_score": 0.52,
+    "tl_range": 76,
+    "tl_range_zone": "CRUISE",
     "anchor_cycle": "MONTHLY_OPEX",
     "band_status": "NORMAL",
     "net_gex_m": 0.0,
     "gamma_regime": "LONG_GAMMA",
-    "zero_gamma": 5931.3,
-    "gex_s1": 4725.15,
-    "gex_s2": 3982.26,
-    "gex_r1": 6210.93,
-    "gex_r2": 6953.82,
+    "zero_gamma": 5858.53,
+    "gex_s1": 4712.91,
+    "gex_s2": 3957.78,
+    "gex_r1": 6223.17,
+    "gex_r2": 6978.3,
     "support_gex_share_pct": 0.0,
     "sigma_gex_confluence": true,
     "weekly_struct_overlap": false,
@@ -2121,17 +2121,17 @@
     "opex_cycle": "2026-11",
     "earnings_anchor_price": 6110.63,
     "earnings_anchor_date": "2026-10-22",
-    "earnings_drift_pct": -2.93,
+    "earnings_drift_pct": -4.13,
     "earnings_anchor_label": "직전 실적 기준선"
   },
   "technicals": {
-    "chart_score": 20,
-    "rsi14": 51.0,
+    "chart_score": 0,
+    "rsi14": 48.9,
     "rsi_divergence": "NONE",
-    "ma5": 5882.87,
-    "ma20": 5937.53,
-    "ma50": 5978.51,
-    "ma200": 6354.62,
+    "ma5": 5868.32,
+    "ma20": 5933.89,
+    "ma50": 5977.06,
+    "ma200": 6354.25,
     "below_ma20_2d": false
   },
   "band_recap": [
@@ -2169,7 +2169,7 @@
       "lower_1s": 5116.02,
       "close": 6034.41,
       "close_z": 1.61,
-      "next_week_ret_pct": -1.71
+      "next_week_ret_pct": -2.91
     }
   ],
   "intraday_30m": [
@@ -2586,16 +2586,64 @@
       "o": 5921.0,
       "h": 5923.0,
       "l": 5902.98,
-      "c": 5902.98,
-      "v": 1446
+      "c": 5909.25,
+      "v": 1644
     },
     {
       "t": "2026-11-30 12:30",
       "o": 5914.87,
-      "h": 5931.3,
-      "l": 5914.25,
-      "c": 5931.3,
-      "v": 1228
+      "h": 5958.8,
+      "l": 5911.09,
+      "c": 5944.34,
+      "v": 2260
+    },
+    {
+      "t": "2026-11-30 13:00",
+      "o": 5935.33,
+      "h": 5950.02,
+      "l": 5935.16,
+      "c": 5935.96,
+      "v": 1133
+    },
+    {
+      "t": "2026-11-30 13:30",
+      "o": 5933.98,
+      "h": 5939.0,
+      "l": 5921.94,
+      "c": 5932.28,
+      "v": 1533
+    },
+    {
+      "t": "2026-11-30 14:00",
+      "o": 5924.37,
+      "h": 5926.18,
+      "l": 5903.11,
+      "c": 5903.11,
+      "v": 2712
+    },
+    {
+      "t": "2026-11-30 14:30",
+      "o": 5907.0,
+      "h": 5907.0,
+      "l": 5872.94,
+      "c": 5872.94,
+      "v": 1729
+    },
+    {
+      "t": "2026-11-30 15:00",
+      "o": 5878.37,
+      "h": 5904.75,
+      "l": 5878.37,
+      "c": 5889.71,
+      "v": 2221
+    },
+    {
+      "t": "2026-11-30 15:30",
+      "o": 5895.74,
+      "h": 5913.57,
+      "l": 5851.68,
+      "c": 5861.48,
+      "v": 5051
     }
   ],
   "yearly_weekly_closes": [
@@ -2805,25 +2853,25 @@
     },
     {
       "d": "2026-12-04",
-      "c": 5931.3
+      "c": 5858.53
     }
   ],
   "valuation": {
     "ticker": "NVR",
     "industry": "Market",
-    "market_cap_m": 18209.1,
-    "enterprise_value_m": 18209.1,
+    "market_cap_m": 17985.7,
+    "enterprise_value_m": 17985.7,
     "verdict": "OVERVALUED",
-    "intrinsic_value": 1475.7,
-    "margin_of_safety_pct": -75.1,
+    "intrinsic_value": 1449.99,
+    "margin_of_safety_pct": -75.3,
     "wacc_breakdown": {
-      "rf_pct": 4.85,
+      "rf_pct": 4.94,
       "erp_pct": 4.6,
       "beta": 1.0,
-      "cost_of_equity_pct": 9.45,
+      "cost_of_equity_pct": 9.54,
       "synthetic_rating": "BB",
-      "cost_of_debt_pretax_pct": 8.05,
-      "wacc_pct": 9.45
+      "cost_of_debt_pretax_pct": 8.14,
+      "wacc_pct": 9.54
     },
     "inputs_default": {
       "current_op_margin_pct": 0.0,
@@ -2836,7 +2884,7 @@
       "rev_growth_5y_pct": 2.0,
       "target_op_margin_pct": 5.6,
       "sales_to_capital": 1.6,
-      "wacc_pct": 9.45,
+      "wacc_pct": 9.54,
       "terminal_growth_pct": 3.5,
       "tax_rate_pct": 24.0,
       "terminal_roic_pct": 14.0
@@ -2883,68 +2931,68 @@
       ],
       "rows": [
         {
-          "wacc_pct": 8.45,
+          "wacc_pct": 8.54,
           "values": [
-            1736.36,
-            1778.75,
-            1825.42,
-            1877.04,
-            1934.46
+            1703.74,
+            1743.97,
+            1788.18,
+            1837.0,
+            1891.19
           ]
         },
         {
-          "wacc_pct": 8.95,
+          "wacc_pct": 9.04,
           "values": [
-            1567.78,
-            1599.57,
-            1634.28,
-            1672.33,
-            1714.2
+            1540.44,
+            1570.66,
+            1603.59,
+            1639.64,
+            1679.25
           ]
         },
         {
-          "wacc_pct": 9.45,
+          "wacc_pct": 9.54,
           "values": [
-            1425.74,
-            1449.72,
-            1475.7,
-            1503.96,
-            1534.81
+            1402.53,
+            1425.31,
+            1449.99,
+            1476.78,
+            1506.0
           ]
         },
         {
-          "wacc_pct": 9.95,
+          "wacc_pct": 10.04,
           "values": [
-            1304.52,
-            1322.6,
-            1342.08,
-            1363.13,
-            1385.95
+            1284.57,
+            1301.75,
+            1320.24,
+            1340.2,
+            1361.81
           ]
         },
         {
-          "wacc_pct": 10.45,
+          "wacc_pct": 10.54,
           "values": [
-            1199.91,
-            1213.49,
-            1228.04,
-            1243.68,
-            1260.53
+            1182.59,
+            1195.47,
+            1209.27,
+            1224.08,
+            1240.02
           ]
         }
       ]
     },
     "multiples": {
-      "pe": 13.6,
-      "p_fcf": 16.6,
-      "fcf_yield_pct": 6.02,
-      "ev_sales": 1.76,
+      "pe": 13.4,
+      "p_fcf": 16.4,
+      "fcf_yield_pct": 6.1,
+      "ev_sales": 1.74,
       "ev_ebitda": null,
       "industry_median_pe": 22.0,
       "industry_median_ev_ebitda": 14.0,
       "industry_median_ev_sales": 3.0
     },
-    "updated_at": "2026-11-30T17:48:20Z"
+    "updated_at": "2026-11-30T23:21:57Z"
   },
   "financials": {
     "annual": [
@@ -3455,7 +3503,7 @@
     "insider_cluster_buy": false,
     "rsi_divergence": "NONE"
   },
-  "updated_at": "2026-11-30T17:48:22Z",
+  "updated_at": "2026-11-30T23:22:00Z",
   "falsification": {
     "status": "WARNING",
     "triggered_count": 0,
@@ -3465,22 +3513,22 @@
       {
         "code": "GEX_FLOOR_BREACH",
         "label": "옵션 GEX 핵심 지지선(S1) 방어",
-        "threshold": "S1 $4725.15 유지 (숏감마 하회 시 기각)",
-        "current": "현재가 $5931.3 · LONG_GAMMA",
+        "threshold": "S1 $4712.91 유지 (숏감마 하회 시 기각)",
+        "current": "현재가 $5858.53 · LONG_GAMMA",
         "state": "PASS"
       },
       {
         "code": "TREND_BREAKDOWN",
         "label": "단기 추세선(20일선·정배열) 유지",
         "threshold": "20일선 2거래일 이탈 & 차트점수 ≤40",
-        "current": "차트점수 20/100 · 20일선 2일하회 아니오",
+        "current": "차트점수 0/100 · 20일선 2일하회 아니오",
         "state": "WARN"
       },
       {
         "code": "VALUATION_STRETCH",
         "label": "안전마진 및 단기 변동성 기준선",
         "threshold": "안전마진 ≤-25% 또는 Z ≥+1.8σ",
-        "current": "안전마진 -75.1% · +0.62σ",
+        "current": "안전마진 -75.3% · +0.52σ",
         "state": "WARN"
       },
       {
@@ -3503,21 +3551,21 @@
     "total": 10
   },
   "truthline_target": {
-    "target_price": 5055.86,
-    "bear_target": 3640.22,
-    "bull_target": 6471.5,
-    "base_ensemble_price": 5414.28,
-    "upside_pct": -14.8,
+    "target_price": 5051.48,
+    "bear_target": 3637.07,
+    "bull_target": 6465.89,
+    "base_ensemble_price": 5409.59,
+    "upside_pct": -13.8,
     "confidence_grade": "C",
-    "model_dispersion_pct": 43.0,
+    "model_dispersion_pct": 43.3,
     "tactical_signal": "HOLD_FAIR",
     "profile_type": "MATURE_QUALITY",
     "profile_label_ko": "성숙 우량형",
     "models": {
-      "dcf": 2372.52,
-      "rel": 9594.75,
+      "dcf": 2343.41,
+      "rel": 9618.48,
       "street": 5842.5,
-      "fcf": 5951.07
+      "fcf": 5956.17
     },
     "weights": {
       "dcf": 40.0,
@@ -3975,8 +4023,8 @@
       },
       {
         "d": "2026-11-30",
-        "c": 5931.3,
-        "beta_idx": 8091.04
+        "c": 5858.53,
+        "beta_idx": 8098.88
       }
     ],
     "phases": [
@@ -4102,37 +4150,37 @@
         "start_date": "2026-09-18",
         "end_date": "2026-11-30",
         "start_px": 6150.47,
-        "end_px": 5931.3,
-        "return_pct": -3.6,
-        "market_factor_pct": -3.9,
-        "alpha_factor_pct": 0.3,
+        "end_px": 5858.53,
+        "return_pct": -4.7,
+        "market_factor_pct": -3.8,
+        "alpha_factor_pct": -0.9,
         "insight": "시장 및 고유 요인이 균형을 이루며 다음 방향성을 탐색한 횡보 구간입니다.",
-        "summary": "2026-09-18 ~ 2026-11-30 기간 동안 NVR은(는) -3.6% 변동했습니다. 베타(1.00) 기반 시장 요인은 -3.9%p, 시장 외 기업 고유 요인은 +0.3%p로 분해됩니다.",
+        "summary": "2026-09-18 ~ 2026-11-30 기간 동안 NVR은(는) -4.7% 변동했습니다. 베타(1.00) 기반 시장 요인은 -3.8%p, 시장 외 기업 고유 요인은 -0.9%p로 분해됩니다.",
         "events": [
           {
             "date": "2026-11-04",
             "tag": "10-Q",
             "title": "10-Q",
-            "impact_pct": 0.1,
-            "detail": "SEC EDGAR 공식 10-Q 공시 구간 — 시장 외 고유 요인 +0.3%p 반영."
+            "impact_pct": -0.3,
+            "detail": "SEC EDGAR 공식 10-Q 공시 구간 — 시장 외 고유 요인 -0.9%p 반영."
           },
           {
             "date": "2026-10-22",
             "tag": "8-K",
             "title": "8-K",
-            "impact_pct": 0.1,
-            "detail": "SEC EDGAR 공식 8-K 공시 구간 — 시장 외 고유 요인 +0.3%p 반영."
+            "impact_pct": -0.3,
+            "detail": "SEC EDGAR 공식 8-K 공시 구간 — 시장 외 고유 요인 -0.9%p 반영."
           }
         ]
       }
     ],
     "future_scenario": {
       "horizon": "향후 12개월",
-      "bear_target": 3005.09,
-      "base_target": 3852.68,
+      "bear_target": 2995.07,
+      "base_target": 3839.83,
       "bull_target": 7425.0,
-      "bull_upside_pct": 25.2,
-      "bear_downside_pct": -49.3
+      "bull_upside_pct": 26.7,
+      "bear_downside_pct": -48.9
     }
   },
   "watchpoints": [
@@ -4154,7 +4202,7 @@
       ],
       "bull_branch": {
         "tag": "[강세] 2026~2027년",
-        "title": "고마진·성장 유지 시 다모다란 내재가치($1475.7) 리레이팅 지속"
+        "title": "고마진·성장 유지 시 다모다란 내재가치($1449.99) 리레이팅 지속"
       },
       "bear_branch": {
         "tag": "[약세] 2026~2027년",
@@ -4163,7 +4211,7 @@
       "checklist": [
         "차기 분기 실적에서 매출 성장률(-1.9%) 둔화 여부를 점검합니다.",
         "영업이익률(업종 평균) 방어 및 FCF 전환율 유지를 확인합니다.",
-        "다모다란 DCF 안전마진(-75.1%)과 월가 목표가 괴리 축소 여부를 추적합니다."
+        "다모다란 DCF 안전마진(-75.3%)과 월가 목표가 괴리 축소 여부를 추적합니다."
       ]
     },
     {
@@ -4175,23 +4223,23 @@
         },
         {
           "date": "주간 옵션",
-          "label": "±1σ 폭 ±13.59% · LONG_GAMMA"
+          "label": "±1σ 폭 ±13.81% · LONG_GAMMA"
         },
         {
           "date": "현재 위치",
-          "label": "Z-Score +0.62σ · GEX S1 $4725.15 테스트"
+          "label": "Z-Score +0.52σ · GEX S1 $4712.91 테스트"
         }
       ],
       "bull_branch": {
         "tag": "[강세] 지지 방어",
-        "title": "GEX S1($4725.15) 지지 및 롱감마 안착 시 R1($6210.93) 향한 반등"
+        "title": "GEX S1($4712.91) 지지 및 롱감마 안착 시 R1($6223.17) 향한 반등"
       },
       "bear_branch": {
         "tag": "[약세] 기준선 이탈",
-        "title": "숏감마 전환 + Zero Gamma($5931.3) 이탈 시 FALSIFICATION 기각 경보"
+        "title": "숏감마 전환 + Zero Gamma($5858.53) 이탈 시 FALSIFICATION 기각 경보"
       },
       "checklist": [
-        "주간 -1σ 하단($4725.15)과 GEX S1($4725.15) 종가 방어 여부를 확인합니다.",
+        "주간 -1σ 하단($4712.91)과 GEX S1($4712.91) 종가 방어 여부를 확인합니다.",
         "20일 이동평균선 2거래일 연속 하회 여부를 매일 체크합니다."
       ]
     }

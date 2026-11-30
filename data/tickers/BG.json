@@ -5,14 +5,14 @@
   "index_group": "SP500",
   "sector": "Consumer Staples",
   "theme": "Agricultural Products & Services",
-  "price": 90.59,
+  "price": 89.43,
   "prev_close": 91.4,
-  "change_pct": -0.89,
-  "hv20_pct": 46.97,
+  "change_pct": -2.16,
+  "hv20_pct": 47.4,
   "fast_info": {
-    "market_cap": 17406174148.723724,
+    "market_cap": 17183289793.12719,
     "shares": 192142343.0,
-    "last_volume": 339747.0,
+    "last_volume": 2039455.0,
     "year_high": 134.87,
     "year_low": 83.6
   },
@@ -22,8 +22,8 @@
     "country": "United States",
     "employees": 34000,
     "summary": "Bunge Global SA operates as an agribusiness and food company worldwide. It operates through four segments: Soybean Processing and Refining, Softseed Processing and Refining, Other Oilseeds Processing and Refining, and Grain Merchandising and Milling. The Soybean Processing and Refining segment is involved in the purchase, storage, transportation, processing, distribution, refining, marketing, and sale of soybeans and soybean related products, as well as biodiesel and fertiliz",
-    "forward_pe": 8.2,
-    "price_to_book": 1.07,
+    "forward_pe": 8.1,
+    "price_to_book": 1.05,
     "beta": 0.68,
     "short_ratio": 4.99
   },
@@ -2032,9 +2032,9 @@
       "d": "2026-11-30",
       "o": 91.49,
       "h": 91.61,
-      "l": 90.27,
-      "c": 90.59,
-      "v": 339747
+      "l": 89.42,
+      "c": 89.43,
+      "v": 2039455
     }
   ],
   "analyst": {
@@ -2042,7 +2042,7 @@
     "target_mean": 139.22,
     "target_median": 140.0,
     "target_high": 155.0,
-    "analyst_upside_pct": 53.7,
+    "analyst_upside_pct": 55.7,
     "consensus_rating": "STRONG BUY",
     "recommendations": {
       "strong_buy": 3,
@@ -2088,34 +2088,39 @@
   "sigma_gex": {
     "option_source": "BG",
     "anchor_price": 90.9,
-    "atm_iv_pct": 55.7,
+    "atm_iv_pct": 41.92,
     "front_expiration": "2026-12-18",
     "front_dte": 18,
     "is_monthly_fallback": true,
-    "expected_move_usd": 14.62,
-    "band_width_pct": 16.08,
-    "upper_1s": 105.52,
-    "lower_1s": 76.28,
-    "upper_2s": 120.13,
-    "lower_2s": 61.67,
-    "z_score": -0.02,
-    "tl_range": 49,
+    "expected_move_usd": 11.0,
+    "band_width_pct": 12.1,
+    "upper_1s": 101.9,
+    "lower_1s": 79.9,
+    "upper_2s": 112.9,
+    "lower_2s": 68.9,
+    "z_score": -0.13,
+    "tl_range": 43,
     "tl_range_zone": "CRUISE",
     "anchor_cycle": "MONTHLY_OPEX",
     "band_status": "NORMAL",
-    "net_gex_m": -0.96,
+    "net_gex_m": -1.09,
     "gamma_regime": "SHORT_GAMMA",
-    "zero_gamma": 90.59,
+    "zero_gamma": 89.43,
     "gex_s1": 85.0,
     "gex_s2": 90.0,
     "gex_r1": 105.0,
     "gex_r2": 95.0,
-    "support_gex_share_pct": 83.4,
+    "support_gex_share_pct": 84.7,
     "sigma_gex_confluence": false,
     "weekly_struct_overlap": true,
-    "pc_oi_ratio": 3.73,
-    "pc_vol_ratio": 0.65,
+    "pc_oi_ratio": 3.76,
+    "pc_vol_ratio": 0.68,
     "gex_profile": [
+      {
+        "strike": 65.0,
+        "net_gex_m": -0.0,
+        "weekly_gex_m": -0.0
+      },
       {
         "strike": 70.0,
         "net_gex_m": -0.011,
@@ -2123,68 +2128,63 @@
       },
       {
         "strike": 75.0,
-        "net_gex_m": -0.008,
-        "weekly_gex_m": -0.008
+        "net_gex_m": -0.01,
+        "weekly_gex_m": -0.01
       },
       {
         "strike": 80.0,
-        "net_gex_m": -0.009,
-        "weekly_gex_m": -0.009
+        "net_gex_m": -0.01,
+        "weekly_gex_m": -0.01
       },
       {
         "strike": 82.5,
-        "net_gex_m": -0.013,
-        "weekly_gex_m": -0.013
+        "net_gex_m": -0.014,
+        "weekly_gex_m": -0.014
       },
       {
         "strike": 85.0,
-        "net_gex_m": -0.992,
-        "weekly_gex_m": -0.992
+        "net_gex_m": -1.101,
+        "weekly_gex_m": -1.101
       },
       {
         "strike": 87.5,
-        "net_gex_m": 0.015,
-        "weekly_gex_m": 0.015
+        "net_gex_m": 0.023,
+        "weekly_gex_m": 0.023
       },
       {
         "strike": 90.0,
-        "net_gex_m": -0.045,
-        "weekly_gex_m": -0.045
+        "net_gex_m": -0.049,
+        "weekly_gex_m": -0.049
       },
       {
         "strike": 92.5,
-        "net_gex_m": 0.004,
-        "weekly_gex_m": 0.004
+        "net_gex_m": -0.0,
+        "weekly_gex_m": -0.0
       },
       {
         "strike": 95.0,
-        "net_gex_m": 0.021,
-        "weekly_gex_m": 0.021
+        "net_gex_m": 0.019,
+        "weekly_gex_m": 0.019
       },
       {
         "strike": 97.5,
-        "net_gex_m": 0.017,
-        "weekly_gex_m": 0.017
-      },
-      {
-        "strike": 100.0,
         "net_gex_m": 0.015,
         "weekly_gex_m": 0.015
       },
       {
+        "strike": 100.0,
+        "net_gex_m": 0.013,
+        "weekly_gex_m": 0.013
+      },
+      {
         "strike": 105.0,
-        "net_gex_m": 0.022,
-        "weekly_gex_m": 0.022
+        "net_gex_m": 0.02,
+        "weekly_gex_m": 0.02
       },
       {
         "strike": 110.0,
-        "net_gex_m": 0.018,
-        "weekly_gex_m": 0.018
-      },
-      {
-        "strike": 115.0,
-        "net_gex_m": 0.001,
-        "weekly_gex_m": 0.001
+        "net_gex_m": 0.015,
+        "weekly_gex_m": 0.015
       }
     ],
     "opex_anchor_price": 90.9,
@@ -2192,17 +2192,17 @@
     "opex_cycle": "2026-11",
     "earnings_anchor_price": 96.02,
     "earnings_anchor_date": "2026-10-29",
-    "earnings_drift_pct": -5.66,
+    "earnings_drift_pct": -6.86,
     "earnings_anchor_label": "직전 실적 기준선"
   },
   "technicals": {
     "chart_score": 20,
-    "rsi14": 39.9,
+    "rsi14": 38.5,
     "rsi_divergence": "NONE",
-    "ma5": 89.23,
-    "ma20": 95.14,
-    "ma50": 101.4,
-    "ma200": 115.2,
+    "ma5": 89.0,
+    "ma20": 95.08,
+    "ma50": 101.37,
+    "ma200": 115.19,
     "below_ma20_2d": true
   },
   "band_recap": [
@@ -2240,7 +2240,7 @@
       "lower_1s": 86.95,
       "close": 91.4,
       "close_z": 0.13,
-      "next_week_ret_pct": -0.89
+      "next_week_ret_pct": -2.16
     }
   ],
   "intraday_30m": [
@@ -2657,16 +2657,64 @@
       "o": 90.89,
       "h": 90.89,
       "l": 90.27,
-      "c": 90.7,
-      "v": 62441
+      "c": 90.71,
+      "v": 391722
     },
     {
       "t": "2026-11-30 12:30",
       "o": 90.68,
-      "h": 90.68,
+      "h": 90.96,
       "l": 90.58,
+      "c": 90.68,
+      "v": 382317
+    },
+    {
+      "t": "2026-11-30 13:00",
+      "o": 90.68,
+      "h": 90.75,
+      "l": 90.43,
+      "c": 90.43,
+      "v": 40915
+    },
+    {
+      "t": "2026-11-30 13:30",
+      "o": 90.41,
+      "h": 90.79,
+      "l": 90.35,
       "c": 90.59,
-      "v": 6775
+      "v": 34732
+    },
+    {
+      "t": "2026-11-30 14:00",
+      "o": 90.7,
+      "h": 90.71,
+      "l": 90.26,
+      "c": 90.35,
+      "v": 39348
+    },
+    {
+      "t": "2026-11-30 14:30",
+      "o": 90.36,
+      "h": 90.42,
+      "l": 89.71,
+      "c": 89.71,
+      "v": 71413
+    },
+    {
+      "t": "2026-11-30 15:00",
+      "o": 89.71,
+      "h": 89.97,
+      "l": 89.61,
+      "c": 89.74,
+      "v": 87611
+    },
+    {
+      "t": "2026-11-30 15:30",
+      "o": 89.77,
+      "h": 90.2,
+      "l": 89.4,
+      "c": 89.41,
+      "v": 379947
     }
   ],
   "yearly_weekly_closes": [
@@ -2876,25 +2924,25 @@
     },
     {
       "d": "2026-12-04",
-      "c": 90.59
+      "c": 89.43
     }
   ],
   "valuation": {
     "ticker": "BG",
     "industry": "Market",
-    "market_cap_m": 15080.5,
-    "enterprise_value_m": 25798.5,
+    "market_cap_m": 14887.4,
+    "enterprise_value_m": 25605.4,
     "verdict": "OVERVALUED",
     "intrinsic_value": 0.0,
     "margin_of_safety_pct": -100.0,
     "wacc_breakdown": {
-      "rf_pct": 4.85,
+      "rf_pct": 4.94,
       "erp_pct": 4.6,
       "beta": 1.67,
-      "cost_of_equity_pct": 12.51,
+      "cost_of_equity_pct": 12.64,
       "synthetic_rating": "CCC",
-      "cost_of_debt_pretax_pct": 13.35,
-      "wacc_pct": 11.61
+      "cost_of_debt_pretax_pct": 13.44,
+      "wacc_pct": 11.71
     },
     "inputs_default": {
       "current_op_margin_pct": 0.0,
@@ -2907,7 +2955,7 @@
       "rev_growth_5y_pct": 2.0,
       "target_op_margin_pct": 5.6,
       "sales_to_capital": 1.6,
-      "wacc_pct": 11.61,
+      "wacc_pct": 11.71,
       "terminal_growth_pct": 3.5,
       "tax_rate_pct": 25.4,
       "terminal_roic_pct": 14.0
@@ -2954,7 +3002,7 @@
       ],
       "rows": [
         {
-          "wacc_pct": 10.61,
+          "wacc_pct": 10.71,
           "values": [
             0.0,
             0.0,
@@ -2964,7 +3012,7 @@
           ]
         },
         {
-          "wacc_pct": 11.11,
+          "wacc_pct": 11.21,
           "values": [
             0.0,
             0.0,
@@ -2974,7 +3022,7 @@
           ]
         },
         {
-          "wacc_pct": 11.61,
+          "wacc_pct": 11.71,
           "values": [
             0.0,
             0.0,
@@ -2984,7 +3032,7 @@
           ]
         },
         {
-          "wacc_pct": 12.11,
+          "wacc_pct": 12.21,
           "values": [
             0.0,
             0.0,
@@ -2994,7 +3042,7 @@
           ]
         },
         {
-          "wacc_pct": 12.61,
+          "wacc_pct": 12.71,
           "values": [
             0.0,
             0.0,
@@ -3006,16 +3054,16 @@
       ]
     },
     "multiples": {
-      "pe": 18.5,
+      "pe": 18.2,
       "p_fcf": null,
-      "fcf_yield_pct": -5.83,
-      "ev_sales": 1.52,
+      "fcf_yield_pct": -5.9,
+      "ev_sales": 1.51,
       "ev_ebitda": null,
       "industry_median_pe": 22.0,
       "industry_median_ev_ebitda": 14.0,
       "industry_median_ev_sales": 3.0
     },
-    "updated_at": "2026-11-30T17:48:19Z"
+    "updated_at": "2026-11-30T23:21:57Z"
   },
   "financials": {
     "annual": [
@@ -3381,7 +3429,7 @@
     "insider_cluster_buy": true,
     "rsi_divergence": "NONE"
   },
-  "updated_at": "2026-11-30T17:48:21Z",
+  "updated_at": "2026-11-30T23:21:58Z",
   "falsification": {
     "status": "TRIGGERED",
     "triggered_count": 1,
@@ -3392,7 +3440,7 @@
         "code": "GEX_FLOOR_BREACH",
         "label": "옵션 GEX 핵심 지지선(S1) 방어",
         "threshold": "S1 $85.0 유지 (숏감마 하회 시 기각)",
-        "current": "현재가 $90.59 · SHORT_GAMMA",
+        "current": "현재가 $89.43 · SHORT_GAMMA",
         "state": "PASS"
       },
       {
@@ -3406,7 +3454,7 @@
         "code": "VALUATION_STRETCH",
         "label": "안전마진 및 단기 변동성 기준선",
         "threshold": "안전마진 ≤-25% 또는 Z ≥+1.8σ",
-        "current": "안전마진 -100.0% · -0.02σ",
+        "current": "안전마진 -100.0% · -0.13σ",
         "state": "WARN"
       },
       {
@@ -3436,19 +3484,19 @@
     "total": 17
   },
   "truthline_target": {
-    "target_price": 97.42,
-    "bear_target": 82.37,
-    "bull_target": 112.47,
-    "base_ensemble_price": 119.62,
-    "upside_pct": 7.5,
+    "target_price": 97.58,
+    "bear_target": 82.68,
+    "bull_target": 112.48,
+    "base_ensemble_price": 119.82,
+    "upside_pct": 9.1,
     "confidence_grade": "B",
-    "model_dispersion_pct": 10.5,
+    "model_dispersion_pct": 10.3,
     "tactical_signal": "FALSIFIED",
     "profile_type": "UNPROFITABLE_GROWTH",
     "profile_label_ko": "초기·적자 성장형",
     "models": {
       "dcf": null,
-      "rel": 107.73,
+      "rel": 108.1,
       "street": 133.0,
       "fcf": null
     },
@@ -3910,8 +3958,8 @@
       },
       {
         "d": "2026-11-30",
-        "c": 90.59,
-        "beta_idx": 108.71
+        "c": 89.43,
+        "beta_idx": 108.88
       }
     ],
     "phases": [
@@ -4023,43 +4071,43 @@
         "start_date": "2026-09-18",
         "end_date": "2026-11-30",
         "start_px": 115.58,
-        "end_px": 90.59,
-        "return_pct": -21.6,
-        "market_factor_pct": -6.5,
-        "alpha_factor_pct": -15.1,
+        "end_px": 89.43,
+        "return_pct": -22.6,
+        "market_factor_pct": -6.3,
+        "alpha_factor_pct": -16.3,
         "insight": "시장 대비 상대 약세가 뚜렷하며 펀더멘털 또는 멀티플 압박 요인을 점검할 구간입니다.",
-        "summary": "2026-09-18 ~ 2026-11-30 기간 동안 BG은(는) -21.6% 변동했습니다. 베타(1.67) 기반 시장 요인은 -6.5%p, 시장 외 기업 고유 요인은 -15.1%p로 분해됩니다.",
+        "summary": "2026-09-18 ~ 2026-11-30 기간 동안 BG은(는) -22.6% 변동했습니다. 베타(1.67) 기반 시장 요인은 -6.3%p, 시장 외 기업 고유 요인은 -16.3%p로 분해됩니다.",
         "events": [
           {
             "date": "2026-11-24",
             "tag": "8-K",
             "title": "8-K",
-            "impact_pct": -5.3,
-            "detail": "SEC EDGAR 공식 8-K 공시 구간 — 시장 외 고유 요인 -15.1%p 반영."
+            "impact_pct": -5.7,
+            "detail": "SEC EDGAR 공식 8-K 공시 구간 — 시장 외 고유 요인 -16.3%p 반영."
           },
           {
             "date": "2026-11-18",
             "tag": "8-K",
             "title": "8-K",
-            "impact_pct": -5.3,
-            "detail": "SEC EDGAR 공식 8-K 공시 구간 — 시장 외 고유 요인 -15.1%p 반영."
+            "impact_pct": -5.7,
+            "detail": "SEC EDGAR 공식 8-K 공시 구간 — 시장 외 고유 요인 -16.3%p 반영."
           },
           {
             "date": "2026-11-03",
             "tag": "8-K",
             "title": "8-K",
-            "impact_pct": -5.3,
-            "detail": "SEC EDGAR 공식 8-K 공시 구간 — 시장 외 고유 요인 -15.1%p 반영."
+            "impact_pct": -5.7,
+            "detail": "SEC EDGAR 공식 8-K 공시 구간 — 시장 외 고유 요인 -16.3%p 반영."
           }
         ]
       }
     ],
     "future_scenario": {
       "horizon": "향후 12개월",
-      "bear_target": 79.72,
+      "bear_target": 78.7,
       "base_target": 139.22,
       "bull_target": 169.85,
-      "bull_upside_pct": 87.5,
+      "bull_upside_pct": 89.9,
       "bear_downside_pct": -12.0
     }
   },
@@ -4103,11 +4151,11 @@
         },
         {
           "date": "주간 옵션",
-          "label": "±1σ 폭 ±16.08% · SHORT_GAMMA"
+          "label": "±1σ 폭 ±12.1% · SHORT_GAMMA"
         },
         {
           "date": "현재 위치",
-          "label": "Z-Score -0.02σ · GEX S1 $85.0 테스트"
+          "label": "Z-Score -0.13σ · GEX S1 $85.0 테스트"
         }
       ],
       "bull_branch": {
@@ -4116,10 +4164,10 @@
       },
       "bear_branch": {
         "tag": "[약세] 기준선 이탈",
-        "title": "숏감마 전환 + Zero Gamma($90.59) 이탈 시 FALSIFICATION 기각 경보"
+        "title": "숏감마 전환 + Zero Gamma($89.43) 이탈 시 FALSIFICATION 기각 경보"
       },
       "checklist": [
-        "주간 -1σ 하단($76.28)과 GEX S1($85.0) 종가 방어 여부를 확인합니다.",
+        "주간 -1σ 하단($79.9)과 GEX S1($85.0) 종가 방어 여부를 확인합니다.",
         "20일 이동평균선 2거래일 연속 하회 여부를 매일 체크합니다."
       ]
     }

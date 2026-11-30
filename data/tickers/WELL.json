@@ -5,14 +5,14 @@
   "index_group": "SP500",
   "sector": "Real Estate",
   "theme": "Health Care REITs",
-  "price": 248.39,
+  "price": 245.35,
   "prev_close": 249.69,
-  "change_pct": -0.52,
-  "hv20_pct": 17.81,
+  "change_pct": -1.74,
+  "hv20_pct": 19.03,
   "fast_info": {
-    "market_cap": 182221353422.81006,
+    "market_cap": 179991184364.64926,
     "shares": 733609863.0,
-    "last_volume": 589978.0,
+    "last_volume": 5922491.0,
     "year_high": 255.2,
     "year_low": 181.47
   },
@@ -22,8 +22,8 @@
     "country": "United States",
     "employees": 712,
     "summary": "Welltower Inc., an S&P 500 company, is positioned at the center of the silver economy, focusing on rental housing for aging seniors across the United States, United Kingdom, and Canada. Their portfolio of 2,500+ seniors and wellness housing communities are positioned at the intersection of housing and hospitality, creating vibrant communities for mature renters and older adults. They believe our real estate portfolio is unmatched, located in highly attractive micro markets wi",
-    "forward_pe": 83.5,
-    "price_to_book": 3.74,
+    "forward_pe": 82.5,
+    "price_to_book": 3.7,
     "beta": 0.79,
     "short_ratio": 5.81
   },
@@ -2032,9 +2032,9 @@
       "d": "2026-11-30",
       "o": 249.89,
       "h": 251.26,
-      "l": 247.59,
-      "c": 248.39,
-      "v": 589978
+      "l": 245.29,
+      "c": 245.35,
+      "v": 5922491
     }
   ],
   "analyst": {
@@ -2042,7 +2042,7 @@
     "target_mean": 265.45,
     "target_median": 265.5,
     "target_high": 292.0,
-    "analyst_upside_pct": 6.9,
+    "analyst_upside_pct": 8.2,
     "consensus_rating": "BUY",
     "recommendations": {
       "strong_buy": 6,
@@ -2088,38 +2088,38 @@
   "sigma_gex": {
     "option_source": "WELL",
     "anchor_price": 240.34,
-    "atm_iv_pct": 25.23,
+    "atm_iv_pct": 29.1,
     "front_expiration": "2026-12-18",
     "front_dte": 18,
     "is_monthly_fallback": true,
-    "expected_move_usd": 17.5,
-    "band_width_pct": 7.28,
-    "upper_1s": 257.84,
-    "lower_1s": 222.84,
-    "upper_2s": 275.35,
-    "lower_2s": 205.33,
-    "z_score": 0.46,
-    "tl_range": 73,
+    "expected_move_usd": 20.19,
+    "band_width_pct": 8.4,
+    "upper_1s": 260.53,
+    "lower_1s": 220.15,
+    "upper_2s": 280.71,
+    "lower_2s": 199.97,
+    "z_score": 0.25,
+    "tl_range": 62,
     "tl_range_zone": "CRUISE",
     "anchor_cycle": "MONTHLY_OPEX",
     "band_status": "NORMAL",
-    "net_gex_m": 4.18,
+    "net_gex_m": 3.35,
     "gamma_regime": "LONG_GAMMA",
     "zero_gamma": 245.0,
-    "gex_s1": 220.0,
-    "gex_s2": 230.0,
-    "gex_r1": 260.0,
-    "gex_r2": 250.0,
-    "support_gex_share_pct": 4.2,
-    "sigma_gex_confluence": true,
+    "gex_s1": 230.0,
+    "gex_s2": 220.0,
+    "gex_r1": 250.0,
+    "gex_r2": 260.0,
+    "support_gex_share_pct": 5.4,
+    "sigma_gex_confluence": false,
     "weekly_struct_overlap": false,
     "pc_oi_ratio": 0.57,
-    "pc_vol_ratio": 1.35,
+    "pc_vol_ratio": 1.32,
     "gex_profile": [
       {
         "strike": 180.0,
-        "net_gex_m": -0.007,
-        "weekly_gex_m": -0.007
+        "net_gex_m": -0.004,
+        "weekly_gex_m": -0.004
       },
       {
         "strike": 185.0,
@@ -2128,58 +2128,58 @@
       },
       {
         "strike": 190.0,
+        "net_gex_m": -0.023,
+        "weekly_gex_m": -0.023
+      },
+      {
+        "strike": 195.0,
         "net_gex_m": -0.018,
         "weekly_gex_m": -0.018
       },
       {
-        "strike": 195.0,
-        "net_gex_m": -0.017,
-        "weekly_gex_m": -0.017
-      },
-      {
         "strike": 200.0,
-        "net_gex_m": -0.015,
-        "weekly_gex_m": -0.015
+        "net_gex_m": -0.023,
+        "weekly_gex_m": -0.023
       },
       {
         "strike": 210.0,
-        "net_gex_m": -0.068,
-        "weekly_gex_m": -0.068
+        "net_gex_m": -0.084,
+        "weekly_gex_m": -0.084
       },
       {
         "strike": 220.0,
-        "net_gex_m": -0.224,
-        "weekly_gex_m": -0.224
+        "net_gex_m": -0.182,
+        "weekly_gex_m": -0.182
       },
       {
         "strike": 230.0,
-        "net_gex_m": -0.196,
-        "weekly_gex_m": -0.196
+        "net_gex_m": -0.245,
+        "weekly_gex_m": -0.245
       },
       {
         "strike": 240.0,
-        "net_gex_m": 0.429,
-        "weekly_gex_m": 0.429
+        "net_gex_m": 0.412,
+        "weekly_gex_m": 0.412
       },
       {
         "strike": 250.0,
-        "net_gex_m": 1.467,
-        "weekly_gex_m": 1.467
+        "net_gex_m": 1.319,
+        "weekly_gex_m": 1.319
       },
       {
         "strike": 260.0,
-        "net_gex_m": 1.505,
-        "weekly_gex_m": 1.505
+        "net_gex_m": 1.144,
+        "weekly_gex_m": 1.144
       },
       {
         "strike": 270.0,
-        "net_gex_m": 1.255,
-        "weekly_gex_m": 1.255
+        "net_gex_m": 0.992,
+        "weekly_gex_m": 0.992
       },
       {
         "strike": 280.0,
-        "net_gex_m": 0.073,
-        "weekly_gex_m": 0.073
+        "net_gex_m": 0.064,
+        "weekly_gex_m": 0.064
       },
       {
         "strike": 290.0,
@@ -2197,17 +2197,17 @@
     "opex_cycle": "2026-11",
     "earnings_anchor_price": 240.61,
     "earnings_anchor_date": "2026-10-26",
-    "earnings_drift_pct": 3.23,
+    "earnings_drift_pct": 1.97,
     "earnings_anchor_label": "직전 실적 기준선"
   },
   "technicals": {
-    "chart_score": 100,
-    "rsi14": 60.0,
+    "chart_score": 80,
+    "rsi14": 54.8,
     "rsi_divergence": "NONE",
-    "ma5": 246.07,
-    "ma20": 245.09,
-    "ma50": 236.7,
-    "ma200": 223.96,
+    "ma5": 245.46,
+    "ma20": 244.94,
+    "ma50": 236.64,
+    "ma200": 223.95,
     "below_ma20_2d": false
   },
   "band_recap": [
@@ -2245,7 +2245,7 @@
       "lower_1s": 230.6,
       "close": 249.69,
       "close_z": 0.96,
-      "next_week_ret_pct": -0.52
+      "next_week_ret_pct": -1.74
     }
   ],
   "intraday_30m": [
@@ -2668,10 +2668,58 @@
     {
       "t": "2026-11-30 12:30",
       "o": 247.96,
-      "h": 248.51,
+      "h": 249.15,
       "l": 247.87,
-      "c": 248.39,
-      "v": 33039
+      "c": 249.13,
+      "v": 98575
+    },
+    {
+      "t": "2026-11-30 13:00",
+      "o": 249.17,
+      "h": 249.54,
+      "l": 249.11,
+      "c": 249.39,
+      "v": 282081
+    },
+    {
+      "t": "2026-11-30 13:30",
+      "o": 249.38,
+      "h": 249.49,
+      "l": 249.02,
+      "c": 249.29,
+      "v": 63104
+    },
+    {
+      "t": "2026-11-30 14:00",
+      "o": 249.35,
+      "h": 249.56,
+      "l": 249.03,
+      "c": 249.49,
+      "v": 81623
+    },
+    {
+      "t": "2026-11-30 14:30",
+      "o": 249.44,
+      "h": 249.51,
+      "l": 249.14,
+      "c": 249.2,
+      "v": 1299131
+    },
+    {
+      "t": "2026-11-30 15:00",
+      "o": 249.24,
+      "h": 249.46,
+      "l": 247.88,
+      "c": 248.37,
+      "v": 130963
+    },
+    {
+      "t": "2026-11-30 15:30",
+      "o": 248.47,
+      "h": 248.61,
+      "l": 245.27,
+      "c": 245.32,
+      "v": 788159
     }
   ],
   "yearly_weekly_closes": [
@@ -2881,25 +2929,25 @@
     },
     {
       "d": "2026-12-04",
-      "c": 248.39
+      "c": 245.35
     }
   ],
   "valuation": {
     "ticker": "WELL",
     "industry": "Market",
-    "market_cap_m": 168786.0,
-    "enterprise_value_m": 182949.6,
+    "market_cap_m": 166720.2,
+    "enterprise_value_m": 180883.8,
     "verdict": "OVERVALUED",
     "intrinsic_value": 0.0,
     "margin_of_safety_pct": -100.0,
     "wacc_breakdown": {
-      "rf_pct": 4.85,
+      "rf_pct": 4.94,
       "erp_pct": 4.6,
       "beta": 1.09,
-      "cost_of_equity_pct": 9.86,
+      "cost_of_equity_pct": 9.96,
       "synthetic_rating": "BB",
-      "cost_of_debt_pretax_pct": 8.05,
-      "wacc_pct": 9.51
+      "cost_of_debt_pretax_pct": 8.14,
+      "wacc_pct": 9.59
     },
     "inputs_default": {
       "current_op_margin_pct": 0.0,
@@ -2912,7 +2960,7 @@
       "rev_growth_5y_pct": 23.7,
       "target_op_margin_pct": 5.6,
       "sales_to_capital": 1.6,
-      "wacc_pct": 9.51,
+      "wacc_pct": 9.59,
       "terminal_growth_pct": 3.5,
       "tax_rate_pct": 21.0,
       "terminal_roic_pct": 14.0
@@ -2959,7 +3007,7 @@
       ],
       "rows": [
         {
-          "wacc_pct": 8.51,
+          "wacc_pct": 8.59,
           "values": [
             0.0,
             0.0,
@@ -2969,7 +3017,7 @@
           ]
         },
         {
-          "wacc_pct": 9.01,
+          "wacc_pct": 9.09,
           "values": [
             0.0,
             0.0,
@@ -2979,7 +3027,7 @@
           ]
         },
         {
-          "wacc_pct": 9.51,
+          "wacc_pct": 9.59,
           "values": [
             0.0,
             0.0,
@@ -2989,7 +3037,7 @@
           ]
         },
         {
-          "wacc_pct": 10.01,
+          "wacc_pct": 10.09,
           "values": [
             0.0,
             0.0,
@@ -2999,7 +3047,7 @@
           ]
         },
         {
-          "wacc_pct": 10.51,
+          "wacc_pct": 10.59,
           "values": [
             0.0,
             0.0,
@@ -3011,16 +3059,16 @@
       ]
     },
     "multiples": {
-      "pe": 175.5,
+      "pe": 173.3,
       "p_fcf": null,
       "fcf_yield_pct": null,
-      "ev_sales": 21.64,
+      "ev_sales": 21.4,
       "ev_ebitda": null,
       "industry_median_pe": 22.0,
       "industry_median_ev_ebitda": 14.0,
       "industry_median_ev_sales": 3.0
     },
-    "updated_at": "2026-11-30T17:48:20Z"
+    "updated_at": "2026-11-30T23:21:57Z"
   },
   "financials": {
     "annual": [
@@ -3509,12 +3557,12 @@
   },
   "superinvestors": [],
   "signals": {
-    "sigma_gex_confluence": true,
+    "sigma_gex_confluence": false,
     "value_oversold_confluence": false,
     "insider_cluster_buy": false,
     "rsi_divergence": "NONE"
   },
-  "updated_at": "2026-11-30T17:48:23Z",
+  "updated_at": "2026-11-30T23:22:00Z",
   "falsification": {
     "status": "WARNING",
     "triggered_count": 0,
@@ -3524,22 +3572,22 @@
       {
         "code": "GEX_FLOOR_BREACH",
         "label": "옵션 GEX 핵심 지지선(S1) 방어",
-        "threshold": "S1 $220.0 유지 (숏감마 하회 시 기각)",
-        "current": "현재가 $248.39 · LONG_GAMMA",
+        "threshold": "S1 $230.0 유지 (숏감마 하회 시 기각)",
+        "current": "현재가 $245.35 · LONG_GAMMA",
         "state": "PASS"
       },
       {
         "code": "TREND_BREAKDOWN",
         "label": "단기 추세선(20일선·정배열) 유지",
         "threshold": "20일선 2거래일 이탈 & 차트점수 ≤40",
-        "current": "차트점수 100/100 · 20일선 2일하회 아니오",
+        "current": "차트점수 80/100 · 20일선 2일하회 아니오",
         "state": "PASS"
       },
       {
         "code": "VALUATION_STRETCH",
         "label": "안전마진 및 단기 변동성 기준선",
         "threshold": "안전마진 ≤-25% 또는 Z ≥+1.8σ",
-        "current": "안전마진 -100.0% · +0.46σ",
+        "current": "안전마진 -100.0% · +0.25σ",
         "state": "WARN"
       },
       {
@@ -3555,26 +3603,26 @@
   },
   "snowflake": {
     "value": 1,
-    "future": 3,
+    "future": 4,
     "past": 3,
     "health": 2,
     "dividend": 3,
-    "total": 12
+    "total": 13
   },
   "truthline_target": {
-    "target_price": 166.94,
-    "bear_target": 120.2,
-    "bull_target": 213.68,
-    "base_ensemble_price": 182.74,
-    "upside_pct": -32.8,
+    "target_price": 166.44,
+    "bear_target": 119.84,
+    "bull_target": 213.04,
+    "base_ensemble_price": 182.19,
+    "upside_pct": -32.2,
     "confidence_grade": "C",
-    "model_dispersion_pct": 43.5,
+    "model_dispersion_pct": 44.0,
     "tactical_signal": "TRIM_OVERVALUED",
     "profile_type": "HIGH_GROWTH",
     "profile_label_ko": "고성장 테크형",
     "models": {
       "dcf": null,
-      "rel": 99.36,
+      "rel": 98.14,
       "street": 252.22,
       "fcf": null
     },
@@ -4034,8 +4082,8 @@
       },
       {
         "d": "2026-11-30",
-        "c": 248.39,
-        "beta_idx": 220.87
+        "c": 245.35,
+        "beta_idx": 221.1
       }
     ],
     "phases": [
@@ -4161,33 +4209,33 @@
         "start_date": "2026-09-18",
         "end_date": "2026-11-30",
         "start_px": 228.87,
-        "end_px": 248.39,
-        "return_pct": 8.5,
-        "market_factor_pct": -4.2,
-        "alpha_factor_pct": 12.7,
+        "end_px": 245.35,
+        "return_pct": 7.2,
+        "market_factor_pct": -4.1,
+        "alpha_factor_pct": 11.3,
         "insight": "시장 흐름을 상회하는 기업 고유 동력(Alpha)이 주가를 강하게 견인한 구간입니다.",
-        "summary": "2026-09-18 ~ 2026-11-30 기간 동안 WELL은(는) +8.5% 변동했습니다. 베타(1.09) 기반 시장 요인은 -4.2%p, 시장 외 기업 고유 요인은 +12.7%p로 분해됩니다.",
+        "summary": "2026-09-18 ~ 2026-11-30 기간 동안 WELL은(는) +7.2% 변동했습니다. 베타(1.09) 기반 시장 요인은 -4.1%p, 시장 외 기업 고유 요인은 +11.3%p로 분해됩니다.",
         "events": [
           {
             "date": "2026-10-27",
             "tag": "8-K",
             "title": "8-K",
-            "impact_pct": 4.4,
-            "detail": "SEC EDGAR 공식 8-K 공시 구간 — 시장 외 고유 요인 +12.7%p 반영."
+            "impact_pct": 4.0,
+            "detail": "SEC EDGAR 공식 8-K 공시 구간 — 시장 외 고유 요인 +11.3%p 반영."
           },
           {
             "date": "2026-10-27",
             "tag": "10-Q",
             "title": "10-Q",
-            "impact_pct": 4.4,
-            "detail": "SEC EDGAR 공식 10-Q 공시 구간 — 시장 외 고유 요인 +12.7%p 반영."
+            "impact_pct": 4.0,
+            "detail": "SEC EDGAR 공식 10-Q 공시 구간 — 시장 외 고유 요인 +11.3%p 반영."
           },
           {
             "date": "2026-10-26",
             "tag": "8-K",
             "title": "8-K",
-            "impact_pct": 4.4,
-            "detail": "SEC EDGAR 공식 8-K 공시 구간 — 시장 외 고유 요인 +12.7%p 반영."
+            "impact_pct": 4.0,
+            "detail": "SEC EDGAR 공식 8-K 공시 구간 — 시장 외 고유 요인 +11.3%p 반영."
           }
         ]
       }
@@ -4197,8 +4245,8 @@
       "bear_target": 207.05,
       "base_target": 265.45,
       "bull_target": 323.85,
-      "bull_upside_pct": 30.4,
-      "bear_downside_pct": -16.6
+      "bull_upside_pct": 32.0,
+      "bear_downside_pct": -15.6
     }
   },
   "watchpoints": [
@@ -4241,23 +4289,23 @@
         },
         {
           "date": "주간 옵션",
-          "label": "±1σ 폭 ±7.28% · LONG_GAMMA"
+          "label": "±1σ 폭 ±8.4% · LONG_GAMMA"
         },
         {
           "date": "현재 위치",
-          "label": "Z-Score +0.46σ · GEX S1 $220.0 테스트"
+          "label": "Z-Score +0.25σ · GEX S1 $230.0 테스트"
         }
       ],
       "bull_branch": {
         "tag": "[강세] 지지 방어",
-        "title": "GEX S1($220.0) 지지 및 롱감마 안착 시 R1($260.0) 향한 반등"
+        "title": "GEX S1($230.0) 지지 및 롱감마 안착 시 R1($250.0) 향한 반등"
       },
       "bear_branch": {
         "tag": "[약세] 기준선 이탈",
         "title": "숏감마 전환 + Zero Gamma($245.0) 이탈 시 FALSIFICATION 기각 경보"
       },
       "checklist": [
-        "주간 -1σ 하단($222.84)과 GEX S1($220.0) 종가 방어 여부를 확인합니다.",
+        "주간 -1σ 하단($220.15)과 GEX S1($230.0) 종가 방어 여부를 확인합니다.",
         "20일 이동평균선 2거래일 연속 하회 여부를 매일 체크합니다."
       ]
     }

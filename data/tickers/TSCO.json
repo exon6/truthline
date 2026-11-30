@@ -5,14 +5,14 @@
   "index_group": "SP500",
   "sector": "Consumer",
   "theme": "Other Specialty Retail",
-  "price": 39.12,
+  "price": 38.96,
   "prev_close": 40.01,
-  "change_pct": -2.21,
-  "hv20_pct": 36.43,
+  "change_pct": -2.62,
+  "hv20_pct": 36.9,
   "fast_info": {
-    "market_cap": 20289195621.25,
+    "market_cap": 20203630487.631607,
     "shares": 518573690.0,
-    "last_volume": 2400031.0,
+    "last_volume": 11644489.0,
     "year_high": 56.28,
     "year_low": 28.36
   },
@@ -22,8 +22,8 @@
     "country": "United States",
     "employees": 54000,
     "summary": "Tractor Supply Company operates as a rural lifestyle retailer in the United States. The company provides various merchandise, including livestock and equine feed and equipment, poultry, fencing, and sprayers and chemicals; companion animal products, such as food, treats, and equipment for dogs, cats, and other small animals, as well as dog wellness products; seasonal and recreation products comprising tractors and riders, lawn and garden, bird feeding, power equipment, and ot",
-    "forward_pe": 19.0,
-    "price_to_book": 7.64,
+    "forward_pe": 18.9,
+    "price_to_book": 7.6,
     "beta": 0.48,
     "short_ratio": 2.38
   },
@@ -2032,9 +2032,9 @@
       "d": "2026-11-30",
       "o": 39.61,
       "h": 39.67,
-      "l": 39.04,
-      "c": 39.12,
-      "v": 2400031
+      "l": 38.74,
+      "c": 38.96,
+      "v": 11644489
     }
   ],
   "analyst": {
@@ -2042,7 +2042,7 @@
     "target_mean": 37.39,
     "target_median": 38.0,
     "target_high": 43.0,
-    "analyst_upside_pct": -4.4,
+    "analyst_upside_pct": -4.0,
     "consensus_rating": "HOLD",
     "recommendations": {
       "strong_buy": 2,
@@ -2088,37 +2088,42 @@
   "sigma_gex": {
     "option_source": "TSCO",
     "anchor_price": 38.44,
-    "atm_iv_pct": 49.32,
+    "atm_iv_pct": 63.62,
     "front_expiration": "2026-12-04",
     "front_dte": 4,
     "is_monthly_fallback": false,
-    "expected_move_usd": 5.47,
-    "band_width_pct": 14.24,
-    "upper_1s": 43.91,
-    "lower_1s": 32.97,
-    "upper_2s": 49.39,
-    "lower_2s": 27.49,
-    "z_score": 0.13,
-    "tl_range": 56,
+    "expected_move_usd": 7.06,
+    "band_width_pct": 18.37,
+    "upper_1s": 45.5,
+    "lower_1s": 31.38,
+    "upper_2s": 52.56,
+    "lower_2s": 24.32,
+    "z_score": 0.07,
+    "tl_range": 54,
     "tl_range_zone": "CRUISE",
     "anchor_cycle": "MONTHLY_OPEX",
     "band_status": "NORMAL",
-    "net_gex_m": 3.02,
+    "net_gex_m": 2.72,
     "gamma_regime": "LONG_GAMMA",
     "zero_gamma": 34.75,
     "gex_s1": 30.0,
     "gex_s2": 33.0,
     "gex_r1": 40.0,
     "gex_r2": 45.0,
-    "support_gex_share_pct": 0.8,
+    "support_gex_share_pct": 0.9,
     "sigma_gex_confluence": false,
     "weekly_struct_overlap": false,
     "pc_oi_ratio": 0.15,
-    "pc_vol_ratio": 0.45,
+    "pc_vol_ratio": 0.59,
     "gex_profile": [
       {
+        "strike": 34.5,
+        "net_gex_m": -0.0,
+        "weekly_gex_m": 0.0
+      },
+      {
         "strike": 35.0,
-        "net_gex_m": 0.542,
+        "net_gex_m": 0.538,
         "weekly_gex_m": -0.002
       },
       {
@@ -2128,7 +2133,7 @@
       },
       {
         "strike": 36.0,
-        "net_gex_m": 0.023,
+        "net_gex_m": 0.022,
         "weekly_gex_m": 0.005
       },
       {
@@ -2138,12 +2143,12 @@
       },
       {
         "strike": 37.0,
-        "net_gex_m": 0.002,
-        "weekly_gex_m": 0.0
+        "net_gex_m": 0.003,
+        "weekly_gex_m": 0.001
       },
       {
         "strike": 37.5,
-        "net_gex_m": -0.003,
+        "net_gex_m": -0.004,
         "weekly_gex_m": -0.003
       },
       {
@@ -2158,33 +2163,33 @@
       },
       {
         "strike": 39.0,
-        "net_gex_m": 0.074,
-        "weekly_gex_m": 0.059
+        "net_gex_m": 0.072,
+        "weekly_gex_m": 0.058
       },
       {
         "strike": 39.5,
-        "net_gex_m": 0.002,
-        "weekly_gex_m": 0.001
+        "net_gex_m": 0.004,
+        "weekly_gex_m": 0.003
       },
       {
         "strike": 40.0,
-        "net_gex_m": 2.175,
-        "weekly_gex_m": 1.222
+        "net_gex_m": 1.906,
+        "weekly_gex_m": 1.057
       },
       {
         "strike": 40.5,
-        "net_gex_m": 0.025,
-        "weekly_gex_m": 0.022
+        "net_gex_m": 0.019,
+        "weekly_gex_m": 0.017
       },
       {
         "strike": 41.0,
-        "net_gex_m": 0.048,
-        "weekly_gex_m": 0.031
+        "net_gex_m": 0.045,
+        "weekly_gex_m": 0.028
       },
       {
         "strike": 41.5,
-        "net_gex_m": 0.015,
-        "weekly_gex_m": 0.015
+        "net_gex_m": 0.014,
+        "weekly_gex_m": 0.014
       },
       {
         "strike": 42.0,
@@ -2193,18 +2198,13 @@
       },
       {
         "strike": 42.5,
-        "net_gex_m": -0.001,
-        "weekly_gex_m": -0.001
+        "net_gex_m": -0.0,
+        "weekly_gex_m": -0.0
       },
       {
         "strike": 43.0,
         "net_gex_m": 0.008,
         "weekly_gex_m": 0.0
-      },
-      {
-        "strike": 43.5,
-        "net_gex_m": -0.001,
-        "weekly_gex_m": -0.001
       }
     ],
     "opex_anchor_price": 38.44,
@@ -2212,17 +2212,17 @@
     "opex_cycle": "2026-11",
     "earnings_anchor_price": 34.73,
     "earnings_anchor_date": "2026-10-22",
-    "earnings_drift_pct": 12.65,
+    "earnings_drift_pct": 12.18,
     "earnings_anchor_label": "직전 실적 기준선"
   },
   "technicals": {
     "chart_score": 80,
-    "rsi14": 61.4,
+    "rsi14": 60.4,
     "rsi_divergence": "NONE",
-    "ma5": 39.3,
-    "ma20": 37.69,
+    "ma5": 39.27,
+    "ma20": 37.68,
     "ma50": 34.66,
-    "ma200": 36.51,
+    "ma200": 36.5,
     "below_ma20_2d": false
   },
   "band_recap": [
@@ -2260,7 +2260,7 @@
       "lower_1s": 36.34,
       "close": 40.01,
       "close_z": 0.75,
-      "next_week_ret_pct": -2.21
+      "next_week_ret_pct": -2.62
     }
   ],
   "intraday_30m": [
@@ -2683,10 +2683,58 @@
     {
       "t": "2026-11-30 12:30",
       "o": 39.14,
-      "h": 39.15,
+      "h": 39.28,
       "l": 39.04,
-      "c": 39.12,
-      "v": 152237
+      "c": 39.22,
+      "v": 306409
+    },
+    {
+      "t": "2026-11-30 13:00",
+      "o": 39.23,
+      "h": 39.26,
+      "l": 39.03,
+      "c": 39.03,
+      "v": 659671
+    },
+    {
+      "t": "2026-11-30 13:30",
+      "o": 39.03,
+      "h": 39.08,
+      "l": 38.94,
+      "c": 39.03,
+      "v": 399376
+    },
+    {
+      "t": "2026-11-30 14:00",
+      "o": 39.04,
+      "h": 39.05,
+      "l": 38.9,
+      "c": 38.9,
+      "v": 240691
+    },
+    {
+      "t": "2026-11-30 14:30",
+      "o": 38.9,
+      "h": 38.9,
+      "l": 38.74,
+      "c": 38.77,
+      "v": 443865
+    },
+    {
+      "t": "2026-11-30 15:00",
+      "o": 38.78,
+      "h": 39.08,
+      "l": 38.76,
+      "c": 38.99,
+      "v": 536880
+    },
+    {
+      "t": "2026-11-30 15:30",
+      "o": 38.97,
+      "h": 39.28,
+      "l": 38.92,
+      "c": 38.95,
+      "v": 2138505
     }
   ],
   "yearly_weekly_closes": [
@@ -2896,25 +2944,25 @@
     },
     {
       "d": "2026-12-04",
-      "c": 39.12
+      "c": 38.96
     }
   ],
   "valuation": {
     "ticker": "TSCO",
     "industry": "Market",
-    "market_cap_m": 20818.9,
-    "enterprise_value_m": 22389.8,
+    "market_cap_m": 20733.7,
+    "enterprise_value_m": 22304.6,
     "verdict": "OVERVALUED",
-    "intrinsic_value": 31.78,
-    "margin_of_safety_pct": -18.8,
+    "intrinsic_value": 31.26,
+    "margin_of_safety_pct": -19.8,
     "wacc_breakdown": {
-      "rf_pct": 4.85,
+      "rf_pct": 4.94,
       "erp_pct": 4.6,
       "beta": 1.07,
-      "cost_of_equity_pct": 9.76,
+      "cost_of_equity_pct": 9.85,
       "synthetic_rating": "AAA",
-      "cost_of_debt_pretax_pct": 5.5,
-      "wacc_pct": 9.34
+      "cost_of_debt_pretax_pct": 5.59,
+      "wacc_pct": 9.42
     },
     "inputs_default": {
       "current_op_margin_pct": 9.45,
@@ -2927,7 +2975,7 @@
       "rev_growth_5y_pct": 3.06,
       "target_op_margin_pct": 11.74,
       "sales_to_capital": 1.6,
-      "wacc_pct": 9.34,
+      "wacc_pct": 9.42,
       "terminal_growth_pct": 3.5,
       "tax_rate_pct": 21.6,
       "terminal_roic_pct": 14.0
@@ -2974,68 +3022,68 @@
       ],
       "rows": [
         {
-          "wacc_pct": 8.34,
+          "wacc_pct": 8.42,
           "values": [
-            37.05,
-            37.98,
-            39.0,
-            40.12,
-            41.37
+            36.45,
+            37.34,
+            38.31,
+            39.38,
+            40.57
           ]
         },
         {
-          "wacc_pct": 8.84,
+          "wacc_pct": 8.92,
           "values": [
-            33.56,
-            34.27,
-            35.03,
-            35.87,
-            36.79
+            33.06,
+            33.74,
+            34.47,
+            35.27,
+            36.14
           ]
         },
         {
-          "wacc_pct": 9.34,
+          "wacc_pct": 9.42,
           "values": [
-            30.63,
-            31.17,
-            31.75,
-            32.38,
-            33.07
+            30.2,
+            30.72,
+            31.28,
+            31.88,
+            32.54
           ]
         },
         {
-          "wacc_pct": 9.84,
+          "wacc_pct": 9.92,
           "values": [
-            28.12,
-            28.54,
-            28.98,
-            29.46,
-            29.98
+            27.75,
+            28.15,
+            28.58,
+            29.04,
+            29.54
           ]
         },
         {
-          "wacc_pct": 10.34,
+          "wacc_pct": 10.42,
           "values": [
-            25.96,
+            25.64,
+            25.95,
             26.28,
-            26.62,
-            26.99,
-            27.38
+            26.63,
+            27.0
           ]
         }
       ]
     },
     "multiples": {
-      "pe": 19.0,
-      "p_fcf": 28.1,
-      "fcf_yield_pct": 3.56,
+      "pe": 18.9,
+      "p_fcf": 28.0,
+      "fcf_yield_pct": 3.57,
       "ev_sales": 1.44,
       "ev_ebitda": 11.4,
       "industry_median_pe": 22.0,
       "industry_median_ev_ebitda": 14.0,
       "industry_median_ev_sales": 3.0
     },
-    "updated_at": "2026-11-30T17:48:20Z"
+    "updated_at": "2026-11-30T23:21:57Z"
   },
   "financials": {
     "annual": [
@@ -3546,7 +3594,7 @@
     "insider_cluster_buy": false,
     "rsi_divergence": "NONE"
   },
-  "updated_at": "2026-11-30T17:48:23Z",
+  "updated_at": "2026-11-30T23:22:00Z",
   "falsification": {
     "status": "INTACT",
     "triggered_count": 0,
@@ -3557,7 +3605,7 @@
         "code": "GEX_FLOOR_BREACH",
         "label": "옵션 GEX 핵심 지지선(S1) 방어",
         "threshold": "S1 $30.0 유지 (숏감마 하회 시 기각)",
-        "current": "현재가 $39.12 · LONG_GAMMA",
+        "current": "현재가 $38.96 · LONG_GAMMA",
         "state": "PASS"
       },
       {
@@ -3571,7 +3619,7 @@
         "code": "VALUATION_STRETCH",
         "label": "안전마진 및 단기 변동성 기준선",
         "threshold": "안전마진 ≤-25% 또는 Z ≥+1.8σ",
-        "current": "안전마진 -18.8% · +0.13σ",
+        "current": "안전마진 -19.8% · +0.07σ",
         "state": "PASS"
       },
       {
@@ -3594,21 +3642,21 @@
     "total": 19
   },
   "truthline_target": {
-    "target_price": 35.64,
-    "bear_target": 25.66,
-    "bull_target": 45.62,
-    "base_ensemble_price": 34.44,
-    "upside_pct": -8.9,
+    "target_price": 35.4,
+    "bear_target": 25.49,
+    "bull_target": 45.31,
+    "base_ensemble_price": 34.2,
+    "upside_pct": -9.1,
     "confidence_grade": "B",
-    "model_dispersion_pct": 24.5,
+    "model_dispersion_pct": 24.7,
     "tactical_signal": "HOLD_FAIR",
     "profile_type": "MATURE_QUALITY",
     "profile_label_ko": "성숙 우량형",
     "models": {
-      "dcf": 31.78,
-      "rel": 46.67,
+      "dcf": 31.26,
+      "rel": 46.6,
       "street": 36.1,
-      "fcf": 23.21
+      "fcf": 23.18
     },
     "weights": {
       "dcf": 40.0,
@@ -4066,8 +4114,8 @@
       },
       {
         "d": "2026-11-30",
-        "c": 39.12,
-        "beta_idx": 58.04
+        "c": 38.96,
+        "beta_idx": 58.1
       }
     ],
     "phases": [
@@ -4193,44 +4241,44 @@
         "start_date": "2026-09-18",
         "end_date": "2026-11-30",
         "start_px": 32.21,
-        "end_px": 39.12,
-        "return_pct": 21.5,
-        "market_factor_pct": -4.1,
-        "alpha_factor_pct": 25.6,
+        "end_px": 38.96,
+        "return_pct": 21.0,
+        "market_factor_pct": -4.0,
+        "alpha_factor_pct": 25.0,
         "insight": "시장 흐름을 상회하는 기업 고유 동력(Alpha)이 주가를 강하게 견인한 구간입니다.",
-        "summary": "2026-09-18 ~ 2026-11-30 기간 동안 TSCO은(는) +21.5% 변동했습니다. 베타(1.07) 기반 시장 요인은 -4.1%p, 시장 외 기업 고유 요인은 +25.6%p로 분해됩니다.",
+        "summary": "2026-09-18 ~ 2026-11-30 기간 동안 TSCO은(는) +21.0% 변동했습니다. 베타(1.07) 기반 시장 요인은 -4.0%p, 시장 외 기업 고유 요인은 +25.0%p로 분해됩니다.",
         "events": [
           {
             "date": "2026-11-05",
             "tag": "10-Q",
             "title": "10-Q TRACTOR SUPPLY COMPANY",
-            "impact_pct": 9.0,
-            "detail": "SEC EDGAR 공식 10-Q 공시 구간 — 시장 외 고유 요인 +25.6%p 반영."
+            "impact_pct": 8.8,
+            "detail": "SEC EDGAR 공식 10-Q 공시 구간 — 시장 외 고유 요인 +25.0%p 반영."
           },
           {
             "date": "2026-11-05",
             "tag": "8-K",
             "title": "8-K TRACTOR SUPPLY COMPANY",
-            "impact_pct": 9.0,
-            "detail": "SEC EDGAR 공식 8-K 공시 구간 — 시장 외 고유 요인 +25.6%p 반영."
+            "impact_pct": 8.8,
+            "detail": "SEC EDGAR 공식 8-K 공시 구간 — 시장 외 고유 요인 +25.0%p 반영."
           },
           {
             "date": "2026-10-22",
             "tag": "8-K",
             "title": "8-K TRACTOR SUPPLY COMPANY",
-            "impact_pct": 9.0,
-            "detail": "SEC EDGAR 공식 8-K 공시 구간 — 시장 외 고유 요인 +25.6%p 반영."
+            "impact_pct": 8.8,
+            "detail": "SEC EDGAR 공식 8-K 공시 구간 — 시장 외 고유 요인 +25.0%p 반영."
           }
         ]
       }
     ],
     "future_scenario": {
       "horizon": "향후 12개월",
-      "bear_target": 26.98,
-      "base_target": 34.59,
-      "bull_target": 44.99,
+      "bear_target": 26.78,
+      "base_target": 34.33,
+      "bull_target": 44.8,
       "bull_upside_pct": 15.0,
-      "bear_downside_pct": -31.0
+      "bear_downside_pct": -31.3
     }
   },
   "watchpoints": [
@@ -4252,7 +4300,7 @@
       ],
       "bull_branch": {
         "tag": "[강세] 2026~2027년",
-        "title": "고마진·성장 유지 시 다모다란 내재가치($31.78) 리레이팅 지속"
+        "title": "고마진·성장 유지 시 다모다란 내재가치($31.26) 리레이팅 지속"
       },
       "bear_branch": {
         "tag": "[약세] 2026~2027년",
@@ -4261,7 +4309,7 @@
       "checklist": [
         "차기 분기 실적에서 매출 성장률(+4.3%) 둔화 여부를 점검합니다.",
         "영업이익률(9.4%) 방어 및 FCF 전환율 유지를 확인합니다.",
-        "다모다란 DCF 안전마진(-18.8%)과 월가 목표가 괴리 축소 여부를 추적합니다."
+        "다모다란 DCF 안전마진(-19.8%)과 월가 목표가 괴리 축소 여부를 추적합니다."
       ]
     },
     {
@@ -4273,11 +4321,11 @@
         },
         {
           "date": "주간 옵션",
-          "label": "±1σ 폭 ±14.24% · LONG_GAMMA"
+          "label": "±1σ 폭 ±18.37% · LONG_GAMMA"
         },
         {
           "date": "현재 위치",
-          "label": "Z-Score +0.13σ · GEX S1 $30.0 테스트"
+          "label": "Z-Score +0.07σ · GEX S1 $30.0 테스트"
         }
       ],
       "bull_branch": {
@@ -4289,7 +4337,7 @@
         "title": "숏감마 전환 + Zero Gamma($34.75) 이탈 시 FALSIFICATION 기각 경보"
       },
       "checklist": [
-        "주간 -1σ 하단($32.97)과 GEX S1($30.0) 종가 방어 여부를 확인합니다.",
+        "주간 -1σ 하단($31.38)과 GEX S1($30.0) 종가 방어 여부를 확인합니다.",
         "20일 이동평균선 2거래일 연속 하회 여부를 매일 체크합니다."
       ]
     }

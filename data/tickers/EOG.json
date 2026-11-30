@@ -5,14 +5,14 @@
   "index_group": "SP500",
   "sector": "Energy",
   "theme": "Oil & Gas Exploration & Production",
-  "price": 152.03,
+  "price": 151.52,
   "prev_close": 148.7,
-  "change_pct": 2.24,
-  "hv20_pct": 34.91,
+  "change_pct": 1.9,
+  "hv20_pct": 34.58,
   "fast_info": {
-    "market_cap": 78825155941.80469,
+    "market_cap": 78560731835.6836,
     "shares": 518484224.0,
-    "last_volume": 1229393.0,
+    "last_volume": 6695006.0,
     "year_high": 165.93,
     "year_low": 101.59
   },
@@ -23,7 +23,7 @@
     "employees": 3400,
     "summary": "EOG Resources, Inc., together with its subsidiaries, explores for, develops, produces, and markets crude oil, natural gas liquids, and natural gas in producing basins in the United States, the Republic of Trinidad and Tobago, and internationally. The company also offers crude oil and condensate, and gathering, processing and marketing. The company was formerly known as Enron Oil & Gas Company. EOG Resources, Inc. was incorporated in 1985 and is headquartered in Houston, Texas",
     "forward_pe": 8.9,
-    "price_to_book": 2.39,
+    "price_to_book": 2.38,
     "beta": 0.27,
     "short_ratio": 5.22
   },
@@ -2033,8 +2033,8 @@
       "o": 150.91,
       "h": 152.65,
       "l": 150.68,
-      "c": 152.03,
-      "v": 1229393
+      "c": 151.52,
+      "v": 6695006
     }
   ],
   "analyst": {
@@ -2042,7 +2042,7 @@
     "target_mean": 167.59,
     "target_median": 167.0,
     "target_high": 200.0,
-    "analyst_upside_pct": 10.2,
+    "analyst_upside_pct": 10.6,
     "consensus_rating": "HOLD",
     "recommendations": {
       "strong_buy": 1,
@@ -2088,29 +2088,29 @@
   "sigma_gex": {
     "option_source": "EOG",
     "anchor_price": 148.6,
-    "atm_iv_pct": 34.31,
+    "atm_iv_pct": 39.34,
     "front_expiration": "2026-12-04",
     "front_dte": 4,
     "is_monthly_fallback": false,
-    "expected_move_usd": 14.72,
-    "band_width_pct": 9.91,
-    "upper_1s": 163.32,
-    "lower_1s": 133.88,
-    "upper_2s": 178.04,
-    "lower_2s": 119.16,
-    "z_score": 0.23,
-    "tl_range": 62,
+    "expected_move_usd": 16.88,
+    "band_width_pct": 11.36,
+    "upper_1s": 165.48,
+    "lower_1s": 131.72,
+    "upper_2s": 182.35,
+    "lower_2s": 114.85,
+    "z_score": 0.17,
+    "tl_range": 59,
     "tl_range_zone": "CRUISE",
     "anchor_cycle": "MONTHLY_OPEX",
     "band_status": "NORMAL",
-    "net_gex_m": 4.42,
+    "net_gex_m": 3.9,
     "gamma_regime": "LONG_GAMMA",
-    "zero_gamma": 148.5,
+    "zero_gamma": 149.5,
     "gex_s1": 140.0,
     "gex_s2": 145.0,
     "gex_r1": 155.0,
     "gex_r2": 160.0,
-    "support_gex_share_pct": 5.1,
+    "support_gex_share_pct": 5.8,
     "sigma_gex_confluence": false,
     "weekly_struct_overlap": false,
     "pc_oi_ratio": 0.48,
@@ -2123,13 +2123,13 @@
       },
       {
         "strike": 140.0,
-        "net_gex_m": -0.287,
+        "net_gex_m": -0.3,
         "weekly_gex_m": -0.001
       },
       {
         "strike": 141.0,
         "net_gex_m": -0.007,
-        "weekly_gex_m": -0.0
+        "weekly_gex_m": -0.001
       },
       {
         "strike": 142.0,
@@ -2148,13 +2148,13 @@
       },
       {
         "strike": 145.0,
-        "net_gex_m": -0.146,
+        "net_gex_m": -0.168,
         "weekly_gex_m": -0.002
       },
       {
         "strike": 146.0,
-        "net_gex_m": 0.26,
-        "weekly_gex_m": 0.133
+        "net_gex_m": 0.248,
+        "weekly_gex_m": 0.125
       },
       {
         "strike": 147.0,
@@ -2163,47 +2163,47 @@
       },
       {
         "strike": 148.0,
-        "net_gex_m": 0.186,
+        "net_gex_m": 0.185,
         "weekly_gex_m": 0.1
       },
       {
         "strike": 149.0,
-        "net_gex_m": 0.016,
-        "weekly_gex_m": 0.011
+        "net_gex_m": 0.015,
+        "weekly_gex_m": 0.01
       },
       {
         "strike": 150.0,
-        "net_gex_m": 0.689,
-        "weekly_gex_m": 0.122
+        "net_gex_m": 0.628,
+        "weekly_gex_m": 0.112
       },
       {
         "strike": 152.5,
-        "net_gex_m": 0.397,
-        "weekly_gex_m": 0.028
+        "net_gex_m": 0.335,
+        "weekly_gex_m": 0.015
       },
       {
         "strike": 155.0,
         "net_gex_m": 1.432,
-        "weekly_gex_m": 0.254
+        "weekly_gex_m": 0.229
       },
       {
         "strike": 157.5,
-        "net_gex_m": -0.021,
-        "weekly_gex_m": -0.067
+        "net_gex_m": -0.024,
+        "weekly_gex_m": -0.069
       },
       {
         "strike": 160.0,
-        "net_gex_m": 0.883,
-        "weekly_gex_m": 0.008
+        "net_gex_m": 0.686,
+        "weekly_gex_m": 0.007
       },
       {
         "strike": 162.5,
-        "net_gex_m": 0.057,
-        "weekly_gex_m": 0.014
+        "net_gex_m": 0.053,
+        "weekly_gex_m": 0.012
       },
       {
         "strike": 165.0,
-        "net_gex_m": 0.31,
+        "net_gex_m": 0.291,
         "weekly_gex_m": 0.003
       }
     ],
@@ -2212,16 +2212,16 @@
     "opex_cycle": "2026-11",
     "earnings_anchor_price": 144.89,
     "earnings_anchor_date": "2026-11-05",
-    "earnings_drift_pct": 4.93,
+    "earnings_drift_pct": 4.58,
     "earnings_anchor_label": "직전 실적 기준선"
   },
   "technicals": {
     "chart_score": 100,
-    "rsi14": 51.1,
+    "rsi14": 50.3,
     "rsi_divergence": "NONE",
-    "ma5": 148.19,
-    "ma20": 150.95,
-    "ma50": 150.62,
+    "ma5": 148.09,
+    "ma20": 150.92,
+    "ma50": 150.61,
     "ma200": 141.07,
     "below_ma20_2d": false
   },
@@ -2260,7 +2260,7 @@
       "lower_1s": 141.5,
       "close": 148.7,
       "close_z": 0.01,
-      "next_week_ret_pct": 2.24
+      "next_week_ret_pct": 1.9
     }
   ],
   "intraday_30m": [
@@ -2662,7 +2662,7 @@
       "h": 152.29,
       "l": 151.42,
       "c": 152.19,
-      "v": 165315
+      "v": 165310
     },
     {
       "t": "2026-11-30 11:30",
@@ -2670,23 +2670,71 @@
       "h": 152.65,
       "l": 152.01,
       "c": 152.13,
-      "v": 1159776
+      "v": 158509
     },
     {
       "t": "2026-11-30 12:00",
       "o": 152.17,
       "h": 152.33,
       "l": 152.02,
-      "c": 152.09,
-      "v": 125318
+      "c": 152.1,
+      "v": 128379
     },
     {
       "t": "2026-11-30 12:30",
       "o": 152.07,
-      "h": 152.14,
+      "h": 152.36,
       "l": 151.98,
-      "c": 152.03,
-      "v": 41139
+      "c": 152.05,
+      "v": 115536
+    },
+    {
+      "t": "2026-11-30 13:00",
+      "o": 151.98,
+      "h": 152.16,
+      "l": 151.85,
+      "c": 151.92,
+      "v": 96459
+    },
+    {
+      "t": "2026-11-30 13:30",
+      "o": 151.93,
+      "h": 152.09,
+      "l": 151.68,
+      "c": 151.9,
+      "v": 189004
+    },
+    {
+      "t": "2026-11-30 14:00",
+      "o": 151.93,
+      "h": 152.02,
+      "l": 151.37,
+      "c": 151.55,
+      "v": 342387
+    },
+    {
+      "t": "2026-11-30 14:30",
+      "o": 151.57,
+      "h": 151.73,
+      "l": 151.11,
+      "c": 151.59,
+      "v": 188143
+    },
+    {
+      "t": "2026-11-30 15:00",
+      "o": 151.66,
+      "h": 152.03,
+      "l": 151.53,
+      "c": 151.94,
+      "v": 253130
+    },
+    {
+      "t": "2026-11-30 15:30",
+      "o": 151.91,
+      "h": 152.5,
+      "l": 151.48,
+      "c": 151.48,
+      "v": 692682
     }
   ],
   "yearly_weekly_closes": [
@@ -2896,25 +2944,25 @@
     },
     {
       "d": "2026-12-04",
-      "c": 152.03
+      "c": 151.52
     }
   ],
   "valuation": {
     "ticker": "EOG",
     "industry": "Market",
-    "market_cap_m": 83008.4,
-    "enterprise_value_m": 87548.4,
-    "verdict": "FAIR",
-    "intrinsic_value": 130.45,
-    "margin_of_safety_pct": -14.2,
+    "market_cap_m": 82729.9,
+    "enterprise_value_m": 87269.9,
+    "verdict": "OVERVALUED",
+    "intrinsic_value": 128.37,
+    "margin_of_safety_pct": -15.3,
     "wacc_breakdown": {
-      "rf_pct": 4.85,
+      "rf_pct": 4.94,
       "erp_pct": 4.6,
       "beta": 1.08,
-      "cost_of_equity_pct": 9.8,
+      "cost_of_equity_pct": 9.89,
       "synthetic_rating": "AAA",
-      "cost_of_debt_pretax_pct": 5.5,
-      "wacc_pct": 9.32
+      "cost_of_debt_pretax_pct": 5.59,
+      "wacc_pct": 9.41
     },
     "inputs_default": {
       "current_op_margin_pct": 28.21,
@@ -2927,7 +2975,7 @@
       "rev_growth_5y_pct": 9.25,
       "target_op_margin_pct": 25.77,
       "sales_to_capital": 1.6,
-      "wacc_pct": 9.32,
+      "wacc_pct": 9.41,
       "terminal_growth_pct": 3.5,
       "tax_rate_pct": 21.7,
       "terminal_roic_pct": 14.0
@@ -2974,68 +3022,68 @@
       ],
       "rows": [
         {
-          "wacc_pct": 8.32,
+          "wacc_pct": 8.41,
           "values": [
-            151.49,
-            155.26,
-            159.41,
-            163.98,
-            169.05
+            148.79,
+            152.39,
+            156.32,
+            160.65,
+            165.45
           ]
         },
         {
-          "wacc_pct": 8.82,
+          "wacc_pct": 8.91,
           "values": [
-            137.57,
-            140.46,
-            143.59,
-            147.0,
-            150.75
+            135.32,
+            138.07,
+            141.05,
+            144.3,
+            147.85
           ]
         },
         {
-          "wacc_pct": 9.32,
+          "wacc_pct": 9.41,
           "values": [
-            125.87,
-            128.09,
-            130.49,
-            133.08,
-            135.89
+            123.95,
+            126.08,
+            128.36,
+            130.83,
+            133.51
           ]
         },
         {
-          "wacc_pct": 9.82,
+          "wacc_pct": 9.91,
           "values": [
-            115.88,
-            117.61,
-            119.46,
-            121.44,
-            123.58
+            114.23,
+            115.89,
+            117.66,
+            119.55,
+            121.58
           ]
         },
         {
-          "wacc_pct": 10.32,
+          "wacc_pct": 10.41,
           "values": [
-            107.26,
-            108.61,
-            110.05,
-            111.58,
-            113.21
+            105.83,
+            107.12,
+            108.5,
+            109.96,
+            111.52
           ]
         }
       ]
     },
     "multiples": {
-      "pe": 16.7,
+      "pe": 16.6,
       "p_fcf": null,
       "fcf_yield_pct": null,
-      "ev_sales": 3.87,
-      "ev_ebitda": 8.1,
+      "ev_sales": 3.86,
+      "ev_ebitda": 8.0,
       "industry_median_pe": 22.0,
       "industry_median_ev_ebitda": 14.0,
       "industry_median_ev_sales": 3.0
     },
-    "updated_at": "2026-11-30T17:48:20Z"
+    "updated_at": "2026-11-30T23:21:57Z"
   },
   "financials": {
     "annual": [
@@ -3529,7 +3577,7 @@
     "insider_cluster_buy": false,
     "rsi_divergence": "NONE"
   },
-  "updated_at": "2026-11-30T17:48:22Z",
+  "updated_at": "2026-11-30T23:21:59Z",
   "falsification": {
     "status": "WARNING",
     "triggered_count": 0,
@@ -3540,7 +3588,7 @@
         "code": "GEX_FLOOR_BREACH",
         "label": "옵션 GEX 핵심 지지선(S1) 방어",
         "threshold": "S1 $140.0 유지 (숏감마 하회 시 기각)",
-        "current": "현재가 $152.03 · LONG_GAMMA",
+        "current": "현재가 $151.52 · LONG_GAMMA",
         "state": "PASS"
       },
       {
@@ -3554,7 +3602,7 @@
         "code": "VALUATION_STRETCH",
         "label": "안전마진 및 단기 변동성 기준선",
         "threshold": "안전마진 ≤-25% 또는 Z ≥+1.8σ",
-        "current": "안전마진 -14.2% · +0.23σ",
+        "current": "안전마진 -15.3% · +0.17σ",
         "state": "PASS"
       },
       {
@@ -3577,19 +3625,19 @@
     "total": 17
   },
   "truthline_target": {
-    "target_price": 155.01,
-    "bear_target": 111.61,
-    "bull_target": 198.41,
-    "base_ensemble_price": 167.32,
-    "upside_pct": 2.0,
+    "target_price": 154.47,
+    "bear_target": 111.22,
+    "bull_target": 197.72,
+    "base_ensemble_price": 166.74,
+    "upside_pct": 1.9,
     "confidence_grade": "B",
-    "model_dispersion_pct": 24.5,
+    "model_dispersion_pct": 25.4,
     "tactical_signal": "HOLD_FAIR",
     "profile_type": "MATURE_QUALITY",
     "profile_label_ko": "성숙 우량형",
     "models": {
-      "dcf": 130.45,
-      "rel": 231.52,
+      "dcf": 128.37,
+      "rel": 232.98,
       "street": 158.65,
       "fcf": null
     },
@@ -4048,8 +4096,8 @@
       },
       {
         "d": "2026-11-30",
-        "c": 152.03,
-        "beta_idx": 118.76
+        "c": 151.52,
+        "beta_idx": 118.88
       }
     ],
     "phases": [
@@ -4182,44 +4230,44 @@
         "start_date": "2026-09-18",
         "end_date": "2026-11-30",
         "start_px": 144.23,
-        "end_px": 152.03,
-        "return_pct": 5.4,
-        "market_factor_pct": -4.2,
-        "alpha_factor_pct": 9.6,
+        "end_px": 151.52,
+        "return_pct": 5.1,
+        "market_factor_pct": -4.1,
+        "alpha_factor_pct": 9.2,
         "insight": "시장 흐름을 상회하는 기업 고유 동력(Alpha)이 주가를 강하게 견인한 구간입니다.",
-        "summary": "2026-09-18 ~ 2026-11-30 기간 동안 EOG은(는) +5.4% 변동했습니다. 베타(1.08) 기반 시장 요인은 -4.2%p, 시장 외 기업 고유 요인은 +9.6%p로 분해됩니다.",
+        "summary": "2026-09-18 ~ 2026-11-30 기간 동안 EOG은(는) +5.1% 변동했습니다. 베타(1.08) 기반 시장 요인은 -4.1%p, 시장 외 기업 고유 요인은 +9.2%p로 분해됩니다.",
         "events": [
           {
             "date": "2026-11-05",
             "tag": "10-Q",
             "title": "10-Q",
-            "impact_pct": 3.4,
-            "detail": "SEC EDGAR 공식 10-Q 공시 구간 — 시장 외 고유 요인 +9.6%p 반영."
+            "impact_pct": 3.2,
+            "detail": "SEC EDGAR 공식 10-Q 공시 구간 — 시장 외 고유 요인 +9.2%p 반영."
           },
           {
             "date": "2026-11-05",
             "tag": "8-K",
             "title": "8-K",
-            "impact_pct": 3.4,
-            "detail": "SEC EDGAR 공식 8-K 공시 구간 — 시장 외 고유 요인 +9.6%p 반영."
+            "impact_pct": 3.2,
+            "detail": "SEC EDGAR 공식 8-K 공시 구간 — 시장 외 고유 요인 +9.2%p 반영."
           },
           {
             "date": "2026-10-08",
             "tag": "8-K",
             "title": "8-K",
-            "impact_pct": 3.4,
-            "detail": "SEC EDGAR 공식 8-K 공시 구간 — 시장 외 고유 요인 +9.6%p 반영."
+            "impact_pct": 3.2,
+            "detail": "SEC EDGAR 공식 8-K 공시 구간 — 시장 외 고유 요인 +9.2%p 반영."
           }
         ]
       }
     ],
     "future_scenario": {
       "horizon": "향후 12개월",
-      "bear_target": 116.24,
-      "base_target": 149.02,
+      "bear_target": 115.42,
+      "base_target": 147.98,
       "bull_target": 200.0,
-      "bull_upside_pct": 31.6,
-      "bear_downside_pct": -23.5
+      "bull_upside_pct": 32.0,
+      "bear_downside_pct": -23.8
     }
   },
   "watchpoints": [
@@ -4241,7 +4289,7 @@
       ],
       "bull_branch": {
         "tag": "[강세] 2026~2027년",
-        "title": "고마진·성장 유지 시 다모다란 내재가치($130.45) 리레이팅 지속"
+        "title": "고마진·성장 유지 시 다모다란 내재가치($128.37) 리레이팅 지속"
       },
       "bear_branch": {
         "tag": "[약세] 2026~2027년",
@@ -4250,7 +4298,7 @@
       "checklist": [
         "차기 분기 실적에서 매출 성장률(-4.5%) 둔화 여부를 점검합니다.",
         "영업이익률(28.2%) 방어 및 FCF 전환율 유지를 확인합니다.",
-        "다모다란 DCF 안전마진(-14.2%)과 월가 목표가 괴리 축소 여부를 추적합니다."
+        "다모다란 DCF 안전마진(-15.3%)과 월가 목표가 괴리 축소 여부를 추적합니다."
       ]
     },
     {
@@ -4262,11 +4310,11 @@
         },
         {
           "date": "주간 옵션",
-          "label": "±1σ 폭 ±9.91% · LONG_GAMMA"
+          "label": "±1σ 폭 ±11.36% · LONG_GAMMA"
         },
         {
           "date": "현재 위치",
-          "label": "Z-Score +0.23σ · GEX S1 $140.0 테스트"
+          "label": "Z-Score +0.17σ · GEX S1 $140.0 테스트"
         }
       ],
       "bull_branch": {
@@ -4275,10 +4323,10 @@
       },
       "bear_branch": {
         "tag": "[약세] 기준선 이탈",
-        "title": "숏감마 전환 + Zero Gamma($148.5) 이탈 시 FALSIFICATION 기각 경보"
+        "title": "숏감마 전환 + Zero Gamma($149.5) 이탈 시 FALSIFICATION 기각 경보"
       },
       "checklist": [
-        "주간 -1σ 하단($133.88)과 GEX S1($140.0) 종가 방어 여부를 확인합니다.",
+        "주간 -1σ 하단($131.72)과 GEX S1($140.0) 종가 방어 여부를 확인합니다.",
         "20일 이동평균선 2거래일 연속 하회 여부를 매일 체크합니다."
       ]
     }

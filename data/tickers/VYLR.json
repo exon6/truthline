@@ -5,14 +5,14 @@
   "index_group": "SP500",
   "sector": "Consumer Staples",
   "theme": "Agricultural Products & Services",
-  "price": 68.49,
+  "price": 67.58,
   "prev_close": 70.58,
-  "change_pct": -2.97,
-  "hv20_pct": 30.27,
+  "change_pct": -4.25,
+  "hv20_pct": 32.08,
   "fast_info": {
-    "market_cap": 45700248416.83945,
+    "market_cap": 45096339989.26834,
     "shares": 667303030.0,
-    "last_volume": 1379225.0,
+    "last_volume": 11598826.0,
     "year_high": 77.39,
     "year_low": 65.0
   },
@@ -22,8 +22,8 @@
     "country": "United States",
     "employees": 21500,
     "summary": "Vylor Inc. operates as a seed and genetics company. It delivers a pipeline in the industry's elite germplasm and transformative sciences, such as biotechnology and gene editing. The company was founded in 1802 and is based in Johnston, Iowa.",
-    "forward_pe": 25.9,
-    "price_to_book": 1.87,
+    "forward_pe": 25.6,
+    "price_to_book": 1.84,
     "beta": 0.6,
     "short_ratio": 3.48
   },
@@ -360,9 +360,9 @@
       "d": "2026-11-30",
       "o": 70.33,
       "h": 70.91,
-      "l": 68.05,
-      "c": 68.49,
-      "v": 1379225
+      "l": 67.54,
+      "c": 67.58,
+      "v": 11598826
     }
   ],
   "analyst": {
@@ -370,7 +370,7 @@
     "target_mean": 84.25,
     "target_median": 85.0,
     "target_high": 94.0,
-    "analyst_upside_pct": 23.0,
+    "analyst_upside_pct": 24.7,
     "consensus_rating": "BUY",
     "recommendations": {
       "strong_buy": 4,
@@ -416,18 +416,18 @@
   "sigma_gex": {
     "option_source": "VYLR",
     "anchor_price": 68.09,
-    "atm_iv_pct": 57.17,
+    "atm_iv_pct": 51.83,
     "front_expiration": "2026-12-18",
     "front_dte": 18,
     "is_monthly_fallback": true,
-    "expected_move_usd": 11.24,
-    "band_width_pct": 16.5,
-    "upper_1s": 79.33,
-    "lower_1s": 56.85,
-    "upper_2s": 90.56,
-    "lower_2s": 45.62,
-    "z_score": 0.04,
-    "tl_range": 52,
+    "expected_move_usd": 10.19,
+    "band_width_pct": 14.96,
+    "upper_1s": 78.28,
+    "lower_1s": 57.9,
+    "upper_2s": 88.47,
+    "lower_2s": 47.71,
+    "z_score": -0.05,
+    "tl_range": 47,
     "tl_range_zone": "CRUISE",
     "anchor_cycle": "MONTHLY_OPEX",
     "band_status": "NORMAL",
@@ -435,19 +435,19 @@
     "gamma_regime": "LONG_GAMMA",
     "zero_gamma": 67.5,
     "gex_s1": 65.0,
-    "gex_s2": 45.62,
+    "gex_s2": 47.71,
     "gex_r1": 70.0,
     "gex_r2": 75.0,
-    "support_gex_share_pct": 8.6,
+    "support_gex_share_pct": 8.2,
     "sigma_gex_confluence": false,
     "weekly_struct_overlap": true,
     "pc_oi_ratio": 0.11,
-    "pc_vol_ratio": 0.05,
+    "pc_vol_ratio": 0.44,
     "gex_profile": [
       {
         "strike": 65.0,
-        "net_gex_m": -0.003,
-        "weekly_gex_m": -0.003
+        "net_gex_m": -0.002,
+        "weekly_gex_m": -0.002
       },
       {
         "strike": 70.0,
@@ -461,8 +461,8 @@
       },
       {
         "strike": 80.0,
-        "net_gex_m": 0.009,
-        "weekly_gex_m": 0.009
+        "net_gex_m": 0.008,
+        "weekly_gex_m": 0.008
       },
       {
         "strike": 85.0,
@@ -475,17 +475,17 @@
     "opex_cycle": "2026-11",
     "earnings_anchor_price": 72.1,
     "earnings_anchor_date": "2026-11-11",
-    "earnings_drift_pct": -5.01,
+    "earnings_drift_pct": -6.27,
     "earnings_anchor_label": "직전 실적 기준선"
   },
   "technicals": {
     "chart_score": 0,
-    "rsi14": 40.6,
-    "rsi_divergence": "NONE",
-    "ma5": 69.02,
-    "ma20": 70.5,
-    "ma50": 70.5,
-    "ma200": 70.5,
+    "rsi14": 38.2,
+    "rsi_divergence": "BULLISH_DIV",
+    "ma5": 68.84,
+    "ma20": 70.46,
+    "ma50": 70.46,
+    "ma200": 70.46,
     "below_ma20_2d": false
   },
   "band_recap": [],
@@ -909,10 +909,58 @@
     {
       "t": "2026-11-30 12:30",
       "o": 68.45,
-      "h": 68.49,
+      "h": 69.11,
       "l": 68.34,
-      "c": 68.49,
-      "v": 99265
+      "c": 69.06,
+      "v": 255008
+    },
+    {
+      "t": "2026-11-30 13:00",
+      "o": 69.05,
+      "h": 69.48,
+      "l": 69.0,
+      "c": 69.2,
+      "v": 1792028
+    },
+    {
+      "t": "2026-11-30 13:30",
+      "o": 69.21,
+      "h": 69.21,
+      "l": 68.82,
+      "c": 69.02,
+      "v": 169265
+    },
+    {
+      "t": "2026-11-30 14:00",
+      "o": 69.03,
+      "h": 69.17,
+      "l": 68.78,
+      "c": 68.81,
+      "v": 136736
+    },
+    {
+      "t": "2026-11-30 14:30",
+      "o": 68.81,
+      "h": 68.81,
+      "l": 68.31,
+      "c": 68.43,
+      "v": 199736
+    },
+    {
+      "t": "2026-11-30 15:00",
+      "o": 68.38,
+      "h": 68.53,
+      "l": 68.24,
+      "c": 68.31,
+      "v": 249238
+    },
+    {
+      "t": "2026-11-30 15:30",
+      "o": 68.31,
+      "h": 68.39,
+      "l": 67.54,
+      "c": 67.58,
+      "v": 745847
     }
   ],
   "yearly_weekly_closes": [
@@ -954,25 +1002,25 @@
     },
     {
       "d": "2026-12-04",
-      "c": 68.49
+      "c": 67.58
     }
   ],
   "valuation": {
     "ticker": "VYLR",
     "industry": "Market",
-    "market_cap_m": 45703.6,
-    "enterprise_value_m": 45703.6,
+    "market_cap_m": 45096.3,
+    "enterprise_value_m": 45096.3,
     "verdict": "OVERVALUED",
-    "intrinsic_value": 6.92,
+    "intrinsic_value": 6.8,
     "margin_of_safety_pct": -89.9,
     "wacc_breakdown": {
-      "rf_pct": 4.85,
+      "rf_pct": 4.94,
       "erp_pct": 4.6,
       "beta": 1.0,
-      "cost_of_equity_pct": 9.45,
+      "cost_of_equity_pct": 9.54,
       "synthetic_rating": "BB",
-      "cost_of_debt_pretax_pct": 8.05,
-      "wacc_pct": 9.45
+      "cost_of_debt_pretax_pct": 8.14,
+      "wacc_pct": 9.54
     },
     "inputs_default": {
       "current_op_margin_pct": 0.0,
@@ -985,7 +1033,7 @@
       "rev_growth_5y_pct": 2.0,
       "target_op_margin_pct": 5.6,
       "sales_to_capital": 1.6,
-      "wacc_pct": 9.45,
+      "wacc_pct": 9.54,
       "terminal_growth_pct": 3.5,
       "tax_rate_pct": 21.0,
       "terminal_roic_pct": 14.0
@@ -1032,53 +1080,53 @@
       ],
       "rows": [
         {
-          "wacc_pct": 8.45,
+          "wacc_pct": 8.54,
           "values": [
-            8.13,
-            8.33,
-            8.55,
-            8.79,
-            9.06
+            7.98,
+            8.17,
+            8.37,
+            8.6,
+            8.85
           ]
         },
         {
-          "wacc_pct": 8.95,
+          "wacc_pct": 9.04,
           "values": [
-            7.34,
-            7.49,
-            7.66,
-            7.83,
-            8.03
+            7.22,
+            7.36,
+            7.51,
+            7.68,
+            7.87
           ]
         },
         {
-          "wacc_pct": 9.45,
+          "wacc_pct": 9.54,
           "values": [
+            6.57,
             6.68,
-            6.79,
+            6.8,
             6.92,
-            7.05,
-            7.19
+            7.06
           ]
         },
         {
-          "wacc_pct": 9.95,
+          "wacc_pct": 10.04,
           "values": [
-            6.12,
-            6.2,
-            6.29,
-            6.39,
-            6.5
+            6.02,
+            6.1,
+            6.19,
+            6.28,
+            6.38
           ]
         },
         {
-          "wacc_pct": 10.45,
+          "wacc_pct": 10.54,
           "values": [
-            5.63,
-            5.69,
-            5.76,
-            5.83,
-            5.91
+            5.55,
+            5.61,
+            5.67,
+            5.74,
+            5.82
           ]
         }
       ]
@@ -1087,13 +1135,13 @@
       "pe": null,
       "p_fcf": null,
       "fcf_yield_pct": null,
-      "ev_sales": 4.54,
+      "ev_sales": 4.48,
       "ev_ebitda": null,
       "industry_median_pe": 22.0,
       "industry_median_ev_ebitda": 14.0,
       "industry_median_ev_sales": 3.0
     },
-    "updated_at": "2026-11-30T17:48:20Z"
+    "updated_at": "2026-11-30T23:21:57Z"
   },
   "financials": {
     "annual": [
@@ -1338,9 +1386,9 @@
     "sigma_gex_confluence": false,
     "value_oversold_confluence": false,
     "insider_cluster_buy": false,
-    "rsi_divergence": "NONE"
+    "rsi_divergence": "BULLISH_DIV"
   },
-  "updated_at": "2026-11-30T17:48:23Z",
+  "updated_at": "2026-11-30T23:22:00Z",
   "falsification": {
     "status": "WARNING",
     "triggered_count": 0,
@@ -1351,7 +1399,7 @@
         "code": "GEX_FLOOR_BREACH",
         "label": "옵션 GEX 핵심 지지선(S1) 방어",
         "threshold": "S1 $65.0 유지 (숏감마 하회 시 기각)",
-        "current": "현재가 $68.49 · LONG_GAMMA",
+        "current": "현재가 $67.58 · LONG_GAMMA",
         "state": "PASS"
       },
       {
@@ -1365,7 +1413,7 @@
         "code": "VALUATION_STRETCH",
         "label": "안전마진 및 단기 변동성 기준선",
         "threshold": "안전마진 ≤-25% 또는 Z ≥+1.8σ",
-        "current": "안전마진 -89.9% · +0.04σ",
+        "current": "안전마진 -89.9% · -0.05σ",
         "state": "WARN"
       },
       {
@@ -1388,19 +1436,19 @@
     "total": 14
   },
   "truthline_target": {
-    "target_price": 39.54,
-    "bear_target": 28.47,
-    "bull_target": 50.61,
-    "base_ensemble_price": 42.98,
-    "upside_pct": -42.3,
+    "target_price": 39.37,
+    "bear_target": 28.35,
+    "bull_target": 50.39,
+    "base_ensemble_price": 42.8,
+    "upside_pct": -41.7,
     "confidence_grade": "C",
-    "model_dispersion_pct": 43.4,
+    "model_dispersion_pct": 43.7,
     "tactical_signal": "TRIM_OVERVALUED",
     "profile_type": "MATURE_QUALITY",
     "profile_label_ko": "성숙 우량형",
     "models": {
-      "dcf": 27.4,
-      "rel": 45.26,
+      "dcf": 27.03,
+      "rel": 45.25,
       "street": 80.75,
       "fcf": null
     },
@@ -1644,8 +1692,8 @@
       },
       {
         "d": "2026-11-30",
-        "c": 68.49,
-        "beta_idx": 65.42
+        "c": 67.58,
+        "beta_idx": 65.48
       }
     ],
     "phases": [
@@ -1767,34 +1815,34 @@
       },
       {
         "id": 5,
-        "title": "박스권 횡보 · 에너지 응축",
+        "title": "거시 압박 · 변동성 확대",
         "start_date": "2026-11-16",
         "end_date": "2026-11-30",
         "start_px": 71.8,
-        "end_px": 68.49,
-        "return_pct": -4.6,
+        "end_px": 67.58,
+        "return_pct": -5.9,
         "market_factor_pct": -1.0,
-        "alpha_factor_pct": -3.6,
-        "insight": "시장 및 고유 요인이 균형을 이루며 다음 방향성을 탐색한 횡보 구간입니다.",
-        "summary": "2026-11-16 ~ 2026-11-30 기간 동안 VYLR은(는) -4.6% 변동했습니다. 베타(1.00) 기반 시장 요인은 -1.0%p, 시장 외 기업 고유 요인은 -3.6%p로 분해됩니다.",
+        "alpha_factor_pct": -4.9,
+        "insight": "금리·거시 변수에 연동되며 단기 하방 변동성이 확대된 조정 구간입니다.",
+        "summary": "2026-11-16 ~ 2026-11-30 기간 동안 VYLR은(는) -5.9% 변동했습니다. 베타(1.00) 기반 시장 요인은 -1.0%p, 시장 외 기업 고유 요인은 -4.9%p로 분해됩니다.",
         "events": [
           {
             "date": "2026-11-30",
             "tag": "조정",
-            "title": "VYLR 구간 5 추세 압박 (-4.6%)",
-            "impact_pct": -4.6,
-            "detail": "구간 내 시장(베타) 요인 -1.0%p, 기업 고유(알파) 요인 -3.6%p 분해 결과."
+            "title": "VYLR 구간 5 추세 압박 (-5.9%)",
+            "impact_pct": -5.9,
+            "detail": "구간 내 시장(베타) 요인 -1.0%p, 기업 고유(알파) 요인 -4.9%p 분해 결과."
           }
         ]
       }
     ],
     "future_scenario": {
       "horizon": "향후 12개월",
-      "bear_target": 35.56,
-      "base_target": 45.59,
+      "bear_target": 35.51,
+      "base_target": 45.52,
       "bull_target": 94.0,
-      "bull_upside_pct": 37.2,
-      "bear_downside_pct": -48.1
+      "bull_upside_pct": 39.1,
+      "bear_downside_pct": -47.5
     }
   },
   "watchpoints": [
@@ -1816,7 +1864,7 @@
       ],
       "bull_branch": {
         "tag": "[강세] 2026~2027년",
-        "title": "고마진·성장 유지 시 다모다란 내재가치($6.92) 리레이팅 지속"
+        "title": "고마진·성장 유지 시 다모다란 내재가치($6.8) 리레이팅 지속"
       },
       "bear_branch": {
         "tag": "[약세] 2026~2027년",
@@ -1837,11 +1885,11 @@
         },
         {
           "date": "주간 옵션",
-          "label": "±1σ 폭 ±16.5% · LONG_GAMMA"
+          "label": "±1σ 폭 ±14.96% · LONG_GAMMA"
         },
         {
           "date": "현재 위치",
-          "label": "Z-Score +0.04σ · GEX S1 $65.0 테스트"
+          "label": "Z-Score -0.05σ · GEX S1 $65.0 테스트"
         }
       ],
       "bull_branch": {
@@ -1853,7 +1901,7 @@
         "title": "숏감마 전환 + Zero Gamma($67.5) 이탈 시 FALSIFICATION 기각 경보"
       },
       "checklist": [
-        "주간 -1σ 하단($56.85)과 GEX S1($65.0) 종가 방어 여부를 확인합니다.",
+        "주간 -1σ 하단($57.9)과 GEX S1($65.0) 종가 방어 여부를 확인합니다.",
         "20일 이동평균선 2거래일 연속 하회 여부를 매일 체크합니다."
       ]
     }

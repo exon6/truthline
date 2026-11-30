@@ -5,14 +5,14 @@
   "index_group": "SP500",
   "sector": "Industrials",
   "theme": "Industrial Machinery & Supplies & Co",
-  "price": 78.61,
+  "price": 78.67,
   "prev_close": 79.5,
-  "change_pct": -1.11,
-  "hv20_pct": 24.63,
+  "change_pct": -1.04,
+  "hv20_pct": 24.58,
   "fast_info": {
-    "market_cap": 29929556166.209602,
+    "market_cap": 29950495360.60823,
     "shares": 380710513.0,
-    "last_volume": 961085.0,
+    "last_volume": 5084462.0,
     "year_high": 94.57,
     "year_low": 63.58
   },
@@ -23,7 +23,7 @@
     "employees": 72000,
     "summary": "Otis Worldwide Corporation engages in manufacturing, installation, and servicing of elevators and escalators in the United States, China, and internationally. The company operates in two segments, New Equipment and Service. The New Equipment segment designs, manufactures, sells, and installs a range of passenger and freight elevators, as well as escalators and moving walkways for residential and commercial buildings, and infrastructure projects. This segment serves real-estat",
     "forward_pe": 17.6,
-    "price_to_book": -5.51,
+    "price_to_book": -5.52,
     "beta": 0.87,
     "short_ratio": 3.62
   },
@@ -2032,17 +2032,17 @@
       "d": "2026-11-30",
       "o": 79.49,
       "h": 79.43,
-      "l": 78.4,
-      "c": 78.61,
-      "v": 961085
+      "l": 78.35,
+      "c": 78.67,
+      "v": 5084462
     }
   ],
   "analyst": {
     "target_low": 73.0,
-    "target_mean": 86.31,
+    "target_mean": 87.08,
     "target_median": 90.0,
-    "target_high": 96.0,
-    "analyst_upside_pct": 9.8,
+    "target_high": 100.0,
+    "analyst_upside_pct": 10.7,
     "consensus_rating": "BUY",
     "recommendations": {
       "strong_buy": 3,
@@ -2070,15 +2070,15 @@
       {
         "period": "0y",
         "eps_avg": 4.07,
-        "eps_growth_pct": 0.4,
-        "rev_avg_m": 15367.7,
-        "rev_growth_pct": 6.5
+        "eps_growth_pct": 0.5,
+        "rev_avg_m": 15378.0,
+        "rev_growth_pct": 6.6
       },
       {
         "period": "+1y",
         "eps_avg": 4.48,
         "eps_growth_pct": 10.1,
-        "rev_avg_m": 16041.5,
+        "rev_avg_m": 16056.4,
         "rev_growth_pct": 4.4
       }
     ],
@@ -2088,33 +2088,33 @@
   "sigma_gex": {
     "option_source": "OTIS",
     "anchor_price": 76.05,
-    "atm_iv_pct": 27.1,
+    "atm_iv_pct": 37.39,
     "front_expiration": "2026-12-18",
     "front_dte": 18,
     "is_monthly_fallback": true,
-    "expected_move_usd": 5.95,
-    "band_width_pct": 7.82,
-    "upper_1s": 82.0,
-    "lower_1s": 70.1,
-    "upper_2s": 87.95,
-    "lower_2s": 64.15,
-    "z_score": 0.43,
-    "tl_range": 72,
+    "expected_move_usd": 8.21,
+    "band_width_pct": 10.79,
+    "upper_1s": 84.26,
+    "lower_1s": 67.84,
+    "upper_2s": 92.47,
+    "lower_2s": 59.63,
+    "z_score": 0.32,
+    "tl_range": 66,
     "tl_range_zone": "CRUISE",
     "anchor_cycle": "MONTHLY_OPEX",
     "band_status": "NORMAL",
-    "net_gex_m": 1.08,
+    "net_gex_m": 0.83,
     "gamma_regime": "LONG_GAMMA",
     "zero_gamma": 78.75,
-    "gex_s1": 75.0,
-    "gex_s2": 70.0,
+    "gex_s1": 70.0,
+    "gex_s2": 75.0,
     "gex_r1": 82.5,
     "gex_r2": 80.0,
-    "support_gex_share_pct": 4.3,
+    "support_gex_share_pct": 6.2,
     "sigma_gex_confluence": false,
     "weekly_struct_overlap": false,
     "pc_oi_ratio": 0.76,
-    "pc_vol_ratio": 0.65,
+    "pc_vol_ratio": 0.34,
     "gex_profile": [
       {
         "strike": 57.5,
@@ -2123,63 +2123,63 @@
       },
       {
         "strike": 60.0,
-        "net_gex_m": -0.005,
-        "weekly_gex_m": -0.005
+        "net_gex_m": -0.018,
+        "weekly_gex_m": -0.018
       },
       {
         "strike": 62.5,
-        "net_gex_m": -0.011,
-        "weekly_gex_m": -0.011
+        "net_gex_m": -0.017,
+        "weekly_gex_m": -0.017
       },
       {
         "strike": 65.0,
+        "net_gex_m": -0.028,
+        "weekly_gex_m": -0.028
+      },
+      {
+        "strike": 67.5,
         "net_gex_m": -0.015,
         "weekly_gex_m": -0.015
       },
       {
-        "strike": 67.5,
-        "net_gex_m": -0.008,
-        "weekly_gex_m": -0.008
-      },
-      {
         "strike": 70.0,
-        "net_gex_m": -0.054,
-        "weekly_gex_m": -0.054
+        "net_gex_m": -0.082,
+        "weekly_gex_m": -0.082
       },
       {
         "strike": 72.5,
-        "net_gex_m": -0.01,
-        "weekly_gex_m": -0.01
+        "net_gex_m": -0.014,
+        "weekly_gex_m": -0.014
       },
       {
         "strike": 75.0,
-        "net_gex_m": -0.06,
-        "weekly_gex_m": -0.06
+        "net_gex_m": -0.063,
+        "weekly_gex_m": -0.063
       },
       {
         "strike": 77.5,
-        "net_gex_m": 0.151,
-        "weekly_gex_m": 0.151
+        "net_gex_m": 0.09,
+        "weekly_gex_m": 0.09
       },
       {
         "strike": 80.0,
-        "net_gex_m": 0.376,
-        "weekly_gex_m": 0.376
+        "net_gex_m": 0.348,
+        "weekly_gex_m": 0.348
       },
       {
         "strike": 82.5,
-        "net_gex_m": 0.637,
-        "weekly_gex_m": 0.637
+        "net_gex_m": 0.555,
+        "weekly_gex_m": 0.555
       },
       {
         "strike": 85.0,
-        "net_gex_m": 0.042,
-        "weekly_gex_m": 0.042
+        "net_gex_m": 0.043,
+        "weekly_gex_m": 0.043
       },
       {
         "strike": 87.5,
-        "net_gex_m": 0.016,
-        "weekly_gex_m": 0.016
+        "net_gex_m": 0.015,
+        "weekly_gex_m": 0.015
       },
       {
         "strike": 90.0,
@@ -2202,14 +2202,14 @@
     "opex_cycle": "2026-11",
     "earnings_anchor_price": 72.87,
     "earnings_anchor_date": "2026-10-28",
-    "earnings_drift_pct": 7.88,
+    "earnings_drift_pct": 7.96,
     "earnings_anchor_label": "직전 실적 기준선"
   },
   "technicals": {
     "chart_score": 100,
-    "rsi14": 59.9,
+    "rsi14": 60.2,
     "rsi_divergence": "NONE",
-    "ma5": 78.51,
+    "ma5": 78.52,
     "ma20": 77.97,
     "ma50": 72.68,
     "ma200": 75.15,
@@ -2250,7 +2250,7 @@
       "lower_1s": 73.21,
       "close": 79.5,
       "close_z": 1.22,
-      "next_week_ret_pct": -1.11
+      "next_week_ret_pct": -1.04
     }
   ],
   "intraday_30m": [
@@ -2668,15 +2668,63 @@
       "h": 78.66,
       "l": 78.46,
       "c": 78.54,
-      "v": 92257
+      "v": 94802
     },
     {
       "t": "2026-11-30 12:30",
       "o": 78.53,
-      "h": 78.72,
+      "h": 78.89,
       "l": 78.49,
-      "c": 78.61,
-      "v": 29078
+      "c": 78.83,
+      "v": 116330
+    },
+    {
+      "t": "2026-11-30 13:00",
+      "o": 78.83,
+      "h": 79.06,
+      "l": 78.73,
+      "c": 78.83,
+      "v": 385572
+    },
+    {
+      "t": "2026-11-30 13:30",
+      "o": 78.83,
+      "h": 78.89,
+      "l": 78.51,
+      "c": 78.53,
+      "v": 111223
+    },
+    {
+      "t": "2026-11-30 14:00",
+      "o": 78.53,
+      "h": 78.6,
+      "l": 78.4,
+      "c": 78.58,
+      "v": 1886093
+    },
+    {
+      "t": "2026-11-30 14:30",
+      "o": 78.6,
+      "h": 78.64,
+      "l": 78.35,
+      "c": 78.38,
+      "v": 96966
+    },
+    {
+      "t": "2026-11-30 15:00",
+      "o": 78.4,
+      "h": 78.92,
+      "l": 78.4,
+      "c": 78.81,
+      "v": 154108
+    },
+    {
+      "t": "2026-11-30 15:30",
+      "o": 78.79,
+      "h": 78.95,
+      "l": 78.62,
+      "c": 78.67,
+      "v": 866697
     }
   ],
   "yearly_weekly_closes": [
@@ -2886,25 +2934,25 @@
     },
     {
       "d": "2026-12-04",
-      "c": 78.61
+      "c": 78.67
     }
   ],
   "valuation": {
     "ticker": "OTIS",
     "industry": "Market",
-    "market_cap_m": 31043.1,
-    "enterprise_value_m": 36982.1,
+    "market_cap_m": 31066.8,
+    "enterprise_value_m": 37005.8,
     "verdict": "OVERVALUED",
-    "intrinsic_value": 42.3,
-    "margin_of_safety_pct": -46.2,
+    "intrinsic_value": 41.47,
+    "margin_of_safety_pct": -47.3,
     "wacc_breakdown": {
-      "rf_pct": 4.85,
+      "rf_pct": 4.94,
       "erp_pct": 4.6,
       "beta": 1.18,
-      "cost_of_equity_pct": 10.27,
+      "cost_of_equity_pct": 10.36,
       "synthetic_rating": "AAA",
-      "cost_of_debt_pretax_pct": 5.5,
-      "wacc_pct": 9.18
+      "cost_of_debt_pretax_pct": 5.59,
+      "wacc_pct": 9.26
     },
     "inputs_default": {
       "current_op_margin_pct": 14.78,
@@ -2914,10 +2962,10 @@
       "cash_m": 1096.0,
       "debt_m": 7035.0,
       "shares_m": 394.9,
-      "rev_growth_5y_pct": 2.93,
+      "rev_growth_5y_pct": 2.95,
       "target_op_margin_pct": 15.21,
       "sales_to_capital": 1.6,
-      "wacc_pct": 9.18,
+      "wacc_pct": 9.26,
       "terminal_growth_pct": 3.5,
       "tax_rate_pct": 24.8,
       "terminal_roic_pct": 14.0
@@ -2925,33 +2973,33 @@
     "projections": [
       {
         "year": "Y+1",
-        "revenue_m": 14859.3,
-        "ebit_m": 2209.0,
-        "fcff_m": 1393.5
+        "revenue_m": 14861.0,
+        "ebit_m": 2209.2,
+        "fcff_m": 1392.6
       },
       {
         "year": "Y+2",
-        "revenue_m": 15305.3,
-        "ebit_m": 2288.4,
-        "fcff_m": 1442.1
+        "revenue_m": 15308.7,
+        "ebit_m": 2288.9,
+        "fcff_m": 1441.4
       },
       {
         "year": "Y+3",
-        "revenue_m": 15769.9,
-        "ebit_m": 2371.3,
-        "fcff_m": 1492.8
+        "revenue_m": 15774.9,
+        "ebit_m": 2372.0,
+        "fcff_m": 1492.3
       },
       {
         "year": "Y+4",
-        "revenue_m": 16253.9,
-        "ebit_m": 2457.9,
-        "fcff_m": 1545.8
+        "revenue_m": 16260.6,
+        "ebit_m": 2458.9,
+        "fcff_m": 1545.6
       },
       {
         "year": "Y+5",
-        "revenue_m": 16758.4,
-        "ebit_m": 2548.5,
-        "fcff_m": 1601.2
+        "revenue_m": 16766.7,
+        "ebit_m": 2549.8,
+        "fcff_m": 1601.1
       }
     ],
     "sensitivity": {
@@ -2964,53 +3012,53 @@
       ],
       "rows": [
         {
-          "wacc_pct": 8.18,
+          "wacc_pct": 8.26,
           "values": [
-            50.93,
-            52.51,
-            54.25,
-            56.19,
-            58.34
+            49.95,
+            51.47,
+            53.13,
+            54.97,
+            57.02
           ]
         },
         {
-          "wacc_pct": 8.68,
+          "wacc_pct": 8.76,
           "values": [
-            45.18,
-            46.38,
-            47.69,
-            49.13,
-            50.7
+            44.37,
+            45.52,
+            46.78,
+            48.14,
+            49.65
           ]
         },
         {
-          "wacc_pct": 9.18,
+          "wacc_pct": 9.26,
           "values": [
-            40.37,
-            41.29,
-            42.28,
-            43.36,
-            44.54
+            39.68,
+            40.57,
+            41.52,
+            42.55,
+            43.68
           ]
         },
         {
-          "wacc_pct": 9.68,
+          "wacc_pct": 9.76,
           "values": [
-            36.27,
-            36.98,
-            37.74,
-            38.57,
-            39.45
+            35.68,
+            36.37,
+            37.1,
+            37.89,
+            38.74
           ]
         },
         {
-          "wacc_pct": 10.18,
+          "wacc_pct": 10.26,
           "values": [
-            32.74,
-            33.29,
-            33.88,
-            34.51,
-            35.19
+            32.23,
+            32.77,
+            33.33,
+            33.93,
+            34.58
           ]
         }
       ]
@@ -3025,7 +3073,7 @@
       "industry_median_ev_ebitda": 14.0,
       "industry_median_ev_sales": 3.0
     },
-    "updated_at": "2026-11-30T17:48:20Z"
+    "updated_at": "2026-11-30T23:21:57Z"
   },
   "financials": {
     "annual": [
@@ -3490,7 +3538,7 @@
     "insider_cluster_buy": false,
     "rsi_divergence": "NONE"
   },
-  "updated_at": "2026-11-30T17:48:22Z",
+  "updated_at": "2026-11-30T23:22:00Z",
   "falsification": {
     "status": "WARNING",
     "triggered_count": 0,
@@ -3500,8 +3548,8 @@
       {
         "code": "GEX_FLOOR_BREACH",
         "label": "옵션 GEX 핵심 지지선(S1) 방어",
-        "threshold": "S1 $75.0 유지 (숏감마 하회 시 기각)",
-        "current": "현재가 $78.61 · LONG_GAMMA",
+        "threshold": "S1 $70.0 유지 (숏감마 하회 시 기각)",
+        "current": "현재가 $78.67 · LONG_GAMMA",
         "state": "PASS"
       },
       {
@@ -3515,7 +3563,7 @@
         "code": "VALUATION_STRETCH",
         "label": "안전마진 및 단기 변동성 기준선",
         "threshold": "안전마진 ≤-25% 또는 Z ≥+1.8σ",
-        "current": "안전마진 -46.2% · +0.43σ",
+        "current": "안전마진 -47.3% · +0.32σ",
         "state": "WARN"
       },
       {
@@ -3545,21 +3593,21 @@
     "total": 16
   },
   "truthline_target": {
-    "target_price": 55.51,
-    "bear_target": 40.04,
-    "bull_target": 70.98,
-    "base_ensemble_price": 59.92,
-    "upside_pct": -29.4,
+    "target_price": 55.22,
+    "bear_target": 39.76,
+    "bull_target": 70.68,
+    "base_ensemble_price": 59.61,
+    "upside_pct": -29.8,
     "confidence_grade": "B",
-    "model_dispersion_pct": 24.3,
+    "model_dispersion_pct": 24.8,
     "tactical_signal": "TRIM_OVERVALUED",
     "profile_type": "MATURE_QUALITY",
     "profile_label_ko": "성숙 우량형",
     "models": {
-      "dcf": 42.3,
-      "rel": 71.95,
+      "dcf": 41.47,
+      "rel": 72.01,
       "street": 85.5,
-      "fcf": 60.92
+      "fcf": 60.97
     },
     "weights": {
       "dcf": 40.0,
@@ -4017,8 +4065,8 @@
       },
       {
         "d": "2026-11-30",
-        "c": 78.61,
-        "beta_idx": 96.09
+        "c": 78.67,
+        "beta_idx": 96.2
       }
     ],
     "phases": [
@@ -4151,12 +4199,12 @@
         "start_date": "2026-09-18",
         "end_date": "2026-11-30",
         "start_px": 68.52,
-        "end_px": 78.61,
-        "return_pct": 14.7,
-        "market_factor_pct": -4.6,
+        "end_px": 78.67,
+        "return_pct": 14.8,
+        "market_factor_pct": -4.5,
         "alpha_factor_pct": 19.3,
         "insight": "시장 흐름을 상회하는 기업 고유 동력(Alpha)이 주가를 강하게 견인한 구간입니다.",
-        "summary": "2026-09-18 ~ 2026-11-30 기간 동안 OTIS은(는) +14.7% 변동했습니다. 베타(1.18) 기반 시장 요인은 -4.6%p, 시장 외 기업 고유 요인은 +19.3%p로 분해됩니다.",
+        "summary": "2026-09-18 ~ 2026-11-30 기간 동안 OTIS은(는) +14.8% 변동했습니다. 베타(1.18) 기반 시장 요인은 -4.5%p, 시장 외 기업 고유 요인은 +19.3%p로 분해됩니다.",
         "events": [
           {
             "date": "2026-11-05",
@@ -4184,11 +4232,11 @@
     ],
     "future_scenario": {
       "horizon": "향후 12개월",
-      "bear_target": 50.16,
-      "base_target": 64.31,
-      "bull_target": 96.0,
-      "bull_upside_pct": 22.1,
-      "bear_downside_pct": -36.2
+      "bear_target": 50.14,
+      "base_target": 64.28,
+      "bull_target": 100.0,
+      "bull_upside_pct": 27.1,
+      "bear_downside_pct": -36.3
     }
   },
   "watchpoints": [
@@ -4210,7 +4258,7 @@
       ],
       "bull_branch": {
         "tag": "[강세] 2026~2027년",
-        "title": "고마진·성장 유지 시 다모다란 내재가치($42.3) 리레이팅 지속"
+        "title": "고마진·성장 유지 시 다모다란 내재가치($41.47) 리레이팅 지속"
       },
       "bear_branch": {
         "tag": "[약세] 2026~2027년",
@@ -4219,7 +4267,7 @@
       "checklist": [
         "차기 분기 실적에서 매출 성장률(+1.2%) 둔화 여부를 점검합니다.",
         "영업이익률(14.8%) 방어 및 FCF 전환율 유지를 확인합니다.",
-        "다모다란 DCF 안전마진(-46.2%)과 월가 목표가 괴리 축소 여부를 추적합니다."
+        "다모다란 DCF 안전마진(-47.3%)과 월가 목표가 괴리 축소 여부를 추적합니다."
       ]
     },
     {
@@ -4231,23 +4279,23 @@
         },
         {
           "date": "주간 옵션",
-          "label": "±1σ 폭 ±7.82% · LONG_GAMMA"
+          "label": "±1σ 폭 ±10.79% · LONG_GAMMA"
         },
         {
           "date": "현재 위치",
-          "label": "Z-Score +0.43σ · GEX S1 $75.0 테스트"
+          "label": "Z-Score +0.32σ · GEX S1 $70.0 테스트"
         }
       ],
       "bull_branch": {
         "tag": "[강세] 지지 방어",
-        "title": "GEX S1($75.0) 지지 및 롱감마 안착 시 R1($82.5) 향한 반등"
+        "title": "GEX S1($70.0) 지지 및 롱감마 안착 시 R1($82.5) 향한 반등"
       },
       "bear_branch": {
         "tag": "[약세] 기준선 이탈",
         "title": "숏감마 전환 + Zero Gamma($78.75) 이탈 시 FALSIFICATION 기각 경보"
       },
       "checklist": [
-        "주간 -1σ 하단($70.1)과 GEX S1($75.0) 종가 방어 여부를 확인합니다.",
+        "주간 -1σ 하단($67.84)과 GEX S1($70.0) 종가 방어 여부를 확인합니다.",
         "20일 이동평균선 2거래일 연속 하회 여부를 매일 체크합니다."
       ]
     }

@@ -5,14 +5,14 @@
   "index_group": "SP500",
   "sector": "Industrials",
   "theme": "Cargo Ground Transportation",
-  "price": 234.13,
+  "price": 232.35,
   "prev_close": 231.57,
-  "change_pct": 1.11,
-  "hv20_pct": 30.01,
+  "change_pct": 0.34,
+  "hv20_pct": 29.86,
   "fast_info": {
-    "market_cap": 21825299837.02954,
+    "market_cap": 21659370625.661926,
     "shares": 93218722.0,
-    "last_volume": 173136.0,
+    "last_volume": 1636886.0,
     "year_high": 299.76,
     "year_low": 172.79
   },
@@ -22,8 +22,8 @@
     "country": "United States",
     "employees": 31750,
     "summary": "J.B. Hunt Transport Services, Inc. provides surface transportation, delivery, and logistic services in the United States. It operates through five segments: Intermodal, Dedicated Contract Services, Integrated Capacity Solutions, Final Mile Services, and Truckload. The JBI segment offers intermodal freight solutions. It operates 124,838 pieces of company-owned trailing equipment; owns and maintains its chassis fleet of 104,474 units; and manages a fleet of 5,880 company-owned ",
-    "forward_pe": 23.8,
-    "price_to_book": 6.01,
+    "forward_pe": 23.6,
+    "price_to_book": 5.96,
     "beta": 1.26,
     "short_ratio": 3.32
   },
@@ -2031,10 +2031,10 @@
     {
       "d": "2026-11-30",
       "o": 231.57,
-      "h": 234.13,
+      "h": 235.02,
       "l": 229.81,
-      "c": 234.13,
-      "v": 173136
+      "c": 232.35,
+      "v": 1636886
     }
   ],
   "analyst": {
@@ -2042,7 +2042,7 @@
     "target_mean": 279.52,
     "target_median": 285.0,
     "target_high": 330.0,
-    "analyst_upside_pct": 19.4,
+    "analyst_upside_pct": 20.3,
     "consensus_rating": "BUY",
     "recommendations": {
       "strong_buy": 3,
@@ -2088,33 +2088,33 @@
   "sigma_gex": {
     "option_source": "JBHT",
     "anchor_price": 218.54,
-    "atm_iv_pct": 40.52,
+    "atm_iv_pct": 43.41,
     "front_expiration": "2026-12-18",
     "front_dte": 18,
     "is_monthly_fallback": true,
-    "expected_move_usd": 25.56,
-    "band_width_pct": 11.7,
-    "upper_1s": 244.1,
-    "lower_1s": 192.98,
-    "upper_2s": 269.67,
-    "lower_2s": 167.41,
-    "z_score": 0.61,
-    "tl_range": 80,
+    "expected_move_usd": 27.39,
+    "band_width_pct": 12.53,
+    "upper_1s": 245.93,
+    "lower_1s": 191.15,
+    "upper_2s": 273.31,
+    "lower_2s": 163.77,
+    "z_score": 0.5,
+    "tl_range": 75,
     "tl_range_zone": "CRUISE",
     "anchor_cycle": "MONTHLY_OPEX",
     "band_status": "NORMAL",
-    "net_gex_m": -0.14,
+    "net_gex_m": -0.29,
     "gamma_regime": "SHORT_GAMMA",
     "zero_gamma": 177.5,
     "gex_s1": 200.0,
     "gex_s2": 210.0,
     "gex_r1": 250.0,
     "gex_r2": 240.0,
-    "support_gex_share_pct": 29.5,
+    "support_gex_share_pct": 36.9,
     "sigma_gex_confluence": false,
     "weekly_struct_overlap": true,
     "pc_oi_ratio": 3.41,
-    "pc_vol_ratio": 0.52,
+    "pc_vol_ratio": 0.55,
     "gex_profile": [
       {
         "strike": 175.0,
@@ -2138,38 +2138,38 @@
       },
       {
         "strike": 200.0,
-        "net_gex_m": -0.248,
-        "weekly_gex_m": -0.248
+        "net_gex_m": -0.324,
+        "weekly_gex_m": -0.324
       },
       {
         "strike": 210.0,
-        "net_gex_m": -0.147,
-        "weekly_gex_m": -0.147
+        "net_gex_m": -0.159,
+        "weekly_gex_m": -0.159
       },
       {
         "strike": 220.0,
-        "net_gex_m": -0.09,
-        "weekly_gex_m": -0.09
+        "net_gex_m": -0.101,
+        "weekly_gex_m": -0.101
       },
       {
         "strike": 230.0,
-        "net_gex_m": 0.054,
-        "weekly_gex_m": 0.054
+        "net_gex_m": 0.039,
+        "weekly_gex_m": 0.039
       },
       {
         "strike": 240.0,
-        "net_gex_m": 0.115,
-        "weekly_gex_m": 0.115
+        "net_gex_m": 0.093,
+        "weekly_gex_m": 0.093
       },
       {
         "strike": 250.0,
-        "net_gex_m": 0.166,
-        "weekly_gex_m": 0.166
+        "net_gex_m": 0.144,
+        "weekly_gex_m": 0.144
       },
       {
         "strike": 260.0,
-        "net_gex_m": 0.017,
-        "weekly_gex_m": 0.017
+        "net_gex_m": 0.016,
+        "weekly_gex_m": 0.016
       },
       {
         "strike": 280.0,
@@ -2182,17 +2182,17 @@
     "opex_cycle": "2026-11",
     "earnings_anchor_price": 235.31,
     "earnings_anchor_date": "2026-10-15",
-    "earnings_drift_pct": -0.5,
+    "earnings_drift_pct": -1.26,
     "earnings_anchor_label": "직전 실적 기준선"
   },
   "technicals": {
     "chart_score": 70,
-    "rsi14": 57.0,
+    "rsi14": 55.4,
     "rsi_divergence": "NONE",
-    "ma5": 228.22,
-    "ma20": 225.98,
-    "ma50": 227.41,
-    "ma200": 247.34,
+    "ma5": 227.87,
+    "ma20": 225.89,
+    "ma50": 227.38,
+    "ma200": 247.33,
     "below_ma20_2d": false
   },
   "band_recap": [
@@ -2230,7 +2230,7 @@
       "lower_1s": 208.43,
       "close": 231.57,
       "close_z": 1.29,
-      "next_week_ret_pct": 1.11
+      "next_week_ret_pct": 0.34
     }
   ],
   "intraday_30m": [
@@ -2653,10 +2653,58 @@
     {
       "t": "2026-11-30 12:30",
       "o": 233.65,
-      "h": 234.13,
+      "h": 235.02,
       "l": 233.53,
-      "c": 234.13,
-      "v": 10998
+      "c": 234.94,
+      "v": 35306
+    },
+    {
+      "t": "2026-11-30 13:00",
+      "o": 234.74,
+      "h": 234.86,
+      "l": 234.06,
+      "c": 234.12,
+      "v": 25512
+    },
+    {
+      "t": "2026-11-30 13:30",
+      "o": 234.35,
+      "h": 234.9,
+      "l": 233.86,
+      "c": 234.26,
+      "v": 26095
+    },
+    {
+      "t": "2026-11-30 14:00",
+      "o": 234.26,
+      "h": 234.49,
+      "l": 232.94,
+      "c": 233.15,
+      "v": 36660
+    },
+    {
+      "t": "2026-11-30 14:30",
+      "o": 233.29,
+      "h": 233.96,
+      "l": 233.25,
+      "c": 233.91,
+      "v": 35068
+    },
+    {
+      "t": "2026-11-30 15:00",
+      "o": 234.02,
+      "h": 234.38,
+      "l": 233.63,
+      "c": 234.03,
+      "v": 42644
+    },
+    {
+      "t": "2026-11-30 15:30",
+      "o": 233.9,
+      "h": 234.07,
+      "l": 231.51,
+      "c": 232.38,
+      "v": 193622
     }
   ],
   "yearly_weekly_closes": [
@@ -2866,25 +2914,25 @@
     },
     {
       "d": "2026-12-04",
-      "c": 234.13
+      "c": 232.35
     }
   ],
   "valuation": {
     "ticker": "JBHT",
     "industry": "Market",
-    "market_cap_m": 22872.2,
-    "enterprise_value_m": 24321.7,
+    "market_cap_m": 22698.3,
+    "enterprise_value_m": 24147.8,
     "verdict": "OVERVALUED",
-    "intrinsic_value": 107.6,
-    "margin_of_safety_pct": -54.0,
+    "intrinsic_value": 105.65,
+    "margin_of_safety_pct": -54.5,
     "wacc_breakdown": {
-      "rf_pct": 4.85,
+      "rf_pct": 4.94,
       "erp_pct": 4.6,
       "beta": 1.05,
-      "cost_of_equity_pct": 9.68,
+      "cost_of_equity_pct": 9.77,
       "synthetic_rating": "AAA",
-      "cost_of_debt_pretax_pct": 5.5,
-      "wacc_pct": 9.36
+      "cost_of_debt_pretax_pct": 5.59,
+      "wacc_pct": 9.45
     },
     "inputs_default": {
       "current_op_margin_pct": 7.21,
@@ -2897,7 +2945,7 @@
       "rev_growth_5y_pct": 4.78,
       "target_op_margin_pct": 10.29,
       "sales_to_capital": 1.6,
-      "wacc_pct": 9.36,
+      "wacc_pct": 9.45,
       "terminal_growth_pct": 3.5,
       "tax_rate_pct": 24.7,
       "terminal_roic_pct": 14.0
@@ -2944,68 +2992,68 @@
       ],
       "rows": [
         {
-          "wacc_pct": 8.36,
+          "wacc_pct": 8.45,
           "values": [
-            127.45,
-            130.9,
-            134.69,
-            138.87,
-            143.52
+            124.93,
+            128.2,
+            131.8,
+            135.76,
+            140.15
           ]
         },
         {
-          "wacc_pct": 8.86,
+          "wacc_pct": 8.95,
           "values": [
-            114.43,
-            117.04,
-            119.89,
-            123.0,
-            126.41
+            112.32,
+            114.81,
+            117.51,
+            120.47,
+            123.7
           ]
         },
         {
-          "wacc_pct": 9.36,
+          "wacc_pct": 9.45,
           "values": [
-            103.47,
-            105.47,
-            107.63,
-            109.97,
-            112.52
+            101.68,
+            103.59,
+            105.64,
+            107.87,
+            110.29
           ]
         },
         {
-          "wacc_pct": 9.86,
+          "wacc_pct": 9.95,
           "values": [
-            94.13,
-            95.66,
-            97.31,
-            99.09,
-            101.0
+            92.59,
+            94.06,
+            95.63,
+            97.32,
+            99.14
           ]
         },
         {
-          "wacc_pct": 10.36,
+          "wacc_pct": 10.45,
           "values": [
-            86.07,
-            87.25,
-            88.52,
-            89.87,
-            91.31
+            84.73,
+            85.86,
+            87.07,
+            88.35,
+            89.73
           ]
         }
       ]
     },
     "multiples": {
-      "pe": 38.2,
-      "p_fcf": 24.1,
-      "fcf_yield_pct": 4.14,
-      "ev_sales": 2.03,
-      "ev_ebitda": 15.4,
+      "pe": 37.9,
+      "p_fcf": 24.0,
+      "fcf_yield_pct": 4.17,
+      "ev_sales": 2.01,
+      "ev_ebitda": 15.3,
       "industry_median_pe": 22.0,
       "industry_median_ev_ebitda": 14.0,
       "industry_median_ev_sales": 3.0
     },
-    "updated_at": "2026-11-30T17:48:20Z"
+    "updated_at": "2026-11-30T23:21:57Z"
   },
   "financials": {
     "annual": [
@@ -3499,7 +3547,7 @@
     "insider_cluster_buy": false,
     "rsi_divergence": "NONE"
   },
-  "updated_at": "2026-11-30T17:48:22Z",
+  "updated_at": "2026-11-30T23:21:59Z",
   "falsification": {
     "status": "TRIGGERED",
     "triggered_count": 1,
@@ -3510,7 +3558,7 @@
         "code": "GEX_FLOOR_BREACH",
         "label": "옵션 GEX 핵심 지지선(S1) 방어",
         "threshold": "S1 $200.0 유지 (숏감마 하회 시 기각)",
-        "current": "현재가 $234.13 · SHORT_GAMMA",
+        "current": "현재가 $232.35 · SHORT_GAMMA",
         "state": "PASS"
       },
       {
@@ -3524,7 +3572,7 @@
         "code": "VALUATION_STRETCH",
         "label": "안전마진 및 단기 변동성 기준선",
         "threshold": "안전마진 ≤-25% 또는 Z ≥+1.8σ",
-        "current": "안전마진 -54.0% · +0.61σ",
+        "current": "안전마진 -54.5% · +0.50σ",
         "state": "WARN"
       },
       {
@@ -3540,34 +3588,34 @@
   },
   "snowflake": {
     "value": 1,
-    "future": 4,
+    "future": 5,
     "past": 2,
     "health": 4,
     "dividend": 4,
-    "total": 15
+    "total": 16
   },
   "truthline_target": {
-    "target_price": 142.8,
-    "bear_target": 102.82,
-    "bull_target": 182.78,
-    "base_ensemble_price": 178.5,
-    "upside_pct": -39.0,
+    "target_price": 126.88,
+    "bear_target": 91.35,
+    "bull_target": 162.41,
+    "base_ensemble_price": 158.6,
+    "upside_pct": -45.4,
     "confidence_grade": "C",
-    "model_dispersion_pct": 33.0,
+    "model_dispersion_pct": 33.4,
     "tactical_signal": "FALSIFIED",
-    "profile_type": "HIGH_GROWTH",
-    "profile_label_ko": "고성장 테크형",
+    "profile_type": "MATURE_QUALITY",
+    "profile_label_ko": "성숙 우량형",
     "models": {
-      "dcf": 107.6,
-      "rel": 173.84,
+      "dcf": 105.65,
+      "rel": 173.74,
       "street": 270.75,
-      "fcf": 161.55
+      "fcf": 161.48
     },
     "weights": {
-      "dcf": 35.0,
+      "dcf": 40.0,
       "rel": 25.0,
-      "street": 30.0,
-      "fcf": 10.0
+      "street": 15.0,
+      "fcf": 20.0
     },
     "multipliers": {
       "macro": 1.0,
@@ -4018,8 +4066,8 @@
       },
       {
         "d": "2026-11-30",
-        "c": 234.13,
-        "beta_idx": 194.14
+        "c": 232.35,
+        "beta_idx": 194.34
       }
     ],
     "phases": [
@@ -4145,37 +4193,37 @@
         "start_date": "2026-09-18",
         "end_date": "2026-11-30",
         "start_px": 234.25,
-        "end_px": 234.13,
-        "return_pct": -0.1,
-        "market_factor_pct": -4.1,
-        "alpha_factor_pct": 4.0,
+        "end_px": 232.35,
+        "return_pct": -0.8,
+        "market_factor_pct": -4.0,
+        "alpha_factor_pct": 3.2,
         "insight": "시장 및 고유 요인이 균형을 이루며 다음 방향성을 탐색한 횡보 구간입니다.",
-        "summary": "2026-09-18 ~ 2026-11-30 기간 동안 JBHT은(는) -0.1% 변동했습니다. 베타(1.05) 기반 시장 요인은 -4.1%p, 시장 외 기업 고유 요인은 +4.0%p로 분해됩니다.",
+        "summary": "2026-09-18 ~ 2026-11-30 기간 동안 JBHT은(는) -0.8% 변동했습니다. 베타(1.05) 기반 시장 요인은 -4.0%p, 시장 외 기업 고유 요인은 +3.2%p로 분해됩니다.",
         "events": [
           {
             "date": "2026-10-23",
             "tag": "10-Q",
             "title": "FORM 10-Q",
-            "impact_pct": 1.4,
-            "detail": "SEC EDGAR 공식 10-Q 공시 구간 — 시장 외 고유 요인 +4.0%p 반영."
+            "impact_pct": 1.1,
+            "detail": "SEC EDGAR 공식 10-Q 공시 구간 — 시장 외 고유 요인 +3.2%p 반영."
           },
           {
             "date": "2026-10-15",
             "tag": "8-K",
             "title": "FORM 8-K",
-            "impact_pct": 1.4,
-            "detail": "SEC EDGAR 공식 8-K 공시 구간 — 시장 외 고유 요인 +4.0%p 반영."
+            "impact_pct": 1.1,
+            "detail": "SEC EDGAR 공식 8-K 공시 구간 — 시장 외 고유 요인 +3.2%p 반영."
           }
         ]
       }
     ],
     "future_scenario": {
       "horizon": "향후 12개월",
-      "bear_target": 150.98,
-      "base_target": 193.56,
+      "bear_target": 150.21,
+      "base_target": 192.58,
       "bull_target": 330.0,
-      "bull_upside_pct": 40.9,
-      "bear_downside_pct": -35.5
+      "bull_upside_pct": 42.0,
+      "bear_downside_pct": -35.4
     }
   },
   "watchpoints": [
@@ -4197,7 +4245,7 @@
       ],
       "bull_branch": {
         "tag": "[강세] 2026~2027년",
-        "title": "고마진·성장 유지 시 다모다란 내재가치($107.6) 리레이팅 지속"
+        "title": "고마진·성장 유지 시 다모다란 내재가치($105.65) 리레이팅 지속"
       },
       "bear_branch": {
         "tag": "[약세] 2026~2027년",
@@ -4206,7 +4254,7 @@
       "checklist": [
         "차기 분기 실적에서 매출 성장률(-0.7%) 둔화 여부를 점검합니다.",
         "영업이익률(7.2%) 방어 및 FCF 전환율 유지를 확인합니다.",
-        "다모다란 DCF 안전마진(-54.0%)과 월가 목표가 괴리 축소 여부를 추적합니다."
+        "다모다란 DCF 안전마진(-54.5%)과 월가 목표가 괴리 축소 여부를 추적합니다."
       ]
     },
     {
@@ -4218,11 +4266,11 @@
         },
         {
           "date": "주간 옵션",
-          "label": "±1σ 폭 ±11.7% · SHORT_GAMMA"
+          "label": "±1σ 폭 ±12.53% · SHORT_GAMMA"
         },
         {
           "date": "현재 위치",
-          "label": "Z-Score +0.61σ · GEX S1 $200.0 테스트"
+          "label": "Z-Score +0.50σ · GEX S1 $200.0 테스트"
         }
       ],
       "bull_branch": {
@@ -4234,7 +4282,7 @@
         "title": "숏감마 전환 + Zero Gamma($177.5) 이탈 시 FALSIFICATION 기각 경보"
       },
       "checklist": [
-        "주간 -1σ 하단($192.98)과 GEX S1($200.0) 종가 방어 여부를 확인합니다.",
+        "주간 -1σ 하단($191.15)과 GEX S1($200.0) 종가 방어 여부를 확인합니다.",
         "20일 이동평균선 2거래일 연속 하회 여부를 매일 체크합니다."
       ]
     }

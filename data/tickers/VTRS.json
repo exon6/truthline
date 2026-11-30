@@ -5,14 +5,14 @@
   "index_group": "SP500",
   "sector": "Healthcare",
   "theme": "Pharmaceuticals",
-  "price": 20.02,
+  "price": 20.24,
   "prev_close": 20.2,
-  "change_pct": -0.89,
-  "hv20_pct": 28.92,
+  "change_pct": 0.2,
+  "hv20_pct": 28.6,
   "fast_info": {
-    "market_cap": 22951451286.904022,
+    "market_cap": 23204243452.557335,
     "shares": 1146454729.0,
-    "last_volume": 3939589.0,
+    "last_volume": 16508711.0,
     "year_high": 21.2,
     "year_low": 10.63
   },
@@ -22,8 +22,8 @@
     "country": "United States",
     "employees": 30000,
     "summary": "Viatris Inc., together with its subsidiaries, operates as a healthcare company in North America, Europe, China, Taiwan, Hong Kong, Japan, Australia, New Zealand, rest of Asia, Africa, Latin America, and the Middle East. It operates in four segments: Developed Markets, Greater China, JANZ, and Emerging Markets. The company offers prescription brand drugs, generic drugs, complex generic drugs, and biosimilars. It also provides drugs in various therapeutic areas covering various",
-    "forward_pe": 7.0,
-    "price_to_book": 1.68,
+    "forward_pe": 7.1,
+    "price_to_book": 1.7,
     "beta": 0.87,
     "short_ratio": 3.06
   },
@@ -2033,8 +2033,8 @@
       "o": 20.25,
       "h": 20.43,
       "l": 19.84,
-      "c": 20.02,
-      "v": 3939589
+      "c": 20.24,
+      "v": 16508711
     }
   ],
   "analyst": {
@@ -2042,7 +2042,7 @@
     "target_mean": 21.91,
     "target_median": 22.0,
     "target_high": 28.0,
-    "analyst_upside_pct": 9.4,
+    "analyst_upside_pct": 8.2,
     "consensus_rating": "BUY",
     "recommendations": {
       "strong_buy": 2,
@@ -2088,33 +2088,33 @@
   "sigma_gex": {
     "option_source": "VTRS",
     "anchor_price": 19.63,
-    "atm_iv_pct": 46.34,
+    "atm_iv_pct": 45.07,
     "front_expiration": "2026-12-18",
     "front_dte": 18,
     "is_monthly_fallback": true,
-    "expected_move_usd": 2.63,
-    "band_width_pct": 13.38,
-    "upper_1s": 22.26,
-    "lower_1s": 17.0,
-    "upper_2s": 24.88,
-    "lower_2s": 14.38,
-    "z_score": 0.15,
-    "tl_range": 57,
+    "expected_move_usd": 2.55,
+    "band_width_pct": 13.01,
+    "upper_1s": 22.18,
+    "lower_1s": 17.08,
+    "upper_2s": 24.74,
+    "lower_2s": 14.52,
+    "z_score": 0.24,
+    "tl_range": 62,
     "tl_range_zone": "CRUISE",
     "anchor_cycle": "MONTHLY_OPEX",
     "band_status": "NORMAL",
-    "net_gex_m": -0.03,
+    "net_gex_m": -0.05,
     "gamma_regime": "SHORT_GAMMA",
-    "zero_gamma": 20.02,
+    "zero_gamma": 20.24,
     "gex_s1": 19.0,
     "gex_s2": 16.0,
     "gex_r1": 21.0,
-    "gex_r2": 20.0,
-    "support_gex_share_pct": 51.4,
+    "gex_r2": 22.0,
+    "support_gex_share_pct": 56.6,
     "sigma_gex_confluence": false,
     "weekly_struct_overlap": true,
     "pc_oi_ratio": 1.45,
-    "pc_vol_ratio": 0.08,
+    "pc_vol_ratio": 0.16,
     "gex_profile": [
       {
         "strike": 15.0,
@@ -2138,23 +2138,23 @@
       },
       {
         "strike": 19.0,
-        "net_gex_m": -0.086,
-        "weekly_gex_m": -0.086
+        "net_gex_m": -0.112,
+        "weekly_gex_m": -0.112
       },
       {
         "strike": 20.0,
-        "net_gex_m": 0.026,
-        "weekly_gex_m": 0.026
+        "net_gex_m": 0.027,
+        "weekly_gex_m": 0.027
       },
       {
         "strike": 21.0,
-        "net_gex_m": 0.035,
-        "weekly_gex_m": 0.035
+        "net_gex_m": 0.037,
+        "weekly_gex_m": 0.037
       },
       {
         "strike": 22.0,
-        "net_gex_m": 0.01,
-        "weekly_gex_m": 0.01
+        "net_gex_m": 0.011,
+        "weekly_gex_m": 0.011
       },
       {
         "strike": 23.0,
@@ -2172,16 +2172,16 @@
     "opex_cycle": "2026-11",
     "earnings_anchor_price": 18.97,
     "earnings_anchor_date": "2026-11-05",
-    "earnings_drift_pct": 5.53,
+    "earnings_drift_pct": 6.69,
     "earnings_anchor_label": "직전 실적 기준선"
   },
   "technicals": {
     "chart_score": 100,
-    "rsi14": 56.2,
+    "rsi14": 59.7,
     "rsi_divergence": "NONE",
-    "ma5": 19.91,
-    "ma20": 20.01,
-    "ma50": 18.77,
+    "ma5": 19.95,
+    "ma20": 20.02,
+    "ma50": 18.78,
     "ma200": 16.51,
     "below_ma20_2d": false
   },
@@ -2220,7 +2220,7 @@
       "lower_1s": 18.79,
       "close": 20.2,
       "close_z": 0.68,
-      "next_week_ret_pct": -0.89
+      "next_week_ret_pct": 0.2
     }
   ],
   "intraday_30m": [
@@ -2643,10 +2643,58 @@
     {
       "t": "2026-11-30 12:30",
       "o": 19.92,
-      "h": 20.02,
+      "h": 20.07,
       "l": 19.9,
-      "c": 20.02,
-      "v": 259531
+      "c": 20.05,
+      "v": 613797
+    },
+    {
+      "t": "2026-11-30 13:00",
+      "o": 20.05,
+      "h": 20.05,
+      "l": 20.0,
+      "c": 20.0,
+      "v": 306017
+    },
+    {
+      "t": "2026-11-30 13:30",
+      "o": 20.0,
+      "h": 20.04,
+      "l": 19.96,
+      "c": 20.0,
+      "v": 330447
+    },
+    {
+      "t": "2026-11-30 14:00",
+      "o": 20.0,
+      "h": 20.07,
+      "l": 20.0,
+      "c": 20.07,
+      "v": 384021
+    },
+    {
+      "t": "2026-11-30 14:30",
+      "o": 20.07,
+      "h": 20.1,
+      "l": 20.05,
+      "c": 20.05,
+      "v": 633824
+    },
+    {
+      "t": "2026-11-30 15:00",
+      "o": 20.05,
+      "h": 20.11,
+      "l": 20.04,
+      "c": 20.08,
+      "v": 475681
+    },
+    {
+      "t": "2026-11-30 15:30",
+      "o": 20.08,
+      "h": 20.27,
+      "l": 20.08,
+      "c": 20.23,
+      "v": 3238783
     }
   ],
   "yearly_weekly_closes": [
@@ -2856,25 +2904,25 @@
     },
     {
       "d": "2026-12-04",
-      "c": 20.02
+      "c": 20.24
     }
   ],
   "valuation": {
     "ticker": "VTRS",
     "industry": "Market",
-    "market_cap_m": 23740.9,
-    "enterprise_value_m": 36832.4,
+    "market_cap_m": 24001.8,
+    "enterprise_value_m": 37093.3,
     "verdict": "OVERVALUED",
     "intrinsic_value": 0.0,
     "margin_of_safety_pct": -100.0,
     "wacc_breakdown": {
-      "rf_pct": 4.85,
+      "rf_pct": 4.94,
       "erp_pct": 4.6,
-      "beta": 1.48,
-      "cost_of_equity_pct": 11.66,
+      "beta": 1.47,
+      "cost_of_equity_pct": 11.72,
       "synthetic_rating": "CCC",
-      "cost_of_debt_pretax_pct": 13.35,
-      "wacc_pct": 11.24
+      "cost_of_debt_pretax_pct": 13.44,
+      "wacc_pct": 11.31
     },
     "inputs_default": {
       "current_op_margin_pct": -18.69,
@@ -2887,7 +2935,7 @@
       "rev_growth_5y_pct": 2.0,
       "target_op_margin_pct": 5.0,
       "sales_to_capital": 1.6,
-      "wacc_pct": 11.24,
+      "wacc_pct": 11.31,
       "terminal_growth_pct": 3.5,
       "tax_rate_pct": 21.0,
       "terminal_roic_pct": 14.0
@@ -2934,7 +2982,7 @@
       ],
       "rows": [
         {
-          "wacc_pct": 10.24,
+          "wacc_pct": 10.31,
           "values": [
             0.0,
             0.0,
@@ -2944,7 +2992,7 @@
           ]
         },
         {
-          "wacc_pct": 10.74,
+          "wacc_pct": 10.81,
           "values": [
             0.0,
             0.0,
@@ -2954,7 +3002,7 @@
           ]
         },
         {
-          "wacc_pct": 11.24,
+          "wacc_pct": 11.31,
           "values": [
             0.0,
             0.0,
@@ -2964,7 +3012,7 @@
           ]
         },
         {
-          "wacc_pct": 11.74,
+          "wacc_pct": 11.81,
           "values": [
             0.0,
             0.0,
@@ -2974,7 +3022,7 @@
           ]
         },
         {
-          "wacc_pct": 12.24,
+          "wacc_pct": 12.31,
           "values": [
             0.0,
             0.0,
@@ -2987,15 +3035,15 @@
     },
     "multiples": {
       "pe": null,
-      "p_fcf": 12.3,
-      "fcf_yield_pct": 8.16,
-      "ev_sales": 2.58,
-      "ev_ebitda": 272.4,
+      "p_fcf": 12.4,
+      "fcf_yield_pct": 8.07,
+      "ev_sales": 2.6,
+      "ev_ebitda": 274.4,
       "industry_median_pe": 22.0,
       "industry_median_ev_ebitda": 14.0,
       "industry_median_ev_sales": 3.0
     },
-    "updated_at": "2026-11-30T17:48:20Z"
+    "updated_at": "2026-11-30T23:21:57Z"
   },
   "financials": {
     "annual": [
@@ -3432,7 +3480,7 @@
     "insider_cluster_buy": false,
     "rsi_divergence": "NONE"
   },
-  "updated_at": "2026-11-30T17:48:23Z",
+  "updated_at": "2026-11-30T23:22:00Z",
   "falsification": {
     "status": "TRIGGERED",
     "triggered_count": 1,
@@ -3443,7 +3491,7 @@
         "code": "GEX_FLOOR_BREACH",
         "label": "옵션 GEX 핵심 지지선(S1) 방어",
         "threshold": "S1 $19.0 유지 (숏감마 하회 시 기각)",
-        "current": "현재가 $20.02 · SHORT_GAMMA",
+        "current": "현재가 $20.24 · SHORT_GAMMA",
         "state": "PASS"
       },
       {
@@ -3457,7 +3505,7 @@
         "code": "VALUATION_STRETCH",
         "label": "안전마진 및 단기 변동성 기준선",
         "threshold": "안전마진 ≤-25% 또는 Z ≥+1.8σ",
-        "current": "안전마진 -100.0% · +0.15σ",
+        "current": "안전마진 -100.0% · +0.24σ",
         "state": "WARN"
       },
       {
@@ -3480,21 +3528,21 @@
     "total": 14
   },
   "truthline_target": {
-    "target_price": 14.01,
-    "bear_target": 10.09,
-    "bull_target": 17.93,
-    "base_ensemble_price": 17.64,
-    "upside_pct": -30.0,
+    "target_price": 14.04,
+    "bear_target": 10.11,
+    "bull_target": 17.97,
+    "base_ensemble_price": 17.67,
+    "upside_pct": -30.6,
     "confidence_grade": "C",
-    "model_dispersion_pct": 42.7,
+    "model_dispersion_pct": 42.5,
     "tactical_signal": "FALSIFIED",
     "profile_type": "MATURE_QUALITY",
     "profile_label_ko": "성숙 우량형",
     "models": {
       "dcf": null,
-      "rel": 8.01,
+      "rel": 8.1,
       "street": 20.9,
-      "fcf": 27.23
+      "fcf": 27.22
     },
     "weights": {
       "dcf": 0.0,
@@ -3527,7 +3575,7 @@
     "updated_at": "2026-11-30T16:23:50Z"
   },
   "timeline_narrative": {
-    "beta_used": 1.48,
+    "beta_used": 1.47,
     "series": [
       {
         "d": "2025-12-01",
@@ -3612,7 +3660,7 @@
       {
         "d": "2026-02-10",
         "c": 15.95,
-        "beta_idx": 10.98
+        "beta_idx": 10.97
       },
       {
         "d": "2026-02-13",
@@ -3657,12 +3705,12 @@
       {
         "d": "2026-03-20",
         "c": 13.2,
-        "beta_idx": 9.96
+        "beta_idx": 9.97
       },
       {
         "d": "2026-03-25",
         "c": 13.5,
-        "beta_idx": 10.15
+        "beta_idx": 10.16
       },
       {
         "d": "2026-03-30",
@@ -3682,12 +3730,12 @@
       {
         "d": "2026-04-13",
         "c": 13.83,
-        "beta_idx": 10.84
+        "beta_idx": 10.83
       },
       {
         "d": "2026-04-16",
         "c": 14.01,
-        "beta_idx": 11.2
+        "beta_idx": 11.19
       },
       {
         "d": "2026-04-21",
@@ -3702,12 +3750,12 @@
       {
         "d": "2026-04-29",
         "c": 14.97,
-        "beta_idx": 11.43
+        "beta_idx": 11.42
       },
       {
         "d": "2026-05-04",
         "c": 15.2,
-        "beta_idx": 11.58
+        "beta_idx": 11.57
       },
       {
         "d": "2026-05-07",
@@ -3717,242 +3765,242 @@
       {
         "d": "2026-05-12",
         "c": 17.17,
-        "beta_idx": 12.05
+        "beta_idx": 12.04
       },
       {
         "d": "2026-05-15",
         "c": 16.48,
-        "beta_idx": 12.07
+        "beta_idx": 12.06
       },
       {
         "d": "2026-05-20",
         "c": 16.59,
-        "beta_idx": 12.12
+        "beta_idx": 12.11
       },
       {
         "d": "2026-05-26",
         "c": 16.26,
-        "beta_idx": 12.34
+        "beta_idx": 12.33
       },
       {
         "d": "2026-05-29",
         "c": 16.26,
-        "beta_idx": 12.47
+        "beta_idx": 12.46
       },
       {
         "d": "2026-06-03",
         "c": 15.56,
-        "beta_idx": 12.42
+        "beta_idx": 12.41
       },
       {
         "d": "2026-06-08",
         "c": 15.93,
-        "beta_idx": 12.07
+        "beta_idx": 12.06
       },
       {
         "d": "2026-06-11",
         "c": 16.31,
-        "beta_idx": 12.04
+        "beta_idx": 12.03
       },
       {
         "d": "2026-06-16",
         "c": 16.04,
-        "beta_idx": 12.33
+        "beta_idx": 12.32
       },
       {
         "d": "2026-06-22",
         "c": 15.38,
-        "beta_idx": 12.19
+        "beta_idx": 12.18
       },
       {
         "d": "2026-06-25",
         "c": 16.07,
-        "beta_idx": 11.96
+        "beta_idx": 11.95
       },
       {
         "d": "2026-06-30",
         "c": 15.88,
-        "beta_idx": 12.25
+        "beta_idx": 12.24
       },
       {
         "d": "2026-07-06",
         "c": 16.8,
-        "beta_idx": 12.35
+        "beta_idx": 12.34
       },
       {
         "d": "2026-07-09",
         "c": 16.34,
-        "beta_idx": 12.36
+        "beta_idx": 12.35
       },
       {
         "d": "2026-07-14",
         "c": 16.31,
-        "beta_idx": 12.37
+        "beta_idx": 12.35
       },
       {
         "d": "2026-07-17",
         "c": 17.29,
-        "beta_idx": 12.17
+        "beta_idx": 12.16
       },
       {
         "d": "2026-07-22",
         "c": 17.01,
-        "beta_idx": 12.26
+        "beta_idx": 12.25
       },
       {
         "d": "2026-07-27",
         "c": 17.64,
-        "beta_idx": 12.07
+        "beta_idx": 12.06
       },
       {
         "d": "2026-07-30",
         "c": 17.76,
-        "beta_idx": 12.13
+        "beta_idx": 12.12
       },
       {
         "d": "2026-08-04",
         "c": 17.7,
-        "beta_idx": 12.82
+        "beta_idx": 12.81
       },
       {
         "d": "2026-08-07",
         "c": 16.43,
-        "beta_idx": 12.86
+        "beta_idx": 12.85
       },
       {
         "d": "2026-08-12",
         "c": 16.1,
-        "beta_idx": 12.85
+        "beta_idx": 12.83
       },
       {
         "d": "2026-08-17",
         "c": 16.23,
-        "beta_idx": 12.85
+        "beta_idx": 12.84
       },
       {
         "d": "2026-08-20",
         "c": 16.12,
-        "beta_idx": 12.62
+        "beta_idx": 12.6
       },
       {
         "d": "2026-08-25",
         "c": 16.72,
-        "beta_idx": 12.69
+        "beta_idx": 12.68
       },
       {
         "d": "2026-08-28",
         "c": 16.34,
-        "beta_idx": 12.77
+        "beta_idx": 12.76
       },
       {
         "d": "2026-09-02",
         "c": 17.09,
-        "beta_idx": 12.68
+        "beta_idx": 12.66
       },
       {
         "d": "2026-09-08",
         "c": 16.61,
-        "beta_idx": 12.69
+        "beta_idx": 12.68
       },
       {
         "d": "2026-09-11",
         "c": 16.51,
-        "beta_idx": 12.66
+        "beta_idx": 12.64
       },
       {
         "d": "2026-09-16",
         "c": 17.02,
-        "beta_idx": 12.42
+        "beta_idx": 12.41
       },
       {
         "d": "2026-09-21",
         "c": 17.1,
-        "beta_idx": 12.87
+        "beta_idx": 12.86
       },
       {
         "d": "2026-09-24",
         "c": 17.42,
-        "beta_idx": 12.72
+        "beta_idx": 12.71
       },
       {
         "d": "2026-09-29",
         "c": 18.12,
-        "beta_idx": 12.65
+        "beta_idx": 12.64
       },
       {
         "d": "2026-10-02",
         "c": 17.6,
-        "beta_idx": 12.78
+        "beta_idx": 12.77
       },
       {
         "d": "2026-10-07",
         "c": 17.49,
-        "beta_idx": 12.96
+        "beta_idx": 12.94
       },
       {
         "d": "2026-10-12",
         "c": 17.54,
-        "beta_idx": 12.98
+        "beta_idx": 12.96
       },
       {
         "d": "2026-10-15",
         "c": 18.22,
-        "beta_idx": 12.83
+        "beta_idx": 12.82
       },
       {
         "d": "2026-10-20",
         "c": 18.65,
-        "beta_idx": 12.77
+        "beta_idx": 12.75
       },
       {
         "d": "2026-10-23",
         "c": 18.0,
-        "beta_idx": 12.56
+        "beta_idx": 12.54
       },
       {
         "d": "2026-10-28",
         "c": 18.77,
-        "beta_idx": 12.84
+        "beta_idx": 12.83
       },
       {
         "d": "2026-11-02",
         "c": 18.67,
-        "beta_idx": 12.37
+        "beta_idx": 12.36
       },
       {
         "d": "2026-11-05",
         "c": 18.97,
-        "beta_idx": 11.93
+        "beta_idx": 11.92
       },
       {
         "d": "2026-11-10",
         "c": 20.85,
-        "beta_idx": 12.32
+        "beta_idx": 12.31
       },
       {
         "d": "2026-11-13",
         "c": 20.82,
-        "beta_idx": 12.42
+        "beta_idx": 12.41
       },
       {
         "d": "2026-11-18",
         "c": 20.28,
-        "beta_idx": 11.86
+        "beta_idx": 11.85
       },
       {
         "d": "2026-11-23",
         "c": 19.65,
-        "beta_idx": 11.68
+        "beta_idx": 11.67
       },
       {
         "d": "2026-11-27",
         "c": 20.2,
-        "beta_idx": 11.82
+        "beta_idx": 11.81
       },
       {
         "d": "2026-11-30",
-        "c": 20.02,
-        "beta_idx": 11.91
+        "c": 20.24,
+        "beta_idx": 11.92
       }
     ],
     "phases": [
@@ -3967,7 +4015,7 @@
         "market_factor_pct": 0.2,
         "alpha_factor_pct": 47.4,
         "insight": "시장 흐름을 상회하는 기업 고유 동력(Alpha)이 주가를 강하게 견인한 구간입니다.",
-        "summary": "2025-12-01 ~ 2026-02-12 기간 동안 VTRS은(는) +47.6% 변동했습니다. 베타(1.48) 기반 시장 요인은 +0.2%p, 시장 외 기업 고유 요인은 +47.4%p로 분해됩니다.",
+        "summary": "2025-12-01 ~ 2026-02-12 기간 동안 VTRS은(는) +47.6% 변동했습니다. 베타(1.47) 기반 시장 요인은 +0.2%p, 시장 외 기업 고유 요인은 +47.4%p로 분해됩니다.",
         "events": [
           {
             "date": "2026-02-12",
@@ -3986,17 +4034,17 @@
         "start_px": 15.79,
         "end_px": 14.81,
         "return_pct": -6.2,
-        "market_factor_pct": 7.4,
-        "alpha_factor_pct": -13.6,
+        "market_factor_pct": 7.3,
+        "alpha_factor_pct": -13.5,
         "insight": "시장 대비 상대 약세가 뚜렷하며 펀더멘털 또는 멀티플 압박 요인을 점검할 구간입니다.",
-        "summary": "2026-02-12 ~ 2026-04-27 기간 동안 VTRS은(는) -6.2% 변동했습니다. 베타(1.48) 기반 시장 요인은 +7.4%p, 시장 외 기업 고유 요인은 -13.6%p로 분해됩니다.",
+        "summary": "2026-02-12 ~ 2026-04-27 기간 동안 VTRS은(는) -6.2% 변동했습니다. 베타(1.47) 기반 시장 요인은 +7.3%p, 시장 외 기업 고유 요인은 -13.5%p로 분해됩니다.",
         "events": [
           {
             "date": "2026-04-27",
             "tag": "조정",
             "title": "VTRS 구간 2 추세 압박 (-6.2%)",
             "impact_pct": -6.2,
-            "detail": "구간 내 시장(베타) 요인 +7.4%p, 기업 고유(알파) 요인 -13.6%p 분해 결과."
+            "detail": "구간 내 시장(베타) 요인 +7.3%p, 기업 고유(알파) 요인 -13.5%p 분해 결과."
           }
         ]
       },
@@ -4008,31 +4056,31 @@
         "start_px": 14.81,
         "end_px": 16.34,
         "return_pct": 10.3,
-        "market_factor_pct": 7.6,
-        "alpha_factor_pct": 2.7,
+        "market_factor_pct": 7.5,
+        "alpha_factor_pct": 2.8,
         "insight": "거시 위험선호 개선과 함께 업종 전반의 상승 추세에 동조한 구간입니다.",
-        "summary": "2026-04-27 ~ 2026-07-09 기간 동안 VTRS은(는) +10.3% 변동했습니다. 베타(1.48) 기반 시장 요인은 +7.6%p, 시장 외 기업 고유 요인은 +2.7%p로 분해됩니다.",
+        "summary": "2026-04-27 ~ 2026-07-09 기간 동안 VTRS은(는) +10.3% 변동했습니다. 베타(1.47) 기반 시장 요인은 +7.5%p, 시장 외 기업 고유 요인은 +2.8%p로 분해됩니다.",
         "events": [
           {
             "date": "2026-07-01",
             "tag": "8-K",
             "title": "8-K",
-            "impact_pct": 0.9,
-            "detail": "SEC EDGAR 공식 8-K 공시 구간 — 시장 외 고유 요인 +2.7%p 반영."
+            "impact_pct": 1.0,
+            "detail": "SEC EDGAR 공식 8-K 공시 구간 — 시장 외 고유 요인 +2.8%p 반영."
           },
           {
             "date": "2026-06-18",
             "tag": "8-K",
             "title": "8-K",
-            "impact_pct": 0.9,
-            "detail": "SEC EDGAR 공식 8-K 공시 구간 — 시장 외 고유 요인 +2.7%p 반영."
+            "impact_pct": 1.0,
+            "detail": "SEC EDGAR 공식 8-K 공시 구간 — 시장 외 고유 요인 +2.8%p 반영."
           },
           {
             "date": "2026-06-15",
             "tag": "8-K",
             "title": "8-K",
-            "impact_pct": 0.9,
-            "detail": "SEC EDGAR 공식 8-K 공시 구간 — 시장 외 고유 요인 +2.7%p 반영."
+            "impact_pct": 1.0,
+            "detail": "SEC EDGAR 공식 8-K 공시 구간 — 시장 외 고유 요인 +2.8%p 반영."
           }
         ]
       },
@@ -4047,7 +4095,7 @@
         "market_factor_pct": 2.0,
         "alpha_factor_pct": 1.7,
         "insight": "시장 및 고유 요인이 균형을 이루며 다음 방향성을 탐색한 횡보 구간입니다.",
-        "summary": "2026-07-09 ~ 2026-09-18 기간 동안 VTRS은(는) +3.7% 변동했습니다. 베타(1.48) 기반 시장 요인은 +2.0%p, 시장 외 기업 고유 요인은 +1.7%p로 분해됩니다.",
+        "summary": "2026-07-09 ~ 2026-09-18 기간 동안 VTRS은(는) +3.7% 변동했습니다. 베타(1.47) 기반 시장 요인은 +2.0%p, 시장 외 기업 고유 요인은 +1.7%p로 분해됩니다.",
         "events": [
           {
             "date": "2026-08-06",
@@ -4071,33 +4119,33 @@
         "start_date": "2026-09-18",
         "end_date": "2026-11-30",
         "start_px": 16.95,
-        "end_px": 20.02,
-        "return_pct": 18.1,
-        "market_factor_pct": -5.7,
-        "alpha_factor_pct": 23.8,
+        "end_px": 20.24,
+        "return_pct": 19.4,
+        "market_factor_pct": -5.6,
+        "alpha_factor_pct": 25.0,
         "insight": "시장 흐름을 상회하는 기업 고유 동력(Alpha)이 주가를 강하게 견인한 구간입니다.",
-        "summary": "2026-09-18 ~ 2026-11-30 기간 동안 VTRS은(는) +18.1% 변동했습니다. 베타(1.48) 기반 시장 요인은 -5.7%p, 시장 외 기업 고유 요인은 +23.8%p로 분해됩니다.",
+        "summary": "2026-09-18 ~ 2026-11-30 기간 동안 VTRS은(는) +19.4% 변동했습니다. 베타(1.47) 기반 시장 요인은 -5.6%p, 시장 외 기업 고유 요인은 +25.0%p로 분해됩니다.",
         "events": [
           {
             "date": "2026-11-27",
             "tag": "8-K",
             "title": "8-K",
-            "impact_pct": 8.3,
-            "detail": "SEC EDGAR 공식 8-K 공시 구간 — 시장 외 고유 요인 +23.8%p 반영."
+            "impact_pct": 8.8,
+            "detail": "SEC EDGAR 공식 8-K 공시 구간 — 시장 외 고유 요인 +25.0%p 반영."
           },
           {
             "date": "2026-11-17",
             "tag": "8-K",
             "title": "8-K",
-            "impact_pct": 8.3,
-            "detail": "SEC EDGAR 공식 8-K 공시 구간 — 시장 외 고유 요인 +23.8%p 반영."
+            "impact_pct": 8.8,
+            "detail": "SEC EDGAR 공식 8-K 공시 구간 — 시장 외 고유 요인 +25.0%p 반영."
           },
           {
             "date": "2026-11-05",
             "tag": "10-Q",
             "title": "10-Q",
-            "impact_pct": 8.3,
-            "detail": "SEC EDGAR 공식 10-Q 공시 구간 — 시장 외 고유 요인 +23.8%p 반영."
+            "impact_pct": 8.8,
+            "detail": "SEC EDGAR 공식 10-Q 공시 구간 — 시장 외 고유 요인 +25.0%p 반영."
           }
         ]
       }
@@ -4107,8 +4155,8 @@
       "bear_target": 14.0,
       "base_target": 21.91,
       "bull_target": 28.0,
-      "bull_upside_pct": 39.9,
-      "bear_downside_pct": -30.1
+      "bull_upside_pct": 38.3,
+      "bear_downside_pct": -30.8
     }
   },
   "watchpoints": [
@@ -4151,11 +4199,11 @@
         },
         {
           "date": "주간 옵션",
-          "label": "±1σ 폭 ±13.38% · SHORT_GAMMA"
+          "label": "±1σ 폭 ±13.01% · SHORT_GAMMA"
         },
         {
           "date": "현재 위치",
-          "label": "Z-Score +0.15σ · GEX S1 $19.0 테스트"
+          "label": "Z-Score +0.24σ · GEX S1 $19.0 테스트"
         }
       ],
       "bull_branch": {
@@ -4164,10 +4212,10 @@
       },
       "bear_branch": {
         "tag": "[약세] 기준선 이탈",
-        "title": "숏감마 전환 + Zero Gamma($20.02) 이탈 시 FALSIFICATION 기각 경보"
+        "title": "숏감마 전환 + Zero Gamma($20.24) 이탈 시 FALSIFICATION 기각 경보"
       },
       "checklist": [
-        "주간 -1σ 하단($17.0)과 GEX S1($19.0) 종가 방어 여부를 확인합니다.",
+        "주간 -1σ 하단($17.08)과 GEX S1($19.0) 종가 방어 여부를 확인합니다.",
         "20일 이동평균선 2거래일 연속 하회 여부를 매일 체크합니다."
       ]
     }
