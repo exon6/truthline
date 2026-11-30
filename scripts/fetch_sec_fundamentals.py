@@ -342,14 +342,14 @@ def parse_form4_xml(xml_text: str) -> list[dict[str, Any]]:
     return txns
 
 
-def fetch_ir_and_insiders(cik: str, sec_sess, max_form4: int = 8) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+def fetch_ir_and_insiders(cik: str, sec_sess, max_form4: int = 4) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     """submissions/CIK{cik}.json에서 IR 공시 링크(10-K/10-Q/8-K) + 최근 Form 4 내부자 거래 추출."""
     cik_pad = str(cik).zfill(10)
     cik_int = str(int(cik_pad))
     url = f"https://data.sec.gov/submissions/CIK{cik_pad}.json"
     r = sec_sess.get(url)
     if r.status_code != 200:
-        return [], {"summary": {}, "transactions": []}
+        return [], {"summary_90d": {}, "transactions": []}
     sub = r.json()
     recent = sub.get("filings", {}).get("recent", {})
     forms = recent.get("form", [])
@@ -358,6 +358,8 @@ def fetch_ir_and_insiders(cik: str, sec_sess, max_form4: int = 8) -> tuple[list[
     primary_docs = recent.get("primaryDocument", [])
     descriptions = recent.get("primaryDocDescription", [])
 
+    # 최근 90일 이내 Form 4 공시만 사전 필터링하여 538종목 기준 불필요한 과거 XML 요청 제거
+    cutoff_90d = (date.today() - timedelta(days=90)).strftime("%Y-%m-%d")
     ir_filings = []
     form4_targets = []
 
@@ -370,7 +372,7 @@ def fetch_ir_and_insiders(cik: str, sec_sess, max_form4: int = 8) -> tuple[list[
                 "description": desc or form,
                 "url": f"https://www.sec.gov/Archives/edgar/data/{cik_int}/{acc_clean}/{doc}",
             })
-        elif form == "4" and len(form4_targets) < max_form4:
+        elif form == "4" and dt >= cutoff_90d and len(form4_targets) < max_form4:
             # Form 4 primaryDocument sometimes has XSL prefix like 'xslF345X05/form4.xml' -> strip folder for raw XML
             raw_xml = doc.split("/")[-1]
             form4_targets.append(f"https://www.sec.gov/Archives/edgar/data/{cik_int}/{acc_clean}/{raw_xml}")
@@ -385,7 +387,6 @@ def fetch_ir_and_insiders(cik: str, sec_sess, max_form4: int = 8) -> tuple[list[
             continue
 
     txns.sort(key=lambda x: x["date"], reverse=True)
-    cutoff_90d = (date.today() - timedelta(days=90)).strftime("%Y-%m-%d")
     recent_90 = [t for t in txns if t["date"] >= cutoff_90d]
     buy_usd = sum(t["value_usd"] for t in recent_90 if t["action"] == "BUY")
     sell_usd = sum(t["value_usd"] for t in recent_90 if t["action"] == "SELL")
@@ -574,7 +575,7 @@ def fetch_superinvestors_13f(universe: list[dict[str, Any]], sec_sess) -> tuple[
     return payload, ticker_gurus
 
 
-def run_sec_fundamentals(limit: int | None = None, skip_13f: bool = False) -> dict[str, Any]:
+def run_sec_fundamentals(limit: int | None = None, skip_13f: bool = False, max_form4: int = 4) -> dict[str, Any]:
     universe = load_universe(limit=limit)
     sec_sess = get_sec_session()
 
@@ -596,7 +597,7 @@ def run_sec_fundamentals(limit: int | None = None, skip_13f: bool = False) -> di
         try:
             r = sec_sess.get(f"https://data.sec.gov/api/xbrl/companyfacts/CIK{cik}.json", timeout=25)
             financials = parse_company_financials(r.json(), ticker=sym) if r.status_code == 200 else {"annual": [], "quarterly": []}
-            ir_filings, insiders = fetch_ir_and_insiders(cik, sec_sess)
+            ir_filings, insiders = fetch_ir_and_insiders(cik, sec_sess, max_form4=max_form4)
             results[sym] = {
                 "ticker": sym,
                 "cik": cik,
@@ -623,5 +624,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--limit", type=int, default=None)
     parser.add_argument("--skip-13f", action="store_true")
+    parser.add_argument("--max-form4", type=int, default=4)
     args = parser.parse_args()
-    run_sec_fundamentals(limit=args.limit, skip_13f=args.skip_13f)
+    run_sec_fundamentals(limit=args.limit, skip_13f=args.skip_13f, max_form4=args.max_form4)

@@ -9,10 +9,14 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: truthline-data-pipeline
+  cancel-in-progress: false
+
 jobs:
   update-weekly:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 120
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -35,6 +39,10 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python scripts/build_all.py --mode weekly
 
+      - name: Fetch Finviz feeds (Futures, RSS News, Form 4 Aggregate)
+        continue-on-error: true
+        run: python scripts/fetch_finviz_feeds.py
+
       - name: Commit & Push weekly data
         run: |
           git config user.name "truthline-bot"
@@ -44,5 +52,6 @@ jobs:
             echo "No weekly changes to commit."
           else
             git commit -m "data: weekly anchor & SEC/DCF refresh $(date -u +'%Y-%m-%d')"
+            git pull --rebase origin main
             git push
           fi

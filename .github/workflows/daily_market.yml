@@ -14,10 +14,14 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: truthline-data-pipeline
+  cancel-in-progress: false
+
 jobs:
   update-daily:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 60
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -42,6 +46,10 @@ jobs:
           MODE="${{ github.event.inputs.mode || 'daily' }}"
           python scripts/build_all.py --mode "$MODE"
 
+      - name: Fetch Finviz feeds (Futures, RSS News, Form 4 Aggregate)
+        continue-on-error: true
+        run: python scripts/fetch_finviz_feeds.py
+
       - name: Commit & Push updated JSON data
         run: |
           git config user.name "truthline-bot"
@@ -51,5 +59,6 @@ jobs:
             echo "No data changes to commit."
           else
             git commit -m "data: daily market snapshot $(date -u +'%Y-%m-%d %H:%M UTC')"
+            git pull --rebase origin main
             git push
           fi
