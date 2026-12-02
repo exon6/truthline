@@ -9,7 +9,15 @@ TRUTHLINE // 마스터 파이프라인 오케스트레이터 (v4 — 139 Tickers
 from __future__ import annotations
 
 import argparse
+import re
+from datetime import date
+from pathlib import Path
 from typing import Any
+
+try:
+    import yaml as _yaml
+except ImportError:
+    _yaml = None
 
 from common import (
     CONFIG_DIR,
@@ -18,6 +26,8 @@ from common import (
     TICKERS_DIR,
     load_json,
     load_universe,
+    safe_float,
+    safe_round,
     save_json,
     utc_now_iso,
 )
@@ -35,7 +45,272 @@ from run_valuation_engine import compute_truthline_target, run_valuation_engine
 
 SNAPSHOT_FILE = DATA_DIR / "market_snapshot.json"
 PORTFOLIO_SERIES_FILE = DATA_DIR / "portfolio_series.json"
+CALENDAR_FILE = DATA_DIR / "calendar.json"
+NEWS_FEED_FILE = DATA_DIR / "news_feed.json"
+MONETIZATION_SRC = CONFIG_DIR / "monetization.json"
+MONETIZATION_OUT = DATA_DIR / "monetization.json"
+RESEARCH_NOTES_DIR = ROOT / "notes" / "research"
 BENCHMARK_TICKERS = ("SPY", "QQQ", "SOXX", "BTC-USD")
+
+
+def _compute_finviz_stats_from_daily(
+    price: float,
+    daily_1y: list[dict[str, Any]],
+    tech: dict[str, Any],
+) -> dict[str, Any]:
+    """
+    기존 daily_1y OHLCV 리스트만으로 Finviz 핵심 기술·수익률·거래량 통계를 0원/0 API로 산출.
+    (options_sigma_raw.json에 없는 기존 538종목도 즉시 100% 보강)
+    """
+    out: dict[str, Any] = {}
+    if not daily_1y or price <= 0:
+        return out
+
+    closes = [float(b["c"]) for b in daily_1y if b.get("c") is not None and float(b["c"]) > 0]
+    highs = [float(b["h"]) for b in daily_1y if b.get("h") is not None and float(b["h"]) > 0]
+    lows = [float(b["l"]) for b in daily_1y if b.get("l") is not None and float(b["l"]) > 0]
+    vols = [float(b["v"]) for b in daily_1y if b.get("v") is not None and float(b["v"]) >= 0]
+    if not closes:
+        return out
+
+    def pct_since(n_bars: int) -> float | None:
+        if len(closes) <= n_bars:
+            return None
+        base = closes[-(n_bars + 1)]
+        return round(((price / base) - 1.0) * 100.0, 2) if base > 0 else None
+
+    out["perf_w_pct"] = pct_since(5)
+    out["perf_m_pct"] = pct_since(21)
+    out["perf_q_pct"] = pct_since(63)
+    out["perf_half_pct"] = pct_since(126)
+    out["perf_y_pct"] = pct_since(min(251, len(closes) - 1)) if len(closes) >= 180 else None
+
+    # YTD
+    last_d = str(daily_1y[-1].get("d", ""))
+    if len(last_d) >= 4 and last_d[:4].isdigit():
+        yr = last_d[:4]
+        prev_yr = [b for b in daily_1y if str(b.get("d", ""))[:4] < yr and b.get("c")]
+        cur_yr = [b for b in daily_1y if str(b.get("d", ""))[:4] == yr and b.get("c")]
+        ytd_base = float(prev_yr[-1]["c"]) if prev_yr else (float(cur_yr[0]["c"]) if cur_yr else None)
+        if ytd_base and ytd_base > 0:
+            out["perf_ytd_pct"] = round(((price / ytd_base) - 1.0) * 100.0, 2)
+
+    for k_ma, k_out in (("ma20", "sma20_gap_pct"), ("ma50", "sma50_gap_pct"), ("ma200", "sma200_gap_pct")):
+        mv = safe_float(tech.get(k_ma))
+        if mv and mv > 0:
+            out[k_out] = round(((price / mv) - 1.0) * 100.0, 2)
+
+    if highs and lows:
+        h52 = max(highs[-252:])
+        l52 = min(lows[-252:])
+        out["high_52w"] = round(h52, 2)
+        out["low_52w"] = round(l52, 2)
+        if h52 > 0:
+            dh = ((price / h52) - 1.0) * 100.0
+            out["dist_52w_high_pct"] = round(dh, 2)
+            out["is_52w_high"] = bool(dh >= -2.5)
+        if l52 > 0:
+            dl = ((price / l52) - 1.0) * 100.0
+            out["dist_52w_low_pct"] = round(dl, 2)
+            out["is_52w_low"] = bool(dl <= 4.0)
+
+    # ATR(14) & Volatility W/M
+    if len(daily_1y) >= 15:
+        trs = []
+        for i in range(max(1, len(daily_1y) - 14), len(daily_1y)):
+            h = safe_float(daily_1y[i].get("h"))
+            l = safe_float(daily_1y[i].get("l"))
+            pc = safe_float(daily_1y[i - 1].get("c"))
+            if h is not None and l is not None and pc is not None:
+                trs.append(max(abs(h - l), abs(h - pc), abs(l - pc)))
+        if trs:
+            atr14 = sum(trs) / len(trs)
+            out["atr14"] = round(atr14, 2)
+            out["atr14_pct"] = round((atr14 / price) * 100.0, 2)
+
+    rngs = []
+    for b in daily_1y[-21:]:
+        h, l, c = safe_float(b.get("h")), safe_float(b.get("l")), safe_float(b.get("c"))
+        if h is not None and l is not None and c and c > 0:
+            rngs.append(((h - l) / c) * 100.0)
+    if rngs:
+        out["vol_w_pct"] = round(sum(rngs[-5:]) / len(rngs[-5:]), 2)
+        out["vol_m_pct"] = round(sum(rngs) / len(rngs), 2)
+
+    if len(vols) >= 2:
+        last_v = vols[-1]
+        avg10 = sum(vols[-10:]) / len(vols[-10:])
+        avg63 = sum(vols[-63:]) / len(vols[-63:])
+        out["volume"] = int(last_v)
+        out["avg_vol_10d"] = int(avg10)
+        out["avg_vol_3m"] = int(avg63)
+        base_v = avg63 if avg63 > 0 else avg10
+        if base_v > 0:
+            out["rel_volume"] = round(last_v / base_v, 2)
+
+    return out
+
+
+def _build_news_by_ticker() -> dict[str, list[dict[str, Any]]]:
+    """data/news_feed.json에서 티커별 뉴스(한글 요약·감성 포함)를 역인덱싱."""
+    feed = load_json(NEWS_FEED_FILE, {}) or {}
+    by_tk: dict[str, list[dict[str, Any]]] = {}
+    seen: dict[str, set[str]] = {}
+
+    combined = (feed.get("picks") or []) + (feed.get("items") or [])
+    for n in combined:
+        tks = n.get("tickers") or []
+        if not tks:
+            continue
+        title = str(n.get("title") or "").strip()
+        if not title:
+            continue
+        key = re.sub(r"[^a-z0-9]+", "", title.lower())[:56]
+        for tk in tks:
+            tk_u = str(tk).upper()
+            s = seen.setdefault(tk_u, set())
+            if key in s:
+                continue
+            s.add(key)
+            by_tk.setdefault(tk_u, []).append({
+                "title": title,
+                "title_ko": n.get("title_ko") or "",
+                "summary_ko": n.get("summary_ko") or "",
+                "sentiment": n.get("sentiment") or "neutral",
+                "sentiment_ko": n.get("sentiment_ko") or "중립",
+                "category": n.get("category") or "market",
+                "is_pick": bool(n.get("is_pick")),
+                "source": n.get("source") or "NEWS",
+                "url": n.get("url") or "",
+                "published_iso": n.get("published_iso") or "",
+                "published_kst": n.get("published_kst") or n.get("published") or "",
+            })
+    return by_tk
+
+
+def _merge_ticker_news(
+    yf_news: list[dict[str, Any]],
+    feed_news: list[dict[str, Any]],
+    existing_news: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    """글로벌 RSS 역매핑(한글 요약 포함) + yfinance 개별 뉴스 + 기존 저장 뉴스를 중복 제거 병합."""
+    merged: list[dict[str, Any]] = []
+    seen_keys: set[str] = set()
+
+    def add_list(src_list: list[dict[str, Any]]) -> None:
+        for n in src_list or []:
+            if not isinstance(n, dict):
+                continue
+            title = str(n.get("title") or "").strip()
+            url = str(n.get("url") or "").strip()
+            if not title or not url:
+                continue
+            key = re.sub(r"[^a-z0-9]+", "", title.lower())[:56]
+            if key in seen_keys:
+                continue
+            seen_keys.add(key)
+            merged.append({
+                "title": title,
+                "title_ko": n.get("title_ko") or "",
+                "summary_ko": n.get("summary_ko") or n.get("summary") or "",
+                "sentiment": n.get("sentiment") or "neutral",
+                "sentiment_ko": n.get("sentiment_ko") or "중립",
+                "category": n.get("category") or "market",
+                "is_pick": bool(n.get("is_pick")),
+                "source": n.get("source") or "Yahoo Finance",
+                "url": url,
+                "published_iso": n.get("published_iso") or "",
+                "published_kst": n.get("published_kst") or "",
+            })
+
+    # 한글 요약·PICK 우선, 이어서 Yahoo 개별 뉴스, 마지막 기존 캐시
+    add_list(feed_news)
+    add_list(yf_news)
+    add_list(existing_news)
+    merged.sort(key=lambda x: (1 if x.get("is_pick") else 0, x.get("published_iso") or ""), reverse=True)
+    return merged[:15]
+
+
+def parse_deep_research_note(sym: str) -> dict[str, Any] | None:
+    """
+    notes/research/{TICKER}.md (운영자 선별 외부 리서치 AI 교차분석·평균화 노트) 파서.
+    YAML Frontmatter 스키마:
+      title, sources, consensus_thesis, bull_case, bear_case,
+      target_range (bear/base/bull), falsification_triggers, curated_by, updated_at
+    + Markdown 본문
+    """
+    note_path = RESEARCH_NOTES_DIR / f"{sym.upper()}.md"
+    if not note_path.exists():
+        return None
+    try:
+        raw = note_path.read_text(encoding="utf-8").strip()
+    except Exception:
+        return None
+    if not raw:
+        return None
+
+    meta: dict[str, Any] = {}
+    body = raw
+    m = re.match(r"^---\s*\r?\n(.*?)\r?\n---\s*(?:\r?\n(.*))?$", raw, flags=re.DOTALL)
+    if m:
+        fm_text = m.group(1)
+        body = (m.group(2) or "").strip()
+        if _yaml is not None:
+            try:
+                parsed = _yaml.safe_load(fm_text)
+                if isinstance(parsed, dict):
+                    meta = parsed
+            except Exception:
+                meta = {}
+        else:
+            # Pure-Python minimal key:value fallback if PyYAML is absent
+            for line in fm_text.splitlines():
+                if ":" in line and not line.startswith(" ") and not line.startswith("-"):
+                    k, v = line.split(":", 1)
+                    meta[k.strip()] = v.strip().strip('"').strip("'")
+
+    def ensure_list(val: Any) -> list[Any]:
+        if isinstance(val, list):
+            return val
+        if isinstance(val, str) and val.strip():
+            return [val.strip()]
+        return []
+
+    tr_raw = meta.get("target_range")
+    target_range: dict[str, float | None] = {"bear": None, "base": None, "bull": None}
+    if isinstance(tr_raw, dict):
+        target_range = {
+            "bear": safe_round(tr_raw.get("bear"), 2),
+            "base": safe_round(tr_raw.get("base"), 2),
+            "bull": safe_round(tr_raw.get("bull"), 2),
+        }
+
+    sources_clean = []
+    for s in ensure_list(meta.get("sources")):
+        if isinstance(s, dict):
+            sources_clean.append({
+                "name": str(s.get("name") or "").strip(),
+                "stance": str(s.get("stance") or "Neutral").strip(),
+                "target": str(s.get("target") or "").strip(),
+                "weight": str(s.get("weight") or "").strip(),
+            })
+        elif isinstance(s, str) and s.strip():
+            sources_clean.append({"name": s.strip(), "stance": "Neutral", "target": "", "weight": ""})
+
+    return {
+        "ticker": sym.upper(),
+        "title": str(meta.get("title") or f"{sym.upper()} AI 종합 심층 리서치").strip(),
+        "consensus_thesis": str(meta.get("consensus_thesis") or "").strip(),
+        "sources": sources_clean,
+        "bull_case": [str(x).strip() for x in ensure_list(meta.get("bull_case")) if str(x).strip()],
+        "bear_case": [str(x).strip() for x in ensure_list(meta.get("bear_case")) if str(x).strip()],
+        "target_range": target_range,
+        "falsification_triggers": [str(x).strip() for x in ensure_list(meta.get("falsification_triggers")) if str(x).strip()],
+        "curated_by": str(meta.get("curated_by") or "JM · AI 교차분석").strip(),
+        "updated_at": str(meta.get("updated_at") or "").strip(),
+        "is_sample": bool(meta.get("is_sample", False)),
+        "body_md": body,
+    }
 
 
 
@@ -165,6 +440,9 @@ def assemble_frontend_contract(limit: int | None = None, refresh_narratives: boo
     macro = load_json(DATA_DIR / "macro.json", {})
     falsif_rules = load_json(CONFIG_DIR / "falsification_rules.json", {})
     opt_tickers = options_raw.get("tickers", {})
+    news_by_ticker = _build_news_by_ticker()
+    discovered_upcoming_earnings: dict[str, dict[str, Any]] = {}
+    today_iso = date.today().isoformat()
 
     summary_rows: list[dict[str, Any]] = []
     benchmarks: list[dict[str, Any]] = []
@@ -176,29 +454,75 @@ def assemble_frontend_contract(limit: int | None = None, refresh_narratives: boo
     strong_line_locks: list[dict[str, Any]] = []
     portfolio_series: dict[str, list[dict[str, Any]]] = {}
 
-    spy_daily = (opt_tickers.get("SPY") or {}).get("daily_1y") or []
+    spy_daily = (opt_tickers.get("SPY") or {}).get("daily_1y") or (load_json(TICKERS_DIR / "SPY.json", {}) or {}).get("daily_1y") or []
 
     for item in universe:
         sym = item["ticker"]
+        existing_dossier = load_json(TICKERS_DIR / f"{sym}.json", {}) or {}
         opt = opt_tickers.get(sym)
         if not opt:
-            continue
+            # options_sigma_raw.json에 없는 기존 종목은 저장된 dossier를 무손실 폴백으로 재사용
+            if existing_dossier and existing_dossier.get("price") is not None:
+                opt = existing_dossier
+            else:
+                continue
 
-        sec = sec_raw.get(sym, {})
-        val = val_raw.get(sym)
-        sg = opt.get("sigma_gex", {})
-        tech = opt.get("technicals", {})
-        analyst = opt.get("analyst", {})
-        ins_summary = (sec.get("insiders") or {}).get("summary_90d", {})
-        annuals = (sec.get("financials") or {}).get("annual", [])
+        sec = sec_raw.get(sym) or {}
+        val = val_raw.get(sym) if val_raw.get(sym) is not None else existing_dossier.get("valuation")
+        sg = dict(opt.get("sigma_gex") or {})
+        tech = dict(opt.get("technicals") or {})
+        analyst = dict(opt.get("analyst") or {})
+        if not analyst.get("upgrades_downgrades") and (existing_dossier.get("analyst") or {}).get("upgrades_downgrades"):
+            analyst["upgrades_downgrades"] = existing_dossier["analyst"]["upgrades_downgrades"]
+        ins_block = sec.get("insiders") or existing_dossier.get("insiders") or {"summary_90d": {}, "transactions": []}
+        ins_summary = ins_block.get("summary_90d") or {}
+        fin_block = sec.get("financials") or existing_dossier.get("financials") or {"annual": [], "quarterly": []}
+        annuals = fin_block.get("annual") or []
         latest_fin = annuals[-1] if annuals else {}
-        gurus = sec.get("superinvestors", [])
+        gurus = sec.get("superinvestors") if sec.get("superinvestors") is not None else (existing_dossier.get("superinvestors") or [])
+        ir_filings = sec.get("ir_filings") if sec.get("ir_filings") is not None else (existing_dossier.get("ir_filings") or [])
+
+        # Phase 2: OHLCV 기반 Finviz 통계(전 종목 100%) + Yahoo 확장 통계 병합
+        daily_1y = opt.get("daily_1y") or []
+        finviz_stats = _compute_finviz_stats_from_daily(float(opt["price"]), daily_1y, tech)
+        for k, v in (existing_dossier.get("finviz_stats") or {}).items():
+            if v is not None and finviz_stats.get(k) is None:
+                finviz_stats[k] = v
+        for k, v in (opt.get("finviz_stats") or {}).items():
+            if v is not None:
+                finviz_stats[k] = v
+
+        # Phase 2: 분기 EPS 서프라이즈 + 차기 실적 발표일
+        earnings_surprises = opt.get("earnings_surprises") or existing_dossier.get("earnings_surprises") or {
+            "next_earnings_date": finviz_stats.get("next_earnings_date"),
+            "next_eps_estimate": finviz_stats.get("next_eps_estimate"),
+            "history": [],
+        }
+        next_ed = earnings_surprises.get("next_earnings_date") or finviz_stats.get("next_earnings_date")
+        if next_ed and str(next_ed) >= today_iso:
+            finviz_stats["next_earnings_date"] = str(next_ed)
+            discovered_upcoming_earnings[sym] = {
+                "ticker": sym,
+                "name": item["name"],
+                "date": str(next_ed),
+                "eps_estimate": earnings_surprises.get("next_eps_estimate"),
+                "rev_estimate_m": None,
+            }
+
+        # Phase 2: 종목별 뉴스 병합 (글로벌 한글 PICK/RSS 역매핑 + Yahoo 개별 뉴스)
+        ticker_news = _merge_ticker_news(
+            opt.get("news") or [],
+            news_by_ticker.get(sym, []),
+            existing_dossier.get("news") or [],
+        )
+
+        # Phase 2: 운영자 선별 외부 리서치 AI 교차분석 심층 노트 (notes/research/{SYM}.md)
+        deep_research = parse_deep_research_note(sym)
 
         mos = val.get("margin_of_safety_pct") if val else None
         z_score = sg.get("z_score", 0.0)
         is_val_oversold = bool(mos is not None and mos >= 15.0 and z_score <= -1.0)
 
-        existing_dossier = load_json(TICKERS_DIR / f"{sym}.json", {})
         dossier: dict[str, Any] = {
             "ticker": sym,
             "name": item["name"],
@@ -209,10 +533,14 @@ def assemble_frontend_contract(limit: int | None = None, refresh_narratives: boo
             "price": opt["price"],
             "prev_close": opt["prev_close"],
             "change_pct": opt["change_pct"],
-            "hv20_pct": opt["hv20_pct"],
+            "hv20_pct": opt.get("hv20_pct"),
             "fast_info": opt.get("fast_info", {}),
             "company_profile": opt.get("company_profile", {}),
-            "daily_1y": opt.get("daily_1y", []),
+            "finviz_stats": finviz_stats,
+            "earnings_surprises": earnings_surprises,
+            "news": ticker_news,
+            "deep_research": deep_research,
+            "daily_1y": daily_1y,
             "analyst": analyst,
             "sigma_gex": sg,
             "technicals": tech,
@@ -220,9 +548,9 @@ def assemble_frontend_contract(limit: int | None = None, refresh_narratives: boo
             "intraday_30m": opt.get("intraday_30m", []),
             "yearly_weekly_closes": opt.get("yearly_weekly_closes", []),
             "valuation": val,
-            "financials": sec.get("financials", {"annual": [], "quarterly": []}),
-            "ir_filings": sec.get("ir_filings", []),
-            "insiders": sec.get("insiders", {"summary_90d": {}, "transactions": []}),
+            "financials": fin_block,
+            "ir_filings": ir_filings,
+            "insiders": ins_block,
             "superinvestors": gurus,
             "signals": {
                 "sigma_gex_confluence": bool(sg.get("sigma_gex_confluence")),
@@ -329,11 +657,11 @@ def assemble_frontend_contract(limit: int | None = None, refresh_narratives: boo
             "analyst_upside_pct": analyst.get("analyst_upside_pct"),
             "consensus_rating": analyst.get("consensus_rating"),
             "dividend_yield_pct": analyst.get("dividend_yield_pct", 0.0),
-            "pe": val.get("multiples", {}).get("pe") if val else None,
-            "ev_ebitda": val.get("multiples", {}).get("ev_ebitda") if val else None,
+            "pe": (val.get("multiples", {}).get("pe") if val else None) or finviz_stats.get("trailing_pe"),
+            "ev_ebitda": (val.get("multiples", {}).get("ev_ebitda") if val else None) or finviz_stats.get("ev_ebitda_yf"),
             "fcf_yield_pct": val.get("multiples", {}).get("fcf_yield_pct") if val else None,
             "roic_pct": latest_fin.get("roic_pct"),
-            "revenue_yoy_pct": latest_fin.get("revenue_yoy_pct"),
+            "revenue_yoy_pct": latest_fin.get("revenue_yoy_pct") if latest_fin.get("revenue_yoy_pct") is not None else finviz_stats.get("rev_growth_pct"),
             "insider_net_90d_usd": ins_summary.get("net_usd"),
             "insider_cluster_buy": bool(ins_summary.get("cluster_buy_signal")),
             "guru_count": len(gurus),
@@ -356,6 +684,29 @@ def assemble_frontend_contract(limit: int | None = None, refresh_narratives: boo
             "earnings_anchor_date": sg.get("earnings_anchor_date"),
             "earnings_drift_pct": sg.get("earnings_drift_pct"),
             "earnings_anchor_label": sg.get("earnings_anchor_label"),
+            # Phase 2 Finviz/MarketWatch Movers & Deep Research metadata
+            "volume": finviz_stats.get("volume"),
+            "avg_vol_3m": finviz_stats.get("avg_vol_3m"),
+            "rel_volume": finviz_stats.get("rel_volume"),
+            "dist_52w_high_pct": finviz_stats.get("dist_52w_high_pct"),
+            "dist_52w_low_pct": finviz_stats.get("dist_52w_low_pct"),
+            "is_52w_high": bool(finviz_stats.get("is_52w_high")),
+            "is_52w_low": bool(finviz_stats.get("is_52w_low")),
+            "perf_w_pct": finviz_stats.get("perf_w_pct"),
+            "perf_m_pct": finviz_stats.get("perf_m_pct"),
+            "perf_ytd_pct": finviz_stats.get("perf_ytd_pct"),
+            "short_float_pct": finviz_stats.get("short_float_pct"),
+            "pre_market_pct": finviz_stats.get("pre_market_pct"),
+            "post_market_pct": finviz_stats.get("post_market_pct"),
+            "next_earnings_date": finviz_stats.get("next_earnings_date"),
+            "news_count": len(ticker_news),
+            "has_deep_research": bool(deep_research),
+            "deep_research_meta": {
+                "title": deep_research["title"],
+                "updated_at": deep_research["updated_at"],
+                "sources_count": len(deep_research["sources"]),
+                "target_base": (deep_research.get("target_range") or {}).get("base"),
+            } if deep_research else None,
         }
         summary_rows.append(row)
 
@@ -422,6 +773,9 @@ def assemble_frontend_contract(limit: int | None = None, refresh_narratives: boo
     base_map = {x.get("id"): x for x in (macro.get("market_indicators") or []) if x.get("id")}
     all_market_indicators = [base_map[i] for i in desired_order if i in base_map]
 
+    prev_snap = load_json(SNAPSHOT_FILE, {}) or {}
+    lev_pairs = options_raw.get("leverage_pairs") or prev_snap.get("leverage_pairs") or []
+
     snapshot = {
         "brand": {
             "name": "TRUTHLINE",
@@ -434,7 +788,7 @@ def assemble_frontend_contract(limit: int | None = None, refresh_narratives: boo
         "benchmarks": benchmarks,
         "market_indicators": all_market_indicators,
         "sector_summary": sector_summary,
-        "leverage_pairs": options_raw.get("leverage_pairs", []),
+        "leverage_pairs": lev_pairs,
         "todays_cards": {
             "strong_line_locks": sorted(strong_line_locks, key=lambda x: x["upside_pct"], reverse=True)[:10],
             "sigma_gex_confluence": sigma_gex_confluences[:10],
@@ -445,9 +799,35 @@ def assemble_frontend_contract(limit: int | None = None, refresh_narratives: boo
         },
         "tickers": summary_rows,
     }
+    # Enrich calendar.json with newly discovered upcoming earnings dates (deduped & sorted)
+    if discovered_upcoming_earnings and CALENDAR_FILE.exists():
+        cal_obj = load_json(CALENDAR_FILE, {}) or {}
+        existing_earn = cal_obj.get("earnings_events") or []
+        by_tk_cal = {str(e.get("ticker", "")).upper(): e for e in existing_earn if e.get("ticker")}
+        for sym_k, ev in discovered_upcoming_earnings.items():
+            prev = by_tk_cal.get(sym_k)
+            if not prev or str(prev.get("date", "")) < today_iso:
+                by_tk_cal[sym_k] = {
+                    "ticker": sym_k,
+                    "name": ev["name"],
+                    "date": ev["date"],
+                    "eps_estimate": ev.get("eps_estimate") if ev.get("eps_estimate") is not None else (prev.get("eps_estimate") if prev else None),
+                    "rev_estimate_m": prev.get("rev_estimate_m") if prev else None,
+                }
+        merged_earn = sorted(by_tk_cal.values(), key=lambda x: str(x.get("date") or "9999-99-99"))
+        cal_obj["earnings_events"] = merged_earn[:60]
+        cal_obj["generated_at"] = utc_now_iso()
+        save_json(CALENDAR_FILE, cal_obj, indent=2)
+
     save_json(SNAPSHOT_FILE, snapshot, indent=2)
     save_json(PORTFOLIO_SERIES_FILE, {"generated_at": utc_now_iso(), "series": portfolio_series}, indent=0)
-    print(f"[Build] Master snapshot ({len(summary_rows)} tickers) & portfolio_series.json saved.")
+    if MONETIZATION_SRC.exists():
+        mon_cfg = load_json(MONETIZATION_SRC, None)
+        if isinstance(mon_cfg, dict):
+            save_json(MONETIZATION_OUT, mon_cfg, indent=2)
+    deep_cnt = sum(1 for r in summary_rows if r.get("has_deep_research"))
+    news_cov = sum(1 for r in summary_rows if (r.get("news_count") or 0) > 0)
+    print(f"[Build] Master snapshot ({len(summary_rows)} tickers, {news_cov} with news, {deep_cnt} deep research) & portfolio_series.json saved.")
 
     run_daily_briefing(snapshot, macro)
     return snapshot

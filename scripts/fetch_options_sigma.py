@@ -605,9 +605,14 @@ def _get_or_update_anchor(ticker: str, hist_daily: pd.DataFrame, anchors_cache: 
     return anchor_px, actual_dt, opex_cycle
 
 
-def _extract_analyst_and_dividend(yf_ticker, spot: float, is_equity: bool) -> dict[str, Any]:
+def _extract_analyst_and_dividend(
+    yf_ticker,
+    spot: float,
+    is_equity: bool,
+    info: dict[str, Any] | None = None,
+) -> dict[str, Any]:
     """
-    100% 무료 yfinance 애널리스트 컨센서스(목표가·투자의견·실적추정) & 배당 수익률 수집.
+    100% 무료 yfinance 애널리스트 컨센서스(목표가·투자의견·실적추정·목표가 변동) & 배당 수익률 수집.
     개별 엔드포인트 실패 시에도 파이프라인 중단 없이 안전하게 빈 필드로 폴백.
     """
     out: dict[str, Any] = {
@@ -619,19 +624,19 @@ def _extract_analyst_and_dividend(yf_ticker, spot: float, is_equity: bool) -> di
         "consensus_rating": None,
         "recommendations": {"strong_buy": 0, "buy": 0, "hold": 0, "sell": 0, "strong_sell": 0, "total": 0},
         "estimates": [],
+        "upgrades_downgrades": [],
         "dividend_yield_pct": 0.0,
         "dividend_rate_usd": 0.0,
     }
     if yf_ticker is None:
         return out
 
-    # Dividend info (works for both ETFs and Equities)
+    # Dividend info (reuses pre-fetched info dict to avoid duplicate HTTP calls)
     try:
-        info = yf_ticker.info or {}
-        dy = safe_float(info.get("dividendYield"))
-        dr = safe_float(info.get("dividendRate")) or safe_float(info.get("trailingAnnualDividendRate"))
+        inf = info if info is not None else (yf_ticker.info or {})
+        dy = safe_float(inf.get("dividendYield"))
+        dr = safe_float(inf.get("dividendRate")) or safe_float(inf.get("trailingAnnualDividendRate"))
         if dy is not None:
-            # yfinance sometimes returns 0.0045 (decimal) or 0.45 (percent) depending on version
             out["dividend_yield_pct"] = round(dy * 100.0 if dy < 0.25 else dy, 2)
         elif dr is not None and spot > 0:
             out["dividend_yield_pct"] = round((dr / spot) * 100.0, 2)
@@ -715,17 +720,352 @@ def _extract_analyst_and_dividend(yf_ticker, spot: float, is_equity: bool) -> di
     except Exception:
         pass
 
+    # Recent Analyst Upgrades / Downgrades & Price Target Actions (Finviz/MarketWatch parity)
+    try:
+        ud = yf_ticker.upgrades_downgrades
+        if ud is not None and not ud.empty:
+            act_map = {"up": "상향", "down": "하향", "init": "신규", "reit": "유지", "main": "유지"}
+            for ts, row in ud.head(12).iterrows():
+                dt_str = ts.strftime("%Y-%m-%d") if hasattr(ts, "strftime") else str(ts)[:10]
+                act = str(row.get("Action") or "").lower().strip()
+                pt_cur = safe_float(row.get("currentPriceTarget"))
+                pt_pri = safe_float(row.get("priorPriceTarget"))
+                if pt_cur is not None and pt_cur <= 0:
+                    pt_cur = None
+                if pt_pri is not None and pt_pri <= 0:
+                    pt_pri = None
+                out["upgrades_downgrades"].append({
+                    "date": dt_str,
+                    "firm": str(row.get("Firm") or "").strip(),
+                    "action": act or "main",
+                    "action_ko": act_map.get(act, "유지"),
+                    "from_grade": str(row.get("FromGrade") or "").strip(),
+                    "to_grade": str(row.get("ToGrade") or "").strip(),
+                    "pt_action": str(row.get("priceTargetAction") or "").strip(),
+                    "pt_current": safe_round(pt_cur, 2),
+                    "pt_prior": safe_round(pt_pri, 2),
+                })
+    except Exception:
+        pass
+
     return out
 
 
-def run_options_sigma(limit: int | None = None, force_anchor: bool = False) -> dict[str, Any]:
+def _compute_ohlcv_finviz_stats(spot: float, hist_1y: pd.DataFrame, tech: dict[str, Any]) -> dict[str, Any]:
+    """1년 일봉 OHLCV에서 Finviz급 수익률(W/M/Q/Half/Y/YTD)·ATR14·변동성·거래량·52주/이평 괴리 산출."""
+    out: dict[str, Any] = {}
+    if hist_1y is None or hist_1y.empty:
+        return out
+    close = hist_1y["Close"].dropna()
+    high = hist_1y["High"].dropna()
+    low = hist_1y["Low"].dropna()
+    vol = hist_1y["Volume"].dropna() if "Volume" in hist_1y else pd.Series(dtype=float)
+    if close.empty or spot <= 0:
+        return out
+
+    def pct_since(n_bars: int) -> float | None:
+        if len(close) <= n_bars:
+            return None
+        base = float(close.iloc[-(n_bars + 1)])
+        return round(((spot / base) - 1.0) * 100.0, 2) if base > 0 else None
+
+    out["perf_w_pct"] = pct_since(5)
+    out["perf_m_pct"] = pct_since(21)
+    out["perf_q_pct"] = pct_since(63)
+    out["perf_half_pct"] = pct_since(126)
+    out["perf_y_pct"] = pct_since(min(251, len(close) - 1)) if len(close) >= 200 else None
+
+    # YTD performance (since first bar of current calendar year)
+    try:
+        cur_yr = close.index[-1].year
+        yr_bars = close[close.index.year == cur_yr]
+        prev_yr_bars = close[close.index.year < cur_yr]
+        ytd_base = float(prev_yr_bars.iloc[-1]) if not prev_yr_bars.empty else (float(yr_bars.iloc[0]) if not yr_bars.empty else None)
+        if ytd_base and ytd_base > 0:
+            out["perf_ytd_pct"] = round(((spot / ytd_base) - 1.0) * 100.0, 2)
+    except Exception:
+        pass
+
+    # SMA20 / SMA50 / SMA200 distance %
+    for k_ma, k_out in (("ma20", "sma20_gap_pct"), ("ma50", "sma50_gap_pct"), ("ma200", "sma200_gap_pct")):
+        mv = safe_float(tech.get(k_ma))
+        if mv and mv > 0:
+            out[k_out] = round(((spot / mv) - 1.0) * 100.0, 2)
+
+    # 52W High / Low distance
+    if not high.empty and not low.empty:
+        h52 = float(high.tail(252).max())
+        l52 = float(low.tail(252).min())
+        out["high_52w"] = round(h52, 2)
+        out["low_52w"] = round(l52, 2)
+        if h52 > 0:
+            dist_h = ((spot / h52) - 1.0) * 100.0
+            out["dist_52w_high_pct"] = round(dist_h, 2)
+            out["is_52w_high"] = bool(dist_h >= -2.5)
+        if l52 > 0:
+            dist_l = ((spot / l52) - 1.0) * 100.0
+            out["dist_52w_low_pct"] = round(dist_l, 2)
+            out["is_52w_low"] = bool(dist_l <= 4.0)
+
+    # ATR(14) & Finviz Volatility W / M (average daily intraday range %)
+    try:
+        df_hlc = hist_1y[["High", "Low", "Close"]].dropna()
+        if len(df_hlc) >= 15:
+            prev_c = df_hlc["Close"].shift(1)
+            tr = pd.concat([
+                (df_hlc["High"] - df_hlc["Low"]).abs(),
+                (df_hlc["High"] - prev_c).abs(),
+                (df_hlc["Low"] - prev_c).abs(),
+            ], axis=1).max(axis=1)
+            atr14 = safe_float(tr.tail(14).mean())
+            if atr14 is not None:
+                out["atr14"] = round(atr14, 2)
+                out["atr14_pct"] = round((atr14 / spot) * 100.0, 2)
+        if len(df_hlc) >= 5:
+            day_rng_pct = ((df_hlc["High"] - df_hlc["Low"]) / df_hlc["Close"].replace(0, np.nan)) * 100.0
+            out["vol_w_pct"] = safe_round(day_rng_pct.tail(5).mean(), 2)
+            out["vol_m_pct"] = safe_round(day_rng_pct.tail(21).mean(), 2) if len(df_hlc) >= 21 else out["vol_w_pct"]
+    except Exception:
+        pass
+
+    # Volume, Avg Volume 10D/3M, Relative Volume
+    if len(vol) >= 2:
+        last_v = safe_float(vol.iloc[-1])
+        avg10 = safe_float(vol.tail(10).mean())
+        avg63 = safe_float(vol.tail(63).mean())
+        out["volume"] = int(last_v) if last_v is not None else None
+        out["avg_vol_10d"] = int(avg10) if avg10 is not None else None
+        out["avg_vol_3m"] = int(avg63) if avg63 is not None else None
+        base_v = avg63 or avg10
+        if last_v and base_v and base_v > 0:
+            out["rel_volume"] = round(last_v / base_v, 2)
+
+    return out
+
+
+def _extract_extended_info_stats(info: dict[str, Any], spot: float) -> dict[str, Any]:
+    """yfinance t.info 1회 호출 결과에서 Finviz 70+ 핵심 통계 및 시간외(장전/장후) 시세 추출."""
+    if not info:
+        return {}
+
+    def pct_from_ratio(val: Any) -> float | None:
+        f = safe_float(val)
+        if f is None:
+            return None
+        return round(f * 100.0, 2)
+
+    cash_ps = safe_float(info.get("totalCashPerShare"))
+    p_c = round(spot / cash_ps, 1) if (cash_ps and cash_ps > 0 and spot > 0) else None
+    de_raw = safe_float(info.get("debtToEquity"))
+    # Yahoo returns debtToEquity as percentage (e.g. 42.5 = 0.43x); normalize to ratio
+    de_ratio = round(de_raw / 100.0, 2) if (de_raw is not None and abs(de_raw) > 5.0) else safe_round(de_raw, 2)
+
+    pre_pct = safe_float(info.get("preMarketChangePercent"))
+    post_pct = safe_float(info.get("postMarketChangePercent"))
+    # yfinance sometimes gives decimal (0.015) or percent (1.5)
+    if pre_pct is not None and abs(pre_pct) < 0.35:
+        pre_pct = pre_pct * 100.0
+    if post_pct is not None and abs(post_pct) < 0.35:
+        post_pct = post_pct * 100.0
+
+    return {
+        "short_float_pct": pct_from_ratio(info.get("shortPercentOfFloat")),
+        "short_ratio": safe_round(info.get("shortRatio"), 2),
+        "shares_short": safe_float(info.get("sharesShort")),
+        "insider_own_pct": pct_from_ratio(info.get("heldPercentInsiders")),
+        "inst_own_pct": pct_from_ratio(info.get("heldPercentInstitutions")),
+        "shares_out": safe_float(info.get("sharesOutstanding")),
+        "shares_float": safe_float(info.get("floatShares")),
+        "beta": safe_round(info.get("beta"), 2),
+        "trailing_pe": safe_round(info.get("trailingPE"), 1),
+        "forward_pe": safe_round(info.get("forwardPE"), 1),
+        "peg": safe_round(info.get("pegRatio") or info.get("trailingPegRatio"), 2),
+        "p_s": safe_round(info.get("priceToSalesTrailing12Months"), 2),
+        "p_b": safe_round(info.get("priceToBook"), 2),
+        "p_c": p_c,
+        "ev_rev": safe_round(info.get("enterpriseToRevenue"), 2),
+        "ev_ebitda_yf": safe_round(info.get("enterpriseToEbitda"), 1),
+        "eps_ttm": safe_round(info.get("trailingEps"), 2),
+        "eps_fwd": safe_round(info.get("forwardEps"), 2),
+        "eps_growth_pct": pct_from_ratio(info.get("earningsGrowth")),
+        "rev_growth_pct": pct_from_ratio(info.get("revenueGrowth")),
+        "gross_margin_pct": pct_from_ratio(info.get("grossMargins")),
+        "op_margin_pct_yf": pct_from_ratio(info.get("operatingMargins")),
+        "profit_margin_pct_yf": pct_from_ratio(info.get("profitMargins")),
+        "roe_pct_yf": pct_from_ratio(info.get("returnOnEquity")),
+        "roa_pct": pct_from_ratio(info.get("returnOnAssets")),
+        "current_ratio": safe_round(info.get("currentRatio"), 2),
+        "quick_ratio": safe_round(info.get("quickRatio"), 2),
+        "debt_to_eq": de_ratio,
+        "payout_ratio_pct": pct_from_ratio(info.get("payoutRatio")),
+        "book_per_share": safe_round(info.get("bookValue"), 2),
+        "cash_per_share": safe_round(cash_ps, 2),
+        "market_state": info.get("marketState"),
+        "pre_market_price": safe_round(info.get("preMarketPrice"), 2),
+        "pre_market_pct": safe_round(pre_pct, 2),
+        "post_market_price": safe_round(info.get("postMarketPrice"), 2),
+        "post_market_pct": safe_round(post_pct, 2),
+    }
+
+
+def _extract_earnings_surprises(yf_ticker, is_equity: bool) -> dict[str, Any]:
+    """분기 EPS 서프라이즈(Beat/Miss 이력 최대 6분기) + 차기 실적 발표일·추정 EPS 수집."""
+    out: dict[str, Any] = {
+        "next_earnings_date": None,
+        "next_eps_estimate": None,
+        "history": [],
+    }
+    if not is_equity or yf_ticker is None:
+        return out
+
+    today = date.today()
+    rows: list[dict[str, Any]] = []
+
+    try:
+        ed = yf_ticker.earnings_dates
+        if ed is not None and not ed.empty:
+            upcoming = []
+            for ts, r in ed.iterrows():
+                dt_d = ts.date() if hasattr(ts, "date") else None
+                if not dt_d:
+                    continue
+                est = safe_float(r.get("EPS Estimate"))
+                rep = safe_float(r.get("Reported EPS"))
+                surp = safe_float(r.get("Surprise(%)"))
+                if dt_d >= today and rep is None:
+                    upcoming.append((dt_d, est))
+                elif rep is not None:
+                    if surp is None and est is not None and abs(est) > 1e-6:
+                        surp = ((rep - est) / abs(est)) * 100.0
+                    verdict = "BEAT" if (surp is not None and surp > 0.5) else ("MISS" if (surp is not None and surp < -0.5) else "MET")
+                    rows.append({
+                        "date": dt_d.isoformat(),
+                        "eps_estimate": safe_round(est, 2),
+                        "eps_actual": safe_round(rep, 2),
+                        "surprise_pct": safe_round(surp, 2),
+                        "verdict": verdict,
+                    })
+            if upcoming:
+                upcoming.sort(key=lambda x: x[0])
+                out["next_earnings_date"] = upcoming[0][0].isoformat()
+                out["next_eps_estimate"] = safe_round(upcoming[0][1], 2)
+    except Exception:
+        pass
+
+    # Fallback / supplement from earnings_history if earnings_dates had < 4 rows
+    if len(rows) < 4:
+        try:
+            eh = yf_ticker.earnings_history
+            if eh is not None and not eh.empty:
+                seen_dates = {r["date"] for r in rows}
+                for q_idx, r in eh.iterrows():
+                    dt_str = q_idx.strftime("%Y-%m-%d") if hasattr(q_idx, "strftime") else str(q_idx)[:10]
+                    if dt_str in seen_dates:
+                        continue
+                    est = safe_float(r.get("epsEstimate"))
+                    rep = safe_float(r.get("epsActual"))
+                    sp = safe_float(r.get("surprisePercent"))
+                    if rep is None:
+                        continue
+                    surp_pct = round(sp * 100.0, 2) if sp is not None else (round(((rep - est) / abs(est)) * 100.0, 2) if (est and abs(est) > 1e-6) else None)
+                    verdict = "BEAT" if (surp_pct is not None and surp_pct > 0.5) else ("MISS" if (surp_pct is not None and surp_pct < -0.5) else "MET")
+                    rows.append({
+                        "date": dt_str,
+                        "eps_estimate": safe_round(est, 2),
+                        "eps_actual": safe_round(rep, 2),
+                        "surprise_pct": surp_pct,
+                        "verdict": verdict,
+                    })
+        except Exception:
+            pass
+
+    rows.sort(key=lambda x: x["date"], reverse=True)
+    out["history"] = rows[:6]
+    return out
+
+
+def _extract_ticker_news(yf_ticker) -> list[dict[str, Any]]:
+    """yfinance t.news에서 개별 종목 최신 뉴스(최대 8건) 추출 (v0.2.54+ nested content 스키마 대응)."""
+    if yf_ticker is None:
+        return []
+    kst = timezone(timedelta(hours=9))
+    out: list[dict[str, Any]] = []
+    try:
+        raw = yf_ticker.news or []
+        for entry in raw[:10]:
+            if not isinstance(entry, dict):
+                continue
+            c = entry.get("content") if isinstance(entry.get("content"), dict) else entry
+            title = str(c.get("title") or "").strip()
+            if not title:
+                continue
+            url = ""
+            for uk in ("canonicalUrl", "clickThroughUrl"):
+                uobj = c.get(uk)
+                if isinstance(uobj, dict) and uobj.get("url"):
+                    url = str(uobj["url"]).strip()
+                    break
+            if not url:
+                url = str(c.get("link") or c.get("previewUrl") or "").strip()
+            if not url:
+                continue
+
+            prov = c.get("provider")
+            source = str(prov.get("displayName") if isinstance(prov, dict) else (c.get("publisher") or "Yahoo Finance")).strip()
+
+            pub_iso = ""
+            pub_kst = ""
+            pub_raw = c.get("pubDate") or c.get("displayTime")
+            if isinstance(pub_raw, str) and pub_raw:
+                try:
+                    dt = datetime.fromisoformat(pub_raw.replace("Z", "+00:00"))
+                    if dt.tzinfo is None:
+                        dt = dt.replace(tzinfo=timezone.utc)
+                    pub_iso = dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+                    pub_kst = dt.astimezone(kst).strftime("%m/%d %H:%M KST")
+                except Exception:
+                    pub_kst = pub_raw[:16]
+            elif c.get("providerPublishTime"):
+                try:
+                    dt = datetime.fromtimestamp(int(c["providerPublishTime"]), tz=timezone.utc)
+                    pub_iso = dt.strftime("%Y-%m-%dT%H:%M:%SZ")
+                    pub_kst = dt.astimezone(kst).strftime("%m/%d %H:%M KST")
+                except Exception:
+                    pass
+
+            out.append({
+                "title": title,
+                "source": source or "Yahoo Finance",
+                "url": url,
+                "published_iso": pub_iso,
+                "published_kst": pub_kst,
+                "summary": str(c.get("summary") or "")[:200],
+            })
+            if len(out) >= 8:
+                break
+    except Exception:
+        pass
+    return out
+
+
+def run_options_sigma(
+    limit: int | None = None,
+    force_anchor: bool = False,
+    only_tickers: list[str] | None = None,
+) -> dict[str, Any]:
     universe = load_universe(limit=limit)
+    merge_existing = bool(only_tickers)
+    if only_tickers:
+        wanted = {t.strip().upper() for t in only_tickers if t.strip()}
+        universe = [u for u in universe if u["ticker"].upper() in wanted]
+
     anchors_cache = load_json(ANCHOR_FILE, {})
     macro_data = load_json(DATA_DIR / "macro.json", {})
     rf_rate = (safe_float(macro_data.get("us10y_yield"), 4.25) or 4.25) / 100.0
     web_sess = get_web_session()
 
-    results: dict[str, Any] = {}
+    existing_payload = load_json(OPTIONS_OUT_FILE, {}) if merge_existing else {}
+    results: dict[str, Any] = dict(existing_payload.get("tickers", {})) if merge_existing else {}
     errors: list[dict[str, str]] = []
 
     for idx, item in enumerate(universe, start=1):
@@ -830,26 +1170,41 @@ def run_options_sigma(limit: int | None = None, force_anchor: bool = False) -> d
             except Exception:
                 pass
 
-            analyst_div = _extract_analyst_and_dividend(t, spot, is_equity=(item["type"] == "Equity"))
-            company_profile = {}
+            # Single t.info fetch reused across dividend, company_profile, and Finviz 70+ stats
+            inf: dict[str, Any] = {}
             try:
                 inf = t.info or {}
-                company_profile = {
-                    "industry": inf.get("industry") or item["theme"],
-                    "website": inf.get("website"),
-                    "country": inf.get("country") or "United States",
-                    "employees": inf.get("fullTimeEmployees"),
-                    "summary": (inf.get("longBusinessSummary") or "")[:480],
-                    "forward_pe": safe_round(inf.get("forwardPE"), 1),
-                    "price_to_book": safe_round(inf.get("priceToBook"), 2),
-                    "beta": safe_round(inf.get("beta"), 2),
-                    "short_ratio": safe_round(inf.get("shortRatio"), 2),
-                }
             except Exception:
-                pass
+                inf = {}
+
+            is_eq = (item["type"] == "Equity")
+            analyst_div = _extract_analyst_and_dividend(t, spot, is_equity=is_eq, info=inf)
+            earnings_surprises = _extract_earnings_surprises(t, is_equity=is_eq)
+            ticker_news = _extract_ticker_news(t)
+
+            finviz_stats = _compute_ohlcv_finviz_stats(spot, hist_1y, tech)
+            finviz_stats.update(_extract_extended_info_stats(inf, spot))
+            if earnings_surprises.get("next_earnings_date"):
+                finviz_stats["next_earnings_date"] = earnings_surprises["next_earnings_date"]
+                finviz_stats["next_eps_estimate"] = earnings_surprises.get("next_eps_estimate")
+
+            company_profile = {
+                "industry": inf.get("industry") or item["theme"],
+                "website": inf.get("website"),
+                "country": inf.get("country") or "United States",
+                "employees": inf.get("fullTimeEmployees"),
+                "summary": (inf.get("longBusinessSummary") or "")[:480],
+                "forward_pe": safe_round(inf.get("forwardPE"), 1),
+                "price_to_book": safe_round(inf.get("priceToBook"), 2),
+                "beta": safe_round(inf.get("beta"), 2),
+                "short_ratio": safe_round(inf.get("shortRatio"), 2),
+            }
 
             results[sym] = {
                 "company_profile": company_profile,
+                "finviz_stats": finviz_stats,
+                "earnings_surprises": earnings_surprises,
+                "news": ticker_news,
                 "daily_1y": daily_1y,
                 "ticker": sym,
                 "name": item["name"],
@@ -907,5 +1262,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--limit", type=int, default=None)
     parser.add_argument("--force-anchor", action="store_true")
+    parser.add_argument("--tickers", type=str, default="", help="쉼표 구분 특정 티커만 갱신 후 기존 options_sigma_raw.json에 병합")
     args = parser.parse_args()
-    run_options_sigma(limit=args.limit, force_anchor=args.force_anchor)
+    only = [x.strip().upper() for x in args.tickers.split(",") if x.strip()] if args.tickers else None
+    run_options_sigma(limit=args.limit, force_anchor=args.force_anchor, only_tickers=only)

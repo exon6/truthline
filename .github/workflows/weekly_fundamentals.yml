@@ -39,8 +39,11 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python scripts/build_all.py --mode weekly
 
-      - name: Fetch Finviz feeds (Futures, RSS News, Form 4 Aggregate)
+      - name: Fetch Finviz feeds (Futures, RSS News PICK, Form 4 Aggregate)
         continue-on-error: true
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT || 'TRUTHLINE-Research-JM truthline.research@example.com' }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python scripts/fetch_finviz_feeds.py
 
       - name: Commit & Push weekly data

@@ -1,0 +1,94 @@
+{
+  "version": "16.0",
+  "disclosure_label": "AD · 제휴 링크",
+  "disclosure_note": "제휴 링크를 통해 가입·이용 시 TRUTHLINE 무료 포털 운영에 소정의 수수료가 발생할 수 있으며, 이용자에게 추가 비용은 발생하지 않습니다.",
+  "ads": {
+    "enabled": true,
+    "hide_when_unconfigured": false,
+    "adsense_client": "",
+    "slots": {
+      "top_banner": {
+        "enabled": true,
+        "provider": "auto",
+        "adsense_slot_id": "",
+        "adfit_unit_id": "",
+        "adfit_width": 728,
+        "adfit_height": 90,
+        "fallback_promo": {
+          "badge": "TRUTHLINE CHANNEL",
+          "title": "미국주식 560종목 듀얼 앵커 · 실시간 중요 속보 PICK · AI 교차분석 리서치 100% 무료 포털",
+          "sub": "AdSense 또는 카카오 애드핏 슬롯 ID를 config/monetization.json에 입력하면 광고로 자동 전환됩니다.",
+          "cta_label": "★ 중요 속보 PICK 보기 →",
+          "internal_tab": "news"
+        }
+      },
+      "quote_footer": {
+        "enabled": true,
+        "provider": "auto",
+        "adsense_slot_id": "",
+        "adfit_unit_id": "",
+        "adfit_width": 728,
+        "adfit_height": 90,
+        "fallback_promo": {
+          "badge": "AD · 제휴 파트너",
+          "title": "글로벌 표준 실시간 차트 · 멀티 타임프레임 알림은 TradingView 무료 플랜으로 시작하세요",
+          "sub": "비침해형 글래스 파트너 슬롯 · config/monetization.json에서 AdSense / 카카오 애드핏 / 증권사 배너로 즉시 교체 가능",
+          "cta_label": "TradingView 무료 시작 ↗",
+          "cta_href": "https://www.tradingview.com/pricing/",
+          "use_tv_affiliate": true
+        }
+      },
+      "news_infeed": {
+        "enabled": true,
+        "provider": "auto",
+        "adsense_slot_id": "",
+        "adfit_unit_id": "",
+        "adfit_width": 728,
+        "adfit_height": 90,
+        "fallback_promo": {
+          "badge": "AD · 뉴스룸 파트너",
+          "title": "속보가 뜬 종목, TradingView 실시간 1분봉·지표 차트로 즉시 대응하세요",
+          "sub": "config/monetization.json에 광고 ID 입력 시 Google AdSense / 카카오 애드핏 인피드 슬롯으로 자동 동작합니다.",
+          "cta_label": "무료 실시간 차트 보기 ↗",
+          "cta_href": "https://www.tradingview.com/pricing/",
+          "use_tv_affiliate": true
+        }
+      }
+    }
+  },
+  "tradingview": {
+    "widget_enabled": true,
+    "default_chart_mode": "truthline",
+    "partner_cta_enabled": true,
+    "aff_id": "",
+    "signup_base_url": "https://www.tradingview.com/pricing/",
+    "cta_badge": "TRADINGVIEW PARTNER",
+    "cta_title": "TradingView 무료 실시간 차트로 {TICKER} 분봉 · 보조지표 정밀 분석하기",
+    "cta_desc": "TRUTHLINE에서 듀얼 앵커·다모다란 DCF·기각 조건을 확인한 뒤, TradingView에서 실시간 호가·거래량 프로파일·가격 알림을 무료 계정으로 바로 연동해 보세요.",
+    "cta_benefits": [
+      "미국주식·ETF·선물·크립토 실시간 차트 무료 계정 즉시 이용",
+      "커스텀 Pine 스크립트 · 다중 차트 · 가격 돌파 알림 지원",
+      "파트너 링크 가입 시 유료 플랜 전환 혜택(공식 프로모션 기준) 적용"
+    ],
+    "cta_button_label": "TradingView 무료 가입 · 혜택 확인 ↗",
+    "fullscreen_button_label": "TradingView {TICKER} 풀스크린 차트 ↗"
+  },
+  "partners": [
+    {
+      "id": "tradingview",
+      "name": "TradingView",
+      "tag": "실시간 차트 · 알림",
+      "desc": "미국주식·선물·크립토 표준 실시간 차트 플랫폼 (무료 플랜 지원)",
+      "url": "https://www.tradingview.com/pricing/",
+      "use_tv_affiliate": true,
+      "enabled": true
+    }
+  ],
+  "worker": {
+    "enabled": false,
+    "url": "",
+    "live_quotes": true,
+    "live_news": true,
+    "ondemand_lookup": true
+  }
+}

@@ -123,6 +123,13 @@
     insiderTabMode: 'insider',
     insiderBoardFilter: 'ALL',
     newsFilterTicker: '',
+    newsCat: 'pick',
+    newsSentiment: 'ALL',
+    newsSearchQuery: '',
+    newsLimit: 40,
+    fvSnapFull: true,
+    quoteChartMode: localStorage.getItem('tl_quote_chart_mode') || 'truthline',
+    monetization: null,
     futuresFeed: null,
     newsFeed: null,
     insiderFeed: null,
@@ -146,7 +153,7 @@
     { ticker: 'BTC-USD', qty: 0.12, avg: 78500.0 },
   ];
 
-  const KO_TICKER_ALIASES = {"IWM": "러셀2000 러셀 중소형주", "TSLA": "테슬라 전기차 자율주행", "ZS": "지스케일러 제트스케일러 보안", "META": "메타 페이스북 인스타그램", "AXON": "액슨 액슨엔터프라이즈 테이저", "PLTR": "팔란티어 팔란티어테크놀로지스", "CHTR": "차터 차터커뮤니케이션", "NKE": "나이키", "CSGP": "코스타 코스타그룹", "SPY": "스파이 에스앤피500 S&P500", "NVDA": "엔비디아 지포스 블랙웰", "QCOM": "퀄컴 스냅드래곤", "PYPL": "페이팔", "MELI": "메르카도리브레 메르카도", "DIS": "디즈니 월트디즈니", "QQQ": "큐큐큐 나스닥100 나스닥", "V": "비자 비자카드", "AAPL": "애플 아이폰 맥북", "XLF": "금융섹터 금융ETF", "LIN": "린데 산업가스", "MA": "마스터카드 마스터", "AMGN": "암젠", "TQQQ": "티큐큐큐 나스닥3배 레버리지", "APP": "앱러빈 앱로빈", "SHOP": "쇼피파이", "FTNT": "포티넷 보안", "IONQ": "아이온큐 양자컴퓨터 양자", "CDW": "씨디더블유", "BABA": "알리바바", "PCAR": "파카 패카 트럭", "NFLX": "넷플릭스", "HON": "허니웰", "BA": "보잉 항공", "CTSH": "코그니전트", "REGN": "리제네론", "AZN": "아스트라제네카", "DASH": "도어대시", "SBUX": "스타벅스 스벅", "ADP": "에이디피 오토매틱데이터프로세싱", "TTWO": "테이크투 락스타 GTA", "GILD": "길리어드 길리어드사이언스", "SMH": "반도체ETF 반에크반도체", "ISRG": "인튜이티브서지컬 다빈치 로봇수술", "IDXX": "아이덱스 아이덱스랩스", "CSCO": "시스코 시스코시스템즈", "FAST": "패스널 패스트널", "TSM": "티에스엠씨 대만반도체 파운드리", "WMT": "월마트", "ADBE": "어도비 포토샵", "ROP": "로퍼 로퍼테크놀로지스", "CDNS": "케이던스 케이던스디자인", "JPM": "제이피모건 JP모건 제이피모간", "DXCM": "덱스콤", "MPWR": "모놀리식파워 모놀리식", "CSX": "씨에스엑스 철도", "BKR": "베이커휴즈", "GEHC": "지이헬스케어 GE헬스케어", "PDD": "핀둬둬 피디디 테무", "NXPI": "엔엑스피 NXP반도체", "CMCSA": "컴캐스트 콤캐스트", "ORLY": "오라일리 오라일리오토모티브", "CPRT": "코파트", "TTD": "트레이드데스크 더트레이드데스크", "BAC": "뱅크오브아메리카 보아", "INTC": "인텔", "RKLB": "로켓랩 우주", "MU": "마이크론 마이크론테크놀로지 HBM 메모리", "KLAC": "케이엘에이 클라 반도체장비", "ARM": "암 암홀딩스", "UBER": "우버", "SOFI": "소파이 소파이테크놀로지스", "TEAM": "아틀라시안 지라", "PAYX": "페이첵스", "KHC": "크래프트하인즈 하인즈", "ON": "온세미 온세미컨덕터", "HOOD": "로빈후드", "MRVL": "마벨 마블 마벨테크놀로지", "ROST": "로스스토어 로스", "CTAS": "신타스", "GE": "지에이에어로스페이스 GE에어로스페이스 제너럴일렉트릭", "GOOGL": "구글 알파벳 유튜브 제미나이", "TXN": "텍사스인스트루먼트 텍사스인스트루먼츠", "ABNB": "에어비앤비", "MAR": "메리어트 호텔", "ODFL": "올드도미니언 물류", "SOXX": "속스 반도체ETF 아이셰어즈반도체", "MCHP": "마이크로칩 마이크로칩테크놀로지", "XEL": "엑셀에너지 전력", "SMCI": "슈퍼마이크로 슈마컴", "NET": "클라우드플레어", "SNPS": "시놉시스", "LULU": "룰루레몬", "PEP": "펩시 펩시코", "BIIB": "바이오젠", "PANW": "팔로알토 팔로알토네트웍스 보안", "CRM": "세일즈포스", "FANG": "다이아몬드백 다이아몬드백에너지", "LLY": "일라이릴리 릴리 비만치료제", "GFS": "글로벌파운드리", "SPCX": "스페이스엑스 스페이스X 우주", "SOXL": "속슬 반도체3배 레버리지", "EXC": "엑셀론 전력", "UNH": "유나이티드헬스 유나이티드헬스그룹", "AMZN": "아마존 AWS", "AEP": "아메리칸일렉트릭파워 전력", "TMUS": "티모바일", "BKNG": "부킹홀딩스 부킹닷컴", "MDLZ": "몬델리즈 오레오", "VRTX": "버텍스 버텍스파마", "WDAY": "워크데이", "ASML": "에이에스엠엘 아스몰 노광장비", "CRWD": "크라우드스트라이크 크라우드 보안", "ORCL": "오라클", "AMAT": "어플라이드머티어리얼즈 어플라이드 반도체장비", "MNST": "몬스터 몬스터베버리지 에너지드링크", "DDOG": "데이터독", "COIN": "코인베이스", "SNOW": "스노우플레이크", "MSFT": "마이크로소프트 마소 윈도우 애저", "CCEP": "코카콜라유로퍼시픽 코카콜라", "LRCX": "램리서치 반도체장비", "XLE": "에너지섹터 에너지ETF", "ADSK": "오토데스크 오토캐드", "OKLO": "오클로 소형원전 SMR 원전", "AVGO": "브로드컴 아바고", "MSTR": "스트래티지 마이크로스트래티지 비트코인", "ANT": "앤트 앤트로픽 클로드", "KDP": "큐리그닥터페퍼 닥터페퍼", "HIMS": "힘스앤허스 힘스 원격의료", "VRSK": "베리스크 베리스크애널리틱스", "COST": "코스트코", "BTC-USD": "비트코인 비코 코인 크립토", "INTU": "인튜이트 터보택스", "CEG": "컨스텔레이션에너지 원전 원자력", "XOM": "엑슨모빌 엑손 정유", "AMD": "에이엠디 암드 라이젠", "ADI": "아날로그디바이스 아날로그디바이시스", "WBD": "워너브라더스 워너브라더스디스커버리", "EA": "일렉트로닉아츠 이에이 게임"};
+  const KO_TICKER_ALIASES = {"IWM": "러셀2000 러셀 중소형주", "TSLA": "테슬라 전기차 자율주행", "ZS": "지스케일러 제트스케일러 보안", "META": "메타 페이스북 인스타그램", "AXON": "액슨 액슨엔터프라이즈 테이저", "PLTR": "팔란티어 팔란티어테크놀로지스", "CHTR": "차터 차터커뮤니케이션", "NKE": "나이키", "CSGP": "코스타 코스타그룹", "SPY": "스파이 에스앤피500 S&P500", "NVDA": "엔비디아 지포스 블랙웰", "QCOM": "퀄컴 스냅드래곤", "PYPL": "페이팔", "MELI": "메르카도리브레 메르카도", "DIS": "디즈니 월트디즈니", "QQQ": "큐큐큐 나스닥100 나스닥", "V": "비자 비자카드", "AAPL": "애플 아이폰 맥북", "XLF": "금융섹터 금융ETF", "LIN": "린데 산업가스", "MA": "마스터카드 마스터", "AMGN": "암젠", "TQQQ": "티큐큐큐 나스닥3배 레버리지", "APP": "앱러빈 앱로빈", "SHOP": "쇼피파이", "FTNT": "포티넷 보안", "IONQ": "아이온큐 양자컴퓨터 양자", "CDW": "씨디더블유", "BABA": "알리바바", "PCAR": "파카 패카 트럭", "NFLX": "넷플릭스", "HON": "허니웰", "BA": "보잉 항공", "CTSH": "코그니전트", "REGN": "리제네론", "AZN": "아스트라제네카", "DASH": "도어대시", "SBUX": "스타벅스 스벅", "ADP": "에이디피 오토매틱데이터프로세싱", "TTWO": "테이크투 락스타 GTA", "GILD": "길리어드 길리어드사이언스", "SMH": "반도체ETF 반에크반도체", "ISRG": "인튜이티브서지컬 다빈치 로봇수술", "IDXX": "아이덱스 아이덱스랩스", "CSCO": "시스코 시스코시스템즈", "FAST": "패스널 패스트널", "TSM": "티에스엠씨 대만반도체 파운드리", "WMT": "월마트", "ADBE": "어도비 포토샵", "ROP": "로퍼 로퍼테크놀로지스", "CDNS": "케이던스 케이던스디자인", "JPM": "제이피모건 JP모건 제이피모간", "DXCM": "덱스콤", "MPWR": "모놀리식파워 모놀리식", "CSX": "씨에스엑스 철도", "BKR": "베이커휴즈", "GEHC": "지이헬스케어 GE헬스케어", "PDD": "핀둬둬 피디디 테무", "NXPI": "엔엑스피 NXP반도체", "CMCSA": "컴캐스트 콤캐스트", "ORLY": "오라일리 오라일리오토모티브", "CPRT": "코파트", "TTD": "트레이드데스크 더트레이드데스크", "BAC": "뱅크오브아메리카 보아", "INTC": "인텔", "RKLB": "로켓랩 우주", "MU": "마이크론 마이크론테크놀로지 HBM 메모리", "KLAC": "케이엘에이 클라 반도체장비", "ARM": "암 암홀딩스", "UBER": "우버", "SOFI": "소파이 소파이테크놀로지스", "TEAM": "아틀라시안 지라", "PAYX": "페이첵스", "KHC": "크래프트하인즈 하인즈", "ON": "온세미 온세미컨덕터", "HOOD": "로빈후드", "MRVL": "마벨 마블 마벨테크놀로지", "ROST": "로스스토어 로스", "CTAS": "신타스", "GE": "지에이에어로스페이스 GE에어로스페이스 제너럴일렉트릭", "GOOGL": "구글 알파벳 유튜브 제미나이", "TXN": "텍사스인스트루먼트 텍사스인스트루먼츠", "ABNB": "에어비앤비", "MAR": "메리어트 호텔", "ODFL": "올드도미니언 물류", "SOXX": "속스 반도체ETF 아이셰어즈반도체", "MCHP": "마이크로칩 마이크로칩테크놀로지", "XEL": "엑셀에너지 전력", "SMCI": "슈퍼마이크로 슈마컴", "NET": "클라우드플레어", "SNPS": "시놉시스", "LULU": "룰루레몬", "PEP": "펩시 펩시코", "BIIB": "바이오젠", "PANW": "팔로알토 팔로알토네트웍스 보안", "CRM": "세일즈포스", "FANG": "다이아몬드백 다이아몬드백에너지", "LLY": "일라이릴리 릴리 비만치료제", "GFS": "글로벌파운드리", "SPCX": "스페이스엑스 스페이스X 우주", "SOXL": "속슬 반도체3배 레버리지", "EXC": "엑셀론 전력", "UNH": "유나이티드헬스 유나이티드헬스그룹", "AMZN": "아마존 AWS", "AEP": "아메리칸일렉트릭파워 전력", "TMUS": "티모바일", "BKNG": "부킹홀딩스 부킹닷컴", "MDLZ": "몬델리즈 오레오", "VRTX": "버텍스 버텍스파마", "WDAY": "워크데이", "ASML": "에이에스엠엘 아스몰 노광장비", "CRWD": "크라우드스트라이크 크라우드 보안", "ORCL": "오라클", "AMAT": "어플라이드머티어리얼즈 어플라이드 반도체장비", "MNST": "몬스터 몬스터베버리지 에너지드링크", "DDOG": "데이터독", "COIN": "코인베이스", "SNOW": "스노우플레이크", "MSFT": "마이크로소프트 마소 윈도우 애저", "CCEP": "코카콜라유로퍼시픽 코카콜라", "LRCX": "램리서치 반도체장비", "XLE": "에너지섹터 에너지ETF", "ADSK": "오토데스크 오토캐드", "OKLO": "오클로 소형원전 SMR 원전", "AVGO": "브로드컴 아바고", "MSTR": "스트래티지 마이크로스트래티지 비트코인", "ANT": "앤트 앤트로픽 클로드", "KDP": "큐리그닥터페퍼 닥터페퍼", "HIMS": "힘스앤허스 힘스 원격의료", "VRSK": "베리스크 베리스크애널리틱스", "COST": "코스트코", "BTC-USD": "비트코인 비코 코인 크립토", "INTU": "인튜이트 터보택스", "CEG": "컨스텔레이션에너지 원전 원자력", "XOM": "엑슨모빌 엑손 정유", "AMD": "에이엠디 암드 라이젠", "ADI": "아날로그디바이스 아날로그디바이시스", "WBD": "워너브라더스 워너브라더스디스커버리", "EA": "일렉트로닉아츠 이에이 게임", "DIA": "다우존스 다우30 ETF", "VOO": "뱅가드S&P500 S&P500 ETF", "NVO": "노보노디스크 위고비 비만치료제", "SMR": "뉴스케일 뉴스케일파워 소형원전 원전", "RGTI": "리게티 리게티컴퓨팅 양자컴퓨터 양자", "QBTS": "디웨이브 디웨이브퀀텀 양자컴퓨터 양자", "ASTS": "AST스페이스모바일 위성 우주", "JOBY": "조비 조비에비에이션 도심항공 UAM", "CRWV": "코어위브 AI클라우드 GPU", "NBIS": "네비우스 네비우스그룹 AI인프라", "ALAB": "아스테라 아스테라랩스 AI반도체", "CLS": "셀레스티카 AI네트워킹", "FN": "패브리넷 광트랜시버", "TEM": "템퍼스 템퍼스AI AI헬스케어", "AFRM": "어펌 BNPL 핀테크", "NU": "누홀딩스 누뱅크 핀테크", "TOST": "토스트 레스토랑SaaS", "SPOT": "스포티파이 음원 스트리밍", "SE": "씨리미티드 쇼피 동남아", "DUOL": "듀오링고 에듀테크", "RBLX": "로블록스 게임 메타버스", "GRAB": "그랩 동남아 슈퍼앱"};
 
   function getKoPrimaryName(ticker) {
     const raw = KO_TICKER_ALIASES[String(ticker || '').toUpperCase()];
@@ -337,7 +344,7 @@
         renderQuoteWorkspace();
         const d = STATE.detailCache[STATE.activeQuoteTicker];
         if (d) {
-          if (STATE.activeQuoteSubtab === 'summary') setTimeout(() => drawSummaryChart(d), 20);
+          if (STATE.activeQuoteSubtab === 'summary' && STATE.quoteChartMode !== 'tradingview') setTimeout(() => drawSummaryChart(d), 20);
           if (STATE.activeQuoteSubtab === 'options') setTimeout(() => drawOptionsCanvas(d), 20);
           if (STATE.activeQuoteSubtab === 'narrative') setTimeout(() => drawTimelineNarrativeCanvas(d), 20);
         }
@@ -863,6 +870,7 @@
       STATE.futuresFeed = await fetchJsonSafe('./data/futures_macro.json');
       STATE.newsFeed = await fetchJsonSafe('./data/news_feed.json');
       STATE.insiderFeed = await fetchJsonSafe('./data/insider_feed.json');
+      STATE.monetization = await fetchJsonSafe('./data/monetization.json');
     } else {
       STATE.mode = 'DEMO';
       STATE.snapshot = demo.snapshot;
@@ -887,6 +895,9 @@
     }
     const asOfEl = $('asOfLabel');
     if (asOfEl) asOfEl.textContent = `UPDATED: ${(STATE.snapshot.generated_at || '').replace('T', ' ').replace('Z', ' UTC')} · ${totalCnt} SYMBOLS`;
+    if ($('tmUniAll')) $('tmUniAll').textContent = `전체 ${totalCnt}`;
+    if ($('railCoverageSub')) $('railCoverageSub').textContent = `${totalCnt}종목 자동화 파이프라인이 생성한 시그널 요약, 경제 일정(KST/ET), 장 마감 브리핑`;
+    if ($('footerSymbolMeta')) $('footerSymbolMeta').textContent = `DARK 100K NEBULA FLUX · LIGHT CONTOUR+AURORA · ${totalCnt} SYMBOLS LIVE`;
 
     try {
       const savedP = JSON.parse(localStorage.getItem('tl_portfolio_v5') || localStorage.getItem('tl_portfolio_v4') || 'null');
@@ -904,6 +915,7 @@
 
     populateSelectors();
     renderMarketTab();
+    renderNewsTab();
     renderGroupsTab();
     renderInsiderNewsTab();
     renderMacroTab();
@@ -913,23 +925,182 @@
 
     // Respect URL hash routing: #quote/NVDA/summary
     handleHashRoute();
+
+    // Phase 4: Optional free Cloudflare Worker silent live quote enhancement (100% static fallback when unset)
+    refreshLiveBenchmarksFromWorker();
+  }
+
+  function getWorkerBaseUrl() {
+    try {
+      const override = (localStorage.getItem('tl_worker_url') || '').trim();
+      if (override && /^https?:\/\//i.test(override)) return override.replace(/\/+$/, '');
+    } catch (_) {}
+    const w = STATE.monetization && STATE.monetization.worker;
+    if (w && w.enabled && typeof w.url === 'string' && /^https?:\/\//i.test(w.url.trim())) {
+      return w.url.trim().replace(/\/+$/, '');
+    }
+    return '';
+  }
+
+  async function fetchWorkerJson(path, timeoutMs = 4500) {
+    const base = getWorkerBaseUrl();
+    if (!base) return null;
+    const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
+    try {
+      const res = await fetch(`${base}${path}`, {
+        cache: 'no-store',
+        signal: ctrl ? ctrl.signal : undefined,
+      });
+      if (!res.ok) return null;
+      return await res.json();
+    } catch (_) {
+      return null;
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
+
+  async function refreshLiveBenchmarksFromWorker() {
+    const base = getWorkerBaseUrl();
+    if (!base || !STATE.snapshot) return;
+    const wCfg = (STATE.monetization && STATE.monetization.worker) || {};
+    if (wCfg.live_quotes === false) return;
+    const bms = (STATE.snapshot.benchmarks || []).map((b) => b.ticker).filter(Boolean);
+    if (!bms.length) return;
+    const data = await fetchWorkerJson(`/api/quotes?tickers=${encodeURIComponent(bms.join(','))}`);
+    if (!data || !data.ok || !data.quotes) return;
+    let changed = false;
+    (STATE.snapshot.benchmarks || []).forEach((b) => {
+      const q = data.quotes[b.ticker];
+      if (q && q.price != null) {
+        b.price = q.price;
+        b.change_pct = q.change_pct;
+        changed = true;
+      }
+    });
+    (STATE.snapshot.tickers || []).forEach((t) => {
+      const q = data.quotes[t.ticker];
+      if (q && q.price != null) {
+        t.price = q.price;
+        t.change_pct = q.change_pct;
+      }
+    });
+    const liveLbl = $('live-label');
+    if (liveLbl && !liveLbl.textContent.includes('EDGE')) {
+      liveLbl.textContent = `${liveLbl.textContent} · EDGE`;
+    }
+    if (changed) renderBenchmarks();
+  }
+
+  function synthesizeOnDemandDossier(raw) {
+    if (!raw || !raw.ok || !raw.ticker || raw.price == null) return null;
+    const fs = raw.finviz_stats || {};
+    const px = Number(raw.price);
+    const ma20 = fs.ma20 || px;
+    const ma50 = fs.ma50 || ma20;
+    const ma200 = fs.ma200 || ma50;
+    let chartScore = 50;
+    if (px > ma20) chartScore += 15; else chartScore -= 15;
+    if (px > ma50) chartScore += 15; else chartScore -= 15;
+    if (px > ma200) chartScore += 10; else chartScore -= 10;
+    chartScore = Math.max(10, Math.min(95, chartScore));
+
+    return {
+      ticker: raw.ticker,
+      name: raw.name || raw.ticker,
+      type: raw.type || 'Equity',
+      index_group: 'ON_DEMAND',
+      sector: raw.exchange || 'US Equity',
+      theme: 'On-Demand Live Lookup',
+      price: px,
+      prev_close: raw.prev_close ?? px,
+      change_pct: raw.change_pct ?? 0,
+      hv20_pct: null,
+      on_demand: true,
+      fast_info: { year_high: raw.year_high, year_low: raw.year_low, last_volume: fs.volume },
+      company_profile: {
+        industry: `${raw.exchange || 'US'} · 온디맨드 실시간 조회 종목`,
+        country: 'United States',
+        summary: `${raw.name || raw.ticker} (${raw.ticker}) — 기본 560종목 외 미등록 종목으로 Cloudflare Worker 무료 Edge 중계를 통해 실시간 시세·1년 일봉·핵심 통계·최신 뉴스를 조회했습니다.`,
+      },
+      finviz_stats: fs,
+      earnings_surprises: { next_earnings_date: null, next_eps_estimate: null, history: [] },
+      news: Array.isArray(raw.news) ? raw.news : [],
+      deep_research: null,
+      daily_1y: Array.isArray(raw.daily_1y) ? raw.daily_1y : [],
+      intraday_30m: [],
+      yearly_weekly_closes: [],
+      analyst: { upgrades_downgrades: [], recommendations: {}, estimates: [] },
+      sigma_gex: {
+        option_source: 'ON_DEMAND_EDGE',
+        anchor_price: px,
+        opex_anchor_price: px,
+        upper_1s: Number((px * 1.08).toFixed(2)),
+        lower_1s: Number((px * 0.92).toFixed(2)),
+        band_width_pct: 8.0,
+        z_score: 0,
+        tl_range: 50,
+        tl_range_zone: 'CRUISE',
+        gamma_regime: 'LONG_GAMMA',
+        gex_s1: Number((px * 0.94).toFixed(2)),
+        gex_r1: Number((px * 1.06).toFixed(2)),
+        zero_gamma: px,
+        gex_profile: [],
+      },
+      technicals: {
+        chart_score: chartScore,
+        rsi14: null,
+        rsi_divergence: 'NONE',
+        ma20,
+        ma50,
+        ma200,
+      },
+      valuation: null,
+      financials: { annual: [], quarterly: [] },
+      ir_filings: [],
+      insiders: { summary_90d: {}, transactions: [] },
+      superinvestors: [],
+      falsification: { status: 'INTACT', triggered_count: 0, conditions: [] },
+      snowflake: { value: 3, future: 3, past: 3, health: 3, dividend: 1, total: 13 },
+      narrative: {
+        verdict_summary: '미등록 소형주 온디맨드 실시간 조회 모드입니다. 상단 TradingView 실시간 차트와 72지표 OHLCV 통계를 함께 활용해 보세요.',
+        bull_case: ['실시간 가격·1년 일봉·거래량 및 52주 위치 즉시 확보'],
+        bear_case: ['기본 560종목 정적 DB 외 종목으로 SEC 10년 XBRL·옵션 GEX는 미수집'],
+      },
+      updated_at: raw.updated_at || '',
+    };
   }
 
   async function getTickerDetail(sym) {
-    if (STATE.detailCache[sym]) return STATE.detailCache[sym];
+    const cleanSym = String(sym || '').trim().toUpperCase();
+    if (!cleanSym) return null;
+    if (STATE.detailCache[cleanSym]) return STATE.detailCache[cleanSym];
     if (STATE.mode === 'LIVE') {
-      const live = await fetchJsonSafe(`./data/tickers/${encodeURIComponent(sym)}.json`);
+      const live = await fetchJsonSafe(`./data/tickers/${encodeURIComponent(cleanSym)}.json`);
       if (live) {
-        STATE.detailCache[sym] = live;
+        STATE.detailCache[cleanSym] = live;
         return live;
       }
     }
-    if (window.TRUTHLINE_DEMO && window.TRUTHLINE_DEMO.details[sym]) {
-      STATE.detailCache[sym] = window.TRUTHLINE_DEMO.details[sym];
-      return STATE.detailCache[sym];
+    if (window.TRUTHLINE_DEMO && window.TRUTHLINE_DEMO.details[cleanSym]) {
+      STATE.detailCache[cleanSym] = window.TRUTHLINE_DEMO.details[cleanSym];
+      return STATE.detailCache[cleanSym];
     }
-    const row = (STATE.snapshot.tickers || []).find((t) => t.ticker === sym);
-    if (!row) return null;
+    const row = (STATE.snapshot.tickers || []).find((t) => t.ticker === cleanSym);
+    if (!row) {
+      // Phase 4: Unlisted ticker on-demand lookup via optional Cloudflare Worker (graceful null fallback if unset)
+      const wCfg = (STATE.monetization && STATE.monetization.worker) || {};
+      if (getWorkerBaseUrl() && wCfg.ondemand_lookup !== false) {
+        const od = await fetchWorkerJson(`/api/quote?ticker=${encodeURIComponent(cleanSym)}`, 6000);
+        const synthOd = synthesizeOnDemandDossier(od);
+        if (synthOd) {
+          STATE.detailCache[cleanSym] = synthOd;
+          return synthOd;
+        }
+      }
+      return null;
+    }
     const synth = {
       ...row,
       company_profile: { industry: row.theme, summary: `${row.name} (${row.ticker}) — ${row.sector}` },
@@ -1466,15 +1637,23 @@
       ].join('');
     }
 
-    // 2. Dual-Column Top Signals Scanner Tables (Left: Opportunity / Right: Risk & Smart Money)
+    // 2. Dual-Column Top Signals & MarketWatch/Finviz Movers Scanner
+    const hasExtHours = tickers.some((t) => t.pre_market_pct != null || t.post_market_pct != null);
     const leftTabs = [
       { id: 'gainers', label: '🔥 급등', metricHead: '단기 위치' },
+      { id: 'rel_vol', label: '🔊 거래량 폭증', metricHead: '상대 거래량' },
+      { id: 'new_high', label: '🏔 52주 신고가', metricHead: '52주 고점 대비' },
       { id: 'upside', label: '💎 저평가', metricHead: '적정가 여력' },
       { id: 'oversold', label: '🎯 OpEx 눌림', metricHead: '단기 위치' },
       { id: 'earn_up', label: '📈 실적 강세', metricHead: '실적 후' },
     ];
+    if (hasExtHours) {
+      leftTabs.splice(1, 0, { id: 'ext_hours', label: '🌙 장전·장후', metricHead: '시간외 등락' });
+    }
     const rightTabs = [
       { id: 'losers', label: '🔻 급락', metricHead: '단기 위치' },
+      { id: 'new_low', label: '📉 52주 신저가', metricHead: '52주 저점 대비' },
+      { id: 'short_float', label: '🩳 공매도 상위', metricHead: 'Short Float' },
       { id: 'alerts', label: '✕ 기각·주의', metricHead: '기각 이탈' },
       { id: 'smart', label: '🏦 내부자·거장', metricHead: '13F · 내부자' },
       { id: 'overheat', label: '⚡ 과열', metricHead: '단기 위치' },
@@ -1484,6 +1663,14 @@
       const pool = [...tickers];
       if (tabId === 'gainers') return pool.sort((a, b) => Number(b.change_pct || -999) - Number(a.change_pct || -999)).slice(0, 8);
       if (tabId === 'losers') return pool.sort((a, b) => Number(a.change_pct || 999) - Number(b.change_pct || 999)).slice(0, 8);
+      if (tabId === 'rel_vol') return pool.filter((t) => Number(t.rel_volume || 0) > 0).sort((a, b) => Number(b.rel_volume || 0) - Number(a.rel_volume || 0)).slice(0, 8);
+      if (tabId === 'new_high') return pool.filter((t) => t.dist_52w_high_pct != null).sort((a, b) => Number(b.dist_52w_high_pct) - Number(a.dist_52w_high_pct)).slice(0, 8);
+      if (tabId === 'new_low') return pool.filter((t) => t.dist_52w_low_pct != null).sort((a, b) => Number(a.dist_52w_low_pct) - Number(b.dist_52w_low_pct)).slice(0, 8);
+      if (tabId === 'short_float') return pool.filter((t) => Number(t.short_float_pct || 0) > 0).sort((a, b) => Number(b.short_float_pct || 0) - Number(a.short_float_pct || 0)).slice(0, 8);
+      if (tabId === 'ext_hours') {
+        const extVal = (t) => (t.post_market_pct != null ? Number(t.post_market_pct) : (t.pre_market_pct != null ? Number(t.pre_market_pct) : null));
+        return pool.filter((t) => extVal(t) != null).sort((a, b) => Math.abs(extVal(b)) - Math.abs(extVal(a))).slice(0, 8);
+      }
       if (tabId === 'upside') return pool.filter((t) => upsideOf(t) != null).sort((a, b) => upsideOf(b) - upsideOf(a)).slice(0, 8);
       if (tabId === 'oversold') return pool.sort((a, b) => posOf(a) - posOf(b)).slice(0, 8);
       if (tabId === 'overheat') return pool.sort((a, b) => posOf(b) - posOf(a)).slice(0, 8);
@@ -1498,6 +1685,27 @@
     };
 
     const renderMetricCell = (r, tabId) => {
+      if (tabId === 'rel_vol') {
+        const rv = Number(r.rel_volume || 0);
+        return `<span class="mono ${rv >= 2.0 ? 'up-txt' : ''}" style="font-weight:700;">${rv > 0 ? rv.toFixed(2) + 'x' : '—'}</span>`;
+      }
+      if (tabId === 'new_high') {
+        const dh = r.dist_52w_high_pct;
+        return `<span class="mono ${dh >= -2.5 ? 'up-txt' : ''}" style="font-weight:700;">${dh != null ? fmtPct(dh) : '—'}</span>`;
+      }
+      if (tabId === 'new_low') {
+        const dl = r.dist_52w_low_pct;
+        return `<span class="mono ${dl <= 5.0 ? 'down-txt' : ''}" style="font-weight:700;">${dl != null ? fmtPct(dl) : '—'}</span>`;
+      }
+      if (tabId === 'short_float') {
+        const sf = Number(r.short_float_pct || 0);
+        return `<span class="mono ${sf >= 10 ? 'down-txt' : ''}" style="font-weight:700;">${sf > 0 ? sf.toFixed(1) + '%' : '—'}</span>`;
+      }
+      if (tabId === 'ext_hours') {
+        const ev = r.post_market_pct != null ? r.post_market_pct : r.pre_market_pct;
+        const tag = r.post_market_pct != null ? '장후' : '장전';
+        return `<span class="mono ${ev >= 0 ? 'up-txt' : 'down-txt'}" style="font-weight:700;">${tag} ${fmtPct(ev)}</span>`;
+      }
       if (tabId === 'upside') {
         const up = upsideOf(r);
         return `<span class="mono ${up >= 0 ? 'up-txt' : 'down-txt'}" style="font-weight:700;">${up != null ? fmtPct(up) : '—'}</span>`;
@@ -1579,6 +1787,7 @@
     renderHomeHero();
     renderMarketIndicators();
     renderBenchmarks();
+    renderMarketPickStrip();
     renderFinvizPulse();
     renderFinvizTreemap();
     renderRightRail();
@@ -2080,8 +2289,10 @@
 
   function renderGroupChips() {
     const tickers = STATE.snapshot.tickers || [];
+    const deepCnt = tickers.filter((t) => t.has_deep_research).length;
     const groups = [
       { id: 'ALL', html: `전체 (${tickers.length})`, pulse: 'violet' },
+      ...(deepCnt > 0 ? [{ id: 'DEEP_RESEARCH', html: `🧠 AI심층리서치 (${deepCnt})`, pulse: 'prism' }] : []),
       { id: 'LINE_LOCK', html: `${renderSigIcon('lock', 12)} 락온 (${tickers.filter((t) => v15SignalOf(t) === 'lock').length})`, pulse: 'prism' },
       { id: 'ON_LINE', html: `◎ 순항 (${tickers.filter((t) => v15SignalOf(t) === 'cruise').length})`, pulse: 'cyan' },
       { id: 'DRIFT', html: `△ 주의 (${tickers.filter((t) => v15SignalOf(t) === 'watch').length})`, pulse: 'amber' },
@@ -2102,7 +2313,9 @@
       const ov = STATE.valOverrides[r.ticker];
       return ov ? { ...r, intrinsic_value: ov.intrinsic_value, margin_of_safety_pct: ov.margin_of_safety_pct, truthline_target: ov.truthline_target ?? r.truthline_target, truthline_upside_pct: ov.truthline_upside_pct ?? r.truthline_upside_pct } : r;
     });
-    if (STATE.groupFilter === 'PORTFOLIO') {
+    if (STATE.groupFilter === 'DEEP_RESEARCH') {
+      rows = rows.filter((r) => r.has_deep_research);
+    } else if (STATE.groupFilter === 'PORTFOLIO') {
       const heldSet = new Set((STATE.portfolio || []).map((p) => p.ticker));
       rows = rows.filter((r) => heldSet.has(r.ticker));
     } else if (STATE.groupFilter === 'WATCHLIST') rows = rows.filter((r) => STATE.watchlist.includes(r.ticker));
@@ -2294,7 +2507,25 @@
     const el = $('screenerContainer');
     if (!el) return;
     if (!rows.length) {
-      el.innerHTML = '<div class="card muted" style="text-align:center; padding:34px;">조건에 맞는 종목이 없습니다.</div>';
+      const qSym = (STATE.searchQuery || '').trim().toUpperCase();
+      const isTickerLike = /^[A-Z0-9.\-]{1,8}$/.test(qSym);
+      const hasWorker = Boolean(getWorkerBaseUrl());
+      const tvSym = toTradingViewSymbol(qSym);
+      const tvHref = buildTradingViewUrl(`https://www.tradingview.com/symbols/${encodeURIComponent(tvSym)}/`);
+      el.innerHTML = `
+        <div class="card" style="text-align:center; padding:32px 20px;">
+          <div style="font-size:14.5px; font-weight:700; margin-bottom:8px;">기본 커버리지(560종목)에서 일치하는 종목이 없습니다.</div>
+          ${isTickerLike ? `
+            <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin-top:12px;">
+              ${hasWorker
+                ? `<button class="tl-ad-cta" type="button" onclick="window.TL.openQuote('${esc(qSym)}','summary')">⚡ ${esc(qSym)} 미등록 종목 실시간 온디맨드 조회 →</button>`
+                : `<a class="tl-ad-cta" href="${esc(tvHref)}" target="_blank" rel="noopener sponsored">📈 TradingView에서 ${esc(qSym)} 무료 실시간 차트 보기 ↗</a>`
+              }
+            </div>
+            ${!hasWorker ? `<div class="muted" style="font-size:11.5px; margin-top:10px;">무료 Cloudflare Worker(<code>workers/truthline-proxy/</code>)를 연결하면 미등록 소형주도 포털 내에서 즉시 온디맨드 조회할 수 있습니다.</div>` : ''}
+          ` : '<div class="muted" style="font-size:12px;">검색어나 필터 조건을 조정해 보세요.</div>'}
+        </div>
+      `;
       return;
     }
 
@@ -2320,7 +2551,7 @@
               <div class="card-tier-1">
                 <div class="ticker-direct-link" onclick="window.TL.openQuoteDirect(event,'${esc(r.ticker)}')" title="${esc(r.ticker)} 7-탭 풀 리서치 직행" data-pulse-color="${m.pulse}">
                   ${brandLogoHtml(r.ticker)}
-                  <span class="card-ticker">${STATE.watchlist.includes(r.ticker) ? '★ ' : ''}${esc(r.ticker)}</span>${(STATE.portfolio || []).some((p) => p.ticker === r.ticker) ? '<span class="held-mini-tag">보유</span>' : ''}
+                  <span class="card-ticker">${STATE.watchlist.includes(r.ticker) ? '★ ' : ''}${esc(r.ticker)}</span>${(STATE.portfolio || []).some((p) => p.ticker === r.ticker) ? '<span class="held-mini-tag">보유</span>' : ''}${r.has_deep_research ? '<span class="tl-deep-badge" title="운영자 선별 AI 교차분석 심층 리서치 포함">AI리서치</span>' : ''}
                   <span class="direct-arrow">↗</span>
                 </div>
                 <span class="sig-badge ${sig}">${m.full}</span>
@@ -2405,7 +2636,7 @@
               return `
               <tr class="clickable ${STATE.quickDrawerTicker === r.ticker ? 'row-focused' : ''}" data-pulse-color="${m.pulse}" onmouseenter="window.TL.showHoverChartTip(event,'${esc(r.ticker)}')" onmousemove="window.TL.moveHoverChartTip(event)" onmouseleave="window.TL.hideTmTip()" onclick="window.TL.hideTmTip(); window.TL.openQuickDrawer('${esc(r.ticker)}')" ondblclick="window.TL.hideTmTip(); window.TL.openQuote('${esc(r.ticker)}','summary')">
                 <td><span class="sig-badge ${sig}">${m.full}</span></td>
-                <td><div style="display:flex; align-items:center; gap:9px;">${brandLogoHtml(r.ticker, 'sm')}<div><strong class="mono" style="font-size:13px;">${STATE.watchlist.includes(r.ticker) ? '★ ' : ''}${esc(r.ticker)}</strong><div class="muted" style="font-size:11px; max-width:165px; overflow:hidden; text-overflow:ellipsis;">${esc(r.name)}</div></div></div></td>
+                <td><div style="display:flex; align-items:center; gap:9px;">${brandLogoHtml(r.ticker, 'sm')}<div><strong class="mono" style="font-size:13px;">${STATE.watchlist.includes(r.ticker) ? '★ ' : ''}${esc(r.ticker)}</strong>${r.has_deep_research ? '<span class="tl-deep-badge">AI리서치</span>' : ''}<div class="muted" style="font-size:11px; max-width:165px; overflow:hidden; text-overflow:ellipsis;">${esc(r.name)}</div></div></div></td>
                 <td class="num mono"><strong style="font-size:13.5px;">${fmtPx(r.price)}</strong> <span class="${r.change_pct >= 0 ? 'up-txt' : 'down-txt'}" style="font-size:11.5px; margin-left:4px;">${fmtPct(r.change_pct)}</span></td>
                 <td><span class="mono ${posObj.cls}" style="font-weight:700;">${posObj.text}</span> <span class="muted mono" style="font-size:10.5px;">(TL ${tlRangeOf(r)})</span></td>
                 <td class="num mono ${(r.earnings_drift_pct || 0) >= 0 ? 'up-txt' : 'down-txt'}">${r.earnings_drift_pct != null ? fmtPct(r.earnings_drift_pct) : '—'}</td>
@@ -2499,6 +2730,7 @@
             <span class="mono muted" style="font-size:15px;">${esc(d.ticker)}:US</span>
             <span class="badge">${esc(d.sector)}</span>
             <span class="badge">${esc(d.theme)}</span>
+            ${d.on_demand ? '<span class="badge cyan">⚡ 온디맨드 실시간 조회</span>' : ''}
             ${sg.sigma_gex_confluence ? '<span class="badge violet">1σ+GEX 지지 중첩</span>' : ''}
             ${falsifBadgeHtml(f.status, f.triggered_count)}
           </div>
@@ -2592,9 +2824,154 @@
     `;
   }
 
+  function fmtCompactInt(n) {
+    if (n == null || isNaN(n)) return '—';
+    const v = Number(n);
+    const a = Math.abs(v);
+    if (a >= 1e9) return (v / 1e9).toFixed(2) + 'B';
+    if (a >= 1e6) return (v / 1e6).toFixed(2) + 'M';
+    if (a >= 1e3) return (v / 1e3).toFixed(1) + 'K';
+    return String(Math.round(v));
+  }
+
+  function renderSafeMarkdownLite(md) {
+    if (!md) return '';
+    const lines = String(md).split(/\r?\n/);
+    let htmlOut = '';
+    let inList = false;
+    const inlineFmt = (s) => esc(s).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/`([^`]+)`/g, '<code>$1</code>');
+    for (let i = 0; i < lines.length; i++) {
+      const ln = lines[i].trim();
+      if (!ln) {
+        if (inList) { htmlOut += '</ul>'; inList = false; }
+        continue;
+      }
+      if (ln.startsWith('### ') || ln.startsWith('## ') || ln.startsWith('# ')) {
+        if (inList) { htmlOut += '</ul>'; inList = false; }
+        htmlOut += `<h4>${inlineFmt(ln.replace(/^#+\s*/, ''))}</h4>`;
+      } else if (/^[-*]\s+/.test(ln) || /^\d+\.\s+/.test(ln)) {
+        if (!inList) { htmlOut += '<ul>'; inList = true; }
+        htmlOut += `<li>${inlineFmt(ln.replace(/^(?:[-*]|\d+\.)\s+/, ''))}</li>`;
+      } else {
+        if (inList) { htmlOut += '</ul>'; inList = false; }
+        htmlOut += `<p style="margin:4px 0 8px;">${inlineFmt(ln)}</p>`;
+      }
+    }
+    if (inList) htmlOut += '</ul>';
+    return htmlOut;
+  }
+
+  function buildDeepResearchCardHtml(d) {
+    const dr = d.deep_research;
+    if (!dr) return '';
+    const tr = dr.target_range || {};
+    const bear = tr.bear, base = tr.base, bull = tr.bull;
+    let rangeHtml = '';
+    if (bear != null && base != null && bull != null && bull > bear) {
+      const minV = Math.min(bear, d.price) * 0.94;
+      const maxV = Math.max(bull, d.price) * 1.04;
+      const span = Math.max(1, maxV - minV);
+      const posOfV = (v) => Math.max(2, Math.min(98, ((v - minV) / span) * 100));
+      const baseUp = d.price > 0 ? ((base / d.price) - 1) * 100 : null;
+      rangeHtml = `
+        <div class="tl-dr-range-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; font-size:11.5px;">
+            <span class="mono muted">AI 교차분석 평균 목표가 밴드 (Bear · Base · Bull vs 현재가)</span>
+            <span class="mono"><strong>평균 Base ${fmtPx(base)}</strong> ${baseUp != null ? `<span class="${baseUp >= 0 ? 'up-txt' : 'down-txt'}" style="font-weight:700;">(${fmtPct(baseUp)})</span>` : ''}</span>
+          </div>
+          <div class="tl-dr-range-bar">
+            <div class="tl-dr-range-pin" style="left:${posOfV(bear)}%; background:#F43F5E;" title="Bear ${fmtPx(bear)}"></div>
+            <div class="tl-dr-range-pin" style="left:${posOfV(base)}%; background:#8B5CF6; width:14px; height:14px;" title="Base ${fmtPx(base)}"></div>
+            <div class="tl-dr-range-pin" style="left:${posOfV(bull)}%; background:#10B981;" title="Bull ${fmtPx(bull)}"></div>
+            <div class="tl-dr-range-pin" style="left:${posOfV(d.price)}%; background:#38BDF8; border-radius:3px;" title="현재가 ${fmtPx(d.price)}"></div>
+          </div>
+          <div class="mono muted" style="display:flex; justify-content:space-between; font-size:10.5px; flex-wrap:wrap; gap:6px;">
+            <span style="color:#FB7185;">Bear ${fmtPx(bear)}</span>
+            <span style="color:#38BDF8;">■ 현재가 ${fmtPx(d.price)}</span>
+            <span style="color:#C4B5FD;">● Base ${fmtPx(base)}</span>
+            <span style="color:#34D399;">Bull ${fmtPx(bull)}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    const sources = Array.isArray(dr.sources) ? dr.sources : [];
+    const bullList = Array.isArray(dr.bull_case) ? dr.bull_case : [];
+    const bearList = Array.isArray(dr.bear_case) ? dr.bear_case : [];
+    const falsList = Array.isArray(dr.falsification_triggers) ? dr.falsification_triggers : [];
+
+    return `
+      <section class="tl-dr-card" id="deepResearchCard">
+        <div class="tl-dr-head">
+          <div>
+            <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
+              <span class="tl-pick-live-pill">🧠 AI 종합 심층 리서치</span>
+              ${dr.is_sample ? '<span class="badge amber" style="font-size:10px;">샘플 템플릿 · notes/research/ 편집 가능</span>' : '<span class="badge cyan" style="font-size:10px;">운영자 선별 · AI 교차분석</span>'}
+              <span class="mono muted" style="font-size:11px;">${esc(dr.curated_by || '')}</span>
+            </div>
+            <h3 class="tl-dr-title">${esc(dr.title)}</h3>
+          </div>
+          <div class="mono muted" style="font-size:11px; text-align:right;">
+            <div>UPDATED: ${esc(dr.updated_at || '—')}</div>
+            <div>선별 출처 ${sources.length}건 평균화</div>
+          </div>
+        </div>
+
+        ${dr.consensus_thesis ? `<div class="tl-dr-thesis"><span class="tl-impact-tag">핵심 컨센서스</span><div>${esc(dr.consensus_thesis)}</div></div>` : ''}
+
+        ${rangeHtml}
+
+        ${(bullList.length || bearList.length) ? `
+          <div class="tl-dr-grid">
+            <div class="tl-dr-box">
+              <div class="mono up-txt" style="font-size:11px; font-weight:800;">▲ BULL CASE (상승 핵심 근거)</div>
+              <ul>${bullList.map((b) => `<li>${esc(b)}</li>`).join('')}</ul>
+            </div>
+            <div class="tl-dr-box">
+              <div class="mono down-txt" style="font-size:11px; font-weight:800;">▼ BEAR CASE (리스크 · 반론)</div>
+              <ul>${bearList.map((b) => `<li>${esc(b)}</li>`).join('')}</ul>
+            </div>
+          </div>
+        ` : ''}
+
+        ${falsList.length ? `
+          <div class="tl-dr-falsif">
+            <div class="mono down-txt" style="font-size:11px; font-weight:800; margin-bottom:5px;">✕ FALSIFICATION TRIGGERS (가설 기각 조건)</div>
+            <ul style="margin:0; padding-left:17px; font-size:12px; line-height:1.55; color:var(--ink-1);">
+              ${falsList.map((x) => `<li>${esc(x)}</li>`).join('')}
+            </ul>
+          </div>
+        ` : ''}
+
+        ${sources.length ? `
+          <div class="tl-dr-sources">
+            ${sources.map((s) => {
+              const stLow = (s.stance || '').toLowerCase();
+              const sCls = stLow.includes('bull') ? 'bullish' : (stLow.includes('bear') ? 'bearish' : 'neutral');
+              return `<span class="tl-dr-src-chip">
+                <span class="tl-sent-pill ${sCls}" style="padding:1px 6px; font-size:9.5px;">${esc(s.stance || 'Neutral')}</span>
+                <span>${esc(s.name)}</span>
+                ${s.target ? `<strong class="mono">${esc(s.target)}</strong>` : ''}
+                ${s.weight ? `<span class="mono muted">(${esc(s.weight)})</span>` : ''}
+              </span>`;
+            }).join('')}
+          </div>
+        ` : ''}
+
+        ${dr.body_md ? `
+          <details class="tl-dr-details">
+            <summary>📄 교차분석 심층 본문 펼치기 / 접기</summary>
+            <div class="tl-dr-md-body">${renderSafeMarkdownLite(dr.body_md)}</div>
+          </details>
+        ` : ''}
+      </section>
+    `;
+  }
+
   function buildFinvizSnapshotTableHtml(d) {
     const snapRow = (STATE.snapshot && STATE.snapshot.tickers || []).find((x) => x.ticker === d.ticker) || d;
     const prof = d.company_profile || {};
+    const fs = d.finviz_stats || {};
     const val = d.valuation || {};
     const mult = val.multiples || {};
     const wb = val.wacc_breakdown || {};
@@ -2608,13 +2985,19 @@
 
     const mcapVal = val.market_cap_m ? fmtM(val.market_cap_m) : (snapRow.market_cap_m ? fmtM(snapRow.market_cap_m) : fmtMoneyCompact(d.fast_info && d.fast_info.market_cap));
     const evVal = val.enterprise_value_m ? fmtM(val.enterprise_value_m) : '—';
-    const peVal = mult.pe ?? snapRow.pe;
-    const evEbVal = mult.ev_ebitda ?? snapRow.ev_ebitda;
+    const peVal = mult.pe ?? fs.trailing_pe ?? snapRow.pe;
+    const fwdPeVal = fs.forward_pe ?? prof.forward_pe;
+    const evEbVal = mult.ev_ebitda ?? fs.ev_ebitda_yf ?? snapRow.ev_ebitda;
+    const evSalesVal = mult.ev_sales ?? fs.ev_rev;
     const fcfYVal = mult.fcf_yield_pct ?? snapRow.fcf_yield_pct;
     const roicVal = latestFin.roic_pct ?? snapRow.roic_pct;
-    const revYoyVal = latestFin.revenue_yoy_pct ?? snapRow.revenue_yoy_pct;
+    const roeVal = latestFin.roe_pct ?? fs.roe_pct_yf;
+    const revYoyVal = latestFin.revenue_yoy_pct ?? fs.rev_growth_pct ?? snapRow.revenue_yoy_pct;
+    const opMVal = latestFin.op_margin_pct ?? fs.op_margin_pct_yf;
+    const netMVal = latestFin.net_margin_pct ?? fs.profit_margin_pct_yf;
+    const gmVal = fs.gross_margin_pct ?? (latestFin.gross_profit_m && latestFin.revenue_m ? (latestFin.gross_profit_m / latestFin.revenue_m) * 100 : null);
     const divVal = an.dividend_yield_pct ?? snapRow.dividend_yield_pct;
-    const betaVal = prof.beta ?? wb.beta;
+    const betaVal = fs.beta ?? prof.beta ?? wb.beta;
 
     const tlPx = (ov && ov.truthline_target) ?? (d.truthline_target && d.truthline_target.target_price) ?? snapRow.truthline_target;
     const tlUp = (ov && ov.truthline_upside_pct) ?? (d.truthline_target && d.truthline_target.upside_pct) ?? snapRow.truthline_upside_pct;
@@ -2629,44 +3012,89 @@
     const chartSc = tech.chart_score ?? snapRow.chart_score;
     const insNet = ins90.net_usd ?? snapRow.insider_net_90d_usd;
     const guruCnt = Array.isArray(d.superinvestors) && d.superinvestors.length ? d.superinvestors.length : (snapRow.guru_count || 0);
+    const shortRatio = fs.short_ratio ?? prof.short_ratio;
+    const pbVal = fs.p_b ?? prof.price_to_book;
+    const pctCls = (v) => (v == null || isNaN(v) ? '' : (Number(v) > 0 ? 'up-txt' : (Number(v) < 0 ? 'down-txt' : '')));
 
-    const cells = [
-      // Row 1
+    const allCells = [
+      // Row 1: Valuation Core
       { k: '시가총액', v: mcapVal },
       { k: '기업가치(EV)', v: evVal },
       { k: 'PER (TTM)', v: peVal != null ? fmtNum(peVal, 1) + 'x' : '—', cls: peVal != null && peVal > 0 && peVal <= 18 ? 'up-txt' : (peVal > 50 ? 'down-txt' : '') },
-      { k: 'Fwd PER', v: prof.forward_pe != null ? fmtNum(prof.forward_pe, 1) + 'x' : '—' },
+      { k: 'Fwd PER', v: fwdPeVal != null ? fmtNum(fwdPeVal, 1) + 'x' : '—' },
+      { k: 'PEG', v: fs.peg != null ? fmtNum(fs.peg, 2) : '—', cls: fs.peg != null && fs.peg > 0 && fs.peg <= 1.2 ? 'up-txt' : '' },
+      { k: 'P / S', v: fs.p_s != null ? fmtNum(fs.p_s, 2) + 'x' : '—' },
+      // Row 2: Valuation Multiples
+      { k: 'P / B', v: pbVal != null ? fmtNum(pbVal, 2) + 'x' : '—' },
+      { k: 'P / C (현금)', v: fs.p_c != null ? fmtNum(fs.p_c, 1) + 'x' : '—' },
+      { k: 'P / FCF', v: mult.p_fcf != null ? fmtNum(mult.p_fcf, 1) + 'x' : '—' },
       { k: 'EV / EBITDA', v: evEbVal != null ? fmtNum(evEbVal, 1) + 'x' : '—' },
-      { k: 'EV / Sales', v: mult.ev_sales != null ? fmtNum(mult.ev_sales, 2) + 'x' : '—' },
-      // Row 2
+      { k: 'EV / Sales', v: evSalesVal != null ? fmtNum(evSalesVal, 2) + 'x' : '—' },
+      { k: 'FCF 수익률', v: fcfYVal != null ? Number(fcfYVal).toFixed(2) + '%' : '—', cls: fcfYVal >= 5 ? 'up-txt' : (fcfYVal < 0 ? 'down-txt' : '') },
+      // Row 3: Profitability & Growth
       { k: '최근 매출', v: latestFin.revenue_m != null ? fmtM(latestFin.revenue_m) : '—' },
       { k: '매출 YoY', v: revYoyVal != null ? fmtPct(revYoyVal) : '—', cls: revYoyVal != null ? (revYoyVal >= 10 ? 'up-txt' : (revYoyVal < 0 ? 'down-txt' : '')) : '' },
-      { k: '영업이익률', v: latestFin.op_margin_pct != null ? latestFin.op_margin_pct.toFixed(1) + '%' : '—', cls: latestFin.op_margin_pct >= 20 ? 'up-txt' : (latestFin.op_margin_pct < 0 ? 'down-txt' : '') },
-      { k: '순이익률', v: latestFin.net_margin_pct != null ? latestFin.net_margin_pct.toFixed(1) + '%' : '—' },
-      { k: 'P / FCF', v: mult.p_fcf != null ? fmtNum(mult.p_fcf, 1) + 'x' : '—' },
-      { k: 'FCF 수익률', v: fcfYVal != null ? fcfYVal.toFixed(2) + '%' : '—', cls: fcfYVal >= 5 ? 'up-txt' : (fcfYVal < 0 ? 'down-txt' : '') },
-      // Row 3
-      { k: 'ROIC', v: roicVal != null ? roicVal.toFixed(1) + '%' : '—', cls: roicVal >= 18 ? 'up-txt' : (roicVal < 0 ? 'down-txt' : '') },
-      { k: 'ROE', v: latestFin.roe_pct != null ? latestFin.roe_pct.toFixed(1) + '%' : '—' },
-      { k: '현금성 자산', v: latestFin.cash_m != null ? fmtM(latestFin.cash_m) : '—' },
-      { k: '총차입금', v: latestFin.debt_m != null ? fmtM(latestFin.debt_m) : '—' },
-      { k: '순차입금', v: latestFin.net_debt_m != null ? fmtM(latestFin.net_debt_m) : '—', cls: latestFin.net_debt_m != null && latestFin.net_debt_m < 0 ? 'up-txt' : '' },
+      { k: '매출총이익률', v: gmVal != null ? Number(gmVal).toFixed(1) + '%' : '—', cls: gmVal >= 50 ? 'up-txt' : '' },
+      { k: '영업이익률', v: opMVal != null ? Number(opMVal).toFixed(1) + '%' : '—', cls: opMVal >= 20 ? 'up-txt' : (opMVal < 0 ? 'down-txt' : '') },
+      { k: '순이익률', v: netMVal != null ? Number(netMVal).toFixed(1) + '%' : '—' },
+      { k: 'ROIC', v: roicVal != null ? Number(roicVal).toFixed(1) + '%' : '—', cls: roicVal >= 18 ? 'up-txt' : (roicVal < 0 ? 'down-txt' : '') },
+      // Row 4: Balance Sheet & Returns
+      { k: 'ROE', v: roeVal != null ? Number(roeVal).toFixed(1) + '%' : '—' },
+      { k: 'ROA', v: fs.roa_pct != null ? Number(fs.roa_pct).toFixed(1) + '%' : '—' },
+      { k: '유동비율', v: fs.current_ratio != null ? fmtNum(fs.current_ratio, 2) : '—' },
+      { k: '당좌비율', v: fs.quick_ratio != null ? fmtNum(fs.quick_ratio, 2) : '—' },
+      { k: '부채비율(D/E)', v: fs.debt_to_eq != null ? fmtNum(fs.debt_to_eq, 2) : '—', cls: fs.debt_to_eq != null && fs.debt_to_eq > 2 ? 'down-txt' : '' },
       { k: '배당수익률', v: divVal != null ? Number(divVal).toFixed(2) + '%' : '—' },
-      // Row 4
+      // Row 5: TRUTHLINE Valuation & Wall St
       { k: '12M 수렴주가', v: tlPx != null ? `${fmtPx(tlPx)}${tlUp != null ? ' (' + (tlUp >= 0 ? '+' : '') + Number(tlUp).toFixed(0) + '%)' : ''}` : '—', cls: tlUp >= 15 ? 'up-txt' : (tlUp <= -15 ? 'down-txt' : '') },
       { k: '다모다란 DCF', v: ivVal != null ? fmtPx(ivVal) : '—' },
       { k: '안전마진 MoS', v: mosVal != null ? fmtPct(mosVal) : '—', cls: mosVal >= 15 ? 'up-txt' : (mosVal <= -15 ? 'down-txt' : '') },
       { k: '월가 목표가', v: an.target_mean != null ? fmtPx(an.target_mean) : '—' },
       { k: '월가 여력', v: an.analyst_upside_pct != null ? fmtPct(an.analyst_upside_pct) : '—', cls: an.analyst_upside_pct >= 15 ? 'up-txt' : (an.analyst_upside_pct < 0 ? 'down-txt' : '') },
       { k: '투자의견', v: an.consensus_rating || '—' },
-      // Row 5
+      // Row 6: TRUTHLINE Dual Anchor & GEX
       { k: 'A1 OpEx 기준', v: opexPx != null ? fmtPx(opexPx) : '—' },
       { k: '월간 예상폭', v: sg.band_width_pct != null ? `±${Number(sg.band_width_pct).toFixed(1)}%` : '—' },
       { k: '단기 위치', v: posObj.text, cls: posObj.cls },
-      { k: 'A2 실적 대비', v: earnDrift != null ? fmtPct(earnDrift) : '—', cls: earnDrift != null ? (earnDrift >= 0 ? 'up-txt' : 'down-txt') : '' },
+      { k: 'A2 실적 대비', v: earnDrift != null ? fmtPct(earnDrift) : '—', cls: pctCls(earnDrift) },
       { k: '감마 레짐', v: gammaReg === 'LONG_GAMMA' ? 'LONG' : (gammaReg === 'SHORT_GAMMA' ? 'SHORT' : '—'), cls: gammaReg === 'LONG_GAMMA' ? 'up-txt' : (gammaReg === 'SHORT_GAMMA' ? 'down-txt' : '') },
       { k: 'GEX S1 / R1', v: `${fmtPx(sg.gex_s1)} / ${fmtPx(sg.gex_r1)}` },
-      // Row 6
+      // Row 7: Finviz Performance Multi-Horizon
+      { k: 'Perf Week', v: fs.perf_w_pct != null ? fmtPct(fs.perf_w_pct) : '—', cls: pctCls(fs.perf_w_pct) },
+      { k: 'Perf Month', v: fs.perf_m_pct != null ? fmtPct(fs.perf_m_pct) : '—', cls: pctCls(fs.perf_m_pct) },
+      { k: 'Perf Quarter', v: fs.perf_q_pct != null ? fmtPct(fs.perf_q_pct) : '—', cls: pctCls(fs.perf_q_pct) },
+      { k: 'Perf Half Y', v: fs.perf_half_pct != null ? fmtPct(fs.perf_half_pct) : '—', cls: pctCls(fs.perf_half_pct) },
+      { k: 'Perf Year', v: fs.perf_y_pct != null ? fmtPct(fs.perf_y_pct) : '—', cls: pctCls(fs.perf_y_pct) },
+      { k: 'Perf YTD', v: fs.perf_ytd_pct != null ? fmtPct(fs.perf_ytd_pct) : '—', cls: pctCls(fs.perf_ytd_pct) },
+      // Row 8: Moving Averages & 52W Range
+      { k: 'SMA20 괴리', v: fs.sma20_gap_pct != null ? fmtPct(fs.sma20_gap_pct) : '—', cls: pctCls(fs.sma20_gap_pct) },
+      { k: 'SMA50 괴리', v: fs.sma50_gap_pct != null ? fmtPct(fs.sma50_gap_pct) : '—', cls: pctCls(fs.sma50_gap_pct) },
+      { k: 'SMA200 괴리', v: fs.sma200_gap_pct != null ? fmtPct(fs.sma200_gap_pct) : '—', cls: pctCls(fs.sma200_gap_pct) },
+      { k: '52주 고점 대비', v: fs.dist_52w_high_pct != null ? fmtPct(fs.dist_52w_high_pct) : '—', cls: fs.dist_52w_high_pct != null && fs.dist_52w_high_pct >= -3 ? 'up-txt' : '' },
+      { k: '52주 저점 대비', v: fs.dist_52w_low_pct != null ? fmtPct(fs.dist_52w_low_pct) : '—', cls: fs.dist_52w_low_pct != null && fs.dist_52w_low_pct <= 5 ? 'down-txt' : '' },
+      { k: '차기 실적일', v: fs.next_earnings_date || (d.earnings_surprises && d.earnings_surprises.next_earnings_date) || '—' },
+      // Row 9: Short Interest & Ownership
+      { k: 'Short Float', v: fs.short_float_pct != null ? Number(fs.short_float_pct).toFixed(2) + '%' : '—', cls: fs.short_float_pct >= 10 ? 'down-txt' : '' },
+      { k: 'Short Ratio', v: shortRatio != null ? fmtNum(shortRatio, 2) + 'd' : '—' },
+      { k: '내부자 지분', v: fs.insider_own_pct != null ? Number(fs.insider_own_pct).toFixed(2) + '%' : '—' },
+      { k: '기관 지분', v: fs.inst_own_pct != null ? Number(fs.inst_own_pct).toFixed(1) + '%' : '—' },
+      { k: '발행주식수', v: fmtCompactInt(fs.shares_out || (d.fast_info && d.fast_info.shares)) },
+      { k: '유통주식수', v: fmtCompactInt(fs.shares_float) },
+      // Row 10: EPS & Cash / Debt
+      { k: 'EPS (TTM)', v: fs.eps_ttm != null ? fmtPx(fs.eps_ttm) : '—' },
+      { k: 'EPS (Fwd)', v: fs.eps_fwd != null ? fmtPx(fs.eps_fwd) : '—' },
+      { k: 'EPS 성장률', v: fs.eps_growth_pct != null ? fmtPct(fs.eps_growth_pct) : '—', cls: pctCls(fs.eps_growth_pct) },
+      { k: '현금성 자산', v: latestFin.cash_m != null ? fmtM(latestFin.cash_m) : '—' },
+      { k: '순차입금', v: latestFin.net_debt_m != null ? fmtM(latestFin.net_debt_m) : '—', cls: latestFin.net_debt_m != null && latestFin.net_debt_m < 0 ? 'up-txt' : '' },
+      { k: '배당성향', v: fs.payout_ratio_pct != null ? Number(fs.payout_ratio_pct).toFixed(1) + '%' : '—' },
+      // Row 11: Volume & Volatility
+      { k: '일간 거래량', v: fmtCompactInt(fs.volume || (d.fast_info && d.fast_info.last_volume)) },
+      { k: '평균 거래량(3M)', v: fmtCompactInt(fs.avg_vol_3m || fs.avg_vol_10d) },
+      { k: '상대 거래량', v: fs.rel_volume != null ? Number(fs.rel_volume).toFixed(2) + 'x' : '—', cls: fs.rel_volume >= 2.0 ? 'up-txt' : '' },
+      { k: 'ATR (14)', v: fs.atr14 != null ? `${fmtPx(fs.atr14)}${fs.atr14_pct != null ? ' (' + fs.atr14_pct.toFixed(1) + '%)' : ''}` : '—' },
+      { k: '변동성 (W / M)', v: (fs.vol_w_pct != null && fs.vol_m_pct != null) ? `${fs.vol_w_pct.toFixed(1)}% / ${fs.vol_m_pct.toFixed(1)}%` : '—' },
+      { k: '실현변동성 HV20', v: d.hv20_pct != null ? Number(d.hv20_pct).toFixed(1) + '%' : '—' },
+      // Row 12: Technicals & Smart Money
       { k: 'Zero Gamma', v: sg.zero_gamma != null ? fmtPx(sg.zero_gamma) : '—' },
       { k: '차트 점수', v: chartSc != null ? `${chartSc} / 100` : '—', cls: chartSc >= 70 ? 'up-txt' : (chartSc <= 35 ? 'down-txt' : '') },
       { k: 'RSI (14)', v: rsiVal != null ? Number(rsiVal).toFixed(1) : '—', cls: rsiVal != null ? (rsiVal <= 32 ? 'up-txt' : (rsiVal >= 70 ? 'down-txt' : '')) : '' },
@@ -2675,20 +3103,171 @@
       { k: '13F 거장수', v: guruCnt > 0 ? `${guruCnt}개 펀드` : '—', cls: guruCnt >= 5 ? 'up-txt' : '' },
     ];
 
+    const shown = STATE.fvSnapFull ? allCells : allCells.slice(0, 36);
+    const filledCnt = shown.filter((c) => c.v && c.v !== '—' && c.v !== '— / —').length;
+
     return `
       <div class="fv-snap-box" style="margin-bottom:16px;">
         <div class="fv-snap-head">
-          <span class="section-kicker">FINVIZ-STYLE SNAPSHOT MATRIX · 36 KEY METRICS</span>
-          <span class="mono muted" style="font-size:10.5px;">밸류에이션 · 수익성 · 재무 · 듀얼 앵커 · GEX · 스마트머니 한눈에 비교</span>
+          <div>
+            <span class="section-kicker">FINVIZ-STYLE SNAPSHOT MATRIX · ${shown.length} KEY METRICS (${filledCnt}건 확보)</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span class="mono muted" style="font-size:10.5px;">밸류 · 수익률(W~YTD) · 공매도 · 지분 · ATR · 거래량 · 듀얼 앵커 · GEX</span>
+            <button class="chip-btn" type="button" onclick="window.TL.toggleFvSnapFull()" style="padding:3px 9px; font-size:10.5px;">${STATE.fvSnapFull ? '핵심 36지표만 보기' : '전체 72지표 펼치기'}</button>
+          </div>
         </div>
         <div class="fv-snap-grid">
-          ${cells.map((c) => `
+          ${shown.map((c) => `
             <div class="fv-snap-cell">
               <span class="fv-snap-k">${esc(c.k)}</span>
               <span class="fv-snap-v mono ${c.cls || ''}">${esc(c.v)}</span>
             </div>
           `).join('')}
         </div>
+      </div>
+    `;
+  }
+
+  function buildEarningsSurpriseCardHtml(d) {
+    const es = d.earnings_surprises || {};
+    const hist = Array.isArray(es.history) ? es.history : [];
+    const nextDt = es.next_earnings_date || (d.finviz_stats && d.finviz_stats.next_earnings_date);
+    const nextEst = es.next_eps_estimate ?? (d.finviz_stats && d.finviz_stats.next_eps_estimate);
+    const beats = hist.filter((r) => r.verdict === 'BEAT').length;
+
+    return `
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px; flex-wrap:wrap;">
+          <div>
+            <span class="section-kicker">EARNINGS SURPRISES · 분기 EPS 서프라이즈</span>
+            ${hist.length ? `<div class="mono muted" style="font-size:11px; margin-top:2px;">최근 ${hist.length}분기 중 <strong class="up-txt">${beats}회 Beat</strong></div>` : ''}
+          </div>
+          ${nextDt ? `<span class="badge cyan">차기 실적 ${esc(nextDt)}${nextEst != null ? ' · Est ' + fmtPx(nextEst) : ''}</span>` : ''}
+        </div>
+        ${hist.length ? `
+          <div class="table-wrap">
+            <table class="tl-table">
+              <thead>
+                <tr><th>발표일</th><th class="num">추정 EPS</th><th class="num">실제 EPS</th><th class="num">서프라이즈</th><th>판정</th></tr>
+              </thead>
+              <tbody>
+                ${hist.slice(0, 6).map((r) => {
+                  const sp = r.surprise_pct;
+                  const vd = (r.verdict || 'MET').toLowerCase();
+                  return `
+                    <tr>
+                      <td class="mono muted">${esc(r.date)}</td>
+                      <td class="num mono">${r.eps_estimate != null ? fmtPx(r.eps_estimate) : '—'}</td>
+                      <td class="num mono" style="font-weight:700;">${r.eps_actual != null ? fmtPx(r.eps_actual) : '—'}</td>
+                      <td class="num mono ${sp > 0 ? 'up-txt' : (sp < 0 ? 'down-txt' : 'muted')}" style="font-weight:700;">${sp != null ? fmtPct(sp) : '—'}</td>
+                      <td><span class="tl-beat-pill ${esc(vd)}">${esc(r.verdict || 'MET')}</span></td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        ` : '<div class="muted" style="font-size:12px; padding:12px 0;">분기 EPS 서프라이즈 이력 대기 중 (ETF·크립토 제외, 일간 파이프라인 자동 수집)</div>'}
+      </div>
+    `;
+  }
+
+  function buildAnalystUpgradesCardHtml(d) {
+    const uds = (d.analyst && Array.isArray(d.analyst.upgrades_downgrades)) ? d.analyst.upgrades_downgrades : [];
+    return `
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px; flex-wrap:wrap;">
+          <span class="section-kicker">WALL ST. RATINGS · 애널리스트 목표가 · 의견 변동</span>
+          <span class="mono muted" style="font-size:10.5px;">최근 ${uds.length}건</span>
+        </div>
+        ${uds.length ? `
+          <div class="table-wrap" style="max-height:278px; overflow-y:auto;">
+            <table class="tl-table">
+              <thead>
+                <tr><th>일자</th><th>기관 (Firm)</th><th>구분</th><th>투자의견</th><th class="num">목표가</th></tr>
+              </thead>
+              <tbody>
+                ${uds.slice(0, 10).map((u) => {
+                  const a = (u.action || '').toLowerCase();
+                  const pta = (u.pt_action || '').toLowerCase();
+                  const sentCls = (a === 'up' || pta.includes('raise')) ? 'bullish' : ((a === 'down' || pta.includes('lower') || pta.includes('cut')) ? 'bearish' : 'neutral');
+                  const gradeStr = u.from_grade && u.to_grade && u.from_grade !== u.to_grade
+                    ? `${u.from_grade} → ${u.to_grade}`
+                    : (u.to_grade || u.from_grade || '—');
+                  let ptStr = '—';
+                  if (u.pt_current != null && u.pt_prior != null && u.pt_prior !== u.pt_current) {
+                    ptStr = `${fmtPx(u.pt_prior)} → ${fmtPx(u.pt_current)}`;
+                  } else if (u.pt_current != null) {
+                    ptStr = fmtPx(u.pt_current);
+                  }
+                  return `
+                    <tr>
+                      <td class="mono muted" style="font-size:11px;">${esc(u.date)}</td>
+                      <td style="font-weight:600; font-size:12px;">${esc(u.firm)}</td>
+                      <td><span class="tl-sent-pill ${sentCls}" style="font-size:10px; padding:1px 7px;">${esc(u.action_ko || u.action)}</span></td>
+                      <td style="font-size:11.5px;">${esc(gradeStr)}</td>
+                      <td class="num mono" style="font-size:11.5px; font-weight:700;">${esc(ptStr)}</td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        ` : '<div class="muted" style="font-size:12px; padding:12px 0;">최근 월가 애널리스트 의견 변동 이력 대기 중 (일간 파이프라인 자동 수집)</div>'}
+      </div>
+    `;
+  }
+
+  function buildTickerNewsCardHtml(d) {
+    // Merge dossier.news + live STATE.newsFeed matches dynamically so newly fetched RSS always appears!
+    const baseNews = Array.isArray(d.news) ? d.news : [];
+    const liveFeed = (STATE.newsFeed && Array.isArray(STATE.newsFeed.items)) ? STATE.newsFeed.items : [];
+    const matchedLive = liveFeed.filter((n) => (n.tickers || []).includes(d.ticker));
+    const seen = new Set();
+    const combined = [];
+    const pushItem = (n) => {
+      if (!n || !n.url || !n.title) return;
+      const key = String(n.title).toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 48);
+      if (seen.has(key)) return;
+      seen.add(key);
+      combined.push(n);
+    };
+    matchedLive.forEach(pushItem);
+    baseNews.forEach(pushItem);
+
+    return `
+      <div class="card" style="margin-bottom:16px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:11px; gap:8px; flex-wrap:wrap;">
+          <div>
+            <span class="section-kicker">STOCK NEWS TIMELINE · ${esc(d.ticker)} 최신 개별 뉴스 (${combined.length}건)</span>
+          </div>
+          <button class="chip-btn" type="button" onclick="window.TL.openNewsForTicker('${esc(d.ticker)}')" style="font-size:11px;">속보 뉴스룸에서 ${esc(d.ticker)} 모아보기 →</button>
+        </div>
+        ${combined.length ? `
+          <div class="tl-ticker-news-list">
+            ${combined.slice(0, 10).map((n) => {
+              const sent = n.sentiment || 'neutral';
+              const sentKo = n.sentiment_ko || (sent === 'bullish' ? '호재' : (sent === 'bearish' ? '악재' : '중립'));
+              const hasKo = Boolean(n.title_ko);
+              return `
+                <div class="tl-ticker-news-row">
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:4px;">
+                    <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                      ${n.is_pick ? '<span class="badge violet" style="font-size:9.5px; padding:1px 6px;">★ PICK</span>' : ''}
+                      ${hasKo ? `<span class="tl-sent-pill ${esc(sent)}" style="font-size:9.5px; padding:1px 6px;">${esc(sentKo)}</span>` : ''}
+                      <span class="mono muted" style="font-size:10.5px;"><strong>${esc(n.source || 'Yahoo Finance')}</strong></span>
+                    </div>
+                    <span class="mono muted" style="font-size:10.5px;">${esc(n.published_kst || n.published || '')}</span>
+                  </div>
+                  <a class="tl-ticker-news-title" href="${esc(n.url)}" target="_blank" rel="noopener">${esc(hasKo ? n.title_ko : n.title)} ↗</a>
+                  ${hasKo && n.summary_ko ? `<div style="font-size:11.5px; color:var(--ink-2); margin-top:3px;">${esc(n.summary_ko)}</div>` : ''}
+                  ${hasKo ? `<div class="muted" style="font-size:11px; margin-top:2px;">원제: ${esc(n.title)}</div>` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        ` : '<div class="muted" style="font-size:12px; padding:8px 0;">수집된 개별 뉴스가 아직 없습니다. 속보 크론 또는 일간 파이프라인 실행 시 자동 채워집니다.</div>'}
       </div>
     `;
   }
@@ -2795,20 +3374,35 @@
     ` : '<div class="muted" style="font-size:12px;">재무 시계열 없음 (ETF/크립토)</div>';
 
     $('quoteWorkspaceBody').innerHTML = `
-      <!-- Price Chart Card -->
+      ${buildDeepResearchCardHtml(d)}
+
+      <!-- Price Chart Card (TRUTHLINE Anchor Canvas <-> TradingView Free Realtime Widget) -->
       <div class="card" style="margin-bottom:16px;">
-        <div class="chip-row" style="justify-content:space-between; margin-bottom:10px;">
-          <div class="chip-row">
-            ${['5D', '1M', '3M', '6M', '1Y'].map((r) => `<button class="chip ${STATE.summaryRange === r ? 'active' : ''}" type="button" onclick="window.TL.setSummaryRange('${r}')">${r === '5D' ? '5D (30분봉)' : r}</button>`).join('')}
+        <div class="chip-row" style="justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px; flex-wrap:wrap;">
+          <div class="seg-group" title="차트 엔진 전환 (TRUTHLINE 듀얼 앵커 / TradingView 무료 실시간 차트)">
+            <button class="seg-btn ${STATE.quoteChartMode !== 'tradingview' ? 'active' : ''}" type="button" data-chart-engine="truthline" onclick="window.TL.setQuoteChartMode('truthline')">📐 TRUTHLINE 앵커 차트</button>
+            <button class="seg-btn ${STATE.quoteChartMode === 'tradingview' ? 'active' : ''}" type="button" data-chart-engine="tradingview" onclick="window.TL.setQuoteChartMode('tradingview')">📈 TradingView 실시간 차트</button>
           </div>
-          <div class="chip-row">
-            <button class="tl-btn ${STATE.summaryShowA1 ? 'active' : ''}" type="button" onclick="window.TL.toggleSummaryOpt('a1')">A1 OpEx</button>
-            <button class="tl-btn ${STATE.summaryShowA2 ? 'active' : ''}" type="button" onclick="window.TL.toggleSummaryOpt('a2')">A2 실적</button>
-            <button class="tl-btn ${STATE.summaryShowMa ? 'active' : ''}" type="button" onclick="window.TL.toggleSummaryOpt('ma')">MA 20/50</button>
-            <button class="tl-btn ${STATE.summaryShowBands ? 'active' : ''}" type="button" onclick="window.TL.toggleSummaryOpt('bands')">±1σ · GEX</button>
-          </div>
+          ${STATE.quoteChartMode === 'tradingview' ? `
+            <span class="mono muted" style="font-size:11px;">TradingView 공식 무료 위젯 · ${esc(toTradingViewSymbol(d.ticker))} · ${STATE.theme === 'light' ? '화이트' : '다크'} 테마 자동 연동</span>
+          ` : `
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <div class="chip-row">
+                ${['5D', '1M', '3M', '6M', '1Y'].map((r) => `<button class="chip ${STATE.summaryRange === r ? 'active' : ''}" type="button" onclick="window.TL.setSummaryRange('${r}')">${r === '5D' ? '5D (30분봉)' : r}</button>`).join('')}
+              </div>
+              <div class="chip-row">
+                <button class="tl-btn ${STATE.summaryShowA1 ? 'active' : ''}" type="button" onclick="window.TL.toggleSummaryOpt('a1')">A1 OpEx</button>
+                <button class="tl-btn ${STATE.summaryShowA2 ? 'active' : ''}" type="button" onclick="window.TL.toggleSummaryOpt('a2')">A2 실적</button>
+                <button class="tl-btn ${STATE.summaryShowMa ? 'active' : ''}" type="button" onclick="window.TL.toggleSummaryOpt('ma')">MA 20/50</button>
+                <button class="tl-btn ${STATE.summaryShowBands ? 'active' : ''}" type="button" onclick="window.TL.toggleSummaryOpt('bands')">±1σ · GEX</button>
+              </div>
+            </div>
+          `}
         </div>
-        <div class="chart-canvas-wrap" style="height:310px;"><canvas id="summaryPriceCanvas" class="tl-canvas"></canvas></div>
+        ${STATE.quoteChartMode === 'tradingview'
+          ? `<div id="tvAdvancedChartContainer" class="tl-tv-wrap"></div>`
+          : `<div class="chart-canvas-wrap" style="height:310px;"><canvas id="summaryPriceCanvas" class="tl-canvas"></canvas></div>`
+        }
         <div style="margin-top:12px; padding-top:10px; border-top:1px solid var(--tl-border);">
           <div class="mono muted" style="display:flex; justify-content:space-between; font-size:11px; margin-bottom:4px;">
             <span>52주 최저 ${fmtPx(yLo)}</span>
@@ -2817,9 +3411,19 @@
           </div>
           <div class="sigma-ruler" style="margin:4px 0;"><div class="sigma-ruler-dot" style="left:${yPct}%; background:var(--tl-crimson);"></div></div>
         </div>
+        ${buildTradingViewPartnerCtaHtml(d)}
       </div>
 
       ${buildFinvizSnapshotTableHtml(d)}
+
+      <!-- Phase 2: Quarterly Earnings Surprises + Wall St Upgrades/Downgrades -->
+      <div class="grid-2" style="margin-bottom:16px;">
+        ${buildEarningsSurpriseCardHtml(d)}
+        ${buildAnalystUpgradesCardHtml(d)}
+      </div>
+
+      <!-- Phase 2: Per-Ticker News Timeline -->
+      ${buildTickerNewsCardHtml(d)}
 
       <!-- Simply Wall St Stock Report Blocks: RISK ANALYSIS & REWARDS + LAST EARNINGS CALL + FAIR VALUE DISTRIBUTION -->
       <div class="grid-2" style="margin-bottom:16px;">
@@ -2878,7 +3482,11 @@
         </div>
       </div>
     `;
-    setTimeout(() => drawSummaryChart(d), 20);
+    if (STATE.quoteChartMode === 'tradingview') {
+      setTimeout(() => mountTradingViewChart(d), 20);
+    } else {
+      setTimeout(() => drawSummaryChart(d), 20);
+    }
   }
 
   function drawSummaryChart(d) {
@@ -4263,6 +4871,374 @@
   }
 
   // =========================================================================
+  // v16 PHASE 1: SAVETICKER-STYLE BREAKING NEWS · PICK STRIP & NEWSROOM (#news)
+  // =========================================================================
+  const NEWS_CAT_META = {
+    macro: { label: '거시·연준', cls: 'cat-macro' },
+    earnings: { label: '실적', cls: 'cat-earnings' },
+    analyst: { label: '월가 의견', cls: 'cat-analyst' },
+    sec_8k: { label: 'SEC 8-K', cls: 'cat-sec_8k' },
+    market: { label: '시황·종목', cls: 'cat-market' },
+  };
+
+  function getSnapshotTickerMap() {
+    const map = {};
+    const list = (STATE.snapshot && STATE.snapshot.tickers) || [];
+    for (let i = 0; i < list.length; i++) {
+      map[list[i].ticker] = list[i];
+    }
+    return map;
+  }
+
+  function renderNewsTickerPill(tk, tMap) {
+    const row = tMap[tk];
+    if (row) {
+      const chg = Number(row.change_pct || 0);
+      const cls = chg >= 0 ? 'up-txt' : 'down-txt';
+      const ko = getKoPrimaryName(tk);
+      return `<button class="tl-news-tk-btn" type="button"
+        onmouseenter="window.TL.showHoverChartTip(event,'${esc(tk)}')"
+        onmousemove="window.TL.moveHoverChartTip(event)"
+        onmouseleave="window.TL.hideTmTip()"
+        onclick="event.stopPropagation(); window.TL.hideTmTip(); window.TL.openQuickDrawer('${esc(tk)}')"
+        title="${esc(tk)}${ko ? ' (' + esc(ko) + ')' : ''} 퀵 인스펙터 열기">
+        <span>${esc(tk)}</span><span class="${cls}">${fmtPct(chg)}</span>
+      </button>`;
+    }
+    return `<span class="tl-news-tk-btn" style="cursor:default; opacity:0.8;">${esc(tk)}</span>`;
+  }
+
+  function formatNewsStars(imp) {
+    const n = Math.max(1, Math.min(5, Number(imp || 3)));
+    return '★'.repeat(n);
+  }
+
+  function renderMarketPickStrip() {
+    const body = $('marketPickStripBody');
+    const metaEl = $('marketPickMeta');
+    const sec = $('market-pick-strip');
+    if (!body) return;
+
+    const feed = STATE.newsFeed;
+    const picks = (feed && Array.isArray(feed.picks) && feed.picks.length)
+      ? feed.picks
+      : ((feed && Array.isArray(feed.items)) ? feed.items.slice(0, 5) : []);
+
+    if (!picks.length) {
+      if (sec) sec.style.display = 'none';
+      return;
+    }
+    if (sec) sec.style.display = 'block';
+
+    const st = (feed && feed.stats) || {};
+    const tMap = getSnapshotTickerMap();
+    if (metaEl) {
+      const eng = feed && feed.translation_engine && feed.translation_engine !== 'rule-fallback'
+        ? `AI 한글 번역 (${feed.translation_engine})`
+        : '핵심 한글 요약';
+      const ts = (feed && feed.generated_kst) || (feed && feed.generated_at ? feed.generated_at.replace('T', ' ').slice(0, 16) + ' UTC' : '');
+      metaEl.textContent = `${st.active_sources || 20}개 무료 매체 · ${st.items_saved || picks.length}건 수집 · ${eng}${ts ? ' · ' + ts : ''}`;
+    }
+
+    body.innerHTML = picks.slice(0, 5).map((n) => {
+      const sent = n.sentiment || 'neutral';
+      const sentKo = n.sentiment_ko || (sent === 'bullish' ? '호재' : (sent === 'bearish' ? '악재' : '중립'));
+      const cm = NEWS_CAT_META[n.category] || NEWS_CAT_META.market;
+      const headline = n.title_ko || n.title || '';
+      const subline = n.summary_ko || n.title || '';
+      const tks = (n.tickers || []).slice(0, 3);
+      return `
+        <div class="tl-pick-row">
+          <div class="tl-pick-row-badges">
+            <span class="tl-sent-pill ${esc(sent)}">${esc(sentKo)}</span>
+            <span class="tl-cat-pill ${esc(cm.cls)}">${esc(cm.label)}</span>
+          </div>
+          <div class="tl-pick-row-main">
+            <a class="tl-pick-row-headline" href="${esc(n.url)}" target="_blank" rel="noopener" title="${esc(n.title || '')}">${esc(headline)}</a>
+            <div class="tl-pick-row-sub" title="${esc(n.title || '')}">${esc(subline)}</div>
+          </div>
+          <div class="tl-pick-row-right">
+            <div style="display:flex; align-items:center; gap:4px; flex-wrap:wrap;">
+              ${tks.map((tk) => renderNewsTickerPill(tk, tMap)).join('')}
+            </div>
+            <span class="mono muted" style="font-size:10.5px; white-space:nowrap;">${esc(n.published_kst || n.published || '')}</span>
+            <a class="mono muted" href="${esc(n.url)}" target="_blank" rel="noopener" style="font-size:11px; text-decoration:none;" title="원문 열기 (${esc(n.source || '')})">↗</a>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function getFilteredNewsPool() {
+    const feed = STATE.newsFeed || {};
+    const allItems = Array.isArray(feed.items) ? feed.items : [];
+    const picks = Array.isArray(feed.picks) && feed.picks.length ? feed.picks : allItems.filter((x) => x.is_pick);
+    const sec8k = Array.isArray(feed.sec_8k) && feed.sec_8k.length ? feed.sec_8k : allItems.filter((x) => x.category === 'sec_8k');
+    const analyst = Array.isArray(feed.analyst_moves) && feed.analyst_moves.length ? feed.analyst_moves : allItems.filter((x) => x.category === 'analyst');
+
+    let pool = [];
+    if (STATE.newsCat === 'pick') pool = picks.length ? picks : allItems.slice(0, 20);
+    else if (STATE.newsCat === 'sec_8k') pool = sec8k;
+    else if (STATE.newsCat === 'analyst') pool = analyst;
+    else if (STATE.newsCat === 'macro_earn') pool = allItems.filter((x) => x.category === 'macro' || x.category === 'earnings');
+    else pool = allItems;
+
+    if (STATE.newsSentiment && STATE.newsSentiment !== 'ALL') {
+      pool = pool.filter((x) => (x.sentiment || 'neutral') === STATE.newsSentiment);
+    }
+
+    const rawQ = (STATE.newsSearchQuery || '').trim();
+    if (rawQ) {
+      const qLow = rawQ.toLowerCase();
+      const qUp = rawQ.toUpperCase();
+      // 한글 기업명으로 검색해도 해당 티커 뉴스를 찾아줌
+      const matchedAliasTickers = new Set();
+      Object.entries(KO_TICKER_ALIASES).forEach(([tk, koStr]) => {
+        if (koStr.toLowerCase().includes(qLow)) matchedAliasTickers.add(tk);
+      });
+      pool = pool.filter((n) => {
+        const tks = n.tickers || [];
+        if (tks.some((tk) => tk === qUp || tk.includes(qUp) || matchedAliasTickers.has(tk))) return true;
+        const hay = `${n.title_ko || ''} ${n.summary_ko || ''} ${n.title || ''} ${n.source || ''}`.toLowerCase();
+        return hay.includes(qLow);
+      });
+    }
+    return pool;
+  }
+
+  function renderNewsStreamOnly() {
+    const streamEl = $('newsStreamContainer');
+    const countEl = $('newsMatchCount');
+    if (!streamEl) return;
+
+    const pool = getFilteredNewsPool();
+    const tMap = getSnapshotTickerMap();
+    if (countEl) countEl.textContent = `표시 ${Math.min(pool.length, STATE.newsLimit)} / ${pool.length}건`;
+
+    if (!pool.length) {
+      streamEl.innerHTML = `
+        <div class="card" style="text-align:center; padding:34px 20px;">
+          <div style="font-size:15px; font-weight:700; margin-bottom:8px;">조건에 맞는 속보가 없습니다.</div>
+          <div class="muted" style="font-size:12.5px; margin-bottom:14px;">카테고리를 '전체 실시간 속보'로 바꾸거나 검색어·감성 필터를 초기화해 보세요.</div>
+          <button class="chip-btn" type="button" onclick="window.TL.resetNewsFilters()">필터 전체 초기화</button>
+        </div>
+      `;
+      return;
+    }
+
+    const slice = pool.slice(0, STATE.newsLimit);
+    const cardsHtml = slice.map((n, idx) => {
+      const sent = n.sentiment || 'neutral';
+      const sentKo = n.sentiment_ko || (sent === 'bullish' ? '호재' : (sent === 'bearish' ? '악재' : '중립'));
+      const cm = NEWS_CAT_META[n.category] || NEWS_CAT_META.market;
+      const isPick = !!n.is_pick || STATE.newsCat === 'pick';
+      const tks = (n.tickers || []).slice(0, 5);
+      const secItems = Array.isArray(n.sec_items) ? n.sec_items : [];
+      const infeedSlot = (idx === 3)
+        ? `<div id="tl-ad-news-infeed" class="tl-ad-slot" style="display:none; margin:2px 0;" aria-label="News Sponsor"></div>`
+        : '';
+
+      return `
+        <article class="tl-pick-card ${isPick ? 'is-top-pick' : ''}">
+          <div class="tl-pick-card-top">
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              ${isPick ? `<span class="tl-pick-stars" title="중요도 ${Number(n.importance || 3)}/5 (${Number(n.score || 0)}점)">${formatNewsStars(n.importance)}</span>` : ''}
+              <span class="tl-sent-pill ${esc(sent)}">${esc(sentKo)}</span>
+              <span class="tl-cat-pill ${esc(cm.cls)}">${esc(cm.label)}</span>
+              ${n.ai_translated ? '<span class="badge cyan" style="font-size:9.5px; padding:1px 6px;">AI 번역</span>' : ''}
+              ${secItems.map((c) => `<span class="badge amber" style="font-size:9.5px; padding:1px 6px;">Item ${esc(c)}</span>`).join('')}
+            </div>
+            <div class="mono muted" style="font-size:11px; display:flex; align-items:center; gap:8px;">
+              <strong>${esc(n.source || 'NEWS')}</strong>
+              <span>·</span>
+              <span>${esc(n.published_kst || n.published || '')}</span>
+            </div>
+          </div>
+
+          <a class="tl-pick-title-ko" href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.title_ko || n.title)}</a>
+
+          ${n.summary_ko ? `<div class="tl-pick-impact ${esc(sent)}"><span class="tl-impact-tag ${esc(sent)}">${sent === 'bullish' ? '▲ 호재 요약' : (sent === 'bearish' ? '▼ 악재 경고' : '◆ 핵심 요약')}</span><span>${esc(n.summary_ko)}</span></div>` : ''}
+
+          <div class="tl-pick-orig-en">원제: ${esc(n.title || '')}</div>
+
+          <div class="tl-pick-card-foot">
+            <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+              ${tks.length ? tks.map((tk) => renderNewsTickerPill(tk, tMap)).join('') : '<span class="mono muted" style="font-size:10.5px;">시장 전반 · 거시 이슈</span>'}
+            </div>
+            <a class="chip-btn" href="${esc(n.url)}" target="_blank" rel="noopener" style="text-decoration:none; padding:4px 10px; font-size:11px;">원문 기사 보기 ↗</a>
+          </div>
+        </article>
+        ${infeedSlot}
+      `;
+    }).join('');
+
+    const moreHtml = pool.length > STATE.newsLimit
+      ? `<div style="text-align:center; padding-top:4px;">
+          <button class="tl-btn" type="button" onclick="window.TL.loadMoreNews()">더 보기 (+40건 · 남은 ${pool.length - STATE.newsLimit}건)</button>
+        </div>`
+      : '';
+
+    streamEl.innerHTML = cardsHtml + moreHtml;
+    renderAdSlot('news_infeed', $('tl-ad-news-infeed'));
+  }
+
+  function renderNewsTab() {
+    const body = $('newsRoomBody');
+    const headMeta = $('newsRoomHeaderMeta');
+    if (!body) return;
+
+    const feed = STATE.newsFeed;
+    const st = (feed && feed.stats) || {};
+    const allItems = (feed && Array.isArray(feed.items)) ? feed.items : [];
+    const picks = (feed && Array.isArray(feed.picks)) ? feed.picks : [];
+    const sec8k = (feed && Array.isArray(feed.sec_8k)) ? feed.sec_8k : [];
+    const analyst = (feed && Array.isArray(feed.analyst_moves)) ? feed.analyst_moves : [];
+    const macroEarnCount = allItems.filter((x) => x.category === 'macro' || x.category === 'earnings').length;
+    const hotTickers = (feed && Array.isArray(feed.hot_tickers)) ? feed.hot_tickers : [];
+    const sourcesSummary = (feed && Array.isArray(feed.sources_summary)) ? feed.sources_summary : [];
+
+    if (headMeta) {
+      const engLabel = feed && feed.translation_engine && feed.translation_engine !== 'rule-fallback'
+        ? `AI 번역 (${feed.translation_engine})`
+        : '결정론적 한글 요약';
+      headMeta.innerHTML = `
+        <span class="badge cyan">수집 ${st.items_saved || allItems.length}건</span>
+        <span class="badge pos">★ PICK ${st.picks_count || picks.length}건</span>
+        <span class="badge amber">매체 ${st.active_sources || sourcesSummary.filter((s) => s.ok).length}/${st.total_sources || sourcesSummary.length || 24}</span>
+        <span class="badge">${esc(engLabel)}</span>
+        <span class="mono muted" style="font-size:11px;">${esc((feed && feed.generated_kst) || '')}</span>
+        ${getWorkerBaseUrl() ? '<button class="chip-btn" type="button" id="btnRefreshLiveNews" onclick="window.TL.refreshLiveNewsFromWorker()" style="padding:3px 9px; font-size:11px;">⚡ 실시간 속보 갱신</button>' : ''}
+      `;
+    }
+
+    if (!allItems.length && !picks.length) {
+      body.innerHTML = `
+        <div class="card" style="padding:28px; text-align:center;">
+          <strong style="font-size:15px;">실시간 뉴스 피드(data/news_feed.json) 대기 중</strong>
+          <p class="muted" style="font-size:12.5px; margin:8px 0 0;">
+            <code>python scripts/fetch_finviz_feeds.py --news-only</code> 실행 시 24개 무료 금융 RSS·SEC 8-K 속보와 중요 PICK 한글 요약이 자동 생성됩니다.
+          </p>
+        </div>
+      `;
+      return;
+    }
+
+    const tMap = getSnapshotTickerMap();
+    const cal = STATE.calendar || { macro_events: [], earnings_events: [] };
+    const cats = [
+      { id: 'pick', label: `★ 중요 PICK (${picks.length})` },
+      { id: 'all', label: `전체 속보 (${allItems.length})` },
+      { id: 'sec_8k', label: `SEC 8-K 공시 (${sec8k.length})` },
+      { id: 'analyst', label: `애널리스트 변동 (${analyst.length})` },
+      { id: 'macro_earn', label: `거시 · 실적 (${macroEarnCount})` },
+    ];
+    const sents = [
+      { id: 'ALL', label: '전체 감성' },
+      { id: 'bullish', label: '호재' },
+      { id: 'bearish', label: '악재' },
+      { id: 'neutral', label: '중립' },
+    ];
+
+    body.innerHTML = `
+      <div class="tl-news-toolbar">
+        <div class="tl-news-toolbar-top">
+          <div class="seg-group" id="newsCatBar">
+            ${cats.map((c) => `<button class="seg-btn ${STATE.newsCat === c.id ? 'active' : ''}" type="button" data-news-cat="${c.id}" onclick="window.TL.setNewsCat('${c.id}')">${esc(c.label)}</button>`).join('')}
+          </div>
+
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <div class="seg-group" id="newsSentBar">
+              ${sents.map((s) => `<button class="seg-btn ${STATE.newsSentiment === s.id ? 'active' : ''}" type="button" data-news-sent="${s.id}" onclick="window.TL.setNewsSentiment('${s.id}')">${esc(s.label)}</button>`).join('')}
+            </div>
+            <div style="position:relative; display:inline-flex; align-items:center; gap:6px;">
+              <input id="newsSearchInput" class="tl-input" style="width:230px; padding:6px 11px; font-size:12px;" placeholder="티커·한글명·키워드 (예: NVDA, 엔비디아)..." value="${esc(STATE.newsSearchQuery)}" oninput="window.TL.setNewsSearch(this.value)" />
+              <button class="chip-btn" type="button" onclick="window.TL.resetNewsFilters()" title="필터 초기화" style="padding:5px 9px; font-size:11px;">초기화</button>
+            </div>
+          </div>
+        </div>
+
+        ${hotTickers.length ? `
+          <div class="tl-news-hot-row">
+            <span class="mono muted" style="font-size:10.5px; font-weight:700;">🔥 오늘의 핫 티커:</span>
+            ${hotTickers.slice(0, 10).map((ht) => {
+              const isAct = STATE.newsSearchQuery.trim().toUpperCase() === ht.ticker;
+              const ko = ht.ko_name || getKoPrimaryName(ht.ticker);
+              return `<button class="tl-hot-tk-chip ${isAct ? 'active' : ''}" type="button" onclick="window.TL.toggleNewsHotTicker('${esc(ht.ticker)}')">
+                <span class="mono">${esc(ht.ticker)}</span>${ko && ko !== ht.ticker ? `<span>${esc(ko)}</span>` : ''}<span class="mono" style="opacity:0.75;">(${ht.count})</span>
+              </button>`;
+            }).join('')}
+            <span id="newsMatchCount" class="mono muted" style="margin-left:auto; font-size:11px;"></span>
+          </div>
+        ` : `<div style="display:flex; justify-content:flex-end;"><span id="newsMatchCount" class="mono muted" style="font-size:11px;"></span></div>`}
+      </div>
+
+      <div class="tl-news-layout">
+        <div id="newsStreamContainer" class="tl-news-stream"></div>
+
+        <aside class="tl-news-side">
+          <div class="card">
+            <div class="section-kicker" style="margin-bottom:10px;">🔥 뉴스 언급 급증 TOP 8 (클릭=뉴스 필터)</div>
+            ${hotTickers.slice(0, 8).map((ht) => {
+              const row = tMap[ht.ticker];
+              const chg = row ? Number(row.change_pct || 0) : null;
+              const ko = ht.ko_name || getKoPrimaryName(ht.ticker);
+              return `
+                <div class="tl-side-buzz-row" onclick="window.TL.toggleNewsHotTicker('${esc(ht.ticker)}')">
+                  <div style="min-width:0;">
+                    <strong class="mono">${esc(ht.ticker)}</strong>
+                    ${ko && ko !== ht.ticker ? `<span style="font-size:11.5px; margin-left:4px;">${esc(ko)}</span>` : ''}
+                    <span class="mono muted" style="font-size:10.5px; margin-left:4px;">${ht.count}건</span>
+                  </div>
+                  <div style="display:flex; align-items:center; gap:7px; flex-shrink:0;">
+                    ${row ? `<span class="mono ${chg >= 0 ? 'up-txt' : 'down-txt'}" style="font-size:11.5px; font-weight:700;">${fmtPct(chg)}</span>` : ''}
+                    ${row ? `<button class="chip-btn" type="button" style="padding:2px 6px; font-size:10px;" onclick="event.stopPropagation(); window.TL.openQuote('${esc(ht.ticker)}','summary')" title="종목 풀 리서치">↗</button>` : ''}
+                  </div>
+                </div>
+              `;
+            }).join('') || '<div class="muted" style="font-size:12px;">집계 대기 중</div>'}
+          </div>
+
+          <div class="card">
+            <div class="section-kicker" style="margin-bottom:10px;">📅 주요 거시 · 실적 투자 캘린더</div>
+            <div class="mono muted" style="font-size:10.5px; margin-bottom:5px;">거시경제 이벤트 (KST)</div>
+            ${(cal.macro_events || []).slice(0, 5).map((e) => `
+              <div style="display:flex; justify-content:space-between; gap:8px; padding:6px 0; border-bottom:1px solid var(--divider); font-size:11.5px;">
+                <span style="min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"><span class="badge ${e.impact === 'HIGH' ? 'crimson' : 'amber'}" style="margin-right:5px; font-size:9.5px;">${esc(e.impact)}</span>${esc(e.title)}</span>
+                <span class="mono muted" style="flex-shrink:0; font-size:10.5px;">${esc(formatEventTime(e.date_iso))}</span>
+              </div>
+            `).join('') || '<div class="muted" style="font-size:11.5px;">예정된 거시 일정 없음</div>'}
+            <div class="mono muted" style="font-size:10.5px; margin:12px 0 5px;">커버리지 실적 발표 예정</div>
+            ${(cal.earnings_events || []).slice(0, 6).map((e) => `
+              <div style="display:flex; justify-content:space-between; gap:8px; padding:6px 0; border-bottom:1px solid var(--divider); font-size:11.5px; cursor:pointer;" onclick="window.TL.openQuickDrawer('${esc(e.ticker)}')">
+                <span><strong class="mono">${esc(e.ticker)}</strong> <span class="muted">${esc(getKoPrimaryName(e.ticker) || e.name)}</span></span>
+                <span class="mono muted" style="font-size:10.5px;">${esc(e.date)}</span>
+              </div>
+            `).join('') || '<div class="muted" style="font-size:11.5px;">예정된 실적 일정 없음</div>'}
+          </div>
+
+          <div class="card">
+            <div class="section-kicker" style="margin-bottom:8px;">📡 무료 실시간 수집 소스 (${st.active_sources || sourcesSummary.filter((s) => s.ok).length}/${st.total_sources || sourcesSummary.length})</div>
+            <div class="tl-source-grid">
+              ${sourcesSummary.map((s) => `
+                <span class="tl-source-pill">
+                  <span class="tl-source-dot ${s.ok ? '' : 'off'}"></span>
+                  <span>${esc(s.name)}</span>
+                  <span class="mono muted">${s.count}</span>
+                </span>
+              `).join('')}
+            </div>
+            <div class="muted" style="font-size:10.5px; line-height:1.5; margin-top:9px;">
+              100% 합법적 무료 공식 RSS · SEC EDGAR 8-K Atom 피드 · 미국 장중 30분 주기 자동 갱신.
+            </div>
+          </div>
+        </aside>
+      </div>
+    `;
+
+    renderNewsStreamOnly();
+  }
+
+  // =========================================================================
   // PHASE 3: FINVIZ-STYLE INSIDER & NEWS TAB + FUTURES/COMMODITIES/FOREX BOARD
   // =========================================================================
   function renderInsiderNewsTab() {
@@ -4373,19 +5349,25 @@
       return;
     }
 
-    // Sub-mode 2: News & SEC Filings Stream
+    // Sub-mode 2: News & SEC Filings Stream (synced with v16 Newsroom)
     const newsItems = (STATE.newsFeed && Array.isArray(STATE.newsFeed.items) && STATE.newsFeed.items.length)
       ? STATE.newsFeed.items
       : [];
     const qFilt = (STATE.newsFilterTicker || '').trim().toUpperCase();
     const filteredNews = qFilt
-      ? newsItems.filter((n) => (n.tickers || []).includes(qFilt) || (n.title || '').toUpperCase().includes(qFilt))
+      ? newsItems.filter((n) => (n.tickers || []).includes(qFilt) || (n.title || '').toUpperCase().includes(qFilt) || (n.title_ko || '').toUpperCase().includes(qFilt))
       : newsItems;
 
     const br = (STATE.briefing && STATE.briefing.briefing) || {};
     const cal = STATE.calendar || { macro_events: [], earnings_events: [] };
 
     body.innerHTML = `
+      <div class="card" style="margin-bottom:14px; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; padding:12px 16px;">
+        <div>
+          <strong style="font-size:13.5px;">★ 독립 <code>속보 · PICK</code> 뉴스룸에서 한글 요약 · SEC 8-K · 애널리스트 변동을 전용 뷰로 볼 수 있습니다.</strong>
+        </div>
+        <button class="chip-btn tl-pick-more-btn" type="button" onclick="window.TL.switchTab('news')">★ 속보 · PICK 뉴스룸 열기 →</button>
+      </div>
       <div class="grid-2" style="margin-bottom:16px;">
         <div class="card">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px; flex-wrap:wrap;">
@@ -4397,12 +5379,13 @@
               ${filteredNews.slice(0, 35).map((n) => `
                 <div class="fv-news-item">
                   <div class="fv-news-meta mono muted">
-                    <span>${esc(n.published || '')} · <strong>${esc(n.source || 'NEWS')}</strong></span>
+                    <span><span class="tl-sent-pill ${esc(n.sentiment || 'neutral')}" style="margin-right:5px;">${esc(n.sentiment_ko || '중립')}</span>${esc(n.published_kst || n.published || '')} · <strong>${esc(n.source || 'NEWS')}</strong></span>
                     <div class="chip-row">
                       ${(n.tickers || []).slice(0, 4).map((tk) => `<button class="badge cyan" style="cursor:pointer; padding:1px 6px; font-size:10px;" type="button" onclick="window.TL.openQuickDrawer('${esc(tk)}')">${esc(tk)}</button>`).join('')}
                     </div>
                   </div>
-                  <a class="fv-news-link" href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.title)} ↗</a>
+                  <a class="fv-news-link" href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.title_ko || n.title)} ↗</a>
+                  ${n.title_ko && n.title ? `<div class="muted" style="font-size:11px; margin-top:2px;">${esc(n.title)}</div>` : ''}
                 </div>
               `).join('')}
             </div>
@@ -4503,25 +5486,243 @@
   }
 
   // =========================================================================
-  // PHASE 4: NON-INTRUSIVE FINVIZ-STYLE MONETIZATION / AFFILIATE SLOT HOOK
+  // v16 PHASE 3: NON-INTRUSIVE GLASS AD SLOTS & TRADINGVIEW AFFILIATE ENGINE
   // =========================================================================
-  function applyMonetizationSlots() {
-    const cfg = window.TL_MONETIZATION;
-    const topEl = $('tl-ad-top-banner');
-    const qEl = $('tl-ad-quote-footer');
-    if (!cfg || !cfg.enabled) {
-      if (topEl) topEl.style.display = 'none';
-      if (qEl) qEl.style.display = 'none';
+  function getMonetizationCfg() {
+    return STATE.monetization || null;
+  }
+
+  function toTradingViewSymbol(ticker) {
+    const sym = String(ticker || 'NVDA').trim().toUpperCase();
+    if (sym === 'BTC-USD') return 'COINBASE:BTCUSD';
+    if (sym === 'ETH-USD') return 'COINBASE:ETHUSD';
+    if (sym.endsWith('-USD')) return 'COINBASE:' + sym.replace('-USD', 'USD');
+    // Share classes like BRK-B / BF-B use dot on TradingView
+    if (/^[A-Z]+-[A-Z]$/.test(sym)) return sym.replace('-', '.');
+    return sym;
+  }
+
+  function buildTradingViewUrl(baseUrl) {
+    const fallback = baseUrl || 'https://www.tradingview.com/pricing/';
+    const cfg = getMonetizationCfg();
+    const affId = String((cfg && cfg.tradingview && cfg.tradingview.aff_id) || '').trim();
+    if (!affId) return fallback;
+    try {
+      const u = new URL(fallback);
+      u.searchParams.set('aff_id', affId);
+      return u.toString();
+    } catch (_) {
+      return fallback + (fallback.includes('?') ? '&' : '?') + 'aff_id=' + encodeURIComponent(affId);
+    }
+  }
+
+  function mountTradingViewChart(d) {
+    const wrap = $('tvAdvancedChartContainer');
+    if (!wrap || !d) return;
+    const tvSym = toTradingViewSymbol(d.ticker);
+    const theme = STATE.theme === 'light' ? 'light' : 'dark';
+
+    wrap.innerHTML = '';
+    const outer = document.createElement('div');
+    outer.className = 'tradingview-widget-container';
+    outer.style.height = '100%';
+    outer.style.width = '100%';
+
+    const widgetDiv = document.createElement('div');
+    widgetDiv.className = 'tradingview-widget-container__widget';
+    widgetDiv.style.height = '100%';
+    widgetDiv.style.width = '100%';
+    outer.appendChild(widgetDiv);
+
+    const sc = document.createElement('script');
+    sc.type = 'text/javascript';
+    sc.async = true;
+    sc.src = 'https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
+    sc.textContent = JSON.stringify({
+      autosize: true,
+      symbol: tvSym,
+      interval: 'D',
+      timezone: 'Asia/Seoul',
+      theme,
+      style: '1',
+      locale: 'kr',
+      allow_symbol_change: true,
+      calendar: false,
+      hide_top_toolbar: false,
+      hide_legend: false,
+      save_image: false,
+      support_host: 'https://www.tradingview.com',
+    });
+    outer.appendChild(sc);
+    wrap.appendChild(outer);
+  }
+
+  function buildTradingViewPartnerCtaHtml(d) {
+    const cfg = getMonetizationCfg();
+    const tv = (cfg && cfg.tradingview) || {};
+    if (cfg && tv.partner_cta_enabled === false) return '';
+
+    const sym = esc(d.ticker);
+    const tvSym = toTradingViewSymbol(d.ticker);
+    const discLabel = (cfg && cfg.disclosure_label) || 'AD · 제휴 링크';
+    const discNote = (cfg && cfg.disclosure_note) || '제휴 링크를 통해 가입·이용 시 TRUTHLINE 무료 포털 운영에 소정의 제휴 수수료가 발생할 수 있으며, 이용자에게 추가 비용은 발생하지 않습니다.';
+    const title = String(tv.cta_title || 'TradingView 무료 실시간 차트로 {TICKER} 분봉 · 보조지표 정밀 분석하기').replace(/\{TICKER\}/g, d.ticker);
+    const desc = String(tv.cta_desc || 'TRUTHLINE에서 듀얼 앵커·다모다란 DCF·기각 조건을 확인한 뒤, TradingView에서 실시간 호가·거래량 프로파일·가격 알림을 무료 계정으로 연동해 보세요.');
+    const benefits = Array.isArray(tv.cta_benefits) && tv.cta_benefits.length ? tv.cta_benefits : [
+      '미국주식·ETF·선물·크립토 실시간 차트 무료 계정 즉시 이용',
+      '커스텀 Pine 스크립트 · 다중 차트 · 가격 돌파 알림 지원',
+      '파트너 링크 가입 시 유료 플랜 전환 혜택(공식 프로모션 기준) 적용',
+    ];
+    const signupUrl = buildTradingViewUrl(tv.signup_base_url || 'https://www.tradingview.com/pricing/');
+    const fullUrl = buildTradingViewUrl(`https://www.tradingview.com/symbols/${encodeURIComponent(tvSym)}/`);
+    const btnMain = tv.cta_button_label || 'TradingView 무료 가입 · 혜택 확인 ↗';
+    const btnSub = String(tv.fullscreen_button_label || 'TradingView {TICKER} 풀스크린 차트 ↗').replace(/\{TICKER\}/g, d.ticker);
+
+    return `
+      <aside class="tl-tv-cta-card" id="tvPartnerCtaCard" aria-label="TradingView Partner CTA">
+        <div>
+          <div class="tl-tv-cta-head">
+            <span class="badge cyan" style="font-size:10px;">${esc(tv.cta_badge || 'TRADINGVIEW PARTNER')}</span>
+            <span class="tl-ad-badge">${esc(discLabel)}</span>
+            ${STATE.quoteChartMode !== 'tradingview' ? `<button class="chip-btn" type="button" style="padding:2px 8px; font-size:10.5px;" onclick="window.TL.setQuoteChartMode('tradingview')">여기서 바로 실시간 차트 켜기</button>` : ''}
+          </div>
+          <h4 class="tl-tv-cta-title">${esc(title)}</h4>
+          <p class="tl-tv-cta-desc">${esc(desc)}</p>
+          <ul class="tl-tv-benefits">
+            ${benefits.map((b) => `<li>${esc(b)}</li>`).join('')}
+          </ul>
+        </div>
+        <div class="tl-tv-cta-actions">
+          <a class="tl-tv-btn-primary" href="${esc(signupUrl)}" target="_blank" rel="noopener sponsored">${esc(btnMain)}</a>
+          <a class="tl-tv-btn-secondary" href="${esc(fullUrl)}" target="_blank" rel="noopener sponsored">${esc(btnSub)}</a>
+        </div>
+        <div class="tl-tv-disclosure">${esc(discLabel)}: ${esc(discNote)}</div>
+      </aside>
+    `;
+  }
+
+  function ensureExternalAdScript(kind, clientId) {
+    if (kind === 'adsense' && clientId) {
+      if (document.getElementById('tl-adsense-sdk')) return;
+      const s = document.createElement('script');
+      s.id = 'tl-adsense-sdk';
+      s.async = true;
+      s.crossOrigin = 'anonymous';
+      s.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(clientId)}`;
+      document.head.appendChild(s);
+    } else if (kind === 'adfit') {
+      if (document.getElementById('tl-adfit-sdk')) return;
+      const s = document.createElement('script');
+      s.id = 'tl-adfit-sdk';
+      s.async = true;
+      s.charset = 'utf-8';
+      s.src = 'https://t1.daumcdn.net/kas/static/ba.min.js';
+      document.head.appendChild(s);
+    }
+  }
+
+  function renderAdSlot(slotKey, el) {
+    if (!el) return;
+    const cfg = getMonetizationCfg();
+    const legacy = window.TL_MONETIZATION;
+
+    // Respect per-session user dismiss for non-intrusive UX
+    try {
+      if (sessionStorage.getItem('tl_ad_dismiss_' + slotKey) === '1') {
+        el.style.display = 'none';
+        return;
+      }
+    } catch (_) {}
+
+    // Legacy window.TL_MONETIZATION override support
+    if (!cfg && legacy && legacy.enabled) {
+      const htmlMap = { top_banner: legacy.topBannerHtml, quote_footer: legacy.quoteFooterHtml };
+      if (htmlMap[slotKey]) {
+        el.innerHTML = htmlMap[slotKey];
+        el.style.display = 'flex';
+        return;
+      }
+    }
+
+    const ads = (cfg && cfg.ads) || null;
+    if (!ads || !ads.enabled) {
+      el.style.display = 'none';
       return;
     }
-    if (topEl && cfg.topBannerHtml) {
-      topEl.innerHTML = cfg.topBannerHtml;
-      topEl.style.display = 'flex';
+    const slot = (ads.slots && ads.slots[slotKey]) || null;
+    if (!slot || !slot.enabled) {
+      el.style.display = 'none';
+      return;
     }
-    if (qEl && cfg.quoteFooterHtml) {
-      qEl.innerHTML = cfg.quoteFooterHtml;
-      qEl.style.display = 'flex';
+
+    const adsenseClient = String(ads.adsense_client || '').trim();
+    const adsenseSlot = String(slot.adsense_slot_id || '').trim();
+    const adfitUnit = String(slot.adfit_unit_id || '').trim();
+    const prov = String(slot.provider || 'auto').toLowerCase();
+
+    // 1) Google AdSense (only when both client & slot ID are configured)
+    if ((prov === 'adsense' || prov === 'auto') && adsenseClient && adsenseSlot) {
+      ensureExternalAdScript('adsense', adsenseClient);
+      el.innerHTML = `
+        <div style="width:100%; padding:8px 12px; text-align:center;">
+          <div style="font-size:9.5px; color:var(--ink-3); text-align:right; margin-bottom:4px;">AD</div>
+          <ins class="adsbygoogle" style="display:block" data-ad-client="${esc(adsenseClient)}" data-ad-slot="${esc(adsenseSlot)}" data-ad-format="auto" data-full-width-responsive="true"></ins>
+        </div>
+      `;
+      el.style.display = 'flex';
+      try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (_) {}
+      return;
     }
+
+    // 2) Kakao AdFit (only when unit ID is configured)
+    if ((prov === 'adfit' || prov === 'auto') && adfitUnit) {
+      ensureExternalAdScript('adfit', '');
+      const w = Number(slot.adfit_width || 728);
+      const h = Number(slot.adfit_height || 90);
+      el.innerHTML = `
+        <div style="width:100%; padding:6px 10px; display:flex; justify-content:center;">
+          <ins class="kakao_ad_area" style="display:none;" data-ad-unit="${esc(adfitUnit)}" data-ad-width="${w}" data-ad-height="${h}"></ins>
+        </div>
+      `;
+      el.style.display = 'flex';
+      return;
+    }
+
+    // 3) Unconfigured -> hide cleanly if requested, otherwise show sleek glass fallback promo
+    if (ads.hide_when_unconfigured || !slot.fallback_promo) {
+      el.style.display = 'none';
+      return;
+    }
+
+    const fp = slot.fallback_promo;
+    const isInternal = Boolean(fp.internal_tab);
+    const href = fp.use_tv_affiliate ? buildTradingViewUrl(fp.cta_href) : (fp.cta_href || '#');
+    const ctaHtml = isInternal
+      ? `<button class="tl-ad-cta" type="button" onclick="window.TL.switchTab('${esc(fp.internal_tab)}')">${esc(fp.cta_label || '보기 →')}</button>`
+      : `<a class="tl-ad-cta" href="${esc(href)}" target="_blank" rel="noopener sponsored">${esc(fp.cta_label || '자세히 보기 ↗')}</a>`;
+
+    el.innerHTML = `
+      <div class="tl-ad-glass-inner">
+        <div class="tl-ad-glass-copy">
+          <span class="tl-ad-badge">${esc(fp.badge || 'AD · PARTNER')}</span>
+          <div style="min-width:0;">
+            <div class="tl-ad-title">${esc(fp.title || '')}</div>
+            ${fp.sub ? `<div class="tl-ad-sub">${esc(fp.sub)}</div>` : ''}
+          </div>
+        </div>
+        <div class="tl-ad-actions">
+          ${ctaHtml}
+          <button class="tl-ad-dismiss" type="button" title="이번 세션에서 숨기기" aria-label="배너 숨기기" onclick="window.TL.dismissAdSlot('${esc(slotKey)}')">✕</button>
+        </div>
+      </div>
+    `;
+    el.style.display = 'flex';
+  }
+
+  function applyMonetizationSlots() {
+    renderAdSlot('top_banner', $('tl-ad-top-banner'));
+    renderAdSlot('quote_footer', $('tl-ad-quote-footer'));
+    renderAdSlot('news_infeed', $('tl-ad-news-infeed'));
   }
 
   function renderMacroTab() {
@@ -5928,6 +7129,7 @@
   function renderCmdPaletteList(query) {
     const q = (query || '').trim().toLowerCase();
     const actions = [
+      { kind: 'CMD', title: '★ 속보 · PICK 뉴스룸 열기 (#news)', sub: '24개 무료 금융 매체 · 중요 PICK 한글 요약 · SEC 8-K · 애널리스트', run: "window.TL.closeCmdPalette(); window.TL.switchTab('news');" },
       { kind: 'CMD', title: '★ 락온 종목만 필터링', sub: '2+ 이탈 규율 통과 최상위 보라 프리즘 시그널', run: "window.TL.closeCmdPalette(); window.TL.switchTab('market'); window.TL.setGroup('LINE_LOCK'); document.getElementById('screenerSection').scrollIntoView({behavior:'smooth'});" },
       { kind: 'CMD', title: '✕ 가설 기각 경보 필터링', sub: '5대 조건 2개 이상 동시 이탈 종목', run: "window.TL.closeCmdPalette(); window.TL.switchTab('market'); window.TL.setGroup('FALSIF'); document.getElementById('screenerSection').scrollIntoView({behavior:'smooth'});" },
       { kind: 'CMD', title: '테마 전환: 다크 100K ↔ 화이트 등고선', sub: '다크 / 화이트 배경 엔진 즉시 전환', run: "window.TL.closeCmdPalette(); window.TL.toggleTheme();" },
@@ -5940,6 +7142,21 @@
     const matchedT = tickers.filter((t) => matchesTickerQuery(t, q)).slice(0, 10);
     const matchedA = actions.filter((a) => !q || a.title.toLowerCase().includes(q) || a.sub.toLowerCase().includes(q));
 
+    const qUpRaw = (query || '').trim().toUpperCase();
+    const isUnlistedTicker = matchedT.length === 0 && /^[A-Z0-9.\-]{1,8}$/.test(qUpRaw);
+    const hasWorker = Boolean(getWorkerBaseUrl());
+    const unlistedRow = isUnlistedTicker ? (
+      hasWorker
+        ? `<div class="cmd-item" onclick="window.TL.closeCmdPalette(); window.TL.openQuote('${esc(qUpRaw)}','summary')">
+             <span><span class="badge cyan" style="margin-right:6px;">EDGE</span><strong>⚡ ${esc(qUpRaw)} 미등록 종목 온디맨드 실시간 조회</strong></span>
+             <span class="mono muted" style="font-size:11px;">Cloudflare Worker →</span>
+           </div>`
+        : `<div class="cmd-item" onclick="window.TL.closeCmdPalette(); window.open('${esc(buildTradingViewUrl('https://www.tradingview.com/symbols/' + encodeURIComponent(toTradingViewSymbol(qUpRaw)) + '/'))}', '_blank', 'noopener')">
+             <span><span class="badge violet" style="margin-right:6px;">TV</span><strong>📈 TradingView에서 ${esc(qUpRaw)} 무료 실시간 차트 보기 ↗</strong></span>
+             <span class="mono muted" style="font-size:11px;">미등록 종목 외부 차트</span>
+           </div>`
+    ) : '';
+
     $('cmdPaletteList').innerHTML = [
       ...matchedT.map((item) => {
         const sig = v15SignalOf(item);
@@ -5947,10 +7164,11 @@
         const posObj = formatPosV15(posOf(item));
         return `
         <div class="cmd-item" data-first-cmd="1" data-pulse-color="${sm.pulse}" onclick="window.TL.closeCmdPalette(); window.TL.openQuickDrawer('${esc(item.ticker)}')">
-          <span style="display:inline-flex; align-items:center; gap:8px;">${brandLogoHtml(item.ticker, 'sm')} <strong class="mono">${esc(item.ticker)}</strong> <span class="muted">${esc(getKoPrimaryName(item.ticker) ? `${getKoPrimaryName(item.ticker)} · ${item.name}` : item.name)}</span> <span class="sig-badge ${sig}">${sm.icon} ${sm.label}</span></span>
+          <span style="display:inline-flex; align-items:center; gap:8px;">${brandLogoHtml(item.ticker, 'sm')} <strong class="mono">${esc(item.ticker)}</strong>${item.has_deep_research ? '<span class="tl-deep-badge">AI리서치</span>' : ''} <span class="muted">${esc(getKoPrimaryName(item.ticker) ? `${getKoPrimaryName(item.ticker)} · ${item.name}` : item.name)}</span> <span class="sig-badge ${sig}">${sm.icon} ${sm.label}</span></span>
           <span class="mono">${fmtPx(item.price)} <span class="${item.change_pct >= 0 ? 'up-txt' : 'down-txt'}">${fmtPct(item.change_pct)}</span> · <span class="${posObj.cls}">${posObj.text}</span></span>
         </div>`;
       }),
+      ...(unlistedRow ? [unlistedRow] : []),
       ...matchedA.map((a) => `
         <div class="cmd-item" onclick="${a.run}">
           <span><span class="badge cyan" style="margin-right:6px;">CMD</span><strong>${esc(a.title)}</strong></span>
@@ -5969,6 +7187,7 @@
       renderQuoteWorkspace();
       if (updateHash) history.replaceState(null, '', `#quote/${encodeURIComponent(STATE.activeQuoteTicker)}/${STATE.activeQuoteSubtab}`);
     } else {
+      if (tabId === 'news') renderNewsTab();
       if (tabId === 'groups') renderGroupsTab();
       if (tabId === 'insider') renderInsiderNewsTab();
       if (tabId === 'macro') renderMacroTab();
@@ -6028,7 +7247,17 @@
       renderScreener();
       return;
     }
-    if (['market', 'groups', 'insider', 'macro', 'portfolio', 'guide'].includes(pathPart)) {
+    if (pathPart === 'news') {
+      if (queryPart) {
+        const p = new URLSearchParams(queryPart);
+        if (['pick', 'all', 'sec_8k', 'analyst', 'macro_earn'].includes(p.get('cat'))) STATE.newsCat = p.get('cat');
+        if (['ALL', 'bullish', 'bearish', 'neutral'].includes(p.get('sent'))) STATE.newsSentiment = p.get('sent');
+        if (p.get('q') != null) STATE.newsSearchQuery = p.get('q');
+      }
+      switchTab('news', false);
+      return;
+    }
+    if (['market', 'news', 'groups', 'insider', 'macro', 'portfolio', 'guide'].includes(pathPart)) {
       switchTab(pathPart, false);
     }
   }
@@ -6379,6 +7608,102 @@
     setNewsFilter: (q) => {
       STATE.newsFilterTicker = q;
       renderInsiderNewsTab();
+    },
+    openNewsCategory: (cat) => {
+      STATE.newsCat = cat || 'pick';
+      STATE.newsLimit = 40;
+      switchTab('news');
+    },
+    setNewsCat: (cat) => {
+      STATE.newsCat = cat || 'pick';
+      STATE.newsLimit = 40;
+      document.querySelectorAll('#newsCatBar [data-news-cat]').forEach((b) => b.classList.toggle('active', b.dataset.newsCat === STATE.newsCat));
+      renderNewsStreamOnly();
+    },
+    setNewsSentiment: (s) => {
+      STATE.newsSentiment = s || 'ALL';
+      STATE.newsLimit = 40;
+      document.querySelectorAll('#newsSentBar [data-news-sent]').forEach((b) => b.classList.toggle('active', b.dataset.newsSent === STATE.newsSentiment));
+      renderNewsStreamOnly();
+    },
+    setNewsSearch: (q) => {
+      STATE.newsSearchQuery = q || '';
+      STATE.newsLimit = 40;
+      document.querySelectorAll('.tl-hot-tk-chip').forEach((b) => {
+        const sym = (b.querySelector('.mono') && b.querySelector('.mono').textContent || '').trim().toUpperCase();
+        b.classList.toggle('active', !!sym && sym === STATE.newsSearchQuery.trim().toUpperCase());
+      });
+      renderNewsStreamOnly();
+    },
+    toggleNewsHotTicker: (tk) => {
+      const next = STATE.newsSearchQuery.trim().toUpperCase() === tk ? '' : tk;
+      STATE.newsSearchQuery = next;
+      STATE.newsLimit = 40;
+      if (next && STATE.newsCat === 'pick') {
+        // 핫 티커 선택 시 PICK뿐 아니라 해당 종목의 전체 속보까지 즉시 노출
+        STATE.newsCat = 'all';
+      }
+      renderNewsTab();
+    },
+    resetNewsFilters: () => {
+      STATE.newsCat = 'pick';
+      STATE.newsSentiment = 'ALL';
+      STATE.newsSearchQuery = '';
+      STATE.newsLimit = 40;
+      renderNewsTab();
+    },
+    loadMoreNews: () => {
+      STATE.newsLimit += 40;
+      renderNewsStreamOnly();
+    },
+    openNewsForTicker: (sym) => {
+      STATE.newsCat = 'all';
+      STATE.newsSentiment = 'ALL';
+      STATE.newsSearchQuery = sym || '';
+      STATE.newsLimit = 40;
+      switchTab('news');
+    },
+    toggleFvSnapFull: async () => {
+      STATE.fvSnapFull = !STATE.fvSnapFull;
+      const d = await getTickerDetail(STATE.activeQuoteTicker);
+      if (d) renderQuoteSummary(d);
+    },
+    setQuoteChartMode: async (mode) => {
+      STATE.quoteChartMode = mode === 'tradingview' ? 'tradingview' : 'truthline';
+      try { localStorage.setItem('tl_quote_chart_mode', STATE.quoteChartMode); } catch (_) {}
+      const d = await getTickerDetail(STATE.activeQuoteTicker);
+      if (d) renderQuoteSummary(d);
+    },
+    dismissAdSlot: (slotKey) => {
+      try { sessionStorage.setItem('tl_ad_dismiss_' + slotKey, '1'); } catch (_) {}
+      const idMap = { top_banner: 'tl-ad-top-banner', quote_footer: 'tl-ad-quote-footer', news_infeed: 'tl-ad-news-infeed' };
+      const el = $(idMap[slotKey]);
+      if (el) el.style.display = 'none';
+    },
+    refreshLiveNewsFromWorker: async () => {
+      const btn = $('btnRefreshLiveNews');
+      if (btn) btn.textContent = '⏳ 갱신 중...';
+      const data = await fetchWorkerJson('/api/news?limit=40', 6000);
+      if (!data || !data.ok || !Array.isArray(data.items) || !data.items.length) {
+        if (btn) btn.textContent = '⚡ 실시간 속보 갱신';
+        showToast('Cloudflare Worker 응답 없음 — 정적 속보 피드를 유지합니다.');
+        return;
+      }
+      if (!STATE.newsFeed) STATE.newsFeed = { items: [], picks: [], sec_8k: [], analyst_moves: [], stats: {} };
+      const existing = STATE.newsFeed.items || [];
+      const seen = new Set(existing.map((x) => String(x.title || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 56)));
+      let added = 0;
+      const fresh = [];
+      data.items.forEach((it) => {
+        const k = String(it.title || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 56);
+        if (!k || seen.has(k)) return;
+        seen.add(k);
+        fresh.push({ ...it, sentiment: 'neutral', sentiment_ko: '중립', tickers: [] });
+        added++;
+      });
+      STATE.newsFeed.items = [...fresh, ...existing].slice(0, 240);
+      renderNewsTab();
+      showToast(added > 0 ? `실시간 속보 <strong>${added}건</strong> 추가 반영됨 (Edge)` : '이미 최신 속보 상태입니다.');
     },
     showHoverChartTip,
     moveHoverChartTip,

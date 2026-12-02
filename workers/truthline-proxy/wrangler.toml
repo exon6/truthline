@@ -1,0 +1,8 @@
+name = "truthline-proxy"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+
+[vars]
+# 비워두면 모든 오리진 허용(공개 읽기 전용 JSON). 본인 도메인만 제한하려면 쉼표로 입력:
+# ALLOWED_ORIGINS = "https://exon6.github.io,http://127.0.0.1:18081"
+ALLOWED_ORIGINS = ""
