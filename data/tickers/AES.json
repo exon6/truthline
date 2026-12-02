@@ -27,6 +27,52 @@
     "beta": 0.92,
     "short_ratio": 2.78
   },
+  "finviz_stats": {
+    "perf_w_pct": 0.07,
+    "perf_m_pct": 1.42,
+    "perf_q_pct": 1.83,
+    "perf_half_pct": 2.45,
+    "perf_y_pct": 7.74,
+    "perf_ytd_pct": 4.88,
+    "sma20_gap_pct": 0.53,
+    "sma50_gap_pct": 0.6,
+    "sma200_gap_pct": 2.04,
+    "high_52w": 17.65,
+    "low_52w": 13.36,
+    "dist_52w_high_pct": -14.79,
+    "is_52w_high": false,
+    "dist_52w_low_pct": 12.57,
+    "is_52w_low": false,
+    "atr14": 0.03,
+    "atr14_pct": 0.19,
+    "vol_w_pct": 0.09,
+    "vol_m_pct": 0.23,
+    "volume": 74496917,
+    "avg_vol_10d": 28848251,
+    "avg_vol_3m": 11884797,
+    "rel_volume": 6.27
+  },
+  "earnings_surprises": {
+    "next_earnings_date": null,
+    "next_eps_estimate": null,
+    "history": []
+  },
+  "news": [
+    {
+      "title": "8-K AES: Item 2.01: Completion of Acquisition or Disposition of Assets, Item 3.01: Notice of Delisting or Failure to Satisfy a Continued Listing Rule or Standard; Transfer of Listing",
+      "title_ko": "[SEC 8-K] AES · AES CORP — 자산·기업 인수/매각 완료 · 상장유지/상장폐지 통지",
+      "summary_ko": "커버리지 보유 종목 SEC 8-K 수시공시 접수: 자산·기업 인수/매각 완료 · 상장유지/상장폐지 통지 (Item 2.01, Item 3.01, Item 3.03).",
+      "sentiment": "bearish",
+      "sentiment_ko": "악재",
+      "category": "sec_8k",
+      "is_pick": true,
+      "source": "SEC EDGAR 8-K",
+      "url": "https://www.sec.gov/Archives/edgar/data/874761/000114036126046489/0001140361-26-046489-index.htm",
+      "published_iso": "2026-12-02T15:53:25Z",
+      "published_kst": "12/03 00:53 KST"
+    }
+  ],
+  "deep_research": null,
   "daily_1y": [
     {
       "d": "2025-12-02",
@@ -3536,7 +3582,7 @@
     "insider_cluster_buy": false,
     "rsi_divergence": "NONE"
   },
-  "updated_at": "2026-12-01T23:56:43Z",
+  "updated_at": "2026-12-02T17:04:10Z",
   "falsification": {
     "status": "WARNING",
     "triggered_count": 0,

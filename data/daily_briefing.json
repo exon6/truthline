@@ -1,13 +1,13 @@
 {
-  "generated_at": "2026-12-01T23:56:45Z",
+  "generated_at": "2026-12-02T17:04:13Z",
   "facts": {
-    "as_of": "2026-12-01T23:56:45Z",
+    "as_of": "2026-12-02T17:04:13Z",
     "stats": {
-      "total": 538,
-      "avg_z_score": 0.5,
-      "inside_1s": 472,
-      "inside_1s_pct": 87.7,
-      "overheated_1s": 66,
+      "total": 560,
+      "avg_z_score": 0.51,
+      "inside_1s": 487,
+      "inside_1s_pct": 87.0,
+      "overheated_1s": 73,
       "oversold_1s": 0
     },
     "macro_regime": {
@@ -85,6 +85,23 @@
         "earnings_anchor_date": "2026-09-02",
         "earnings_drift_pct": -3.41,
         "earnings_anchor_label": "분기 기준선 (63D)",
+        "volume": 40643462,
+        "avg_vol_3m": 49255805,
+        "rel_volume": 0.83,
+        "dist_52w_high_pct": -5.45,
+        "dist_52w_low_pct": 17.44,
+        "is_52w_high": false,
+        "is_52w_low": false,
+        "perf_w_pct": 2.32,
+        "perf_m_pct": -2.21,
+        "perf_ytd_pct": 8.38,
+        "short_float_pct": null,
+        "pre_market_pct": null,
+        "post_market_pct": null,
+        "next_earnings_date": null,
+        "news_count": 6,
+        "has_deep_research": false,
+        "deep_research_meta": null,
         "sparkline": [
           732.9,
           733.45,
@@ -173,6 +190,23 @@
         "earnings_anchor_date": "2026-09-02",
         "earnings_drift_pct": -5.53,
         "earnings_anchor_label": "분기 기준선 (63D)",
+        "volume": 48371362,
+        "avg_vol_3m": 44425740,
+        "rel_volume": 1.09,
+        "dist_52w_high_pct": -12.17,
+        "dist_52w_low_pct": 20.59,
+        "is_52w_high": false,
+        "is_52w_low": false,
+        "perf_w_pct": 2.92,
+        "perf_m_pct": -2.97,
+        "perf_ytd_pct": 9.07,
+        "short_float_pct": null,
+        "pre_market_pct": null,
+        "post_market_pct": null,
+        "next_earnings_date": null,
+        "news_count": 2,
+        "has_deep_research": false,
+        "deep_research_meta": null,
         "sparkline": [
           658.7,
           658.45,
@@ -261,6 +295,23 @@
         "earnings_anchor_date": "2026-09-02",
         "earnings_drift_pct": -13.33,
         "earnings_anchor_label": "분기 기준선 (63D)",
+        "volume": 40634770,
+        "avg_vol_3m": 32367732,
+        "rel_volume": 1.26,
+        "dist_52w_high_pct": -33.75,
+        "dist_52w_low_pct": 52.79,
+        "is_52w_high": false,
+        "is_52w_low": false,
+        "perf_w_pct": 3.31,
+        "perf_m_pct": -7.83,
+        "perf_ytd_pct": 44.31,
+        "short_float_pct": null,
+        "pre_market_pct": null,
+        "post_market_pct": null,
+        "next_earnings_date": null,
+        "news_count": 5,
+        "has_deep_research": false,
+        "deep_research_meta": null,
         "sparkline": [
           138.58,
           138.07,
@@ -349,6 +400,23 @@
         "earnings_anchor_date": "2026-09-30",
         "earnings_drift_pct": -28.73,
         "earnings_anchor_label": "분기 기준선 (63D)",
+        "volume": 29837950976,
+        "avg_vol_3m": 29314405517,
+        "rel_volume": 1.02,
+        "dist_52w_high_pct": -31.84,
+        "dist_52w_low_pct": 7.98,
+        "is_52w_high": false,
+        "is_52w_low": false,
+        "perf_w_pct": -1.56,
+        "perf_m_pct": -19.22,
+        "perf_ytd_pct": -16.49,
+        "short_float_pct": null,
+        "pre_market_pct": null,
+        "post_market_pct": null,
+        "next_earnings_date": null,
+        "news_count": 0,
+        "has_deep_research": false,
+        "deep_research_meta": null,
         "sparkline": [
           60692.86,
           60655.34,
@@ -454,9 +522,16 @@
     "value_oversold_picks": [],
     "falsification_alerts": [
       {
+        "ticker": "MSFT",
+        "price": 471.13,
+        "z_score": -0.27,
+        "triggered_count": 2,
+        "summary": "기각 조건 2건 발동 — 매수 가설을 원점에서 재점검하고 기준선을 재설정해야 합니다."
+      },
+      {
         "ticker": "TSLA",
-        "price": 424.46,
-        "z_score": 2.45,
+        "price": 422.7,
+        "z_score": 1.61,
         "triggered_count": 2,
         "summary": "기각 조건 2건 발동 — 매수 가설을 원점에서 재점검하고 기준선을 재설정해야 합니다."
       },
@@ -515,13 +590,6 @@
         "z_score": 0.18,
         "triggered_count": 2,
         "summary": "기각 조건 2건 발동 — 매수 가설을 원점에서 재점검하고 기준선을 재설정해야 합니다."
-      },
-      {
-        "ticker": "MPC",
-        "price": 379.86,
-        "z_score": 0.25,
-        "triggered_count": 2,
-        "summary": "기각 조건 2건 발동 — 매수 가설을 원점에서 재점검하고 기준선을 재설정해야 합니다."
       }
     ],
     "insider_cluster_buys": [
@@ -574,13 +642,13 @@
   },
   "briefing": {
     "engine": "deterministic-rule-engine",
-    "headline": "538개 커버리지 평균 +0.50σ · 1σ 내부 87.7% · 거시 레짐 리플레이션 (성장↑ · 물가↑)",
+    "headline": "560개 커버리지 평균 +0.51σ · 1σ 내부 87.0% · 거시 레짐 리플레이션 (성장↑ · 물가↑)",
     "summary_bullets": [
-      "시장 분포: 전체 538종목 중 ±1σ 내부 472개(87.7%), +1σ 이상 과열 66개, -1σ 이하 과매도 0개.",
+      "시장 분포: 전체 560종목 중 ±1σ 내부 487개(87.0%), +1σ 이상 과열 73개, -1σ 이하 과매도 0개.",
       "4대 벤치마크 감마: SPY +0.77σ (LONG_GAMMA, S1 $730.0 / R1 $740.0), QQQ +5.54σ (LONG_GAMMA, S1 $635.0 / R1 $670.0), SOXX +1.11σ (LONG_GAMMA, S1 $125.0 / R1 $145.0), BTC-USD +0.18σ (LONG_GAMMA, S1 $57476.0 / R1 $60088.0).",
       "1σ 하단 + GEX 지지 중첩: XLE($63.09, S1 $57.0), TMUS($170.31, S1 $145.0), WBD($30.95, S1 $28.45), EA($209.7, S1 $192.75), TTWO($240.78, S1 $180.0)",
       "펀더멘털 저평가 + 옵션 과매도 교차: 금일 교차 조건 충족 종목 없음.",
-      "FALSIFICATION 기각 경보 발동: TSLA(2건), INTC(2건), ON(2건), ALB(2건), ELV(2건), EXPE(2건)"
+      "FALSIFICATION 기각 경보 발동: MSFT(2건), TSLA(2건), INTC(2건), ON(2건), ALB(2건), ELV(2건)"
     ],
     "risk_note": "매수 논리보다 이 가설이 틀릴 조건을 먼저 점검합니다. 숫자가 바뀌면 기준선도 바꿉니다."
   }
