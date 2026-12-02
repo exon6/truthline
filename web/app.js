@@ -19,6 +19,21 @@
   } catch (_) {}
 
   const GLASS_MIGRATION_VER = '15.13';
+  const CHART_MODE_MIGRATION_VER = '16.1';
+
+  function resolveInitialQuoteChartMode() {
+    try {
+      if (localStorage.getItem('tl_quote_chart_ver') !== CHART_MODE_MIGRATION_VER) {
+        localStorage.setItem('tl_quote_chart_ver', CHART_MODE_MIGRATION_VER);
+        localStorage.setItem('tl_quote_chart_mode', 'tradingview');
+        return 'tradingview';
+      }
+      const saved = localStorage.getItem('tl_quote_chart_mode');
+      return (saved === 'truthline' || saved === 'tradingview') ? saved : 'tradingview';
+    } catch (_) {
+      return 'tradingview';
+    }
+  }
 
   function resolveInitialGlass() {
     try {
@@ -64,9 +79,9 @@
     activeQuoteTicker: 'NVDA',
     activeQuoteSubtab: 'summary',
     // Chart & Sub-filter states
-    summaryRange: '1Y',
-    summaryShowMa: true,
-    summaryShowBands: true,
+    summaryRange: '6M',
+    summaryShowMa: false,
+    summaryShowBands: false,
     summaryShowA1: true,
     summaryShowA2: true,
     finPeriod: 'annual',
@@ -128,7 +143,7 @@
     newsSearchQuery: '',
     newsLimit: 40,
     fvSnapFull: true,
-    quoteChartMode: localStorage.getItem('tl_quote_chart_mode') || 'truthline',
+    quoteChartMode: resolveInitialQuoteChartMode(),
     monetization: null,
     futuresFeed: null,
     newsFeed: null,
@@ -3376,12 +3391,12 @@
     $('quoteWorkspaceBody').innerHTML = `
       ${buildDeepResearchCardHtml(d)}
 
-      <!-- Price Chart Card (TRUTHLINE Anchor Canvas <-> TradingView Free Realtime Widget) -->
+      <!-- Price Chart Card (TradingView Free Realtime Widget Default <-> Minimal TRUTHLINE Anchor Chart) -->
       <div class="card" style="margin-bottom:16px;">
         <div class="chip-row" style="justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px; flex-wrap:wrap;">
-          <div class="seg-group" title="차트 엔진 전환 (TRUTHLINE 듀얼 앵커 / TradingView 무료 실시간 차트)">
-            <button class="seg-btn ${STATE.quoteChartMode !== 'tradingview' ? 'active' : ''}" type="button" data-chart-engine="truthline" onclick="window.TL.setQuoteChartMode('truthline')">📐 TRUTHLINE 앵커 차트</button>
+          <div class="seg-group" title="차트 엔진 전환 (TradingView 무료 실시간 차트 / TRUTHLINE 미니멀 앵커 차트)">
             <button class="seg-btn ${STATE.quoteChartMode === 'tradingview' ? 'active' : ''}" type="button" data-chart-engine="tradingview" onclick="window.TL.setQuoteChartMode('tradingview')">📈 TradingView 실시간 차트</button>
+            <button class="seg-btn ${STATE.quoteChartMode !== 'tradingview' ? 'active' : ''}" type="button" data-chart-engine="truthline" onclick="window.TL.setQuoteChartMode('truthline')">📐 TRUTHLINE 앵커 차트</button>
           </div>
           ${STATE.quoteChartMode === 'tradingview' ? `
             <span class="mono muted" style="font-size:11px;">TradingView 공식 무료 위젯 · ${esc(toTradingViewSymbol(d.ticker))} · ${STATE.theme === 'light' ? '화이트' : '다크'} 테마 자동 연동</span>
@@ -3399,9 +3414,18 @@
             </div>
           `}
         </div>
+        ${STATE.quoteChartMode !== 'tradingview' ? `
+          <div class="mono muted" style="display:flex; align-items:center; gap:12px; flex-wrap:wrap; font-size:11px; padding:6px 10px; margin-bottom:8px; border-radius:9px; background:var(--fv-panel-inner); border:1px solid var(--divider);">
+            <span>현재가 <strong style="color:var(--ink-1);">${fmtPx(d.price)}</strong></span>
+            ${STATE.summaryShowA1 && (d.sigma_gex && (d.sigma_gex.opex_anchor_price || d.sigma_gex.anchor_price)) ? `<span style="color:#A78BFA;">● A1 OpEx ${fmtPx(d.sigma_gex.opex_anchor_price || d.sigma_gex.anchor_price)} <span class="muted">(${esc(String(d.sigma_gex.opex_anchor_date || '').slice(5) || '월간')})</span></span>` : ''}
+            ${STATE.summaryShowA2 && (d.sigma_gex && d.sigma_gex.earnings_anchor_price) ? `<span style="color:#F59E0B;">◆ A2 실적 ${fmtPx(d.sigma_gex.earnings_anchor_price)} ${d.sigma_gex.earnings_drift_pct != null ? '(' + fmtPct(d.sigma_gex.earnings_drift_pct) + ')' : ''}</span>` : ''}
+            ${STATE.summaryShowMa ? `<span style="color:#38BDF8;">— MA20</span><span style="color:#EAB308;">— MA50</span>` : ''}
+            ${STATE.summaryShowBands && d.sigma_gex ? `<span style="color:#10B981;">┄ GEX S1 ${fmtPx(d.sigma_gex.gex_s1)}</span><span style="color:#F43F5E;">┄ GEX R1 ${fmtPx(d.sigma_gex.gex_r1)}</span>` : ''}
+          </div>
+        ` : ''}
         ${STATE.quoteChartMode === 'tradingview'
           ? `<div id="tvAdvancedChartContainer" class="tl-tv-wrap"></div>`
-          : `<div class="chart-canvas-wrap" style="height:310px;"><canvas id="summaryPriceCanvas" class="tl-canvas"></canvas></div>`
+          : `<div class="chart-canvas-wrap" style="height:320px;"><canvas id="summaryPriceCanvas" class="tl-canvas"></canvas></div>`
         }
         <div style="margin-top:12px; padding-top:10px; border-top:1px solid var(--tl-border);">
           <div class="mono muted" style="display:flex; justify-content:space-between; font-size:11px; margin-bottom:4px;">
@@ -3499,8 +3523,9 @@
     const ctx = canvas.getContext('2d');
     ctx.scale(dpr, dpr);
     const w = rect.width, h = rect.height;
-    const pad = { t: 18, r: 78, b: 24, l: 14 };
-    const cw = w - pad.l - pad.r, ch = h - pad.t - pad.b;
+    const pad = { t: 16, r: 102, b: 28, l: 12 };
+    const cw = Math.max(80, w - pad.l - pad.r);
+    const ch = Math.max(80, h - pad.t - pad.b);
 
     const range = STATE.summaryRange;
     let bars = [];
@@ -3509,7 +3534,7 @@
     } else {
       const full = d.daily_1y || [];
       const sliceMap = { '1M': 22, '3M': 65, '6M': 126, '1Y': 252 };
-      bars = full.slice(-(sliceMap[range] || 252));
+      bars = full.slice(-(sliceMap[range] || 126));
     }
     ctx.clearRect(0, 0, w, h);
     if (!bars.length) {
@@ -3520,212 +3545,231 @@
     const sg = d.sigma_gex || {};
     const opexPx = sg.opex_anchor_price || sg.anchor_price || d.opex_anchor_price || d.anchor_price;
     const earnPx = sg.earnings_anchor_price || d.earnings_anchor_price;
-    const prices = bars.flatMap((b) => [b.h, b.l]);
-    if (STATE.summaryShowBands && range === '5D' && sg.upper_1s && sg.lower_1s) prices.push(sg.upper_1s, sg.lower_1s);
+    const prices = bars.map((b) => b.c);
     if (STATE.summaryShowA1 && opexPx != null) prices.push(Number(opexPx));
     if (STATE.summaryShowA2 && earnPx != null) prices.push(Number(earnPx));
-    const minP = Math.min(...prices) * 0.992, maxP = Math.max(...prices) * 1.008;
+    if (STATE.summaryShowBands) {
+      if (sg.gex_s1 != null) prices.push(Number(sg.gex_s1));
+      if (sg.gex_r1 != null) prices.push(Number(sg.gex_r1));
+    }
+    const rawMin = Math.min(...prices);
+    const rawMax = Math.max(...prices);
+    const spanP = Math.max(rawMax - rawMin, rawMax * 0.02, 0.5);
+    const minP = rawMin - spanP * 0.08;
+    const maxP = rawMax + spanP * 0.08;
     const yOf = (p) => pad.t + ch - ((p - minP) / (maxP - minP || 1)) * ch;
     const xOf = (i) => pad.l + (i / Math.max(1, bars.length - 1)) * cw;
+    const isLight = STATE.theme === 'light';
 
-    // Grid
-    ctx.strokeStyle = getCssVar('--tl-border'); ctx.lineWidth = 0.7;
+    // 1) Minimal dotted horizontal grid + clean right-axis base ticks
+    ctx.save();
+    ctx.strokeStyle = isLight ? 'rgba(15, 23, 42, 0.07)' : 'rgba(148, 163, 184, 0.11)';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([2, 4]);
     for (let i = 0; i <= 4; i++) {
       const y = pad.t + (ch / 4) * i;
       ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
-      ctx.fillStyle = getCssVar('--tl-muted'); ctx.font = '10px JetBrains Mono';
-      ctx.fillText(fmtPx(maxP - ((maxP - minP) / 4) * i), w - pad.r + 6, y + 3);
+      ctx.fillStyle = isLight ? 'rgba(71, 85, 105, 0.72)' : 'rgba(148, 163, 184, 0.65)';
+      ctx.font = '10px JetBrains Mono';
+      ctx.fillText(fmtPx(maxP - ((maxP - minP) / 4) * i), w - pad.r + 8, y + 3);
     }
+    ctx.setLineDash([]);
+    ctx.restore();
 
-    let a1TagBox = null;
+    // 2) Clean bottom date ticks (5 evenly spaced)
+    ctx.save();
+    ctx.fillStyle = isLight ? 'rgba(71, 85, 105, 0.75)' : 'rgba(148, 163, 184, 0.68)';
+    ctx.font = '10px JetBrains Mono';
+    ctx.textAlign = 'center';
+    const tickCount = Math.min(5, bars.length);
+    for (let tIdx = 0; tIdx < tickCount; tIdx++) {
+      const idx = Math.round((tIdx / Math.max(1, tickCount - 1)) * (bars.length - 1));
+      const dRaw = String(bars[idx].d || '');
+      const lbl = range === '5D' ? dRaw.slice(5, 16) : dRaw.slice(5, 10);
+      const tx = Math.max(pad.l + 22, Math.min(w - pad.r - 22, xOf(idx)));
+      ctx.fillText(lbl, tx, h - 8);
+    }
+    ctx.restore();
 
-    // Anchor 1: Monthly OpEx Expected Range Band + Vertical Date Dashed Line + Center Reference Line
+    // Collect right-rail pill tags to resolve vertical collisions cleanly (zero overlap!)
+    const rightTags = [];
+    const findDateX = (isoDate) => {
+      if (!isoDate || bars.length < 2) return null;
+      let bestIdx = -1;
+      for (let i = 0; i < bars.length; i++) {
+        const bd = String(bars[i].d || '').slice(0, 10);
+        if (bd && bd <= isoDate) bestIdx = i;
+      }
+      return bestIdx >= 0 ? xOf(bestIdx) : null;
+    };
+
+    // 3) Subtle Anchor 1 (Monthly OpEx range wash + thin horizontal line, zero floating text over candles)
     if (STATE.summaryShowA1 && opexPx != null) {
       ctx.save();
-      const opexDate = String(sg.opex_anchor_date || d.opex_anchor_date || '').slice(0, 10);
-      let a1X = pad.l;
-      let hasA1Date = false;
-      if (opexDate && bars.length > 1) {
-        let bestIdx = -1;
-        for (let i = 0; i < bars.length; i++) {
-          const bd = String(bars[i].d || '').slice(0, 10);
-          if (bd && bd <= opexDate) bestIdx = i;
-        }
-        if (bestIdx >= 0) {
-          a1X = xOf(bestIdx);
-          hasA1Date = true;
-        }
-      }
+      const a1X = findDateX(String(sg.opex_anchor_date || d.opex_anchor_date || '').slice(0, 10));
+      const startX = a1X != null ? a1X : pad.l;
       if (sg.upper_1s != null && sg.lower_1s != null) {
         const yTop = Math.max(pad.t, Math.min(pad.t + ch, yOf(Number(sg.upper_1s))));
         const yBot = Math.max(pad.t, Math.min(pad.t + ch, yOf(Number(sg.lower_1s))));
         if (yBot > yTop + 2) {
-          ctx.fillStyle = 'rgba(139, 92, 246, 0.08)';
-          ctx.fillRect(hasA1Date ? a1X : pad.l, yTop, (w - pad.r) - (hasA1Date ? a1X : pad.l), yBot - yTop);
+          ctx.fillStyle = isLight ? 'rgba(124, 58, 237, 0.06)' : 'rgba(139, 92, 246, 0.09)';
+          ctx.fillRect(startX, yTop, (w - pad.r) - startX, yBot - yTop);
         }
-      }
-      if (hasA1Date) {
-        ctx.strokeStyle = 'rgba(167, 139, 250, 0.65)';
-        ctx.lineWidth = 1.15;
-        ctx.setLineDash([4, 3]);
-        ctx.beginPath();
-        ctx.moveTo(a1X, pad.t);
-        ctx.lineTo(a1X, pad.t + ch);
-        ctx.stroke();
-        ctx.setLineDash([]);
-
-        const tag1 = `A1 OpEx (${opexDate.slice(5)})`;
-        ctx.font = 'bold 9.5px JetBrains Mono';
-        const tag1W = ctx.measureText(tag1).width + 10;
-        const tag1X = Math.min(w - pad.r - tag1W - 2, Math.max(pad.l + 2, a1X - tag1W / 2));
-        ctx.fillStyle = 'rgba(88, 28, 135, 0.90)';
-        ctx.fillRect(tag1X, pad.t + 2, tag1W, 15);
-        ctx.fillStyle = '#EDE9FE';
-        ctx.fillText(tag1, tag1X + 5, pad.t + 12.5);
-        a1TagBox = { x1: tag1X, x2: tag1X + tag1W };
       }
       const yOpex = yOf(Number(opexPx));
       if (yOpex >= pad.t && yOpex <= pad.t + ch) {
-        ctx.strokeStyle = '#A78BFA';
+        ctx.strokeStyle = 'rgba(139, 92, 246, 0.78)';
         ctx.lineWidth = 1.25;
         ctx.setLineDash([5, 4]);
-        ctx.beginPath();
-        ctx.moveTo(hasA1Date ? a1X : pad.l, yOpex);
-        ctx.lineTo(w - pad.r, yOpex);
-        ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(startX, yOpex); ctx.lineTo(w - pad.r, yOpex); ctx.stroke();
         ctx.setLineDash([]);
-        if (hasA1Date) {
-          ctx.fillStyle = '#A78BFA';
-          ctx.beginPath();
-          ctx.arc(a1X, yOpex, 4, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.strokeStyle = '#0F1222';
-          ctx.lineWidth = 1.2;
-          ctx.stroke();
+        if (a1X != null) {
+          ctx.fillStyle = '#8B5CF6';
+          ctx.beginPath(); ctx.arc(a1X, yOpex, 3.6, 0, Math.PI * 2); ctx.fill();
         }
-        ctx.font = 'bold 9.5px JetBrains Mono';
-        const lblA1 = `A1 OpEx ${fmtPx(opexPx)}`;
-        const tw1 = ctx.measureText(lblA1).width + 10;
-        ctx.fillStyle = 'rgba(88, 28, 135, 0.88)';
-        ctx.fillRect(pad.l + 4, Math.max(pad.t + 20, yOpex - 16), tw1, 14);
-        ctx.fillStyle = '#EDE9FE';
-        ctx.fillText(lblA1, pad.l + 9, Math.max(pad.t + 30, yOpex - 6));
+        rightTags.push({ y: yOpex, label: `A1 ${fmtPx(opexPx)}`, bg: '#7C3AED', fg: '#FFFFFF', priority: 2 });
       }
       ctx.restore();
     }
 
-    // Anchor 2: Latest Earnings Date Vertical Marker + Post-Earnings Horizontal Line + Diamond
+    // 4) Subtle Anchor 2 (Latest Earnings horizontal reference + small diamond pin, zero box over candles)
     if (STATE.summaryShowA2 && earnPx != null) {
       ctx.save();
-      const earnDate = String(sg.earnings_anchor_date || d.earnings_anchor_date || '').slice(0, 10);
-      let a2X = pad.l;
-      let hasA2Date = false;
-      if (earnDate && bars.length > 1) {
-        let bestIdx = -1;
-        for (let i = 0; i < bars.length; i++) {
-          const bd = String(bars[i].d || '').slice(0, 10);
-          if (bd && bd <= earnDate) bestIdx = i;
-        }
-        if (bestIdx >= 0) {
-          a2X = xOf(bestIdx);
-          hasA2Date = true;
-          ctx.strokeStyle = 'rgba(245, 158, 11, 0.65)';
-          ctx.lineWidth = 1.15;
-          ctx.setLineDash([4, 3]);
-          ctx.beginPath();
-          ctx.moveTo(a2X, pad.t);
-          ctx.lineTo(a2X, pad.t + ch);
-          ctx.stroke();
-          ctx.setLineDash([]);
-
-          const tagTxt = `A2 실적 (${earnDate.slice(5)})`;
-          ctx.font = 'bold 9.5px JetBrains Mono';
-          const tagW = ctx.measureText(tagTxt).width + 10;
-          const tagX = Math.min(w - pad.r - tagW - 2, Math.max(pad.l + 2, a2X - tagW / 2));
-          const overlapsA1 = a1TagBox && !(tagX + tagW < a1TagBox.x1 - 4 || tagX > a1TagBox.x2 + 4);
-          const tagY = overlapsA1 ? pad.t + 19 : pad.t + 2;
-          ctx.fillStyle = 'rgba(120, 53, 15, 0.90)';
-          ctx.fillRect(tagX, tagY, tagW, 15);
-          ctx.fillStyle = '#FDE68A';
-          ctx.fillText(tagTxt, tagX + 5, tagY + 10.5);
-        }
-      }
+      const a2X = findDateX(String(sg.earnings_anchor_date || d.earnings_anchor_date || '').slice(0, 10));
+      const startX = a2X != null ? a2X : pad.l;
       const yEarn = yOf(Number(earnPx));
       if (yEarn >= pad.t && yEarn <= pad.t + ch) {
-        ctx.strokeStyle = '#F59E0B';
+        ctx.strokeStyle = 'rgba(245, 158, 11, 0.8)';
         ctx.lineWidth = 1.25;
-        ctx.setLineDash([4, 3]);
-        ctx.beginPath();
-        ctx.moveTo(hasA2Date ? a2X : pad.l, yEarn);
-        ctx.lineTo(w - pad.r, yEarn);
-        ctx.stroke();
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath(); ctx.moveTo(startX, yEarn); ctx.lineTo(w - pad.r, yEarn); ctx.stroke();
         ctx.setLineDash([]);
-
-        if (hasA2Date) {
+        if (a2X != null) {
           ctx.fillStyle = '#F59E0B';
           ctx.beginPath();
-          ctx.moveTo(a2X, yEarn - 4.5);
-          ctx.lineTo(a2X + 4.5, yEarn);
-          ctx.lineTo(a2X, yEarn + 4.5);
-          ctx.lineTo(a2X - 4.5, yEarn);
-          ctx.closePath();
-          ctx.fill();
-          ctx.strokeStyle = '#0F1222';
-          ctx.lineWidth = 1.1;
-          ctx.stroke();
+          ctx.moveTo(a2X, yEarn - 4); ctx.lineTo(a2X + 4, yEarn); ctx.lineTo(a2X, yEarn + 4); ctx.lineTo(a2X - 4, yEarn);
+          ctx.closePath(); ctx.fill();
         }
-
-        const driftVal = sg.earnings_drift_pct ?? d.earnings_drift_pct;
-        const lblA2 = `A2 실적 ${fmtPx(earnPx)}${driftVal != null ? ' (' + fmtPct(driftVal) + ')' : ''}`;
-        ctx.font = 'bold 9.5px JetBrains Mono';
-        const tw2 = ctx.measureText(lblA2).width + 10;
-        const lx2 = Math.max(pad.l + 4, w - pad.r - tw2 - 4);
-        const ly2 = Math.min(pad.t + ch - 16, Math.max(pad.t + 20, yEarn + 3));
-        ctx.fillStyle = 'rgba(120, 53, 15, 0.88)';
-        ctx.fillRect(lx2, ly2, tw2, 14);
-        ctx.fillStyle = '#FDE68A';
-        ctx.fillText(lblA2, lx2 + 5, ly2 + 10.5);
+        rightTags.push({ y: yEarn, label: `A2 ${fmtPx(earnPx)}`, bg: '#D97706', fg: '#FFFFFF', priority: 2 });
       }
       ctx.restore();
     }
 
-    // Optional ±1σ / GEX overlays
+    // 5) Optional ±1σ / GEX overlays (all labels routed to collision-free right price rail!)
     if (STATE.summaryShowBands) {
-      const drawH = (v, lbl, col) => {
-        if (v == null || v < minP || v > maxP) return;
-        const y = yOf(v);
-        ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = 1; ctx.setLineDash([4, 3]);
+      const drawLevel = (val, shortLbl, col) => {
+        if (val == null || val < minP || val > maxP) return;
+        const y = yOf(val);
+        ctx.save();
+        ctx.strokeStyle = col;
+        ctx.globalAlpha = 0.68;
+        ctx.lineWidth = 1;
+        ctx.setLineDash([3, 4]);
         ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
-        ctx.fillStyle = col; ctx.font = '10px JetBrains Mono'; ctx.fillText(`${lbl} ${fmtPx(v)}`, pad.l + 4, y - 4);
         ctx.restore();
+        rightTags.push({ y, label: `${shortLbl} ${fmtPx(val)}`, bg: col, fg: '#FFFFFF', priority: 1 });
       };
-      drawH(sg.upper_1s, '+1σ', '#9B8CF2');
-      drawH(sg.lower_1s, '-1σ', '#9B8CF2');
-      drawH(sg.gex_s1, 'GEX S1', '#34A87F');
-      drawH(sg.gex_r1, 'GEX R1', '#D14D4E');
+      drawLevel(sg.gex_s1, 'S1', '#10B981');
+      drawLevel(sg.gex_r1, 'R1', '#F43F5E');
+      drawLevel(sg.upper_1s, '+1σ', '#8B5CF6');
+      drawLevel(sg.lower_1s, '-1σ', '#8B5CF6');
     }
 
-    // Area + Price Line
-    const isUp = bars[bars.length - 1].c >= bars[0].c;
+    // 6) Smooth Area Fill + Crisp Price Curve
+    const lastBar = bars[bars.length - 1];
+    const isUp = lastBar.c >= bars[0].c;
     const lineCol = isUp ? getCssVar('--tl-pos') : getCssVar('--tl-neg');
-    ctx.beginPath();
-    bars.forEach((b, i) => { const x = xOf(i), y = yOf(b.c); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
-    ctx.strokeStyle = lineCol; ctx.lineWidth = 2; ctx.stroke();
+    const lastX = xOf(bars.length - 1);
+    const lastY = yOf(lastBar.c);
 
-    // Moving Averages (MA20 / MA50)
+    ctx.save();
+    ctx.beginPath();
+    bars.forEach((b, i) => {
+      const x = xOf(i), y = yOf(b.c);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.lineTo(lastX, pad.t + ch);
+    ctx.lineTo(xOf(0), pad.t + ch);
+    ctx.closePath();
+    const grad = ctx.createLinearGradient(0, pad.t, 0, pad.t + ch);
+    grad.addColorStop(0, isUp ? (isLight ? 'rgba(5, 150, 105, 0.16)' : 'rgba(16, 185, 129, 0.22)') : (isLight ? 'rgba(225, 29, 72, 0.14)' : 'rgba(244, 63, 94, 0.2)'));
+    grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = grad;
+    ctx.fill();
+    ctx.restore();
+
+    // Optional Moving Averages (MA20 / MA50) behind price line
     if (STATE.summaryShowMa && bars.length >= 20) {
       const drawMa = (period, col) => {
+        ctx.save();
         ctx.beginPath(); let started = false;
         for (let i = period - 1; i < bars.length; i++) {
           let sum = 0; for (let k = i - period + 1; k <= i; k++) sum += bars[k].c;
           const x = xOf(i), y = yOf(sum / period);
           if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
         }
-        ctx.strokeStyle = col; ctx.lineWidth = 1.2; ctx.stroke();
+        ctx.strokeStyle = col; ctx.globalAlpha = 0.85; ctx.lineWidth = 1.25; ctx.stroke();
+        ctx.restore();
       };
-      drawMa(20, '#5CA9CE');
-      if (bars.length >= 50) drawMa(50, '#D9A043');
+      drawMa(20, '#38BDF8');
+      if (bars.length >= 50) drawMa(50, '#EAB308');
     }
+
+    // Main Price Line + End-Point Dot
+    ctx.save();
+    ctx.beginPath();
+    bars.forEach((b, i) => {
+      const x = xOf(i), y = yOf(b.c);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.strokeStyle = lineCol;
+    ctx.lineWidth = 2.15;
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    ctx.stroke();
+
+    ctx.fillStyle = lineCol;
+    ctx.beginPath(); ctx.arc(lastX, lastY, 4, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = isLight ? '#FFFFFF' : '#0B0F1A';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.restore();
+
+    // 7) Right-Rail Price Tags with Automatic Vertical Collision Avoidance (minGap = 17px)
+    rightTags.push({ y: lastY, label: fmtPx(lastBar.c), bg: lineCol, fg: '#FFFFFF', priority: 3 });
+    rightTags.sort((a, b) => a.y - b.y);
+    const minGap = 17;
+    for (let i = 1; i < rightTags.length; i++) {
+      if (rightTags[i].y - rightTags[i - 1].y < minGap) {
+        rightTags[i].y = rightTags[i - 1].y + minGap;
+      }
+    }
+    const maxTagY = pad.t + ch - 7;
+    if (rightTags.length && rightTags[rightTags.length - 1].y > maxTagY) {
+      rightTags[rightTags.length - 1].y = maxTagY;
+      for (let i = rightTags.length - 2; i >= 0; i--) {
+        if (rightTags[i + 1].y - rightTags[i].y < minGap) {
+          rightTags[i].y = Math.max(pad.t + 7, rightTags[i + 1].y - minGap);
+        }
+      }
+    }
+
+    ctx.save();
+    ctx.font = 'bold 9.5px JetBrains Mono';
+    rightTags.forEach((tg) => {
+      const boxW = Math.min(pad.r - 8, ctx.measureText(tg.label).width + 10);
+      const boxH = 15;
+      const bx = w - pad.r + 5;
+      const by = Math.max(pad.t - 2, Math.min(pad.t + ch - boxH + 2, tg.y - boxH / 2));
+      ctx.fillStyle = tg.bg;
+      ctx.beginPath();
+      if (typeof ctx.roundRect === 'function') ctx.roundRect(bx, by, boxW, boxH, 4);
+      else ctx.rect(bx, by, boxW, boxH);
+      ctx.fill();
+      ctx.fillStyle = tg.fg;
+      ctx.fillText(tg.label, bx + 5, by + 10.8);
+    });
+    ctx.restore();
   }
 
   // --- Research Tab 2: 시계열 내러티브 그래프 + 주요 관전 포인트 흐름도 + FALSIFICATION ---
