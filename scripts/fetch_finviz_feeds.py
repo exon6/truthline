@@ -1141,7 +1141,7 @@ def fetch_rss_news(use_gemini: bool = True) -> dict[str, Any]:
         "analyst_moves": analyst_list,
         "items": final_items,
     }
-    save_json(DATA_DIR / "news_feed.json", payload)
+    save_json(DATA_DIR / "news_feed.json", payload, indent=0)
     print(
         f"[Finviz Feeds] News v16 saved: {len(final_items)} items "
         f"(PICK {len(final_picks)}, SEC 8-K {len(sec_8k_list)}, Analyst {len(analyst_list)}, "

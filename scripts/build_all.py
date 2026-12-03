@@ -819,7 +819,7 @@ def assemble_frontend_contract(limit: int | None = None, refresh_narratives: boo
         cal_obj["generated_at"] = utc_now_iso()
         save_json(CALENDAR_FILE, cal_obj, indent=2)
 
-    save_json(SNAPSHOT_FILE, snapshot, indent=2)
+    save_json(SNAPSHOT_FILE, snapshot, indent=0)
     save_json(PORTFOLIO_SERIES_FILE, {"generated_at": utc_now_iso(), "series": portfolio_series}, indent=0)
     if MONETIZATION_SRC.exists():
         mon_cfg = load_json(MONETIZATION_SRC, None)

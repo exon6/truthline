@@ -38,10 +38,14 @@ def load_json(path: Path, default: Any = None) -> Any:
         return default
 
 
-def save_json(path: Path, payload: Any, indent: int = 2) -> None:
+def save_json(path: Path, payload: Any, indent: int | None = 2) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(path.suffix + ".tmp")
-    tmp.write_text(json.dumps(payload, indent=indent, ensure_ascii=False), encoding="utf-8")
+    if indent is None or indent == 0:
+        dumped = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
+    else:
+        dumped = json.dumps(payload, indent=indent, ensure_ascii=False)
+    tmp.write_text(dumped, encoding="utf-8")
     tmp.replace(path)
 
 

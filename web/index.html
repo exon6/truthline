@@ -4,6 +4,22 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TRUTHLINE v16 — Set the Line. | 미국주식 속보·PICK · 리서치 포털</title>
+  <meta name="description" content="S&amp;P 500 + 핵심 테마 560종목 실시간 미국주식 속보·PICK 한글 요약, SEC 8-K 공시, TradingView 차트, 듀얼 앵커·다모다란 DCF 밸류에이션·13F 거장 수급 통합 무료 리서치 포털" />
+  <meta name="theme-color" content="#0B0F1C" />
+  <link rel="canonical" href="https://exon6.github.io/truthline/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="ko_KR" />
+  <meta property="og:site_name" content="TRUTHLINE" />
+  <meta property="og:title" content="TRUTHLINE v16 — Set the Line. | 미국주식 속보·PICK · 리서치 포털" />
+  <meta property="og:description" content="24개 무료 금융 매체·SEC 8-K 실시간 속보 PICK 한글 요약, TradingView 차트, 560종목 듀얼 앵커 &amp; 다모다란 수렴주가 포털" />
+  <meta property="og:url" content="https://exon6.github.io/truthline/" />
+  <meta property="og:image" content="https://exon6.github.io/truthline/assets/png/truthline-og-1200x630.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="TRUTHLINE v16 — 미국주식 실시간 속보·PICK · 560종목 리서치 포털" />
+  <meta name="twitter:description" content="실시간 미국주식 속보 한글 요약, SEC 8-K 공시, TradingView 차트, 듀얼 앵커 &amp; 다모다란 DCF 밸류에이션" />
+  <meta name="twitter:image" content="https://exon6.github.io/truthline/assets/png/truthline-og-1200x630.png" />
   <link id="faviconLink" rel="icon" type="image/png" href="./assets/png/truthline-favicon-64x64-dark.png" />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
@@ -32,7 +48,7 @@
     <!-- ==================== 1. GLASS HEADER + LIVE TICKER TAPE ==================== -->
     <header class="tl-header">
       <div class="tl-header-top">
-        <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+        <div class="tl-header-left">
           <a class="tl-brand" href="#market" onclick="window.TL && window.TL.switchTab('market'); return false;" data-pulse-color="violet">
             <span class="tl-brand-nodes"><span></span><span></span><span></span></span>
             <span>TRUTHLINE</span>
@@ -54,20 +70,67 @@
         </div>
 
         <div class="tl-header-controls">
-          <div class="seg-group" title="보드 유리 투명도 (투명 / 표준 / 불투명)">
-            <button class="seg-btn" type="button" data-set-glass="translucent">투명</button>
-            <button class="seg-btn active" type="button" data-set-glass="standard">표준</button>
-            <button class="seg-btn" type="button" data-set-glass="opaque">불투명</button>
-          </div>
+          <button id="headerSearchBtn" class="tl-icon-btn" type="button" title="종목·명령 빠른 검색 (Ctrl+K)" aria-label="빠른 검색">🔍</button>
+          <button id="themeToggleBtn" class="tl-theme-pill-btn" type="button" title="다크 / 화이트 테마 전환" aria-label="테마 전환">☀️ 화이트</button>
+          <div class="tl-settings-wrap">
+            <button id="settingsMenuBtn" class="tl-icon-btn" type="button" title="화면 · 색상 · 셰이더 설정" aria-label="화면 설정" aria-expanded="false" aria-controls="settingsPopover">⚙</button>
+            <div id="settingsPopover" class="tl-settings-popover" role="dialog" aria-label="화면 설정">
+              <div class="tl-pop-head">
+                <span class="mono" style="font-size:11px; font-weight:700; letter-spacing:0.06em;">DISPLAY SETTINGS</span>
+                <button id="settingsPopoverClose" class="tl-pop-close" type="button" aria-label="닫기">✕</button>
+              </div>
 
-          <div class="seg-group" title="상승/하락 색상 기준">
-            <button id="colorUsBtn" class="seg-btn active" type="button" data-set-mkt="us">US 녹/적</button>
-            <button id="colorKrBtn" class="seg-btn" type="button" data-set-mkt="kr">KR 적/청</button>
-          </div>
+              <div class="tl-pop-row">
+                <span class="tl-pop-lbl">테마 모드</span>
+                <div class="seg-group">
+                  <button id="themeObsBtn" class="seg-btn active" type="button" data-set-theme="dark">다크</button>
+                  <button id="themePapBtn" class="seg-btn" type="button" data-set-theme="light">화이트</button>
+                </div>
+              </div>
 
-          <div class="seg-group" title="테마 전환 (다크 100K 성운 / 화이트 등고선·오로라)">
-            <button id="themeObsBtn" class="seg-btn active" type="button" data-set-theme="dark">다크</button>
-            <button id="themePapBtn" class="seg-btn" type="button" data-set-theme="light">화이트</button>
+              <div class="tl-pop-row">
+                <span class="tl-pop-lbl">유리 투명도</span>
+                <div class="seg-group">
+                  <button class="seg-btn" type="button" data-set-glass="translucent">투명</button>
+                  <button class="seg-btn active" type="button" data-set-glass="standard">표준</button>
+                  <button class="seg-btn" type="button" data-set-glass="opaque">불투명</button>
+                </div>
+              </div>
+
+              <div class="tl-pop-row">
+                <span class="tl-pop-lbl">등락 색상</span>
+                <div class="seg-group">
+                  <button id="colorUsBtn" class="seg-btn active" type="button" data-set-mkt="us">US 녹/적</button>
+                  <button id="colorKrBtn" class="seg-btn" type="button" data-set-mkt="kr">KR 적/청</button>
+                </div>
+              </div>
+
+              <div class="tl-pop-row" id="shader-mode-bar">
+                <span class="tl-pop-lbl">다크 배경</span>
+                <div class="seg-group">
+                  <button class="seg-btn active" type="button" data-set-shader="nebula">성운</button>
+                  <button class="seg-btn" type="button" data-set-shader="wave">파형</button>
+                  <button class="seg-btn" type="button" data-set-shader="orb">오브</button>
+                </div>
+              </div>
+
+              <div class="tl-pop-divider"></div>
+
+              <div class="tl-pop-row">
+                <span class="tl-pop-lbl">운영자 도구<br /><small class="muted" style="font-size:10px; font-weight:400;">TRUTH OS · Obsidian</small></span>
+                <button id="adminModeToggleBtn" class="tl-admin-toggle-btn" type="button" data-toggle-admin="1">OFF</button>
+              </div>
+
+              <div class="tl-pop-mobile-links">
+                <div class="tl-pop-divider"></div>
+                <span class="tl-pop-lbl" style="display:block; margin-bottom:6px;">전체 탭 바로가기</span>
+                <div class="tl-pop-tab-chips">
+                  <button class="chip-btn" type="button" onclick="window.TL && window.TL.switchTab('insider'); window.TL.closeSettingsPopover();">🏦 내부자 · 13F</button>
+                  <button class="chip-btn" type="button" onclick="window.TL && window.TL.switchTab('macro'); window.TL.closeSettingsPopover();">🌐 거시 · 선물</button>
+                  <button class="chip-btn" type="button" onclick="window.TL && window.TL.switchTab('guide'); window.TL.closeSettingsPopover();">📘 가이드</button>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -117,16 +180,7 @@
               </p>
               <div class="tl-hero-actions">
                 <button class="btn-primary" id="btn-open-featured" type="button" data-pulse-color="prism">AI 종목 리서치 열기 →</button>
-                <button class="btn-ghost" id="btn-pulse-now" type="button" data-pulse-color="violet">⚡ 펄스 방출</button>
-              </div>
-            </div>
-
-            <div class="tl-shader-bar" id="shader-mode-bar">
-              <span class="lbl">DARK SHADER</span>
-              <div class="seg-group">
-                <button class="seg-btn active" type="button" data-set-shader="nebula">성운 플럭스</button>
-                <button class="seg-btn" type="button" data-set-shader="wave">파형 흐름</button>
-                <button class="seg-btn" type="button" data-set-shader="orb">링 오브</button>
+                <button class="btn-ghost" id="btn-hero-news" type="button" onclick="window.TL && window.TL.switchTab('news')" data-pulse-color="violet">★ 오늘의 속보 PICK →</button>
               </div>
             </div>
           </div>
@@ -322,8 +376,9 @@
           <div class="chip-row">
             <button id="quoteAddPortBtn" class="tl-btn primary" type="button">+ 포트폴리오</button>
             <button id="quoteWatchBtn" class="tl-btn" type="button">☆ 관심종목</button>
-            <a id="quoteTruthOsLink" class="tl-btn" href="https://exon6.github.io/sigma-os/" target="_blank" rel="noopener" style="text-decoration:none;">TRUTH OS 노트 ↗</a>
-            <button id="quoteObsBtn" class="tl-btn crimson-btn" type="button">Obsidian YAML</button>
+            <button id="quoteShareBtn" class="tl-btn" type="button" onclick="window.TL && window.TL.shareActiveQuote()" title="이 종목 리서치 링크 복사">🔗 공유</button>
+            <a id="quoteTruthOsLink" class="tl-btn admin-only" href="https://exon6.github.io/sigma-os/" target="_blank" rel="noopener" style="text-decoration:none;">TRUTH OS 노트 ↗</a>
+            <button id="quoteObsBtn" class="tl-btn crimson-btn admin-only" type="button">Obsidian YAML</button>
           </div>
         </div>
 
@@ -353,12 +408,11 @@
       <section id="tab-insider" class="tab-panel">
         <div class="section-head">
           <div class="section-title">
-            <span class="section-kicker">FINVIZ INSIDER &amp; NEWS · SEC FORM 4 + LIVE FEED</span>
-            <span>전 종목 내부자 매매 랭킹 · 13F 거장 수급 · 시장 뉴스 스트림</span>
+            <span class="section-kicker">FINVIZ INSIDER &amp; 13F · SEC FORM 4 FILINGS</span>
+            <span>전 종목 내부자 매매 랭킹 · 13F 거장 수급</span>
           </div>
-          <div class="seg-group" id="insiderSubModeBar">
-            <button class="seg-btn active" type="button" data-ins-mode="insider" onclick="window.TL.setInsiderTabMode('insider')">🏦 내부자 · 13F 랭킹</button>
-            <button class="seg-btn" type="button" data-ins-mode="news" onclick="window.TL.setInsiderTabMode('news')">📰 뉴스 · 공시 스트림</button>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <button class="chip-btn tl-pick-more-btn" type="button" onclick="window.TL && window.TL.switchTab('news')">★ 속보 · PICK 룸으로 이동 →</button>
           </div>
         </div>
         <div id="insiderNewsBody"></div>
@@ -507,8 +561,31 @@
     <div id="tl-toast" class="tl-toast" role="status" aria-live="polite"></div>
   <div id="hm-tooltip" class="tl-tooltip"></div>
 
+  <!-- ==================== MOBILE FIXED BOTTOM 5-TAB BAR (<= 768px) ==================== -->
+  <nav id="mobileBottomNav" class="tl-mobile-nav" role="tablist" aria-label="모바일 주요 메뉴">
+    <button class="tl-mobile-nav-btn active" data-tab="market" type="button" onclick="window.TL && window.TL.switchTab('market')">
+      <span class="tl-mnav-ico">◈</span>
+      <span class="tl-mnav-lbl">보드</span>
+    </button>
+    <button class="tl-mobile-nav-btn is-news" data-tab="news" type="button" onclick="window.TL && window.TL.switchTab('news')">
+      <span class="tl-mnav-ico">★</span>
+      <span class="tl-mnav-lbl">속보</span>
+    </button>
+    <button class="tl-mobile-nav-btn" data-tab="groups" type="button" onclick="window.TL && window.TL.switchTab('groups')">
+      <span class="tl-mnav-ico">⊞</span>
+      <span class="tl-mnav-lbl">섹터</span>
+    </button>
+    <button class="tl-mobile-nav-btn" data-tab="quote" type="button" onclick="window.TL && window.TL.switchTab('quote')">
+      <span class="tl-mnav-ico">◎</span>
+      <span class="tl-mnav-lbl">종목</span>
+    </button>
+    <button class="tl-mobile-nav-btn" data-tab="portfolio" type="button" onclick="window.TL && window.TL.switchTab('portfolio')">
+      <span class="tl-mnav-ico">▤</span>
+      <span class="tl-mnav-lbl">포트</span>
+    </button>
+  </nav>
+
   <script src="./assets/js/nebula-engine.js"></script>
-  <script src="./demo_data.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>

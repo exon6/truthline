@@ -50,11 +50,29 @@
     }
   }
 
+  function resolveInitialAdminMode() {
+    try {
+      const qs = new URLSearchParams(window.location.search || '');
+      if (qs.get('admin') === '1') {
+        localStorage.setItem('tl_admin', '1');
+        return true;
+      }
+      if (qs.get('admin') === '0') {
+        localStorage.setItem('tl_admin', '0');
+        return false;
+      }
+      return localStorage.getItem('tl_admin') === '1';
+    } catch (_) {
+      return false;
+    }
+  }
+
   const STATE = {
     mode: 'DEMO',
     theme: localStorage.getItem('tl_theme_v15') || 'dark',
     glass: resolveInitialGlass(),
     shaderMode: localStorage.getItem('tl_shader_v15') || 'nebula',
+    adminMode: resolveInitialAdminMode(),
     density: FIXED_DENSITY,
     motion: FIXED_MOTION,
     tz: 'KST',
@@ -142,6 +160,7 @@
     newsSentiment: 'ALL',
     newsSearchQuery: '',
     newsLimit: 40,
+    screenerLimit: 36,
     fvSnapFull: true,
     quoteChartMode: resolveInitialQuoteChartMode(),
     monetization: null,
@@ -326,6 +345,7 @@
     html.setAttribute('data-theme', STATE.theme);
     html.setAttribute('data-glass', STATE.glass);
     html.setAttribute('data-market-color', STATE.marketColor);
+    html.setAttribute('data-admin', STATE.adminMode ? '1' : '0');
 
     localStorage.setItem('tl_theme_v15', STATE.theme);
     localStorage.setItem('tl_glass_ver', GLASS_MIGRATION_VER);
@@ -334,6 +354,7 @@
     localStorage.setItem('tl_glass_v15', STATE.glass);
     localStorage.setItem('tl_mkt_color_v10', STATE.marketColor);
     localStorage.setItem('tl_shader_v15', STATE.shaderMode);
+    try { localStorage.setItem('tl_admin', STATE.adminMode ? '1' : '0'); } catch (_) {}
 
     if (bgEngine) {
       bgEngine.setTheme(STATE.theme);
@@ -344,6 +365,20 @@
 
     const shaderBar = $('shader-mode-bar');
     if (shaderBar) shaderBar.style.opacity = STATE.theme === 'dark' ? '1' : '0.48';
+
+    const themeBtn = $('themeToggleBtn');
+    if (themeBtn) {
+      themeBtn.innerHTML = STATE.theme === 'dark'
+        ? '<span class="tl-theme-ico">☀</span><span class="tl-theme-lbl">화이트</span>'
+        : '<span class="tl-theme-ico">☾</span><span class="tl-theme-lbl">다크</span>';
+      themeBtn.title = STATE.theme === 'dark' ? '화이트 테마로 전환' : '다크 테마로 전환';
+    }
+
+    const adminBtn = $('adminModeToggleBtn');
+    if (adminBtn) {
+      adminBtn.textContent = STATE.adminMode ? 'ON' : 'OFF';
+      adminBtn.classList.toggle('active', !!STATE.adminMode);
+    }
 
     document.querySelectorAll('[data-set-theme]').forEach((b) => b.classList.toggle('active', b.dataset.setTheme === STATE.theme));
     document.querySelectorAll('[data-set-glass]').forEach((b) => b.classList.toggle('active', b.dataset.setGlass === STATE.glass));
@@ -868,33 +903,96 @@
     }
   }
 
+  let _demoLoadPromise = null;
+  function loadDemoDataFallback() {
+    if (window.TRUTHLINE_DEMO) return Promise.resolve(window.TRUTHLINE_DEMO);
+    if (_demoLoadPromise) return _demoLoadPromise;
+    _demoLoadPromise = new Promise((resolve) => {
+      const s = document.createElement('script');
+      s.src = './demo_data.js';
+      s.async = true;
+      s.onload = () => resolve(window.TRUTHLINE_DEMO || null);
+      s.onerror = () => resolve(null);
+      document.head.appendChild(s);
+    });
+    return _demoLoadPromise;
+  }
+
+  let _portSeriesPromise = null;
+  function ensurePortfolioSeries() {
+    if (STATE.portfolioSeries) return Promise.resolve(STATE.portfolioSeries);
+    if (STATE.mode !== 'LIVE') return Promise.resolve(STATE.portfolioSeries || { series: {} });
+    if (_portSeriesPromise) return _portSeriesPromise;
+    _portSeriesPromise = fetchJsonSafe('./data/portfolio_series.json').then((res) => {
+      STATE.portfolioSeries = res || { series: {} };
+      return STATE.portfolioSeries;
+    });
+    return _portSeriesPromise;
+  }
+
+  let _macroExtrasPromise = null;
+  function ensureMacroExtras() {
+    if (STATE.superinvestors && STATE.futuresFeed) return Promise.resolve(true);
+    if (STATE.mode !== 'LIVE') return Promise.resolve(true);
+    if (_macroExtrasPromise) return _macroExtrasPromise;
+    _macroExtrasPromise = Promise.all([
+      STATE.superinvestors ? Promise.resolve(STATE.superinvestors) : fetchJsonSafe('./data/superinvestors.json'),
+      STATE.futuresFeed ? Promise.resolve(STATE.futuresFeed) : fetchJsonSafe('./data/futures_macro.json'),
+    ]).then(([sup, fut]) => {
+      STATE.superinvestors = sup || { gurus: [] };
+      STATE.futuresFeed = fut || { assets: [] };
+      populateGuruSelector();
+      return true;
+    });
+    return _macroExtrasPromise;
+  }
+
+  let _insiderFeedPromise = null;
+  function ensureInsiderFeed() {
+    if (STATE.insiderFeed) return Promise.resolve(STATE.insiderFeed);
+    if (STATE.mode !== 'LIVE') return Promise.resolve(STATE.insiderFeed || { transactions: [] });
+    if (_insiderFeedPromise) return _insiderFeedPromise;
+    _insiderFeedPromise = fetchJsonSafe('./data/insider_feed.json').then((res) => {
+      STATE.insiderFeed = res || { transactions: [] };
+      return STATE.insiderFeed;
+    });
+    return _insiderFeedPromise;
+  }
+
   async function initData() {
-    const demo = window.TRUTHLINE_DEMO;
-    const liveSnap = await fetchJsonSafe('./data/market_snapshot.json');
+    const [liveSnap, liveNews, liveMacro, liveBriefing, liveCal, liveMon] = await Promise.all([
+      fetchJsonSafe('./data/market_snapshot.json'),
+      fetchJsonSafe('./data/news_feed.json'),
+      fetchJsonSafe('./data/macro.json'),
+      fetchJsonSafe('./data/daily_briefing.json'),
+      fetchJsonSafe('./data/calendar.json'),
+      fetchJsonSafe('./data/monetization.json'),
+    ]);
+
     if (liveSnap && Array.isArray(liveSnap.tickers) && liveSnap.tickers.length > 0) {
       STATE.mode = 'LIVE';
       STATE.snapshot = liveSnap;
+      STATE.newsFeed = liveNews;
+      STATE.macro = liveMacro || {};
+      STATE.briefing = liveBriefing || {};
+      STATE.calendar = liveCal || { macro_events: [], earnings_events: [] };
+      STATE.monetization = liveMon;
       if (!STATE.snapshot.market_indicators || !STATE.snapshot.market_indicators.length) {
-        STATE.snapshot.market_indicators = demo.snapshot.market_indicators;
+        const demo = await loadDemoDataFallback();
+        if (demo && demo.snapshot && demo.snapshot.market_indicators) {
+          STATE.snapshot.market_indicators = demo.snapshot.market_indicators;
+        }
       }
-      STATE.briefing = (await fetchJsonSafe('./data/daily_briefing.json')) || demo.briefing;
-      STATE.macro = (await fetchJsonSafe('./data/macro.json')) || demo.macro;
-      STATE.calendar = (await fetchJsonSafe('./data/calendar.json')) || demo.calendar;
-      STATE.superinvestors = (await fetchJsonSafe('./data/superinvestors.json')) || demo.superinvestors;
-      STATE.portfolioSeries = (await fetchJsonSafe('./data/portfolio_series.json')) || demo.portfolio_series;
-      STATE.futuresFeed = await fetchJsonSafe('./data/futures_macro.json');
-      STATE.newsFeed = await fetchJsonSafe('./data/news_feed.json');
-      STATE.insiderFeed = await fetchJsonSafe('./data/insider_feed.json');
-      STATE.monetization = await fetchJsonSafe('./data/monetization.json');
     } else {
+      const demo = await loadDemoDataFallback();
       STATE.mode = 'DEMO';
-      STATE.snapshot = demo.snapshot;
-      STATE.briefing = demo.briefing;
-      STATE.macro = demo.macro;
-      STATE.calendar = demo.calendar;
-      STATE.superinvestors = demo.superinvestors;
-      STATE.portfolioSeries = demo.portfolio_series;
-      Object.assign(STATE.detailCache, demo.details);
+      STATE.snapshot = (demo && demo.snapshot) || { tickers: [], benchmarks: [], market_indicators: [] };
+      STATE.briefing = (demo && demo.briefing) || {};
+      STATE.macro = (demo && demo.macro) || {};
+      STATE.calendar = (demo && demo.calendar) || { macro_events: [], earnings_events: [] };
+      STATE.superinvestors = (demo && demo.superinvestors) || { gurus: [] };
+      STATE.portfolioSeries = (demo && demo.portfolio_series) || { series: {} };
+      if (demo && demo.details) Object.assign(STATE.detailCache, demo.details);
     }
 
     const totalCnt = STATE.snapshot.universe_count || (STATE.snapshot.tickers || []).length;
@@ -930,15 +1028,9 @@
 
     populateSelectors();
     renderMarketTab();
-    renderNewsTab();
-    renderGroupsTab();
-    renderInsiderNewsTab();
-    renderMacroTab();
-    renderPortfolioTab();
-    renderGuideTab();
     applyMonetizationSlots();
 
-    // Respect URL hash routing: #quote/NVDA/summary
+    // Respect URL hash routing: #quote/NVDA/summary, #news, #portfolio, etc.
     handleHashRoute();
 
     // Phase 4: Optional free Cloudflare Worker silent live quote enhancement (100% static fallback when unset)
@@ -1139,6 +1231,16 @@
     return synth;
   }
 
+  function populateGuruSelector() {
+    const sel = $('guruSelect');
+    if (!sel) return;
+    const prev = sel.value || 'ALL';
+    const gurus = (STATE.superinvestors && STATE.superinvestors.gurus) || [];
+    sel.innerHTML = `<option value="ALL">전체 거장 (${gurus.length}개 펀드)</option>` +
+      gurus.map((g, idx) => `<option value="${idx}">${esc(g.name)} (${esc(g.manager)})</option>`).join('');
+    if (prev && Array.from(sel.options).some((o) => o.value === prev)) sel.value = prev;
+  }
+
   function populateSelectors() {
     const tickers = STATE.snapshot.tickers || [];
     const sectors = ['ALL', ...Array.from(new Set(tickers.map((t) => t.sector))).sort()];
@@ -1149,10 +1251,7 @@
     $('quoteTickerSelect').value = STATE.activeQuoteTicker;
 
     // Portfolio Tools selectors are populated dynamically when Tools subtab renders
-
-    const gurus = (STATE.superinvestors && STATE.superinvestors.gurus) || [];
-    $('guruSelect').innerHTML = `<option value="ALL">전체 거장 (${gurus.length}개 펀드)</option>` +
-      gurus.map((g, idx) => `<option value="${idx}">${esc(g.name)} (${esc(g.manager)})</option>`).join('');
+    populateGuruSelector();
   }
 
   // =========================================================================
@@ -2517,8 +2616,16 @@
     if ($('viewChartsBtn')) $('viewChartsBtn').classList.toggle('active', STATE.viewMode === 'charts');
 
     const rows = getFilteredTickers();
+    const totalRows = rows.length;
+    const limit = Math.max(36, Number(STATE.screenerLimit || 36));
+    const visibleRows = rows.slice(0, limit);
+    const remaining = Math.max(0, totalRows - visibleRows.length);
     const countEl = $('board-count');
-    if (countEl) countEl.textContent = `${rows.length}종목 표시 중`;
+    if (countEl) {
+      countEl.textContent = remaining > 0
+        ? `표시 ${visibleRows.length} / ${totalRows}종목`
+        : `${totalRows}종목 표시 중`;
+    }
     const el = $('screenerContainer');
     if (!el) return;
     if (!rows.length) {
@@ -2544,8 +2651,27 @@
       return;
     }
 
+    const pagerHtml = remaining > 0
+      ? `
+        <div class="tl-screener-pager">
+          <div class="mono muted" style="font-size:11.5px;">현재 <strong>${visibleRows.length}</strong> / ${totalRows}종목 표시 중 · 검색·정렬·필터는 전체 ${totalRows}종목 기준</div>
+          <div class="tl-screener-pager-btns">
+            <button class="tl-btn primary" type="button" onclick="window.TL.loadMoreScreener()">+ ${Math.min(36, remaining)}종목 더 보기 (남은 ${remaining}종목)</button>
+            <button class="tl-btn" type="button" onclick="window.TL.showAllScreener()">전체 ${totalRows}종목 보기</button>
+          </div>
+        </div>
+      `
+      : (totalRows > 36
+        ? `
+          <div class="tl-screener-pager">
+            <div class="mono muted" style="font-size:11.5px;">전체 ${totalRows}종목 표시 완료</div>
+            <button class="tl-btn" type="button" onclick="window.TL.collapseScreener()">▲ 36종목으로 접기</button>
+          </div>
+        `
+        : '');
+
     if (STATE.viewMode === 'card') {
-      el.innerHTML = `<div class="tl-board-grid">${rows.map((r) => {
+      el.innerHTML = `<div class="tl-board-grid">${visibleRows.map((r) => {
         const sig = v15SignalOf(r);
         const m = v15SigMeta(sig);
         const isUp = Number(r.change_pct || 0) >= 0;
@@ -2591,12 +2717,12 @@
             </div>
           </article>
         `;
-      }).join('')}</div>`;
+      }).join('')}</div>${pagerHtml}`;
       return;
     }
 
     if (STATE.viewMode === 'charts') {
-      el.innerHTML = `<div class="fv-charts-grid">${rows.map((r) => {
+      el.innerHTML = `<div class="fv-charts-grid">${visibleRows.map((r) => {
         const sig = v15SignalOf(r);
         const m = v15SigMeta(sig);
         const isUp = Number(r.change_pct || 0) >= 0;
@@ -2627,7 +2753,7 @@
             </div>
           </article>
         `;
-      }).join('')}</div>`;
+      }).join('')}</div>${pagerHtml}`;
       return;
     }
 
@@ -2642,7 +2768,7 @@
             </tr>
           </thead>
           <tbody>
-            ${rows.map((r) => {
+            ${visibleRows.map((r) => {
               const sig = v15SignalOf(r);
               const m = v15SigMeta(sig);
               const posObj = formatPosV15(posOf(r));
@@ -2670,6 +2796,7 @@
           </tbody>
         </table>
       </div>
+      ${pagerHtml}
     `;
   }
 
@@ -5109,7 +5236,10 @@
             <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
               ${tks.length ? tks.map((tk) => renderNewsTickerPill(tk, tMap)).join('') : '<span class="mono muted" style="font-size:10.5px;">시장 전반 · 거시 이슈</span>'}
             </div>
-            <a class="chip-btn" href="${esc(n.url)}" target="_blank" rel="noopener" style="text-decoration:none; padding:4px 10px; font-size:11px;">원문 기사 보기 ↗</a>
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              <button class="tl-share-mini-btn" type="button" onclick="window.TL.copyShareLink('${esc(tks.length ? '#news?cat=all&q=' + encodeURIComponent(tks[0]) : '#news?cat=' + encodeURIComponent(STATE.newsCat || 'pick'))}', '${esc(tks.length ? tks[0] + ' 관련 속보' : '오늘의 속보 PICK')}')" title="이 속보 링크 복사">🔗 공유</button>
+              <a class="chip-btn" href="${esc(n.url)}" target="_blank" rel="noopener" style="text-decoration:none; padding:4px 10px; font-size:11px;">원문 기사 보기 ↗</a>
+            </div>
           </div>
         </article>
         ${infeedSlot}
@@ -7225,7 +7355,7 @@
   // ---------- Navigation, Hash Routing & Event Binding ----------
   function switchTab(tabId, updateHash = true) {
     STATE.activeTab = tabId;
-    document.querySelectorAll('.nav-tab').forEach((t) => t.classList.toggle('active', t.dataset.tab === tabId));
+    document.querySelectorAll('.nav-tab, .tl-mobile-nav-btn').forEach((t) => t.classList.toggle('active', t.dataset.tab === tabId));
     document.querySelectorAll('.tab-panel').forEach((p) => p.classList.toggle('active', p.id === 'tab-' + tabId));
     if (tabId === 'quote') {
       renderQuoteWorkspace();
@@ -7233,8 +7363,25 @@
     } else {
       if (tabId === 'news') renderNewsTab();
       if (tabId === 'groups') renderGroupsTab();
-      if (tabId === 'insider') renderInsiderNewsTab();
-      if (tabId === 'macro') renderMacroTab();
+      if (tabId === 'insider') {
+        renderInsiderNewsTab();
+        if (!STATE.insiderFeed && STATE.mode === 'LIVE') {
+          ensureInsiderFeed().then(() => { if (STATE.activeTab === 'insider') renderInsiderNewsTab(); });
+        }
+      }
+      if (tabId === 'macro') {
+        renderMacroTab();
+        if ((!STATE.superinvestors || !STATE.futuresFeed) && STATE.mode === 'LIVE') {
+          ensureMacroExtras().then(() => { if (STATE.activeTab === 'macro') renderMacroTab(); });
+        }
+      }
+      if (tabId === 'portfolio') {
+        renderPortfolioTab();
+        if (!STATE.portfolioSeries && STATE.mode === 'LIVE') {
+          ensurePortfolioSeries().then(() => { if (STATE.activeTab === 'portfolio') renderPortfolioTab(); });
+        }
+      }
+      if (tabId === 'guide') renderGuideTab();
       if (updateHash) history.replaceState(null, '', `#${tabId}`);
     }
   }
@@ -7306,24 +7453,80 @@
     }
   }
 
+  function closeSettingsPopover() {
+    const pop = $('settingsPopover');
+    const btn = $('settingsMenuBtn');
+    if (pop) pop.classList.remove('open');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+  }
+
+  function toggleSettingsPopover() {
+    const pop = $('settingsPopover');
+    const btn = $('settingsMenuBtn');
+    if (!pop) return;
+    const isOpen = pop.classList.toggle('open');
+    if (btn) btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+  }
+
+  function copyShareLink(hashPath, label) {
+    const base = window.location.origin + window.location.pathname;
+    const cleanHash = hashPath ? (hashPath.startsWith('#') ? hashPath : '#' + hashPath) : (window.location.hash || '#market');
+    const fullUrl = base + cleanHash;
+    const fallbackCopy = () => {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = fullUrl;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      } catch (_) {}
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(fullUrl).catch(fallbackCopy);
+    } else {
+      fallbackCopy();
+    }
+    showToast(`🔗 <strong>${esc(label || '페이지')}</strong> 링크가 복사되었습니다!`);
+  }
+
   function bindEvents() {
     document.querySelectorAll('.nav-tab').forEach((btn) => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
 
-    // Delegated v15.12 control & filter buttons
+    if ($('headerSearchBtn')) $('headerSearchBtn').addEventListener('click', () => { closeSettingsPopover(); openCmdPalette(); });
+    if ($('themeToggleBtn')) $('themeToggleBtn').addEventListener('click', () => applyTheme(STATE.theme === 'dark' ? 'light' : 'dark'));
+    if ($('settingsMenuBtn')) $('settingsMenuBtn').addEventListener('click', (e) => { e.stopPropagation(); toggleSettingsPopover(); });
+    if ($('settingsPopoverClose')) $('settingsPopoverClose').addEventListener('click', closeSettingsPopover);
+
+    // Delegated v15.12 control & filter buttons + popover outside-click close
     document.addEventListener('click', (e) => {
-      const t = e.target.closest('[data-set-theme],[data-set-glass],[data-set-mkt],[data-set-shader],[data-kpi-group],[data-board-filter],[data-hm-mode]');
+      const pop = $('settingsPopover');
+      if (pop && pop.classList.contains('open') && !e.target.closest('.tl-settings-wrap')) {
+        closeSettingsPopover();
+      }
+      const t = e.target.closest('[data-set-theme],[data-set-glass],[data-set-mkt],[data-set-shader],[data-toggle-admin],[data-kpi-group],[data-board-filter],[data-hm-mode]');
       if (!t) return;
       if (t.dataset.setTheme) { STATE.theme = t.dataset.setTheme; applyV15EngineState(true); return; }
       if (t.dataset.setGlass) { STATE.glass = t.dataset.setGlass; applyV15EngineState(false); return; }
       if (t.dataset.setMkt) { STATE.marketColor = t.dataset.setMkt; applyV15EngineState(true); return; }
       if (t.dataset.setShader) { STATE.shaderMode = t.dataset.setShader; applyV15EngineState(false); return; }
+      if (t.dataset.toggleAdmin) {
+        STATE.adminMode = !STATE.adminMode;
+        applyV15EngineState(false);
+        showToast(STATE.adminMode ? '운영자 도구(TRUTH OS · Obsidian) 표시가 켜졌습니다.' : '운영자 도구가 숨겨졌습니다.');
+        return;
+      }
       if (t.dataset.kpiGroup) {
         STATE.groupFilter = STATE.groupFilter === t.dataset.kpiGroup ? 'ALL' : t.dataset.kpiGroup;
+        STATE.screenerLimit = 36;
         renderHomeHero(); renderGroupChips(); renderScreener();
         return;
       }
       if (t.dataset.boardFilter) {
         STATE.groupFilter = t.dataset.boardFilter === 'lock' ? 'LINE_LOCK' : 'ALL';
+        STATE.screenerLimit = 36;
         renderHomeHero(); renderGroupChips(); renderScreener();
         const sec = $('screenerSection');
         if (sec) sec.scrollIntoView({ behavior: 'smooth' });
@@ -7340,6 +7543,7 @@
     if (mainSearch) {
       mainSearch.addEventListener('input', (e) => {
         STATE.searchQuery = e.target.value;
+        STATE.screenerLimit = 36;
         renderScreener();
       });
     }
@@ -7361,30 +7565,40 @@
     const btnQLock = $('btn-quick-lock');
     if (btnQLock) btnQLock.addEventListener('click', () => {
       STATE.groupFilter = 'LINE_LOCK';
+      STATE.screenerLimit = 36;
       renderHomeHero(); renderGroupChips(); renderScreener();
       const sec = $('screenerSection'); if (sec) sec.scrollIntoView({ behavior: 'smooth' });
     });
     const btnQFals = $('btn-quick-falsified');
     if (btnQFals) btnQFals.addEventListener('click', () => {
       STATE.groupFilter = 'FALSIF';
+      STATE.screenerLimit = 36;
       renderHomeHero(); renderGroupChips(); renderScreener();
       const sec = $('screenerSection'); if (sec) sec.scrollIntoView({ behavior: 'smooth' });
     });
 
-    if ($('sectorFilter')) $('sectorFilter').addEventListener('change', (e) => { STATE.sectorFilter = e.target.value; renderScreener(); });
+    if ($('sectorFilter')) $('sectorFilter').addEventListener('change', (e) => { STATE.sectorFilter = e.target.value; STATE.screenerLimit = 36; renderScreener(); });
     if ($('sortSelect')) $('sortSelect').addEventListener('change', (e) => {
       STATE.sortBy = e.target.value;
+      STATE.screenerLimit = 36;
       if (STATE.sortBy === 'ticker') STATE.sortDir = 'asc';
       else STATE.sortDir = 'desc';
       renderScreener();
     });
     if ($('sortDirBtn')) $('sortDirBtn').addEventListener('click', () => {
       STATE.sortDir = STATE.sortDir === 'desc' ? 'asc' : 'desc';
+      STATE.screenerLimit = 36;
       renderScreener();
     });
     if ($('viewListBtn')) $('viewListBtn').addEventListener('click', () => { STATE.viewMode = 'list'; renderScreener(); });
     if ($('viewCardBtn')) $('viewCardBtn').addEventListener('click', () => { STATE.viewMode = 'card'; renderScreener(); });
-    if ($('viewChartsBtn')) $('viewChartsBtn').addEventListener('click', () => { STATE.viewMode = 'charts'; renderScreener(); });
+    if ($('viewChartsBtn')) $('viewChartsBtn').addEventListener('click', () => {
+      STATE.viewMode = 'charts';
+      renderScreener();
+      if (!STATE.portfolioSeries && STATE.mode === 'LIVE') {
+        ensurePortfolioSeries().then(() => { if (STATE.viewMode === 'charts') renderScreener(); });
+      }
+    });
 
     // Quote Workspace Controls
     $('quoteTickerSelect').addEventListener('change', (e) => openQuote(e.target.value, STATE.activeQuoteSubtab));
@@ -7547,6 +7761,7 @@
         return;
       }
       if (e.key === 'Escape') {
+        closeSettingsPopover();
         closeCmdPalette();
         closeQuickDrawer();
         $('indicatorModal').classList.remove('open');
@@ -7605,14 +7820,30 @@
     },
     setFvFilter: (key, val) => {
       STATE.fvFilters[key] = val;
+      STATE.screenerLimit = 36;
       history.replaceState(null, '', buildScreenerShareHash());
       renderScreener();
+    },
+    loadMoreScreener: () => {
+      STATE.screenerLimit = Number(STATE.screenerLimit || 36) + 36;
+      renderScreener();
+    },
+    showAllScreener: () => {
+      STATE.screenerLimit = 10000;
+      renderScreener();
+    },
+    collapseScreener: () => {
+      STATE.screenerLimit = 36;
+      renderScreener();
+      const sec = $('screenerSection');
+      if (sec) sec.scrollIntoView({ behavior: 'smooth' });
     },
     resetScreenerFilters: () => {
       Object.keys(STATE.fvFilters).forEach((k) => { STATE.fvFilters[k] = 'ALL'; });
       STATE.groupFilter = 'ALL';
       STATE.sectorFilter = 'ALL';
       STATE.searchQuery = '';
+      STATE.screenerLimit = 36;
       if ($('sectorFilter')) $('sectorFilter').value = 'ALL';
       if ($('main-search')) $('main-search').value = '';
       history.replaceState(null, '', '#market');
@@ -7634,6 +7865,7 @@
     },
     jumpToSector: (sec) => {
       STATE.sectorFilter = sec;
+      STATE.screenerLimit = 36;
       if ($('sectorFilter')) $('sectorFilter').value = sec;
       switchTab('market');
       renderScreener();
@@ -7642,8 +7874,16 @@
       showToast(`<strong>${esc(sec)}</strong> 섹터 종목으로 필터링되었습니다.`);
     },
     setInsiderTabMode: (m) => {
-      STATE.insiderTabMode = m;
+      if (m === 'news') { switchTab('news'); return; }
+      STATE.insiderTabMode = 'insider';
       renderInsiderNewsTab();
+    },
+    closeSettingsPopover,
+    copyShareLink,
+    shareActiveQuote: () => {
+      const sym = STATE.activeQuoteTicker || 'NVDA';
+      const sub = STATE.activeQuoteSubtab || 'summary';
+      copyShareLink(`#quote/${encodeURIComponent(sym)}/${sub}`, `${sym} 종목 리서치`);
     },
     setInsiderBoardFilter: (f) => {
       STATE.insiderBoardFilter = f;
@@ -7758,7 +7998,7 @@
     toggleSortDir: () => { STATE.sortDir = STATE.sortDir === 'desc' ? 'asc' : 'desc'; renderScreener(); },
     selectNarPhase: async (p) => { STATE.activeNarrativePhase = p; const d = await getTickerDetail(STATE.activeQuoteTicker); if (d) renderQuoteNarrative(d); },
     toggleWatchpoint: async (idx) => { STATE.openWatchpointIdx = (STATE.openWatchpointIdx === idx ? -1 : idx); const d = await getTickerDetail(STATE.activeQuoteTicker); if (d) renderQuoteNarrative(d); },
-    setGroup: (g) => { STATE.groupFilter = g; renderHomeHero(); renderGroupChips(); renderScreener(); },
+    setGroup: (g) => { STATE.groupFilter = g; STATE.screenerLimit = 36; renderHomeHero(); renderGroupChips(); renderScreener(); },
     setSummaryRange: async (r) => { STATE.summaryRange = r; const d = await getTickerDetail(STATE.activeQuoteTicker); if (d) renderQuoteSummary(d); },
     stepQuoteTicker: (delta) => {
       const rows = getFilteredTickers();
