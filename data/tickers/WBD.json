@@ -41,14 +41,178 @@
     "dist_52w_low_pct": 0.03,
     "is_52w_low": true,
     "vol_w_pct": 0.16,
-    "vol_m_pct": 0.16
+    "vol_m_pct": 0.16,
+    "short_float_pct": 2.37,
+    "short_ratio": 3.43,
+    "shares_short": 59282796.0,
+    "insider_own_pct": 4.14,
+    "inst_own_pct": 79.24,
+    "shares_out": 2507136702.0,
+    "shares_float": 2385394112.0,
+    "beta": 1.54,
+    "forward_pe": -1238.0,
+    "peg": 55.18,
+    "p_s": 2.15,
+    "p_b": 2.36,
+    "p_c": 22.8,
+    "ev_rev": 2.98,
+    "ev_ebitda_yf": 13.8,
+    "eps_ttm": -1.28,
+    "eps_fwd": -0.03,
+    "eps_growth_pct": -90.6,
+    "rev_growth_pct": -11.2,
+    "gross_margin_pct": 47.81,
+    "op_margin_pct_yf": 5.1,
+    "profit_margin_pct_yf": -8.77,
+    "roe_pct_yf": -8.79,
+    "roa_pct": 1.71,
+    "current_ratio": 0.78,
+    "quick_ratio": 0.41,
+    "debt_to_eq": 0.94,
+    "payout_ratio_pct": 0.0,
+    "book_per_share": 13.09,
+    "cash_per_share": 1.36
   },
   "earnings_surprises": {
     "next_earnings_date": null,
     "next_eps_estimate": null,
-    "history": []
+    "history": [
+      {
+        "date": "2026-06-30",
+        "eps_estimate": -0.11,
+        "eps_actual": 0.06,
+        "surprise_pct": 153.87,
+        "verdict": "BEAT"
+      },
+      {
+        "date": "2026-03-31",
+        "eps_estimate": -0.09,
+        "eps_actual": -1.17,
+        "surprise_pct": -1161.59,
+        "verdict": "MISS"
+      },
+      {
+        "date": "2025-12-31",
+        "eps_estimate": -0.0,
+        "eps_actual": -0.1,
+        "surprise_pct": -2790.17,
+        "verdict": "MISS"
+      },
+      {
+        "date": "2025-09-30",
+        "eps_estimate": -0.08,
+        "eps_actual": -0.06,
+        "surprise_pct": 28.65,
+        "verdict": "BEAT"
+      }
+    ]
   },
-  "news": [],
+  "news": [
+    {
+      "title": "Farallon Capital Held 49.4 Million Warner Bros. Discovery Shares Worth $1.5 Billion",
+      "title_ko": "",
+      "summary_ko": "Farallon's billion-dollar bet on Warner Bros. Discovery looked almost risk-free on the last day of the quarter. Days later, the stock vanished, and retail investors who want to follow the money face a",
+      "sentiment": "neutral",
+      "sentiment_ko": "중립",
+      "category": "market",
+      "is_pick": false,
+      "source": "24/7 Wall St.",
+      "url": "https://247wallst.com/investing/2026/12/01/farallon-capital-held-49-4-million-warner-bros-discovery-shares-worth-1-5-billion/",
+      "published_iso": "2026-12-01T18:20:23Z",
+      "published_kst": "12/02 03:20 KST"
+    },
+    {
+      "title": "Netflix Stock Is Down 36% in 2026. Can Its Disney Partnership Make It a Buy Again?",
+      "title_ko": "",
+      "summary_ko": "Netflix just landed Disney's library, record margins, and a forward P/E of 15, yet the stock keeps sliding toward its 52-week low. One overlooked detail in the deal may explain why Wall Street's bulls",
+      "sentiment": "neutral",
+      "sentiment_ko": "중립",
+      "category": "market",
+      "is_pick": false,
+      "source": "24/7 Wall St.",
+      "url": "https://247wallst.com/investing/2026/11/26/netflix-stock-is-down-36-in-2026-can-its-disney-partnership-make-it-a-buy-again/",
+      "published_iso": "2026-11-26T16:38:57Z",
+      "published_kst": "11/27 01:38 KST"
+    },
+    {
+      "title": "Skydance wins UBS upgrade on streaming growth prospects",
+      "title_ko": "",
+      "summary_ko": "Skydance Corporation (NYSE:SKYD) drew an upgrade to “neutral” from “sell” at UBS, which said the Warner Bros Discovery Inc (NASDAQ:WBD, XETRA:J5A) deal opens a path to global streaming leadership and ",
+      "sentiment": "neutral",
+      "sentiment_ko": "중립",
+      "category": "market",
+      "is_pick": false,
+      "source": "Proactive",
+      "url": "https://www.proactiveinvestors.com/companies/news/1102382/skydance-wins-ubs-upgrade-on-streaming-growth-prospects-1102382.html",
+      "published_iso": "2026-11-24T20:46:00Z",
+      "published_kst": "11/25 05:46 KST"
+    },
+    {
+      "title": "Netflix Just Hit a 52-Week Low. Where’s the Bottom?",
+      "title_ko": "",
+      "summary_ko": "Netflix has shed nearly half its value from the peak, and ad cuts and a massive Warner Bros. bet are fueling the fear. Yet record buybacks and fat margins tell a different story, so which signal shoul",
+      "sentiment": "neutral",
+      "sentiment_ko": "중립",
+      "category": "market",
+      "is_pick": false,
+      "source": "24/7 Wall St.",
+      "url": "https://247wallst.com/investing/2026/11/18/netflix-just-hit-a-52-week-low-wheres-the-bottom/",
+      "published_iso": "2026-11-18T12:47:45Z",
+      "published_kst": "11/18 21:47 KST"
+    },
+    {
+      "title": "Netflix Is Playing a Bigger Game. Investors Should Take Notice",
+      "title_ko": "",
+      "summary_ko": "Netflix posted record profits, bought back nearly $5 billion of its own stock, and signed deals with Disney and the NFL, yet shares sit just above a 52-week low. Something about that gap deserves a cl",
+      "sentiment": "neutral",
+      "sentiment_ko": "중립",
+      "category": "market",
+      "is_pick": false,
+      "source": "24/7 Wall St.",
+      "url": "https://247wallst.com/investing/2026/11/04/netflix-is-playing-a-bigger-game-investors-should-take-notice/",
+      "published_iso": "2026-11-04T17:03:26Z",
+      "published_kst": "11/05 02:03 KST"
+    },
+    {
+      "title": "How Did Fox Stock Leave Its Industry Behind?",
+      "title_ko": "",
+      "summary_ko": "For questions about this article or underlying research, email help@trefis.com.",
+      "sentiment": "neutral",
+      "sentiment_ko": "중립",
+      "category": "market",
+      "is_pick": false,
+      "source": "Trefis",
+      "url": "https://www.trefis.com/stock/foxa/articles/621562/how-did-fox-stock-leave-its-industry-behind/2026-10-31",
+      "published_iso": "2026-10-31T13:31:15Z",
+      "published_kst": "10/31 22:31 KST"
+    },
+    {
+      "title": "What Should Netflix Stock Investors Be Watching Now?",
+      "title_ko": "",
+      "summary_ko": "For questions about this article or underlying research, email help@trefis.com.",
+      "sentiment": "neutral",
+      "sentiment_ko": "중립",
+      "category": "market",
+      "is_pick": false,
+      "source": "Trefis",
+      "url": "https://www.trefis.com/stock/nflx/articles/620760/what-should-netflix-stock-investors-be-watching-now/2026-10-27",
+      "published_iso": "2026-10-27T11:31:39Z",
+      "published_kst": "10/27 20:31 KST"
+    },
+    {
+      "title": "Can Netflix Stock Fall 50%?",
+      "title_ko": "",
+      "summary_ko": "For questions about this article or underlying research, email help@trefis.com.",
+      "sentiment": "neutral",
+      "sentiment_ko": "중립",
+      "category": "market",
+      "is_pick": false,
+      "source": "Trefis",
+      "url": "https://www.trefis.com/articles/620103/can-netflix-stock-fall-50/2026-10-23",
+      "published_iso": "2026-10-23T08:02:41Z",
+      "published_kst": "10/23 17:02 KST"
+    }
+  ],
   "deep_research": null,
   "daily_1y": [
     {
@@ -103,6 +267,140 @@
         "eps_growth_pct": 92.1,
         "rev_avg_m": 37146.9,
         "rev_growth_pct": 2.7
+      }
+    ],
+    "upgrades_downgrades": [
+      {
+        "date": "2026-09-29",
+        "firm": "Argus Research",
+        "action": "down",
+        "action_ko": "하향",
+        "from_grade": "Hold",
+        "to_grade": "Sell",
+        "pt_action": "",
+        "pt_current": null,
+        "pt_prior": null
+      },
+      {
+        "date": "2026-09-22",
+        "firm": "Morgan Stanley",
+        "action": "main",
+        "action_ko": "유지",
+        "from_grade": "Equal-Weight",
+        "to_grade": "Equal-Weight",
+        "pt_action": "Raises",
+        "pt_current": 31.0,
+        "pt_prior": 29.0
+      },
+      {
+        "date": "2026-08-18",
+        "firm": "Argus Research",
+        "action": "reit",
+        "action_ko": "유지",
+        "from_grade": "Buy",
+        "to_grade": "Buy",
+        "pt_action": "Maintains",
+        "pt_current": 31.0,
+        "pt_prior": 31.0
+      },
+      {
+        "date": "2026-07-27",
+        "firm": "Seaport Global",
+        "action": "down",
+        "action_ko": "하향",
+        "from_grade": "Buy",
+        "to_grade": "Neutral",
+        "pt_action": "",
+        "pt_current": null,
+        "pt_prior": null
+      },
+      {
+        "date": "2026-06-29",
+        "firm": "Seaport Global",
+        "action": "up",
+        "action_ko": "상향",
+        "from_grade": "Neutral",
+        "to_grade": "Buy",
+        "pt_action": "Announces",
+        "pt_current": 31.0,
+        "pt_prior": null
+      },
+      {
+        "date": "2026-05-07",
+        "firm": "UBS",
+        "action": "main",
+        "action_ko": "유지",
+        "from_grade": "Neutral",
+        "to_grade": "Neutral",
+        "pt_action": "Raises",
+        "pt_current": 31.0,
+        "pt_prior": 30.0
+      },
+      {
+        "date": "2026-05-07",
+        "firm": "Guggenheim",
+        "action": "reit",
+        "action_ko": "유지",
+        "from_grade": "Neutral",
+        "to_grade": "Neutral",
+        "pt_action": "",
+        "pt_current": null,
+        "pt_prior": null
+      },
+      {
+        "date": "2026-03-10",
+        "firm": "Freedom Broker",
+        "action": "main",
+        "action_ko": "유지",
+        "from_grade": "Hold",
+        "to_grade": "Hold",
+        "pt_action": "Raises",
+        "pt_current": 31.0,
+        "pt_prior": 30.0
+      },
+      {
+        "date": "2026-02-27",
+        "firm": "TD Cowen",
+        "action": "main",
+        "action_ko": "유지",
+        "from_grade": "Hold",
+        "to_grade": "Hold",
+        "pt_action": "Raises",
+        "pt_current": 26.0,
+        "pt_prior": 22.0
+      },
+      {
+        "date": "2026-02-27",
+        "firm": "Raymond James",
+        "action": "down",
+        "action_ko": "하향",
+        "from_grade": "Outperform",
+        "to_grade": "Underperform",
+        "pt_action": "",
+        "pt_current": null,
+        "pt_prior": null
+      },
+      {
+        "date": "2026-02-27",
+        "firm": "Benchmark",
+        "action": "down",
+        "action_ko": "하향",
+        "from_grade": "Buy",
+        "to_grade": "Hold",
+        "pt_action": "",
+        "pt_current": null,
+        "pt_prior": null
+      },
+      {
+        "date": "2026-02-25",
+        "firm": "Bernstein",
+        "action": "main",
+        "action_ko": "유지",
+        "from_grade": "Market Perform",
+        "to_grade": "Market Perform",
+        "pt_action": "Raises",
+        "pt_current": 27.75,
+        "pt_prior": 23.5
       }
     ],
     "dividend_yield_pct": 0.0,
@@ -181,7 +479,7 @@
     "insider_cluster_buy": false,
     "rsi_divergence": "NONE"
   },
-  "updated_at": "2026-12-02T17:04:09Z",
+  "updated_at": "2026-12-03T00:11:18Z",
   "falsification": {
     "status": "INTACT",
     "triggered_count": 0,
