@@ -669,8 +669,10 @@ def _translate_picks_with_gemini(picks: list[dict[str, Any]]) -> tuple[list[dict
     if not api_key or not picks:
         return picks, "rule-fallback"
 
-    model = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
+    primary_model = os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip() or "gemini-2.5-flash"
+    candidate_models = [primary_model]
+    if "gemini-2.5-flash-lite" not in candidate_models:
+        candidate_models.append("gemini-2.5-flash-lite")
 
     compact_inputs = []
     for idx, it in enumerate(picks):
@@ -708,53 +710,54 @@ def _translate_picks_with_gemini(picks: list[dict[str, Any]]) -> tuple[list[dict
         },
     }
 
-    try:
-        resp = requests.post(url, json=body, timeout=35)
-        if resp.status_code != 200:
-            print(f"  [WARN] Gemini translation HTTP {resp.status_code} — using rule fallback.")
-            return picks, "rule-fallback"
-        data = resp.json()
-        raw_text = data["candidates"][0]["content"]["parts"][0]["text"]
-        parsed = json.loads(raw_text)
-        if isinstance(parsed, dict) and "items" in parsed:
-            parsed = parsed["items"]
-        if not isinstance(parsed, list):
-            return picks, "rule-fallback"
-
-        sent_map = {"bullish": "호재", "bearish": "악재", "neutral": "중립"}
-        applied = 0
-        for row in parsed:
-            if not isinstance(row, dict):
+    for model in candidate_models:
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
+        try:
+            resp = requests.post(url, json=body, timeout=35)
+            if resp.status_code != 200:
+                print(f"  [WARN] Gemini ({model}) HTTP {resp.status_code} — trying next fallback.")
                 continue
-            idx = row.get("idx")
-            if not isinstance(idx, int) or idx < 0 or idx >= len(picks):
+            data = resp.json()
+            raw_text = data["candidates"][0]["content"]["parts"][0]["text"]
+            parsed = json.loads(raw_text)
+            if isinstance(parsed, dict) and "items" in parsed:
+                parsed = parsed["items"]
+            if not isinstance(parsed, list):
                 continue
-            t_ko = str(row.get("title_ko") or "").strip()
-            s_ko = str(row.get("summary_ko") or "").strip()
-            sent = str(row.get("sentiment") or "").lower().strip()
-            cat = str(row.get("category") or "").lower().strip()
-            imp = row.get("importance")
-            if t_ko:
-                picks[idx]["title_ko"] = t_ko
-                picks[idx]["ai_translated"] = True
-                applied += 1
-            if s_ko:
-                picks[idx]["summary_ko"] = s_ko
-            if sent in sent_map:
-                picks[idx]["sentiment"] = sent
-                picks[idx]["sentiment_ko"] = sent_map[sent]
-            if cat in {"macro", "earnings", "analyst", "sec_8k", "market"} and picks[idx].get("category") != "sec_8k":
-                picks[idx]["category"] = cat
-            if isinstance(imp, int) and 3 <= imp <= 5:
-                picks[idx]["importance"] = imp
 
-        if applied > 0:
-            print(f"[Finviz Feeds] Gemini ({model}) translated {applied}/{len(picks)} PICK items.")
-            return picks, model
-        return picks, "rule-fallback"
-    except Exception as exc:
-        print(f"  [WARN] Gemini translation failed ({exc}) — using rule fallback.")
-        return picks, "rule-fallback"
+            sent_map = {"bullish": "호재", "bearish": "악재", "neutral": "중립"}
+            applied = 0
+            for row in parsed:
+                if not isinstance(row, dict):
+                    continue
+                idx = row.get("idx")
+                if not isinstance(idx, int) or idx < 0 or idx >= len(picks):
+                    continue
+                t_ko = str(row.get("title_ko") or "").strip()
+                s_ko = str(row.get("summary_ko") or "").strip()
+                sent = str(row.get("sentiment") or "").lower().strip()
+                cat = str(row.get("category") or "").lower().strip()
+                imp = row.get("importance")
+                if t_ko:
+                    picks[idx]["title_ko"] = t_ko
+                    picks[idx]["ai_translated"] = True
+                    applied += 1
+                if s_ko:
+                    picks[idx]["summary_ko"] = s_ko
+                if sent in sent_map:
+                    picks[idx]["sentiment"] = sent
+                    picks[idx]["sentiment_ko"] = sent_map[sent]
+                if cat in {"macro", "earnings", "analyst", "sec_8k", "market"} and picks[idx].get("category") != "sec_8k":
+                    picks[idx]["category"] = cat
+                if isinstance(imp, int) and 3 <= imp <= 5:
+                    picks[idx]["importance"] = imp
+
+            if applied > 0:
+                print(f"[Finviz Feeds] Gemini ({model}) translated {applied}/{len(picks)} PICK items.")
+                return picks, model
+        except Exception as exc:
+            print(f"  [WARN] Gemini ({model}) failed ({exc}) — trying next fallback.")
+    return picks, "rule-fallback"
 
 
 def _fetch_single_rss(spec: dict[str, Any]) -> tuple[str, list[dict[str, Any]], str | None]:

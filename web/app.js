@@ -150,6 +150,9 @@
       gamma: 'ALL',
       div: 'ALL',
       smart: 'ALL',
+      short: 'ALL',
+      earn_soon: 'ALL',
+      ext: 'ALL',
     },
     groupsMetric: 'change',
     // Phase 3: Insider, News & Futures feeds
@@ -1029,8 +1032,9 @@
     populateSelectors();
     renderMarketTab();
     applyMonetizationSlots();
+    window.dispatchEvent(new CustomEvent('tl:ready'));
 
-    // Respect URL hash routing: #quote/NVDA/summary, #news, #portfolio, etc.
+    // Respect URL hash routing: #quote/NVDA/summary, #news, #compare/NVDA,AMD, #earnings, etc.
     handleHashRoute();
 
     // Phase 4: Optional free Cloudflare Worker silent live quote enhancement (100% static fallback when unset)
@@ -1751,10 +1755,22 @@
       ].join('');
     }
 
-    // 2. Dual-Column Top Signals & MarketWatch/Finviz Movers Scanner
+    // 2. Dual-Column Top Signals & MarketWatch/Finviz Movers Scanner (v16.3 Extended Hours, Short Squeeze & Earnings Soon)
     const hasExtHours = tickers.some((t) => t.pre_market_pct != null || t.post_market_pct != null);
+    const refDateStr = ((STATE.snapshot && STATE.snapshot.generated_at) || new Date().toISOString()).slice(0, 10);
+    const refMs = Date.parse(refDateStr + 'T00:00:00Z');
+    const daysUntilEarn = (t) => {
+      if (!t || !t.next_earnings_date) return null;
+      const ms = Date.parse(String(t.next_earnings_date).slice(0, 10) + 'T00:00:00Z');
+      if (isNaN(ms) || isNaN(refMs)) return null;
+      return Math.round((ms - refMs) / 86400000);
+    };
+    const extVal = (t) => (t.post_market_pct != null ? Number(t.post_market_pct) : (t.pre_market_pct != null ? Number(t.pre_market_pct) : null));
+
     const leftTabs = [
       { id: 'gainers', label: '🔥 급등', metricHead: '단기 위치' },
+      { id: 'short_squeeze', label: '🩳 숏스퀴즈', metricHead: '공매도·거래량' },
+      { id: 'earn_soon', label: '📅 실적 임박', metricHead: '발표 예정일' },
       { id: 'rel_vol', label: '🔊 거래량 폭증', metricHead: '상대 거래량' },
       { id: 'new_high', label: '🏔 52주 신고가', metricHead: '52주 고점 대비' },
       { id: 'upside', label: '💎 저평가', metricHead: '적정가 여력' },
@@ -1762,16 +1778,19 @@
       { id: 'earn_up', label: '📈 실적 강세', metricHead: '실적 후' },
     ];
     if (hasExtHours) {
-      leftTabs.splice(1, 0, { id: 'ext_hours', label: '🌙 장전·장후', metricHead: '시간외 등락' });
+      leftTabs.splice(1, 0, { id: 'ext_up', label: '🌙 시간외 급등', metricHead: '시간외 등락' });
     }
     const rightTabs = [
       { id: 'losers', label: '🔻 급락', metricHead: '단기 위치' },
-      { id: 'new_low', label: '📉 52주 신저가', metricHead: '52주 저점 대비' },
       { id: 'short_float', label: '🩳 공매도 상위', metricHead: 'Short Float' },
+      { id: 'new_low', label: '📉 52주 신저가', metricHead: '52주 저점 대비' },
       { id: 'alerts', label: '✕ 기각·주의', metricHead: '기각 이탈' },
       { id: 'smart', label: '🏦 내부자·거장', metricHead: '13F · 내부자' },
       { id: 'overheat', label: '⚡ 과열', metricHead: '단기 위치' },
     ];
+    if (hasExtHours) {
+      rightTabs.splice(1, 0, { id: 'ext_down', label: '🌙 시간외 급락', metricHead: '시간외 등락' });
+    }
 
     const getScannerRows = (tabId) => {
       const pool = [...tickers];
@@ -1781,9 +1800,23 @@
       if (tabId === 'new_high') return pool.filter((t) => t.dist_52w_high_pct != null).sort((a, b) => Number(b.dist_52w_high_pct) - Number(a.dist_52w_high_pct)).slice(0, 8);
       if (tabId === 'new_low') return pool.filter((t) => t.dist_52w_low_pct != null).sort((a, b) => Number(a.dist_52w_low_pct) - Number(b.dist_52w_low_pct)).slice(0, 8);
       if (tabId === 'short_float') return pool.filter((t) => Number(t.short_float_pct || 0) > 0).sort((a, b) => Number(b.short_float_pct || 0) - Number(a.short_float_pct || 0)).slice(0, 8);
-      if (tabId === 'ext_hours') {
-        const extVal = (t) => (t.post_market_pct != null ? Number(t.post_market_pct) : (t.pre_market_pct != null ? Number(t.pre_market_pct) : null));
-        return pool.filter((t) => extVal(t) != null).sort((a, b) => Math.abs(extVal(b)) - Math.abs(extVal(a))).slice(0, 8);
+      if (tabId === 'short_squeeze') {
+        return pool.filter((t) => Number(t.short_float_pct || 0) >= 10)
+          .sort((a, b) => {
+            const sa = Number(a.short_float_pct || 0) * (1 + Math.max(0, Number(a.change_pct || 0)) * 0.25) * Math.max(0.8, Math.min(3, Number(a.rel_volume || 1)));
+            const sb = Number(b.short_float_pct || 0) * (1 + Math.max(0, Number(b.change_pct || 0)) * 0.25) * Math.max(0.8, Math.min(3, Number(b.rel_volume || 1)));
+            return sb - sa;
+          }).slice(0, 8);
+      }
+      if (tabId === 'earn_soon') {
+        return pool.filter((t) => { const d = daysUntilEarn(t); return d != null && d >= 0 && d <= 45; })
+          .sort((a, b) => (daysUntilEarn(a) - daysUntilEarn(b)) || (mcapOf(b) - mcapOf(a))).slice(0, 8);
+      }
+      if (tabId === 'ext_up' || tabId === 'ext_hours') {
+        return pool.filter((t) => extVal(t) != null).sort((a, b) => extVal(b) - extVal(a)).slice(0, 8);
+      }
+      if (tabId === 'ext_down') {
+        return pool.filter((t) => extVal(t) != null).sort((a, b) => extVal(a) - extVal(b)).slice(0, 8);
       }
       if (tabId === 'upside') return pool.filter((t) => upsideOf(t) != null).sort((a, b) => upsideOf(b) - upsideOf(a)).slice(0, 8);
       if (tabId === 'oversold') return pool.sort((a, b) => posOf(a) - posOf(b)).slice(0, 8);
@@ -1813,9 +1846,19 @@
       }
       if (tabId === 'short_float') {
         const sf = Number(r.short_float_pct || 0);
-        return `<span class="mono ${sf >= 10 ? 'down-txt' : ''}" style="font-weight:700;">${sf > 0 ? sf.toFixed(1) + '%' : '—'}</span>`;
+        return `<span class="mono ${sf >= 15 ? 'down-txt' : ''}" style="font-weight:700;">${sf > 0 ? sf.toFixed(1) + '%' : '—'}</span>`;
       }
-      if (tabId === 'ext_hours') {
+      if (tabId === 'short_squeeze') {
+        const sf = Number(r.short_float_pct || 0);
+        const rv = Number(r.rel_volume || 0);
+        return `<span class="mono" style="font-weight:700;"><span class="down-txt">${sf.toFixed(1)}%</span>${rv >= 1.2 ? ` <span class="muted">(${rv.toFixed(1)}x)</span>` : ''}</span>`;
+      }
+      if (tabId === 'earn_soon') {
+        const d = daysUntilEarn(r);
+        const dt = String(r.next_earnings_date || '').slice(5, 10);
+        return `<span class="mono" style="font-weight:700;">${esc(dt)} <span class="badge ${d != null && d <= 7 ? 'amber' : 'cyan'}" style="font-size:9.5px; padding:1px 5px; margin-left:3px;">${d === 0 ? 'TODAY' : 'D-' + d}</span></span>`;
+      }
+      if (tabId === 'ext_up' || tabId === 'ext_down' || tabId === 'ext_hours') {
         const ev = r.post_market_pct != null ? r.post_market_pct : r.pre_market_pct;
         const tag = r.post_market_pct != null ? '장후' : '장전';
         return `<span class="mono ${ev >= 0 ? 'up-txt' : 'down-txt'}" style="font-weight:700;">${tag} ${fmtPct(ev)}</span>`;
@@ -2521,6 +2564,36 @@
         return true;
       });
     }
+    if (ff.short && ff.short !== 'ALL') {
+      rows = rows.filter((r) => {
+        const sf = Number(r.short_float_pct || 0);
+        if (ff.short === 'o10') return sf >= 10;
+        if (ff.short === 'o15') return sf >= 15;
+        if (ff.short === 'o20') return sf >= 20;
+        return true;
+      });
+    }
+    if (ff.earn_soon && ff.earn_soon !== 'ALL') {
+      const refStr = ((STATE.snapshot && STATE.snapshot.generated_at) || new Date().toISOString()).slice(0, 10);
+      const rMs = Date.parse(refStr + 'T00:00:00Z');
+      const maxD = ff.earn_soon === 'd7' ? 7 : (ff.earn_soon === 'd14' ? 14 : 30);
+      rows = rows.filter((r) => {
+        if (!r.next_earnings_date) return false;
+        const ms = Date.parse(String(r.next_earnings_date).slice(0, 10) + 'T00:00:00Z');
+        if (isNaN(ms) || isNaN(rMs)) return false;
+        const diff = Math.round((ms - rMs) / 86400000);
+        return diff >= 0 && diff <= maxD;
+      });
+    }
+    if (ff.ext && ff.ext !== 'ALL') {
+      rows = rows.filter((r) => {
+        const ev = r.post_market_pct != null ? Number(r.post_market_pct) : (r.pre_market_pct != null ? Number(r.pre_market_pct) : null);
+        if (ev == null) return false;
+        if (ff.ext === 'up1') return ev >= 1.0;
+        if (ff.ext === 'dn1') return ev <= -1.0;
+        return true;
+      });
+    }
 
     const dir = STATE.sortDir === 'asc' ? 1 : -1;
     const cmpNullLast = (va, vb) => {
@@ -2582,6 +2655,9 @@
       { key: 'gamma', label: '감마 레짐', opts: [['ALL', '전체'], ['LONG_GAMMA', 'LONG GAMMA (안정)'], ['SHORT_GAMMA', 'SHORT GAMMA (변동)']] },
       { key: 'div', label: '배당수익률', opts: [['ALL', '전체'], ['o1', '1% 이상'], ['o2', '2% 이상'], ['o3', '3% 이상 (고배당)']] },
       { key: 'smart', label: '스마트머니·지지', opts: [['ALL', '전체'], ['cluster', '내부자 클러스터 매수'], ['ins_buy', '90일 내부자 순매수'], ['guru3', '13F 거장 3+ 보유'], ['conf', '1σ+GEX S1 지지 중첩']] },
+      { key: 'short', label: '공매도 비율', opts: [['ALL', '전체'], ['o10', '10% 이상'], ['o15', '15% 이상 (숏스퀴즈)'], ['o20', '20% 이상 (초고숏)']] },
+      { key: 'earn_soon', label: '실적 발표 임박', opts: [['ALL', '전체'], ['d7', '7일 이내 발표'], ['d14', '14일 이내 발표'], ['d30', '30일 이내 발표']] },
+      { key: 'ext', label: '시간외 등락', opts: [['ALL', '전체'], ['up1', '시간외 +1% 이상 급등'], ['dn1', '시간외 -1% 이하 급락']] },
     ];
     const ff = STATE.fvFilters || {};
     el.innerHTML = `
@@ -7448,6 +7524,19 @@
       switchTab('news', false);
       return;
     }
+    if (pathPart === 'compare' || pathPart.startsWith('compare/')) {
+      const rawList = pathPart.startsWith('compare/') ? pathPart.slice('compare/'.length) : '';
+      const syms = rawList ? rawList.split(',').map((s) => decodeURIComponent(s).trim().toUpperCase()).filter(Boolean) : [];
+      if (window.TL && window.TL.openCompareModal) {
+        window.TL.openCompareModal(syms.length ? syms : undefined, false);
+      }
+      return;
+    }
+    if (pathPart === 'earnings') {
+      switchTab('news', false);
+      if (window.TL && window.TL.openEarningsBoard) window.TL.openEarningsBoard(true);
+      return;
+    }
     if (['market', 'news', 'groups', 'insider', 'macro', 'portfolio', 'guide'].includes(pathPart)) {
       switchTab(pathPart, false);
     }
@@ -7764,6 +7853,7 @@
         closeSettingsPopover();
         closeCmdPalette();
         closeQuickDrawer();
+        if (window.TL && window.TL.closeCompareModal) window.TL.closeCompareModal();
         $('indicatorModal').classList.remove('open');
         $('indCustomModal').classList.remove('open');
         return;
@@ -8208,6 +8298,28 @@
       const b = $('qSaveTrBtn');
       if (b) { b.textContent = '저장 완료!'; setTimeout(() => { b.textContent = '어닝콜 요약 저장'; }, 1400); }
     },
+  };
+
+  window.__TL_BRIDGE__ = {
+    getState: () => STATE,
+    getTickerDetail,
+    showToast,
+    copyShareLink,
+    openQuote,
+    switchTab,
+    fmtPx,
+    fmtPct,
+    fmtM,
+    mcapOf,
+    brandLogoHtml,
+    v15SignalOf,
+    v15SigMeta,
+    fairValueOf,
+    upsideOf,
+    posOf,
+    formatPosV15,
+    getKoPrimaryName,
+    esc,
   };
 
   if (typeof window.TruthlineBgEngine === 'function') {

@@ -21,6 +21,12 @@
   <meta name="twitter:description" content="실시간 미국주식 속보 한글 요약, SEC 8-K 공시, TradingView 차트, 듀얼 앵커 &amp; 다모다란 DCF 밸류에이션" />
   <meta name="twitter:image" content="https://exon6.github.io/truthline/assets/png/truthline-og-1200x630.png" />
   <link id="faviconLink" rel="icon" type="image/png" href="./assets/png/truthline-favicon-64x64-dark.png" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./assets/png/truthline-icon-192.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="TRUTHLINE" />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
@@ -121,6 +127,11 @@
                 <button id="adminModeToggleBtn" class="tl-admin-toggle-btn" type="button" data-toggle-admin="1">OFF</button>
               </div>
 
+              <div class="tl-pop-row" id="pwaInstallRow">
+                <span class="tl-pop-lbl">모바일 앱 설치<br /><small class="muted" style="font-size:10px; font-weight:400;">홈 화면 아이콘 바로가기</small></span>
+                <button id="pwaInstallBtn" class="tl-admin-toggle-btn" type="button" onclick="window.TL && window.TL.promptPwaInstall && window.TL.promptPwaInstall()">설치</button>
+              </div>
+
               <div class="tl-pop-mobile-links">
                 <div class="tl-pop-divider"></div>
                 <span class="tl-pop-lbl" style="display:block; margin-bottom:6px;">전체 탭 바로가기</span>
@@ -208,6 +219,7 @@
               <span id="marketPickMeta" class="mono muted" style="font-size:11px;">무료 24개 금융 매체 · SEC 8-K 실시간 선별</span>
             </div>
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <button class="chip-btn" type="button" onclick="window.TL && window.TL.openEarningsBoard && window.TL.openEarningsBoard()">📅 실적 캘린더</button>
               <button class="chip-btn" type="button" onclick="window.TL && window.TL.openNewsCategory('sec_8k')">SEC 8-K 공시</button>
               <button class="chip-btn" type="button" onclick="window.TL && window.TL.openNewsCategory('analyst')">애널리스트 변동</button>
               <button class="chip-btn tl-pick-more-btn" type="button" onclick="window.TL && window.TL.switchTab('news')">속보 · PICK 전체 보기 →</button>
@@ -307,6 +319,7 @@
               </select>
               <button id="sortDirBtn" class="chip-btn sort-dir-btn" type="button" title="정렬 방향 전환 (내림차순 / 오름차순)">↓ 내림차순</button>
               <button id="fvFilterToggleBtn" class="chip-btn" type="button" onclick="window.TL.toggleScreenerFilters()">🎛 다중 필터</button>
+              <button id="fvCompareBtn" class="chip-btn" type="button" onclick="window.TL && window.TL.openCompareModal && window.TL.openCompareModal()" title="종목 2~3개 나란히 비교">⚖ 종목 비교</button>
               <button id="fvShareUrlBtn" class="chip-btn" type="button" onclick="window.TL.copyScreenerUrl()" title="현재 필터 조건 URL 복사">🔗 필터 공유</button>
               <div class="seg-group" aria-label="View Mode">
                 <button id="viewCardBtn" class="seg-btn active" type="button">⊞ 카드</button>
@@ -349,6 +362,7 @@
           </div>
           <div id="newsRoomHeaderMeta" class="tl-news-header-meta"></div>
         </div>
+        <div id="earningsBoardMount"></div>
         <div id="newsRoomBody"></div>
       </section>
 
@@ -376,6 +390,7 @@
           <div class="chip-row">
             <button id="quoteAddPortBtn" class="tl-btn primary" type="button">+ 포트폴리오</button>
             <button id="quoteWatchBtn" class="tl-btn" type="button">☆ 관심종목</button>
+            <button id="quoteCompareBtn" class="tl-btn" type="button" onclick="window.TL && window.TL.openCompareForActive && window.TL.openCompareForActive()" title="동종 섹터 종목과 나란히 비교">⚖ 비교</button>
             <button id="quoteShareBtn" class="tl-btn" type="button" onclick="window.TL && window.TL.shareActiveQuote()" title="이 종목 리서치 링크 복사">🔗 공유</button>
             <a id="quoteTruthOsLink" class="tl-btn admin-only" href="https://exon6.github.io/sigma-os/" target="_blank" rel="noopener" style="text-decoration:none;">TRUTH OS 노트 ↗</a>
             <button id="quoteObsBtn" class="tl-btn crimson-btn admin-only" type="button">Obsidian YAML</button>
@@ -558,7 +573,21 @@
     </div>
   </div>
 
-    <div id="tl-toast" class="tl-toast" role="status" aria-live="polite"></div>
+  <!-- Peer Compare 2~3 Stocks Modal (v16.3) -->
+  <div id="compareModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="종목 나란히 비교">
+    <div class="modal-dialog tl-cmp-dialog">
+      <div class="modal-head">
+        <div>
+          <div style="font-size:17px; font-weight:800;">⚖ 종목 나란히 비교 (Peer Compare)</div>
+          <div class="mono muted" style="font-size:11.5px; margin-top:3px;">560종목 중 최대 3종목의 1년 누적 수익률·밸류에이션·듀얼 앵커·공매도·실적 일정 동시 비교</div>
+        </div>
+        <button id="compareModalClose" class="tl-btn" type="button">닫기 (ESC)</button>
+      </div>
+      <div id="compareModalBody" style="margin-top:14px;"></div>
+    </div>
+  </div>
+
+  <div id="tl-toast" class="tl-toast" role="status" aria-live="polite"></div>
   <div id="hm-tooltip" class="tl-tooltip"></div>
 
   <!-- ==================== MOBILE FIXED BOTTOM 5-TAB BAR (<= 768px) ==================== -->
@@ -587,5 +616,6 @@
 
   <script src="./assets/js/nebula-engine.js"></script>
   <script src="./app.js"></script>
+  <script src="./assets/js/truthline-v16-3.js"></script>
 </body>
 </html>

@@ -617,7 +617,7 @@ def assemble_frontend_contract(limit: int | None = None, refresh_narratives: boo
 
         tr_file = ROOT / "notes" / "transcripts" / f"{sym}.md"
         dossier["transcript_note"] = tr_file.read_text(encoding="utf-8") if tr_file.exists() else None
-        save_json(TICKERS_DIR / f"{sym}.json", dossier, indent=2)
+        save_json(TICKERS_DIR / f"{sym}.json", dossier, indent=0)
 
         if opt.get("yearly_weekly_closes"):
             portfolio_series[sym] = opt["yearly_weekly_closes"]

@@ -7,6 +7,7 @@ on:
       - "web/**"
       - "data/**"
       - "config/monetization.json"
+      - "scripts/generate_seo_pages.py"
   workflow_dispatch:
   workflow_run:
     workflows:
@@ -45,6 +46,9 @@ jobs:
           fi
           if [ -f config/monetization.json ]; then
             cp config/monetization.json _site/data/monetization.json
+          fi
+          if [ -f scripts/generate_seo_pages.py ]; then
+            python3 scripts/generate_seo_pages.py --snapshot _site/data/market_snapshot.json --out _site --limit 100
           fi
 
       - name: Setup Pages

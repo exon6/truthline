@@ -3453,3 +3453,155 @@ html:not([data-admin="1"]) .admin-only {
     display: none;
   }
 }
+
+/* =========================================================================
+   TRUTHLINE v16.3 — Peer Compare Modal & Weekly Earnings Calendar Board
+========================================================================= */
+.tl-cmp-dialog {
+  max-width: 1020px !important;
+  width: min(96vw, 1020px) !important;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+.tl-cmp-presets {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.tl-cmp-slots {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.tl-cmp-slot {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 8px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--glass-card);
+}
+.tl-cmp-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.tl-cmp-select {
+  width: 100%;
+  min-width: 0;
+  border: 0 !important;
+  background: transparent !important;
+  padding: 4px 2px !important;
+  font-size: 12px;
+}
+.tl-cmp-chart-box {
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--glass-card);
+}
+.tl-cmp-table td.tl-cmp-best {
+  background: rgba(124, 58, 237, 0.10);
+  font-weight: 700;
+}
+[data-theme="light"] .tl-cmp-table td.tl-cmp-best {
+  background: rgba(124, 58, 237, 0.08);
+}
+
+/* Weekly & Upcoming Earnings Calendar Board */
+.tl-earn-board {
+  margin-bottom: 16px;
+  padding: 14px 16px;
+  border-radius: var(--r-xl, 18px);
+  border: 1px solid var(--border);
+  background: var(--glass-card);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+.tl-earn-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.tl-earn-grid {
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+.tl-earn-day-card {
+  padding: 10px 11px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--glass-surface);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+.tl-earn-day-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--divider);
+}
+.tl-earn-day-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.tl-earn-chip {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 5px 7px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: var(--glass-card);
+  color: var(--ink-1);
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+.tl-earn-chip:hover {
+  border-color: var(--brand-soft);
+  background: var(--glass-hover);
+}
+
+@media (max-width: 1180px) {
+  .tl-earn-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 768px) {
+  .tl-cmp-slots {
+    grid-template-columns: 1fr;
+  }
+  .tl-earn-grid {
+    display: flex;
+    overflow-x: auto;
+    gap: 10px;
+    padding-bottom: 4px;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+  .tl-earn-grid::-webkit-scrollbar {
+    display: none;
+  }
+  .tl-earn-day-card {
+    flex: 0 0 230px;
+    scroll-snap-align: start;
+  }
+}
