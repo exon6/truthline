@@ -660,19 +660,53 @@ def _deterministic_ko_brief(item: dict[str, Any]) -> tuple[str, str]:
     return title_ko, summary_ko
 
 
+def _discover_gemini_flash_models(api_key: str) -> list[str]:
+    """Query Google AI Studio /v1beta/models to dynamically discover active Flash models."""
+    try:
+        resp = requests.get(
+            f"https://generativelanguage.googleapis.com/v1beta/models?key={api_key}",
+            timeout=10,
+        )
+        if resp.status_code != 200:
+            return []
+        models = resp.json().get("models") or []
+        bad_tokens = ("image", "tts", "audio", "live", "embedding", "robotics", "computer-use", "customtools")
+        found: list[str] = []
+        for m in models:
+            methods = m.get("supportedGenerationMethods") or []
+            if "generateContent" not in methods:
+                continue
+            name = str(m.get("name") or "").replace("models/", "").strip()
+            low = name.lower()
+            if "flash" not in low or any(bt in low for bt in bad_tokens):
+                continue
+            found.append(name)
+
+        def _rank(m_name: str) -> tuple[int, int, str]:
+            low = m_name.lower()
+            is_latest = 1 if "latest" in low else 0
+            is_stable = 0 if ("preview" in low or "exp" in low) else 1
+            return (is_latest, is_stable, m_name)
+
+        return sorted(set(found), key=_rank, reverse=True)
+    except Exception:
+        return []
+
+
 def _translate_picks_with_gemini(picks: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], str]:
     """
-    GEMINI_API_KEY가 설정된 경우 gemini-2.5-flash 무료 티어를 단 1회 배치 JSON 호출해
-    SaveTicker 수준의 자연스러운 한국어 제목 + 1줄 임팩트 요약 + 감성/중요도를 생성한다.
+    GEMINI_API_KEY가 설정된 경우 최신 무료 Flash 티어(gemini-flash-latest + 자동 탐지)를
+    단 1회 배치 JSON 호출해 자연스러운 한국어 제목 + 1줄 임팩트 요약 + 감성/중요도를 생성한다.
     """
     api_key = os.getenv("GEMINI_API_KEY", "").strip()
     if not api_key or not picks:
         return picks, "rule-fallback"
 
-    primary_model = os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip() or "gemini-2.5-flash"
-    candidate_models = [primary_model]
-    if "gemini-2.5-flash-lite" not in candidate_models:
-        candidate_models.append("gemini-2.5-flash-lite")
+    env_model = os.getenv("GEMINI_MODEL", "").strip()
+    candidate_models: list[str] = []
+    for m in [env_model, "gemini-flash-latest", "gemini-flash-lite-latest"]:
+        if m and m not in candidate_models:
+            candidate_models.append(m)
 
     compact_inputs = []
     for idx, it in enumerate(picks):
@@ -710,12 +744,25 @@ def _translate_picks_with_gemini(picks: list[dict[str, Any]]) -> tuple[list[dict
         },
     }
 
-    for model in candidate_models:
+    tried: set[str] = set()
+    discovered = False
+    queue = list(candidate_models)
+    while queue:
+        model = queue.pop(0)
+        if not model or model in tried:
+            continue
+        tried.add(model)
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
         try:
             resp = requests.post(url, json=body, timeout=35)
             if resp.status_code != 200:
-                print(f"  [WARN] Gemini ({model}) HTTP {resp.status_code} — trying next fallback.")
+                snippet = (resp.text or "").replace("\n", " ")[:140]
+                print(f"  [WARN] Gemini ({model}) HTTP {resp.status_code} ({snippet}) — trying next fallback.")
+                if not discovered:
+                    discovered = True
+                    for dm in _discover_gemini_flash_models(api_key):
+                        if dm not in tried and dm not in queue:
+                            queue.append(dm)
                 continue
             data = resp.json()
             raw_text = data["candidates"][0]["content"]["parts"][0]["text"]

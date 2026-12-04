@@ -18,25 +18,28 @@ BRIEFING_OUT_FILE = DATA_DIR / "daily_briefing.json"
 
 
 def _call_gemini_free(prompt: str, json_mode: bool = False) -> str | None:
-    api_key = os.getenv("GEMINI_API_KEY")
+    api_key = (os.getenv("GEMINI_API_KEY") or "").strip()
     if not api_key:
         return None
-    model = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
+    env_model = (os.getenv("GEMINI_MODEL") or "").strip()
+    candidates = [m for m in [env_model, "gemini-flash-latest", "gemini-flash-lite-latest"] if m]
     body: dict[str, Any] = {
         "contents": [{"parts": [{"text": prompt}]}],
         "generationConfig": {"temperature": 0.3, "maxOutputTokens": 1200},
     }
     if json_mode:
         body["generationConfig"]["responseMimeType"] = "application/json"
-    try:
-        r = requests.post(url, json=body, timeout=30)
-        if r.status_code != 200:
-            return None
-        data = r.json()
-        return data["candidates"][0]["content"]["parts"][0]["text"]
-    except Exception:
-        return None
+    for model in candidates:
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
+        try:
+            r = requests.post(url, json=body, timeout=30)
+            if r.status_code != 200:
+                continue
+            data = r.json()
+            return data["candidates"][0]["content"]["parts"][0]["text"]
+        except Exception:
+            continue
+    return None
 
 
 def evaluate_falsification(dossier: dict[str, Any], rules_cfg: dict[str, Any] | None = None) -> dict[str, Any]:
@@ -518,7 +521,7 @@ def build_ticker_narrative(dossier: dict[str, Any], use_llm: bool = False) -> di
                 parsed = json.loads(raw)
                 if parsed.get("verdict_summary"):
                     result.update({
-                        "engine": os.getenv("GEMINI_MODEL", "gemini-2.5-flash"),
+                        "engine": os.getenv("GEMINI_MODEL", "gemini-flash-latest"),
                         "verdict_summary": parsed["verdict_summary"],
                         "bull_case": parsed.get("bull_case", result["bull_case"])[:4],
                         "bear_case": parsed.get("bear_case", result["bear_case"])[:4],
@@ -590,7 +593,7 @@ def run_daily_briefing(snapshot: dict[str, Any], macro: dict[str, Any]) -> dict[
                 parsed = json.loads(raw)
                 if parsed.get("headline") and parsed.get("summary_bullets"):
                     briefing = {
-                        "engine": os.getenv("GEMINI_MODEL", "gemini-2.5-flash"),
+                        "engine": os.getenv("GEMINI_MODEL", "gemini-flash-latest"),
                         "headline": parsed["headline"],
                         "summary_bullets": parsed["summary_bullets"][:5],
                         "risk_note": parsed.get("risk_note", briefing["risk_note"]),
