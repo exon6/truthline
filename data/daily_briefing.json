@@ -1,14 +1,14 @@
 {
-  "generated_at": "2026-12-12T11:58:03Z",
+  "generated_at": "2026-12-12T13:07:57Z",
   "facts": {
-    "as_of": "2026-12-12T11:58:00Z",
+    "as_of": "2026-12-12T13:07:57Z",
     "stats": {
       "total": 560,
       "avg_z_score": 0.17,
-      "inside_1s": 517,
-      "inside_1s_pct": 92.3,
-      "overheated_1s": 36,
-      "oversold_1s": 7
+      "inside_1s": 527,
+      "inside_1s_pct": 94.1,
+      "overheated_1s": 32,
+      "oversold_1s": 1
     },
     "macro_regime": {
       "key": "REFLATION",
@@ -104,7 +104,7 @@
         "deep_research_meta": null,
         "sparkline": [
           705.38,
-          704.64,
+          704.65,
           703.42,
           702.4,
           705.33,
@@ -221,7 +221,7 @@
           643.23,
           643.05,
           641.79,
-          641.12,
+          641.13,
           639.08,
           640.41
         ]
@@ -338,8 +338,8 @@
         "index_group": "BENCHMARK_CRYPTO",
         "sector": "Benchmarks & ETF",
         "theme": "Bitcoin / Crypto",
-        "price": 47685.29,
-        "change_pct": 1.61,
+        "price": 47670.73,
+        "change_pct": 1.58,
         "market_cap_m": null,
         "anchor_price": 58798.98,
         "upper_1s": 67919.04,
@@ -350,14 +350,14 @@
         "option_source": "PROXY:IBIT",
         "gamma_regime": "SHORT_GAMMA",
         "net_gex_m": -0.85,
-        "zero_gamma": 47685.29,
-        "gex_s1": 47177.0,
-        "gex_r1": 50806.0,
+        "zero_gamma": 47670.73,
+        "gex_s1": 47163.0,
+        "gex_r1": 50791.0,
         "support_gex_share_pct": 24.6,
         "sigma_gex_confluence": false,
         "weekly_struct_overlap": true,
         "chart_score": 0,
-        "rsi14": 32.5,
+        "rsi14": 32.4,
         "rsi_divergence": "NONE",
         "intrinsic_value": null,
         "margin_of_safety_pct": null,
@@ -398,18 +398,18 @@
         "opex_anchor_date": "2026-11-20",
         "earnings_anchor_price": 83679.47,
         "earnings_anchor_date": "2026-10-11",
-        "earnings_drift_pct": -43.01,
+        "earnings_drift_pct": -43.03,
         "earnings_anchor_label": "분기 기준선 (63D)",
-        "volume": 22154993664,
-        "avg_vol_3m": 33343940124,
+        "volume": 21890048000,
+        "avg_vol_3m": 33339734637,
         "rel_volume": 0.66,
-        "dist_52w_high_pct": -45.42,
-        "dist_52w_low_pct": 16.69,
+        "dist_52w_high_pct": -45.43,
+        "dist_52w_low_pct": 16.66,
         "is_52w_high": false,
         "is_52w_low": false,
-        "perf_w_pct": 0.59,
-        "perf_m_pct": -20.65,
-        "perf_ytd_pct": -45.51,
+        "perf_w_pct": 0.56,
+        "perf_m_pct": -20.67,
+        "perf_ytd_pct": -45.52,
         "short_float_pct": null,
         "pre_market_pct": null,
         "post_market_pct": null,
@@ -418,22 +418,22 @@
         "has_deep_research": false,
         "deep_research_meta": null,
         "sparkline": [
-          47530.21,
-          47556.58,
-          47563.83,
+          47556.91,
+          47563.82,
           47452.67,
-          47571.72,
+          47571.71,
           47550.17,
-          47594.36,
+          47594.37,
           47463.56,
-          47488.38,
-          47545.56,
+          47488.2,
+          47544.22,
           47624.66,
           47624.18,
-          47671.68,
+          47671.69,
           47693.72,
-          47713.33,
-          47685.29
+          47716.21,
+          47646.07,
+          47670.73
         ]
       }
     ],
@@ -473,7 +473,7 @@
       {
         "ticker": "EA",
         "price": 209.7,
-        "z_score": -0.0,
+        "z_score": 0.0,
         "lower_1s": 192.75,
         "gex_s1": 192.75,
         "support_gex_share_pct": 0.0
@@ -484,7 +484,7 @@
         "z_score": -0.64,
         "lower_1s": 1019.42,
         "gex_s1": 1000.0,
-        "support_gex_share_pct": 9.8
+        "support_gex_share_pct": 10.1
       },
       {
         "ticker": "ROST",
@@ -519,27 +519,12 @@
         "support_gex_share_pct": 13.6
       }
     ],
-    "value_oversold_picks": [
-      {
-        "ticker": "SMR",
-        "price": 2.78,
-        "z_score": -1.2,
-        "intrinsic_value": 7.4,
-        "mos_pct": 166.3
-      }
-    ],
+    "value_oversold_picks": [],
     "falsification_alerts": [
       {
         "ticker": "MPC",
         "price": 347.71,
         "z_score": -0.34,
-        "triggered_count": 3,
-        "summary": "기각 조건 3건 발동 — 매수 가설을 원점에서 재점검하고 기준선을 재설정해야 합니다."
-      },
-      {
-        "ticker": "VLO",
-        "price": 345.05,
-        "z_score": 0.22,
         "triggered_count": 3,
         "summary": "기각 조건 3건 발동 — 매수 가설을 원점에서 재점검하고 기준선을 재설정해야 합니다."
       },
@@ -598,19 +583,16 @@
         "z_score": -0.35,
         "triggered_count": 2,
         "summary": "기각 조건 2건 발동 — 매수 가설을 원점에서 재점검하고 기준선을 재설정해야 합니다."
+      },
+      {
+        "ticker": "CARR",
+        "price": 50.17,
+        "z_score": 0.03,
+        "triggered_count": 2,
+        "summary": "기각 조건 2건 발동 — 매수 가설을 원점에서 재점검하고 기준선을 재설정해야 합니다."
       }
     ],
     "insider_cluster_buys": [
-      {
-        "ticker": "TSM",
-        "price": 330.97,
-        "net_90d_usd": 810856.0
-      },
-      {
-        "ticker": "COO",
-        "price": 60.74,
-        "net_90d_usd": 1880110.0
-      },
       {
         "ticker": "CRH",
         "price": 90.43,
@@ -623,26 +605,26 @@
       },
       {
         "ticker": "ROL",
-        "price": 36.46,
+        "price": 37.26,
         "net_90d_usd": 99913330.0
       },
       {
-        "ticker": "WMB",
-        "price": 71.18,
-        "net_90d_usd": 1481651.0
+        "ticker": "WY",
+        "price": 20.29,
+        "net_90d_usd": 508745.0
       }
     ]
   },
   "briefing": {
-    "engine": "gemini-flash-latest",
-    "headline": "TRUTHLINE 마감 브리핑: 리플레이션 국면 속 1σ 내 종목 92.3% 포진",
+    "engine": "deterministic-rule-engine",
+    "headline": "560개 커버리지 평균 +0.17σ · 1σ 내부 94.1% · 거시 레짐 리플레이션 (성장↑ · 물가↑)",
     "summary_bullets": [
-      "매크로 정권은 성장과 물가가 동반 상승하는 리플레이션(미국 10년물 국채금리 4.93%)으로 분류됨.",
-      "전체 560개 종목 중 517개(92.3%)가 ±1σ 밴드 내에 위치하며 평균 Z-Score는 0.17을 기록함.",
-      "주요 지수 벤치마크인 SPY(+0.25%), QQQ(+1.26%), SOXX(+3.89%) 및 BTC-USD(+1.61%) 모두 상승 마감함.",
-      "옵션 시장은 전 종목 쇼트 감마(Short Gamma) 체제 하에 있으며, 단기 변동성 확대 가능성에 유의해야 함.",
-      "MPC, VLO 등 다수 종목에서 매수 가설 기각 조건이 발동되어 기준선 재설정이 요구됨."
+      "시장 분포: 전체 560종목 중 ±1σ 내부 527개(94.1%), +1σ 이상 과열 32개, -1σ 이하 과매도 1개.",
+      "4대 벤치마크 감마: SPY +0.46σ (SHORT_GAMMA, S1 $700.0 / R1 $728.0), QQQ +0.81σ (SHORT_GAMMA, S1 $640.0 / R1 $655.0), SOXX +0.45σ (SHORT_GAMMA, S1 $120.0 / R1 $145.0), BTC-USD -1.22σ (SHORT_GAMMA, S1 $47163.0 / R1 $50791.0).",
+      "1σ 하단 + GEX 지지 중첩: MSFT($439.91, S1 $440.0), DDOG($165.35, S1 $125.0), TMUS($158.27, S1 $145.0), WBD($30.95, S1 $28.45), EA($209.7, S1 $192.75)",
+      "펀더멘털 저평가 + 옵션 과매도 교차: 금일 교차 조건 충족 종목 없음.",
+      "FALSIFICATION 기각 경보 발동: MPC(3건), MSFT(2건), TSLA(2건), INTC(2건), ON(2건), HIMS(2건)"
     ],
-    "risk_note": "전체 벤치마크 및 주요 종목에서 숏 감마 체제와 기각(Falsified) 상태가 지속되고 있으므로, 변동성 확대 구간 내 리스크 관리와 가설 재점검이 필수적입니다."
+    "risk_note": "매수 논리보다 이 가설이 틀릴 조건을 먼저 점검합니다. 숫자가 바뀌면 기준선도 바꿉니다."
   }
 }
