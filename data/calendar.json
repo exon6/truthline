@@ -1,111 +1,63 @@
 {
-  "generated_at": "2026-12-19T02:59:11Z",
+  "generated_at": "2026-12-22T03:24:05Z",
   "macro_events": [
     {
-      "title": "Core PPI m/m",
+      "title": "CB Consumer Confidence",
       "country": "US",
-      "date_iso": "2026-12-15T08:30:00-05:00",
+      "date_iso": "2026-12-22T10:00:00-05:00",
+      "impact": "MEDIUM",
+      "forecast": "101.6",
+      "previous": "103.3",
+      "actual": null
+    },
+    {
+      "title": "Core PCE Price Index m/m",
+      "country": "US",
+      "date_iso": "2026-12-23T08:30:00-05:00",
       "impact": "HIGH",
       "forecast": "0.2%",
       "previous": "0.3%",
       "actual": null
     },
     {
-      "title": "PPI m/m",
+      "title": "Final GDP q/q",
       "country": "US",
-      "date_iso": "2026-12-15T08:30:00-05:00",
+      "date_iso": "2026-12-23T08:30:00-05:00",
       "impact": "HIGH",
-      "forecast": "-0.1%",
-      "previous": "0.3%",
+      "forecast": "4.3%",
+      "previous": "4.3%",
       "actual": null
     },
     {
-      "title": "Core Retail Sales m/m",
+      "title": "Final GDP Price Index q/q",
       "country": "US",
-      "date_iso": "2026-12-16T08:30:00-05:00",
-      "impact": "HIGH",
-      "forecast": "-0.1%",
-      "previous": "0.6%",
-      "actual": null
-    },
-    {
-      "title": "Retail Sales m/m",
-      "country": "US",
-      "date_iso": "2026-12-16T08:30:00-05:00",
-      "impact": "HIGH",
-      "forecast": "0.0%",
-      "previous": "0.2%",
-      "actual": null
-    },
-    {
-      "title": "Philly Fed Manufacturing Index",
-      "country": "US",
-      "date_iso": "2026-12-17T08:30:00-05:00",
+      "date_iso": "2026-12-23T08:30:00-05:00",
       "impact": "MEDIUM",
-      "forecast": "12.3",
-      "previous": "6.3",
-      "actual": null
-    },
-    {
-      "title": "Revised UoM Consumer Sentiment",
-      "country": "US",
-      "date_iso": "2026-12-18T10:00:00-05:00",
-      "impact": "MEDIUM",
-      "forecast": "55.8",
-      "previous": "55.7",
-      "actual": null
-    },
-    {
-      "title": "Revised UoM Inflation Expectations",
-      "country": "US",
-      "date_iso": "2026-12-18T10:00:00-05:00",
-      "impact": "MEDIUM",
-      "forecast": null,
-      "previous": "3.5%",
+      "forecast": "1.9%",
+      "previous": "1.9%",
       "actual": null
     }
   ],
   "earnings_events": [
     {
-      "ticker": "CCL",
-      "name": "Carnival Corporation",
-      "date": "2026-12-18",
-      "eps_estimate": 0.11,
-      "rev_estimate_m": 6216.6
-    },
-    {
-      "ticker": "DRI",
-      "name": "Darden Restaurants",
-      "date": "2026-12-18",
-      "eps_estimate": 2.25,
-      "rev_estimate_m": 3273.5
-    },
-    {
       "ticker": "PAYX",
       "name": "Paychex Inc.",
       "date": "2026-12-22",
       "eps_estimate": 1.28,
-      "rev_estimate_m": 1621.2
+      "rev_estimate_m": 1621.3
     },
     {
       "ticker": "STZ",
       "name": "Constellation Brands",
       "date": "2027-01-06",
       "eps_estimate": 2.72,
-      "rev_estimate_m": 2181.1
-    },
-    {
-      "ticker": "UNH",
-      "name": "UnitedHealth Group",
-      "date": "2027-01-12",
-      "eps_estimate": 2.38,
-      "rev_estimate_m": null
+      "rev_estimate_m": 2178.5
     },
     {
       "ticker": "DAL",
       "name": "Delta Air Lines",
       "date": "2027-01-13",
-      "eps_estimate": 1.43,
+      "eps_estimate": 1.39,
       "rev_estimate_m": null
     },
     {
@@ -133,28 +85,35 @@
       "ticker": "C",
       "name": "Citigroup",
       "date": "2027-01-14",
-      "eps_estimate": 2.26,
+      "eps_estimate": 2.23,
       "rev_estimate_m": null
     },
     {
       "ticker": "MS",
       "name": "Morgan Stanley",
       "date": "2027-01-14",
-      "eps_estimate": 2.87,
+      "eps_estimate": 2.84,
       "rev_estimate_m": null
     },
     {
       "ticker": "WFC",
       "name": "Wells Fargo",
       "date": "2027-01-14",
-      "eps_estimate": 1.86,
+      "eps_estimate": 1.85,
+      "rev_estimate_m": null
+    },
+    {
+      "ticker": "UNH",
+      "name": "UnitedHealth Group",
+      "date": "2027-01-15",
+      "eps_estimate": 2.39,
       "rev_estimate_m": null
     },
     {
       "ticker": "BAC",
       "name": "Bank of America Corp.",
       "date": "2027-01-15",
-      "eps_estimate": 1.09,
+      "eps_estimate": 1.08,
       "rev_estimate_m": null
     },
     {
@@ -168,7 +127,7 @@
       "ticker": "CFG",
       "name": "Citizens Financial Group",
       "date": "2027-01-15",
-      "eps_estimate": 1.47,
+      "eps_estimate": 1.48,
       "rev_estimate_m": null
     },
     {
@@ -231,7 +190,7 @@
       "ticker": "GS",
       "name": "Goldman Sachs",
       "date": "2027-01-19",
-      "eps_estimate": 15.62,
+      "eps_estimate": 15.56,
       "rev_estimate_m": null
     },
     {
@@ -294,7 +253,7 @@
       "ticker": "SCHW",
       "name": "Charles Schwab Corporation",
       "date": "2027-01-21",
-      "eps_estimate": 1.71,
+      "eps_estimate": 1.7,
       "rev_estimate_m": null
     },
     {
@@ -364,7 +323,7 @@
       "ticker": "BKR",
       "name": "Baker Hughes Co.",
       "date": "2027-01-25",
-      "eps_estimate": 0.68,
+      "eps_estimate": 0.67,
       "rev_estimate_m": null
     },
     {
@@ -378,7 +337,7 @@
       "ticker": "BRO",
       "name": "Brown & Brown",
       "date": "2027-01-25",
-      "eps_estimate": 0.87,
+      "eps_estimate": 0.88,
       "rev_estimate_m": null
     },
     {
@@ -484,6 +443,20 @@
       "name": "MSCI",
       "date": "2027-01-26",
       "eps_estimate": 5.1,
+      "rev_estimate_m": null
+    },
+    {
+      "ticker": "NOC",
+      "name": "Northrop Grumman",
+      "date": "2027-01-26",
+      "eps_estimate": 7.95,
+      "rev_estimate_m": null
+    },
+    {
+      "ticker": "PKG",
+      "name": "Packaging Corporation of America",
+      "date": "2027-01-26",
+      "eps_estimate": 2.81,
       "rev_estimate_m": null
     }
   ]
