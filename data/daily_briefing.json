@@ -1,7 +1,7 @@
 {
-  "generated_at": "2027-01-02T02:48:19Z",
+  "generated_at": "2027-01-02T04:13:31Z",
   "facts": {
-    "as_of": "2027-01-02T02:47:48Z",
+    "as_of": "2027-01-02T04:13:30Z",
     "stats": {
       "total": 560,
       "avg_z_score": -0.02,
@@ -338,8 +338,8 @@
         "index_group": "BENCHMARK_CRYPTO",
         "sector": "Benchmarks & ETF",
         "theme": "Bitcoin / Crypto",
-        "price": 47199.24,
-        "change_pct": -4.31,
+        "price": 47227.48,
+        "change_pct": -4.25,
         "market_cap_m": null,
         "anchor_price": 45702.83,
         "upper_1s": 52817.19,
@@ -350,14 +350,14 @@
         "option_source": "PROXY:IBIT",
         "gamma_regime": "LONG_GAMMA",
         "net_gex_m": 1.26,
-        "zero_gamma": 45318.5,
-        "gex_s1": 44895.0,
-        "gex_r1": 47436.0,
+        "zero_gamma": 45346.0,
+        "gex_s1": 44922.0,
+        "gex_r1": 47465.0,
         "support_gex_share_pct": 5.2,
         "sigma_gex_confluence": false,
         "weekly_struct_overlap": false,
         "chart_score": 0,
-        "rsi14": 42.6,
+        "rsi14": 42.7,
         "rsi_divergence": "NONE",
         "intrinsic_value": null,
         "margin_of_safety_pct": null,
@@ -398,18 +398,18 @@
         "opex_anchor_date": "2026-12-18",
         "earnings_anchor_price": 77434.75,
         "earnings_anchor_date": "2026-10-31",
-        "earnings_drift_pct": -39.05,
+        "earnings_drift_pct": -39.01,
         "earnings_anchor_label": "분기 기준선 (63D)",
-        "volume": 17947727872,
-        "avg_vol_3m": 32190727770,
+        "volume": 18102351872,
+        "avg_vol_3m": 32193182120,
         "rel_volume": 0.56,
-        "dist_52w_high_pct": -45.97,
-        "dist_52w_low_pct": 15.5,
+        "dist_52w_high_pct": -45.94,
+        "dist_52w_low_pct": 15.57,
         "is_52w_high": false,
         "is_52w_low": false,
-        "perf_w_pct": -4.14,
-        "perf_m_pct": 0.57,
-        "perf_ytd_pct": -4.31,
+        "perf_w_pct": -4.08,
+        "perf_m_pct": 0.63,
+        "perf_ytd_pct": -4.25,
         "short_float_pct": null,
         "pre_market_pct": null,
         "post_market_pct": null,
@@ -418,8 +418,6 @@
         "has_deep_research": false,
         "deep_research_meta": null,
         "sparkline": [
-          49049.08,
-          49025.81,
           48842.39,
           48801.33,
           47864.53,
@@ -433,7 +431,9 @@
           47077.41,
           47144.35,
           47199.55,
-          47199.24
+          47161.66,
+          47244.52,
+          47227.48
         ]
       }
     ],
@@ -619,15 +619,15 @@
     ]
   },
   "briefing": {
-    "engine": "gemini-flash-latest",
-    "headline": "TRUTHLINE 장 마감 브리핑: 리플레이션 국면 속 주요 지수 하락 마감",
+    "engine": "deterministic-rule-engine",
+    "headline": "560개 커버리지 평균 -0.02σ · 1σ 내부 99.5% · 거시 레짐 리플레이션 (성장↑ · 물가↑)",
     "summary_bullets": [
-      "매크로 레짐은 리플레이션(성장↑·물가↑) 상태이며 US10Y 국채 금리는 5.06% 기록.",
-      "유니버스 전체 560개 종목 중 99.5%(557개)가 1표준편차 범위 내에 위치하며 평균 Z-score는 -0.02임.",
-      "주요 지수 및 자산 하락: SPY -0.85%, QQQ -1.06%, SOXX -1.56%, BTC-USD -4.31%.",
-      "SPY, QQQ 등 주요 벤치마크는 단기 감마(SHORT_GAMMA) 체제 아래에서 거래됨.",
-      "MU 종목이 Z-score -1.21 및 내재가치 대비 모건오프세이프티 217.4%로 밸류 과매도 포착."
+      "시장 분포: 전체 560종목 중 ±1σ 내부 557개(99.5%), +1σ 이상 과열 0개, -1σ 이하 과매도 3개.",
+      "4대 벤치마크 감마: SPY -0.17σ (SHORT_GAMMA, S1 $725.0 / R1 $740.0), QQQ -0.51σ (SHORT_GAMMA, S1 $660.0 / R1 $670.0), SOXX -0.61σ (LONG_GAMMA, S1 $130.0 / R1 $141.67), BTC-USD +0.21σ (LONG_GAMMA, S1 $44922.0 / R1 $47465.0).",
+      "1σ 하단 + GEX 지지 중첩: QQQ($662.52, S1 $660.0), SOXX($135.67, S1 $130.0), IWM($259.94, S1 $262.0), NVDA($134.85, S1 $130.0), AMZN($270.02, S1 $245.0)",
+      "펀더멘털 저평가 + 옵션 과매도 교차: MU(안전마진 +217.4%, -1.21σ)",
+      "FALSIFICATION 기각 경보 발동: IWM(2건), INTC(2건), CDNS(2건), KHC(2건), CSGP(2건), NKE(2건)"
     ],
-    "risk_note": "IWM, INTC, CDNS 등 다수 종목에서 기각 조건 2건이 발동되어 매수 가설의 원점 재점검 및 기준선 재설정이 요구됨."
+    "risk_note": "매수 논리보다 이 가설이 틀릴 조건을 먼저 점검합니다. 숫자가 바뀌면 기준선도 바꿉니다."
   }
 }
